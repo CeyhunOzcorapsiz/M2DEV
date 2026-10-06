@@ -117,9 +117,14 @@ chat girişleri ve mutasyon DirectQuery'leri bu adımda henüz taşınmadı.
 - `check_offline_shop_ui.py`: gerçek UI metotlarıyla tipli arama, Unicode anahtarı,
   boş arama, flag kapalı native binding ve DB hata cevabı testleri geçti.
 - Python dosyaları AST/sözdizimi kontrolü: geçti. Migration kopya kontrolü: 5/5 geçti.
-- Yeni MariaDB CI assertions: aktif/vnum filtresi, arama–claim arasında süre dolumu,
-  geniş tarih toplamı ve sahibin süresi dolan eşyayı geri alması. Sonuç bekleniyor.
-- İstemci MSVC son linki sürüyor; sonuç tamamlanınca bu kayıt güncellenecek.
+- MariaDB 10.11 CI: baseline + 5 migration ve aktif/vnum filtresi, arama–claim
+  arasında süre dolumu, geniş tarih toplamı ve sahibin süresi dolan eşyayı geri
+  alması assertions geçti: [CI 37519741374](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37519741374),
+  kaynak revizyonu `a601a19d`. Aynı çalışmada Linux game/db derlemesi de geçti.
+  Sonraki teslim commit’i yalnızca bu doğrulama kaydını günceller; kaynaklar aynıdır.
+- İstemci MSVC x64 Release UserInterface: geçti. Mevcut Python library eksik
+  PDB uyarıları linki engellemiyor. Kesin GC frame uzunluğu ve geçersiz UTF-8
+  metni güvenli gösterme koruması son derlemede bulunur.
 
 ### Sonraki adım ve elle test
 
