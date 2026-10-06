@@ -206,8 +206,14 @@ class GameWindow(ui.ScriptWindow):
 
 		# M2DEV Modern HUDs
 		if self.interface:
-			self.interface.ToggleAlternativeArtsHUD()
-			self.interface.ToggleLiveLootWindow()
+			try:
+				self.interface.ToggleAlternativeArtsHUD()
+			except Exception as e:
+				dbg.TraceError("ToggleAlternativeArtsHUD: " + str(e))
+			try:
+				self.interface.ToggleLiveLootWindow()
+			except Exception as e:
+				dbg.TraceError("ToggleLiveLootWindow: " + str(e))
 		chat.AppendChat(chat.CHAT_TYPE_NOTICE, "<M2DEV> Modern Sistemler Devrede: [F12] Canli Loot | [U] Amblemler | [Y] Arts HUD | [F7] Star Map | [F5] Efsun Botu")
 
 		net.SendEnterGamePacket()
@@ -1984,6 +1990,22 @@ class GameWindow(ui.ScriptWindow):
 		#dbg.TraceError(line)
 		try:
 			#print " BINARY_ServerCommand_Run", line
+			if line.startswith("art_hud"):
+				tokens = line.split()
+				if len(tokens) >= 2:
+					sub = tokens[1]
+					if sub == "momentum":
+						stacks = int(tokens[2]) if len(tokens) > 2 else 0
+						durationMs = int(tokens[3]) if len(tokens) > 3 else 0
+						charges = int(tokens[4]) if len(tokens) > 4 else 0
+						if self.interface:
+							self.interface.UpdateAlternativeArtStatus("SHADOW_MOMENTUM", stacks, 5, charges, 6, durationMs / 1000.0, 7.0)
+					elif sub == "cyclone":
+						active = int(tokens[2]) if len(tokens) > 2 else 0
+						if self.interface:
+							self.interface.UpdateAlternativeArtStatus("CYCLONE", 5 if active else 0, 5, 0, 0, 3600.0 if active else 0.0, 3600.0)
+				return 1
+
 			return self.serverCommander.Run(line)
 		except RuntimeError as msg:
 			dbg.TraceError(msg)
@@ -1994,7 +2016,7 @@ class GameWindow(ui.ScriptWindow):
 			command = net.GetPreservedServerCommand()
 			while command:
 				print((" __ProcessPreservedServerCommand", command))
-				self.serverCommander.Run(command)
+				self.BINARY_ServerCommand_Run(command)
 				command = net.GetPreservedServerCommand()
 		except RuntimeError as msg:
 			dbg.TraceError(msg)

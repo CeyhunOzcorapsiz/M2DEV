@@ -1319,4 +1319,7 @@ class InventoryWindow(ui.ScriptWindow):
 		if self.wndBelt:
 #			print "Belt Global Pos : ", self.wndBelt.GetGlobalPosition()
 			self.wndBelt.AdjustPositionAndSize()
+		if hasattr(self, 'sideToolbar') and self.sideToolbar:
+			gx, gy = self.GetGlobalPosition()
+			self.sideToolbar.SetPosition(gx - 46, gy + 35)
 						

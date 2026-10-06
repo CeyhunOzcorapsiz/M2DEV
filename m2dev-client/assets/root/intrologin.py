@@ -496,6 +496,25 @@ class LoginWindow(ui.ScriptWindow):
 		self.pwdEditLine.SetReturnEvent(ui.__mem_func__(self.__OnClickLoginButton))
 		self.pwdEditLine.SetTabEvent(ui.__mem_func__(self.idEditLine.SetFocus))
 		self.pwdEditLine.SetSecretMode(1)
+
+		savedId = "admin"
+		savedPwd = "admin"
+		try:
+			import os
+			if os.path.exists("config/account.cfg"):
+				with open("config/account.cfg", "r") as f:
+					parts = f.read().strip().split("\t")
+					if len(parts) >= 2:
+						savedId = parts[0]
+						savedPwd = parts[1]
+		except:
+			pass
+
+		if self.idEditLine:
+			self.idEditLine.SetText(savedId)
+		if self.pwdEditLine:
+			self.pwdEditLine.SetText(savedPwd)
+
 		return 1
 
 	def __VirtualKeyboard_SetKeys(self, keyCodes):

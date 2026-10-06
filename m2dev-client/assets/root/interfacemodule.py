@@ -60,6 +60,9 @@ class Interface(object):
 		self.wndDungeonInfo = None
 		self.wndBattlePass = None
 		self.wndOfflineShop = None
+		self.wndAlternativeArtsHUD = None
+		self.wndLiveLoot = None
+		self.wndEmblem = None
 		self.windowOpenPosition = 0
 		self.dlgWhisperWithoutTarget = None
 		self.inputDialog = None
@@ -462,10 +465,36 @@ class Interface(object):
 			self.mallPageDlg.Destroy()
 		# END_OF_ITEM_MALL
 
-		# ACCESSORY_REFINE_ADD_METIN_STONE
-		if self.wndItemSelect:
-			self.wndItemSelect.Destroy()
-		# END_OF_ACCESSORY_REFINE_ADD_METIN_STONE
+		if self.wndSwitchbot:
+			self.wndSwitchbot.Destroy()
+			self.wndSwitchbot = None
+		if self.wndLootFilter:
+			self.wndLootFilter.Destroy()
+			self.wndLootFilter = None
+		if self.wndStarMap:
+			self.wndStarMap.Destroy()
+			self.wndStarMap = None
+		if self.wndBiologist:
+			self.wndBiologist.Destroy()
+			self.wndBiologist = None
+		if self.wndDungeonInfo:
+			self.wndDungeonInfo.Destroy()
+			self.wndDungeonInfo = None
+		if self.wndBattlePass:
+			self.wndBattlePass.Destroy()
+			self.wndBattlePass = None
+		if self.wndOfflineShop:
+			self.wndOfflineShop.Destroy()
+			self.wndOfflineShop = None
+		if self.wndAlternativeArtsHUD:
+			self.wndAlternativeArtsHUD.Destroy()
+			self.wndAlternativeArtsHUD = None
+		if self.wndLiveLoot:
+			self.wndLiveLoot.Destroy()
+			self.wndLiveLoot = None
+		if self.wndEmblem:
+			self.wndEmblem.Destroy()
+			self.wndEmblem = None
 
 		self.wndChatLog.Destroy()
 		for btn in self.questButtonList:
@@ -1709,54 +1738,6 @@ class Interface(object):
 	def UseDSSButtonEffect(self, enable):
 		if self.wndInventory:
 			self.wndInventory.UseDSSButtonEffect(enable)
-
-if __name__ == "__main__":
-
-	import app
-	import wndMgr
-	import systemSetting
-	import mouseModule
-	import grp
-	import ui
-	import localeInfo
-
-	app.SetMouseHandler(mouseModule.mouseController)
-	app.SetHairColorEnable(True)
-	wndMgr.SetMouseHandler(mouseModule.mouseController)
-	wndMgr.SetScreenSize(systemSetting.GetWidth(), systemSetting.GetHeight())
-	app.Create(localeInfo.APP_TITLE, systemSetting.GetWidth(), systemSetting.GetHeight(), 1)
-	mouseModule.mouseController.Create()
-
-	class TestGame(ui.Window):
-		def __init__(self):
-			ui.Window.__init__(self)
-
-			localeInfo.LoadLocaleData()
-			player.SetItemData(0, 27001, 10)
-			player.SetItemData(1, 27004, 10)
-
-			self.interface = Interface()
-			self.interface.MakeInterface()
-			self.interface.ShowDefaultWindows()
-			self.interface.RefreshInventory()
-			#self.interface.OpenCubeWindow()
-
-		def __del__(self):
-			ui.Window.__del__(self)
-
-		def OnUpdate(self):
-			app.UpdateGame()
-
-		def OnRender(self):
-			app.RenderGame()
-			grp.PopState()
-			grp.SetInterfaceRenderState()
-
-	game = TestGame()
-	game.SetSize(systemSetting.GetWidth(), systemSetting.GetHeight())
-	game.Show()
-
-	app.Loop()
 
 	def ToggleSwitchbot(self):
 		if not self.wndSwitchbot:
