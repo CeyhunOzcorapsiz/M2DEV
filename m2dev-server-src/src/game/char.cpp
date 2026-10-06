@@ -1830,11 +1830,21 @@ void CHARACTER::SetPlayerProto(const TPlayerTable * t)
 	SetGold(t->gold);
 
 #ifdef ENABLE_STARMAP_SYSTEM
-	SetRealPoint(POINT_MASTERY_LEVEL, t->mastery_level);
-	SetPoint(POINT_MASTERY_LEVEL, t->mastery_level);
-	SetRealPoint(POINT_MASTERY_EXP, t->mastery_exp);
-	SetPoint(POINT_MASTERY_EXP, t->mastery_exp);
-	SetStarMapData(t->starmap);
+	{
+		uint16_t masteryLevel = std::min<uint16_t>(t->mastery_level, STARMAP_MAX_MASTERY_LEVEL);
+		uint32_t masteryNextExp = CStarMapManager::instance().GetMasteryNextExp(masteryLevel);
+		uint32_t masteryExp = masteryNextExp ? std::min<uint32_t>(t->mastery_exp, masteryNextExp - 1) : 0;
+
+		TStarMapData starmap = t->starmap;
+		if (CStarMapManager::instance().Sanitize(starmap, masteryLevel))
+			sys_err("STARMAP: invalid data reset for %s (%u), mastery %u", t->name, t->id, masteryLevel);
+
+		SetRealPoint(POINT_MASTERY_LEVEL, masteryLevel);
+		SetPoint(POINT_MASTERY_LEVEL, masteryLevel);
+		SetRealPoint(POINT_MASTERY_EXP, masteryExp);
+		SetPoint(POINT_MASTERY_EXP, masteryExp);
+		SetStarMapData(starmap);
+	}
 #endif
 
 	SetMapIndex(t->lMapIndex);
@@ -7013,10 +7023,11 @@ void CHARACTER::StarMap_GainExp(DWORD amount)
 
 	uint32_t cur_exp = GetPoint(POINT_MASTERY_EXP);
 	uint32_t next_exp = CStarMapManager::instance().GetMasteryNextExp(cur_level);
+	uint64_t total_exp = static_cast<uint64_t>(cur_exp) + amount;
 
-	if (cur_exp + amount >= next_exp)
+	if (total_exp >= next_exp)
 	{
-		uint32_t remaining = (cur_exp + amount) - next_exp;
+		uint32_t remaining = static_cast<uint32_t>(total_exp - next_exp);
 		cur_level++;
 		SetRealPoint(POINT_MASTERY_LEVEL, cur_level);
 		SetPoint(POINT_MASTERY_LEVEL, cur_level);
@@ -7030,8 +7041,8 @@ void CHARACTER::StarMap_GainExp(DWORD amount)
 	}
 	else
 	{
-		SetRealPoint(POINT_MASTERY_EXP, cur_exp + amount);
-		SetPoint(POINT_MASTERY_EXP, cur_exp + amount);
+		SetRealPoint(POINT_MASTERY_EXP, static_cast<long>(total_exp));
+		SetPoint(POINT_MASTERY_EXP, static_cast<long>(total_exp));
 	}
 
 	StarMap_SendInfo();

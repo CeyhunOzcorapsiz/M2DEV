@@ -534,7 +534,9 @@ bool CreatePlayerTableFromRes(MYSQL_RES * res, TPlayerTable * pkTab)
 #ifdef ENABLE_STARMAP_SYSTEM
 	str_to_number(pkTab->mastery_level, row[col++]);
 	str_to_number(pkTab->mastery_exp, row[col++]);
-	if (row[col])
+	// The column defaults to an empty blob, so only copy when it holds a full record.
+	unsigned long* lengths = mysql_fetch_lengths(res);
+	if (row[col] && lengths && lengths[col] == sizeof(pkTab->starmap))
 		thecore_memcpy(&pkTab->starmap, row[col], sizeof(pkTab->starmap));
 	else
 		memset(&pkTab->starmap, 0, sizeof(pkTab->starmap));

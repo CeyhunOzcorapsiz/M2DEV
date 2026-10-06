@@ -12,6 +12,81 @@
 #include "utils.h"
 #include <algorithm>
 
+// Column list shared by every query that rebuilds an item from offline_shop_item.
+// Order: vnum, count, socket0-2, attr_type0/attr_value0 ... attr_type6/attr_value6
+#define OFFSHOP_ITEM_DATA_COLUMNS \
+	"vnum, count, socket0, socket1, socket2, " \
+	"attr_type0, attr_value0, attr_type1, attr_value1, attr_type2, attr_value2, attr_type3, attr_value3, " \
+	"attr_type4, attr_value4, attr_type5, attr_value5, attr_type6, attr_value6"
+
+static bool IsQueryAffectedOne(const std::unique_ptr<SQLMsg>& pMsg)
+{
+	return pMsg && pMsg->Get() && pMsg->Get()->uiAffectedRows == 1;
+}
+
+// Builds the item in memory from OFFSHOP_ITEM_DATA_COLUMNS starting at row[col]. Nothing touches the DB.
+static LPITEM CreateItemFromRow(MYSQL_ROW row, int col)
+{
+	DWORD vnum = 0, count = 0;
+	str_to_number(vnum, row[col]);
+	str_to_number(count, row[col + 1]);
+
+	LPITEM pkItem = ITEM_MANAGER::instance().CreateItem(vnum, count);
+	if (!pkItem)
+		return NULL;
+
+	for (int i = 0; i < ITEM_SOCKET_MAX_NUM; ++i)
+	{
+		long socket = 0;
+		str_to_number(socket, row[col + 2 + i]);
+		pkItem->SetSocket(i, socket);
+	}
+
+	for (int i = 0; i < ITEM_ATTRIBUTE_MAX_NUM; ++i)
+	{
+		int type = 0, value = 0;
+		str_to_number(type, row[col + 5 + i * 2]);
+		str_to_number(value, row[col + 6 + i * 2]);
+		pkItem->SetForceAttribute(i, (BYTE)type, (short)value);
+	}
+
+	return pkItem;
+}
+
+// The client splits command arguments on spaces, so names travel with '_' (the client turns them back).
+static std::string ToCommandToken(const char* str)
+{
+	std::string s = (str && *str) ? str : "-";
+	std::replace(s.begin(), s.end(), ' ', '_');
+	return s;
+}
+
+static long long GetEarnedGold(DWORD dwOwnerPID)
+{
+	auto pMsg = DBManager::instance().DirectQuery("SELECT earned_gold FROM player.offline_shop WHERE owner_id = %u", dwOwnerPID);
+	if (!pMsg || !pMsg->Get() || pMsg->Get()->uiNumRows == 0)
+		return 0;
+
+	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
+	long long earnedGold = 0;
+	if (row && row[0])
+		str_to_number(earnedGold, row[0]);
+	return earnedGold;
+}
+
+static int CountListedItems(DWORD dwOwnerPID)
+{
+	auto pMsg = DBManager::instance().DirectQuery("SELECT COUNT(*) FROM player.offline_shop_item WHERE owner_id = %u", dwOwnerPID);
+	if (!pMsg || !pMsg->Get() || pMsg->Get()->uiNumRows == 0)
+		return 0;
+
+	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
+	int count = 0;
+	if (row && row[0])
+		str_to_number(count, row[0]);
+	return count;
+}
+
 COfflineShopManager::COfflineShopManager()
 {
 	Initialize();
@@ -48,9 +123,8 @@ void COfflineShopManager::OpenShop(LPCHARACTER ch, const char* szShopName, const
 		return;
 	}
 
-	// Check if player already has an open offline shop
-	auto pCheck = DBManager::instance().DirectQuery("SELECT owner_id FROM player.offline_shop WHERE owner_id = %u", ch->GetPlayerID());
-	if (pCheck && pCheck->Get() && pCheck->Get()->uiNumRows > 0)
+	// The shop row is kept as a gold ledger after closing, so "active" means "has listed items".
+	if (CountListedItems(ch->GetPlayerID()) > 0)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Zaten aktif bir cevrimdisi pazariniz var! Once mevcut pazarinizi kapatmalisiniz.");
 		return;
@@ -65,19 +139,29 @@ void COfflineShopManager::OpenShop(LPCHARACTER ch, const char* szShopName, const
 	int now = (int)get_global_time();
 	int durationSec = 86400 * 3; // 3 days
 
-	// Insert main shop record
-	DBManager::instance().DirectQuery(
+	// earned_gold is left untouched on reopen so uncollected gold is never lost.
+	auto pShopMsg = DBManager::instance().DirectQuery(
 		"INSERT INTO player.offline_shop (owner_id, owner_name, shop_name, channel, map_index, duration_sec, earned_gold, created_at) "
-		"VALUES (%u, '%s', '%s', %u, %d, %d, 0, %d)",
+		"VALUES (%u, '%s', '%s', %u, %d, %d, 0, %d) "
+		"ON DUPLICATE KEY UPDATE owner_name = VALUES(owner_name), shop_name = VALUES(shop_name), channel = VALUES(channel), "
+		"map_index = VALUES(map_index), duration_sec = VALUES(duration_sec), created_at = VALUES(created_at)",
 		ch->GetPlayerID(), szEscapedOwner, szEscapedName, g_bChannel, ch->GetMapIndex(), durationSec, now
 	);
 
-	// Insert each item
+	if (!pShopMsg || !pShopMsg->Get())
+	{
+		sys_err("OFFLINE_SHOP: shop row write failed for %s (%u)", ch->GetName(), ch->GetPlayerID());
+		ch->ChatPacket(CHAT_TYPE_INFO, "Pazar kurulamadi, lutfen daha sonra tekrar deneyin.");
+		return;
+	}
+
+	int listedCount = 0;
+
 	for (const auto& itemPair : itemsToSell)
 	{
 		BYTE pos = itemPair.first;
 		long long price = itemPair.second;
-		if (price <= 0)
+		if (price <= 0 || price > GOLD_MAX)
 			continue;
 
 		LPITEM pkItem = ch->GetInventoryItem(pos);
@@ -87,36 +171,82 @@ void COfflineShopManager::OpenShop(LPCHARACTER ch, const char* szShopName, const
 		if (pkItem->IsEquipped() || pkItem->isLocked() || pkItem->IsExchanging())
 			continue;
 
-		// Extract sockets and attributes
-		long s0 = pkItem->GetSocket(0);
-		long s1 = pkItem->GetSocket(1);
-		long s2 = pkItem->GetSocket(2);
+		if (IS_SET(pkItem->GetAntiFlag(), ITEM_ANTIFLAG_GIVE | ITEM_ANTIFLAG_MYSHOP))
+		{
+			ch->ChatPacket(CHAT_TYPE_INFO, "%s pazarda satilamaz.", pkItem->GetName());
+			continue;
+		}
 
-		BYTE aType0 = pkItem->GetAttributeType(0); short aVal0 = pkItem->GetAttributeValue(0);
-		BYTE aType1 = pkItem->GetAttributeType(1); short aVal1 = pkItem->GetAttributeValue(1);
-		BYTE aType2 = pkItem->GetAttributeType(2); short aVal2 = pkItem->GetAttributeValue(2);
-		BYTE aType3 = pkItem->GetAttributeType(3); short aVal3 = pkItem->GetAttributeValue(3);
-		BYTE aType4 = pkItem->GetAttributeType(4); short aVal4 = pkItem->GetAttributeValue(4);
+		const TPlayerItemAttribute* a = pkItem->GetAttributes();
 
-		DWORD dwVnum = pkItem->GetVnum();
-		WORD wCount = pkItem->GetCount();
-
-		// Insert into DB
-		DBManager::instance().DirectQuery(
+		auto pItemMsg = DBManager::instance().DirectQuery(
 			"INSERT INTO player.offline_shop_item (owner_id, pos, vnum, count, price, socket0, socket1, socket2, "
-			"attr_type0, attr_value0, attr_type1, attr_value1, attr_type2, attr_value2, attr_type3, attr_value3, attr_type4, attr_value4) "
-			"VALUES (%u, %u, %u, %u, %lld, %ld, %ld, %ld, %u, %d, %u, %d, %u, %d, %u, %d, %u, %d)",
-			ch->GetPlayerID(), pos, dwVnum, wCount, price, s0, s1, s2,
-			aType0, aVal0, aType1, aVal1, aType2, aVal2, aType3, aVal3, aType4, aVal4
+			"attr_type0, attr_value0, attr_type1, attr_value1, attr_type2, attr_value2, attr_type3, attr_value3, "
+			"attr_type4, attr_value4, attr_type5, attr_value5, attr_type6, attr_value6) "
+			"VALUES (%u, %u, %u, %u, %lld, %ld, %ld, %ld, %u, %d, %u, %d, %u, %d, %u, %d, %u, %d, %u, %d, %u, %d)",
+			ch->GetPlayerID(), pos, pkItem->GetVnum(), pkItem->GetCount(), price,
+			pkItem->GetSocket(0), pkItem->GetSocket(1), pkItem->GetSocket(2),
+			a[0].bType, a[0].sValue, a[1].bType, a[1].sValue, a[2].bType, a[2].sValue, a[3].bType, a[3].sValue,
+			a[4].bType, a[4].sValue, a[5].bType, a[5].sValue, a[6].bType, a[6].sValue
 		);
 
-		// Remove from inventory
+		// Only take the item once the listing is safely stored.
+		if (!IsQueryAffectedOne(pItemMsg))
+		{
+			sys_err("OFFLINE_SHOP: listing insert failed for %s (%u) item %u vnum %u", ch->GetName(), ch->GetPlayerID(), pkItem->GetID(), pkItem->GetVnum());
+			continue;
+		}
+
 		ITEM_MANAGER::instance().RemoveItem(pkItem, "OFFLINE_SHOP_DEPOSIT");
+		++listedCount;
 	}
 
-	ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] '%s' pazar basariyla kuruldu! Oyundan ciksanz dahi acik kalacaktir.", szShopName);
+	if (listedCount == 0)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, "Pazara uygun esya eklenemedi.");
+		SendMyShopInfo(ch);
+		return;
+	}
+
+	ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] '%s' pazar basariyla kuruldu! Oyundan ciksaniz dahi acik kalacaktir.", szShopName);
 	ch->EffectPacket(SE_SUCCESS);
 	SendMyShopInfo(ch);
+}
+
+// Moves as much earned gold as the character can hold. The DB decrement is conditional, so a sale landing in
+// between is never wiped and gold is only granted for what was actually taken out of the ledger.
+long long COfflineShopManager::WithdrawInternal(LPCHARACTER ch)
+{
+	long long earnedGold = GetEarnedGold(ch->GetPlayerID());
+	if (earnedGold <= 0)
+		return 0;
+
+	long long room = static_cast<long long>(GOLD_MAX) - 1 - ch->GetGold();
+	long long amount = std::min(earnedGold, room);
+	if (amount <= 0)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, "Envanterinizde daha fazla Yang tasiyamazsiniz. Kasada %lld Yang bekliyor.", earnedGold);
+		return 0;
+	}
+
+	auto pMsg = DBManager::instance().DirectQuery(
+		"UPDATE player.offline_shop SET earned_gold = earned_gold - %lld WHERE owner_id = %u AND earned_gold >= %lld",
+		amount, ch->GetPlayerID(), amount
+	);
+
+	if (!IsQueryAffectedOne(pMsg))
+	{
+		sys_err("OFFLINE_SHOP: withdraw of %lld failed for %s (%u)", amount, ch->GetName(), ch->GetPlayerID());
+		return 0;
+	}
+
+	ch->PointChange(POINT_GOLD, static_cast<int>(amount));
+	ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] %lld Yang pazar kasanizdan cekildi!", amount);
+
+	if (earnedGold > amount)
+		ch->ChatPacket(CHAT_TYPE_INFO, "Kasada %lld Yang kaldi. Yer actiktan sonra tekrar cekebilirsiniz.", earnedGold - amount);
+
+	return amount;
 }
 
 void COfflineShopManager::CloseShop(LPCHARACTER ch)
@@ -124,62 +254,67 @@ void COfflineShopManager::CloseShop(LPCHARACTER ch)
 	if (!ch || !ch->IsPC())
 		return;
 
-	auto pMsg = DBManager::instance().DirectQuery("SELECT owner_id, earned_gold FROM player.offline_shop WHERE owner_id = %u", ch->GetPlayerID());
-	if (!pMsg || !pMsg->Get() || pMsg->Get()->uiNumRows == 0)
-	{
-		ch->ChatPacket(CHAT_TYPE_INFO, "Aktif bir cevrimdisi pazariniz bulunmuyor.");
-		return;
-	}
-
-	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
-	long long earnedGold = 0;
-	if (row && row[1])
-		str_to_number(earnedGold, row[1]);
-
-	// Give back earned gold
-	if (earnedGold > 0)
-	{
-		ch->PointChange(POINT_GOLD, earnedGold);
-		ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] Pazar kasanizdaki %lld Yang envanterinize aktarildi.", earnedGold);
-	}
-
-	// Fetch all remaining unsold items
 	auto pItems = DBManager::instance().DirectQuery(
-		"SELECT vnum, count, socket0, socket1, socket2, attr_type0, attr_value0, attr_type1, attr_value1, "
-		"attr_type2, attr_value2, attr_type3, attr_value3, attr_type4, attr_value4 "
-		"FROM player.offline_shop_item WHERE owner_id = %u", ch->GetPlayerID()
+		"SELECT id, " OFFSHOP_ITEM_DATA_COLUMNS " FROM player.offline_shop_item WHERE owner_id = %u", ch->GetPlayerID()
 	);
 
-	if (pItems && pItems->Get())
+	int returnedCount = 0;
+	int leftCount = 0;
+
+	if (pItems && pItems->Get() && pItems->Get()->uiNumRows > 0)
 	{
 		MYSQL_ROW itemRow;
 		while ((itemRow = mysql_fetch_row(pItems->Get()->pSQLResult)))
 		{
-			DWORD vnum = (DWORD)atoi(itemRow[0]);
-			WORD count = (WORD)atoi(itemRow[1]);
-			LPITEM pkItem = ITEM_MANAGER::instance().CreateItem(vnum, count);
-			if (pkItem)
+			DWORD dwItemId = 0;
+			str_to_number(dwItemId, itemRow[0]);
+
+			LPITEM pkItem = CreateItemFromRow(itemRow, 1);
+			if (!pkItem)
 			{
-				pkItem->SetSocket(0, atol(itemRow[2]));
-				pkItem->SetSocket(1, atol(itemRow[3]));
-				pkItem->SetSocket(2, atol(itemRow[4]));
-
-				pkItem->SetForceAttribute(0, (BYTE)atoi(itemRow[5]), (short)atoi(itemRow[6]));
-				pkItem->SetForceAttribute(1, (BYTE)atoi(itemRow[7]), (short)atoi(itemRow[8]));
-				pkItem->SetForceAttribute(2, (BYTE)atoi(itemRow[9]), (short)atoi(itemRow[10]));
-				pkItem->SetForceAttribute(3, (BYTE)atoi(itemRow[11]), (short)atoi(itemRow[12]));
-				pkItem->SetForceAttribute(4, (BYTE)atoi(itemRow[13]), (short)atoi(itemRow[14]));
-
-				ch->AutoGiveItem(pkItem);
+				sys_err("OFFLINE_SHOP: cannot rebuild listing %u for %s (%u)", dwItemId, ch->GetName(), ch->GetPlayerID());
+				++leftCount;
+				continue;
 			}
+
+			// Leave the listing in place rather than dropping the item on the ground.
+			if (ch->GetEmptyInventory(pkItem->GetSize()) == -1)
+			{
+				M2_DESTROY_ITEM(pkItem);
+				++leftCount;
+				continue;
+			}
+
+			// A buyer on another core may have taken it a moment ago; only the side that deletes the row gets the item.
+			auto pDel = DBManager::instance().DirectQuery(
+				"DELETE FROM player.offline_shop_item WHERE id = %u AND owner_id = %u", dwItemId, ch->GetPlayerID()
+			);
+
+			if (!IsQueryAffectedOne(pDel))
+			{
+				M2_DESTROY_ITEM(pkItem);
+				continue;
+			}
+
+			ch->AutoGiveItem(pkItem);
+			++returnedCount;
 		}
 	}
 
-	// Delete from DB
-	DBManager::instance().DirectQuery("DELETE FROM player.offline_shop_item WHERE owner_id = %u", ch->GetPlayerID());
-	DBManager::instance().DirectQuery("DELETE FROM player.offline_shop WHERE owner_id = %u", ch->GetPlayerID());
+	long long withdrawn = WithdrawInternal(ch);
 
-	ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] Pazar basariyla kapatildi ve satilmayan tum esyalariniz teslim edildi.");
+	if (returnedCount == 0 && leftCount == 0 && withdrawn == 0)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, "Aktif bir cevrimdisi pazariniz bulunmuyor.");
+		SendMyShopInfo(ch);
+		return;
+	}
+
+	if (leftCount > 0)
+		ch->ChatPacket(CHAT_TYPE_INFO, "Envanteriniz dolu: %d esya pazarda kaldi. Yer acip pazari tekrar kapatin.", leftCount);
+	else
+		ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] Pazar kapatildi ve satilmayan %d esyaniz teslim edildi.", returnedCount);
+
 	SendMyShopInfo(ch);
 }
 
@@ -188,27 +323,13 @@ void COfflineShopManager::WithdrawGold(LPCHARACTER ch)
 	if (!ch || !ch->IsPC())
 		return;
 
-	auto pMsg = DBManager::instance().DirectQuery("SELECT earned_gold FROM player.offline_shop WHERE owner_id = %u", ch->GetPlayerID());
-	if (!pMsg || !pMsg->Get() || pMsg->Get()->uiNumRows == 0)
-	{
-		ch->ChatPacket(CHAT_TYPE_INFO, "Aktif bir cevrimdisi pazariniz yok.");
-		return;
-	}
-
-	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
-	long long earnedGold = 0;
-	if (row && row[0])
-		str_to_number(earnedGold, row[0]);
-
-	if (earnedGold <= 0)
+	if (GetEarnedGold(ch->GetPlayerID()) <= 0)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Pazar kasanizda cekilecek Yang bulunmuyor.");
 		return;
 	}
 
-	ch->PointChange(POINT_GOLD, earnedGold);
-	DBManager::instance().DirectQuery("UPDATE player.offline_shop SET earned_gold = 0 WHERE owner_id = %u", ch->GetPlayerID());
-	ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] %lld Yang pazar kasanizdan cekildi!", earnedGold);
+	WithdrawInternal(ch);
 	SendMyShopInfo(ch);
 }
 
@@ -226,7 +347,7 @@ void COfflineShopManager::SendMyShopInfo(LPCHARACTER ch)
 	}
 
 	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
-	const char* shopName = row[0] ? row[0] : "Pazar";
+	std::string shopName = ToCommandToken(row[0]);
 	long long earnedGold = 0;
 	int durationSec = 86400;
 	int createdAt = 0;
@@ -238,7 +359,13 @@ void COfflineShopManager::SendMyShopInfo(LPCHARACTER ch)
 	int now = (int)get_global_time();
 	int remainSec = std::max<int>(0, (createdAt + durationSec) - now);
 
-	ch->ChatPacket(CHAT_TYPE_COMMAND, "OfflineShopMyInfo 1 %lld %d %s", earnedGold, remainSec, shopName);
+	// A closed shop keeps its row as a gold ledger; it is only "open" while items are listed.
+	bool hasShop = CountListedItems(ch->GetPlayerID()) > 0;
+
+	ch->ChatPacket(CHAT_TYPE_COMMAND, "OfflineShopMyInfo %d %lld %d %s", hasShop ? 1 : 0, earnedGold, hasShop ? remainSec : 0, shopName.c_str());
+
+	if (!hasShop)
+		return;
 
 	// Send current selling items
 	auto pItems = DBManager::instance().DirectQuery("SELECT id, vnum, count, price FROM player.offline_shop_item WHERE owner_id = %u", ch->GetPlayerID());
@@ -295,15 +422,15 @@ void COfflineShopManager::SearchShops(LPCHARACTER ch, const char* szKeyword)
 		{
 			DWORD id = (DWORD)atoi(row[0]);
 			DWORD ownerId = (DWORD)atoi(row[1]);
-			const char* ownerName = row[2] ? row[2] : "Bilinmeyen";
-			const char* shopName = row[3] ? row[3] : "Pazar";
+			std::string ownerName = ToCommandToken(row[2]);
+			std::string shopName = ToCommandToken(row[3]);
 			DWORD vnum = (DWORD)atoi(row[4]);
 			WORD count = (WORD)atoi(row[5]);
 			long long price = 0;
 			if (row[6]) str_to_number(price, row[6]);
 
 			ch->ChatPacket(CHAT_TYPE_COMMAND, "OfflineShopSearchResult %u %u %s %s %u %u %lld",
-				id, ownerId, ownerName, shopName, vnum, count, price);
+				id, ownerId, ownerName.c_str(), shopName.c_str(), vnum, count, price);
 		}
 	}
 }
@@ -320,9 +447,7 @@ void COfflineShopManager::BuyItem(LPCHARACTER ch, DWORD dwOwnerPID, DWORD dwItem
 	}
 
 	auto pMsg = DBManager::instance().DirectQuery(
-		"SELECT id, vnum, count, price, socket0, socket1, socket2, attr_type0, attr_value0, "
-		"attr_type1, attr_value1, attr_type2, attr_value2, attr_type3, attr_value3, attr_type4, attr_value4 "
-		"FROM player.offline_shop_item WHERE id = %u AND owner_id = %u", dwItemId, dwOwnerPID
+		"SELECT price, " OFFSHOP_ITEM_DATA_COLUMNS " FROM player.offline_shop_item WHERE id = %u AND owner_id = %u", dwItemId, dwOwnerPID
 	);
 
 	if (!pMsg || !pMsg->Get() || pMsg->Get()->uiNumRows == 0)
@@ -332,10 +457,15 @@ void COfflineShopManager::BuyItem(LPCHARACTER ch, DWORD dwOwnerPID, DWORD dwItem
 	}
 
 	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
-	DWORD vnum = (DWORD)atoi(row[1]);
-	WORD count = (WORD)atoi(row[2]);
 	long long price = 0;
-	if (row[3]) str_to_number(price, row[3]);
+	if (row[0]) str_to_number(price, row[0]);
+
+	if (price <= 0 || price > GOLD_MAX)
+	{
+		sys_err("OFFLINE_SHOP: listing %u has invalid price %lld", dwItemId, price);
+		ch->ChatPacket(CHAT_TYPE_INFO, "Bu esya su anda satin alinamiyor.");
+		return;
+	}
 
 	if (ch->GetGold() < price)
 	{
@@ -343,39 +473,48 @@ void COfflineShopManager::BuyItem(LPCHARACTER ch, DWORD dwOwnerPID, DWORD dwItem
 		return;
 	}
 
-	if (ch->GetEmptyInventory(1) == -1)
+	// Build the item before touching the DB so a failure here leaves the listing intact.
+	LPITEM pkItem = CreateItemFromRow(row, 1);
+	if (!pkItem)
 	{
+		sys_err("OFFLINE_SHOP: cannot rebuild listing %u", dwItemId);
+		ch->ChatPacket(CHAT_TYPE_INFO, "Bu esya su anda satin alinamiyor.");
+		return;
+	}
+
+	if (ch->GetEmptyInventory(pkItem->GetSize()) == -1)
+	{
+		M2_DESTROY_ITEM(pkItem);
 		ch->ChatPacket(CHAT_TYPE_INFO, "Envanterinizde yeterli bos alan yok!");
 		return;
 	}
 
-	// Deduct buyer gold
-	ch->PointChange(POINT_GOLD, -price);
+	// Claim the listing. If another buyer or the owner got there first, nothing was deleted and we back out.
+	auto pDel = DBManager::instance().DirectQuery(
+		"DELETE FROM player.offline_shop_item WHERE id = %u AND owner_id = %u", dwItemId, dwOwnerPID
+	);
 
-	// Credit seller gold in DB
-	DBManager::instance().DirectQuery("UPDATE player.offline_shop SET earned_gold = earned_gold + %lld WHERE owner_id = %u", price, dwOwnerPID);
-
-	// Remove item from DB
-	DBManager::instance().DirectQuery("DELETE FROM player.offline_shop_item WHERE id = %u", dwItemId);
-
-	// Create and give item
-	LPITEM pkItem = ITEM_MANAGER::instance().CreateItem(vnum, count);
-	if (pkItem)
+	if (!IsQueryAffectedOne(pDel))
 	{
-		pkItem->SetSocket(0, atol(row[4]));
-		pkItem->SetSocket(1, atol(row[5]));
-		pkItem->SetSocket(2, atol(row[6]));
-
-		pkItem->SetForceAttribute(0, (BYTE)atoi(row[7]), (short)atoi(row[8]));
-		pkItem->SetForceAttribute(1, (BYTE)atoi(row[9]), (short)atoi(row[10]));
-		pkItem->SetForceAttribute(2, (BYTE)atoi(row[11]), (short)atoi(row[12]));
-		pkItem->SetForceAttribute(3, (BYTE)atoi(row[13]), (short)atoi(row[14]));
-		pkItem->SetForceAttribute(4, (BYTE)atoi(row[15]), (short)atoi(row[16]));
-
-		ch->AutoGiveItem(pkItem);
+		M2_DESTROY_ITEM(pkItem);
+		ch->ChatPacket(CHAT_TYPE_INFO, "Bu esya artik pazarda bulunmuyor veya satilmis.");
+		return;
 	}
 
-	// Notify seller if online in any channel/core
+	ch->PointChange(POINT_GOLD, -static_cast<int>(price));
+
+	auto pCredit = DBManager::instance().DirectQuery(
+		"UPDATE player.offline_shop SET earned_gold = earned_gold + %lld WHERE owner_id = %u", price, dwOwnerPID
+	);
+	if (!IsQueryAffectedOne(pCredit))
+		sys_err("OFFLINE_SHOP: could not credit %lld gold to seller %u for listing %u", price, dwOwnerPID, dwItemId);
+
+	sys_log(0, "OFFLINE_SHOP: %s (%u) bought listing %u vnum %u from %u for %lld",
+		ch->GetName(), ch->GetPlayerID(), dwItemId, pkItem->GetVnum(), dwOwnerPID, price);
+
+	ch->AutoGiveItem(pkItem);
+
+	// Notify seller if online on this core
 	LPCHARACTER pkSeller = CHARACTER_MANAGER::instance().FindByPID(dwOwnerPID);
 	if (pkSeller)
 	{
