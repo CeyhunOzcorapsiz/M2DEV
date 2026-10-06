@@ -46,6 +46,11 @@ jobs:
           case "$REVIEW_PR" in
             ''|*[!0-9]*) echo '::error::Invalid PR number'; exit 1 ;;
           esac
+          head_repo=$(gh pr view "$REVIEW_PR" --json headRepository,headRepositoryOwner --jq '.headRepositoryOwner.login + "/" + .headRepository.name')
+          if [ "$head_repo" != "$GH_REPO" ]; then
+            echo '::error::OAuth review is restricted to PRs from this repository.'
+            exit 1
+          fi
           sha=$(gh pr view "$REVIEW_PR" --json headRefOid --jq .headRefOid)
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           echo "sha=$sha" >> "$GITHUB_OUTPUT"

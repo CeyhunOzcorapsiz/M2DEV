@@ -60,6 +60,7 @@ protected:
         std::error_code ec;
         std::filesystem::create_directories("log", ec);
         if (ec) {
+            m_rotation_tp = now_tp + std::chrono::minutes(1);
             open_stream();
             throw spdlog::spdlog_ex("Cannot create log archive directory: " + ec.message());
         }
@@ -73,11 +74,13 @@ protected:
                 ec
             );
             if (ec) {
+                m_rotation_tp = now_tp + std::chrono::minutes(1);
                 open_stream();
                 throw spdlog::spdlog_ex("Cannot archive syslog.log: " + ec.message());
             }
             std::filesystem::remove("syslog.log", ec);
             if (ec) {
+                m_rotation_tp = now_tp + std::chrono::minutes(1);
                 open_stream();
                 throw spdlog::spdlog_ex("Cannot remove archived syslog.log: " + ec.message());
             }
