@@ -83,9 +83,60 @@ ve `--resume-clone` destekler. Tam-repo fsck sparse clone'daki normal Git blobla
 eksikliğinde çalışmadığından, sparse test doğrudan her LFS OID'sinin SHA256 değerini
 kontrol eder; tam çalışma kopyasında `git lfs fsck --objects` ayrıca geçmiştir.
 
+## 1-B ilk adım: DB core araması ve süre kontrolü
+
+- Market araması `GD 0x9060` / `DG 0x9160` üzerinden DB core'un ReturnQuery
+  kuyruğunda çalışır. Game thread'indeki arama DirectQuery'si kaldırıldı.
+- İstemci arama/yenileme düğmeleri `CG 0x0803` / `GC 0x0812` kullanır.
+  Ortak packed wire tanımı sabit genişlikli alanlar, en çok 40 satır ve 32 Unicode
+  karakteri taşıyacak 128 byte anahtar alanı içerir. Paket boyutu/sonlandırıcı,
+  satır sayısı ve durum değeri doğrulanır. Flag: `ENABLE_OFFLINE_SHOP`.
+- Tam unsigned sayısal anahtar vnum eşitliğiyle ve mevcut migration 004 indeksini
+  kullanarak aranır. Metin anahtarı pazar/sahip adında aranır; SQL literal hex
+  kodlanır. Boş arama en yeni aktif ilanları getirir.
+- Sıfır süreli ve süresi dolan pazar aramada görünmez. Satın almanın SELECT ve
+  koşullu DELETE adımları DB saatine göre süreyi ayrı ayrı kontrol eder; aramadan
+  sonra süresi dolan ilan alınamaz. Süresi dolan item silinmez; sahibinin kapatma
+  akışıyla geri alması korunur. DB etkilenen satır kontrolü SQL hata kodunu da kapsar.
+- Game oyuncu başına saniyede bir arama kabul eder. Handle, PID, tekil istek sıra
+  numarası ve 30 saniyelik cevap ömrü; geç, sırası değişmiş veya relog öncesi
+  cevapların yeni ekrana uygulanmasını engeller. DB peer kopsa da sorgu context'i
+  serbest bırakılır. DB hata cevabı istemcide mevcut sonuçları temizlemez.
+
+Yeni migration yok; mevcut 003/004 şeması kullanılır. Game, DB, istemci binary'si
+ve `assets/root/game.py` / `uiofflineshop.py` aynı revizyondan birlikte dağıtılmalı.
+Eski `/offline_shop search` girişinin geçici köprüsü aynı async yolu kullanır;
+market sonucu artık chat command ile gönderilmez. Info/open/close/buy/withdraw
+chat girişleri ve mutasyon DirectQuery'leri bu adımda henüz taşınmadı.
+
+### Doğrulama
+
+- MSVC x64 Release game + db: geçti.
+- CTest: 2/2 geçti; seviye/proto testine ek olarak vnum sınırları, sayısal anahtar
+  reddi, süre dolma eşitliği, 32 bit tarih taşması ve wire düzeni doğrulandı.
+- `check_offline_shop_ui.py`: gerçek UI metotlarıyla tipli arama, Unicode anahtarı,
+  boş arama, flag kapalı native binding ve DB hata cevabı testleri geçti.
+- Python dosyaları AST/sözdizimi kontrolü: geçti. Migration kopya kontrolü: 5/5 geçti.
+- Yeni MariaDB CI assertions: aktif/vnum filtresi, arama–claim arasında süre dolumu,
+  geniş tarih toplamı ve sahibin süresi dolan eşyayı geri alması. Sonuç bekleniyor.
+- İstemci MSVC son linki sürüyor; sonuç tamamlanınca bu kayıt güncellenecek.
+
+### Sonraki adım ve elle test
+
+1-B tamamlanmadı. Satın alma/satıcı kasası tek transaction'a alınmalı; oyuncu
+Yang/item cache'leri, DB/game kopması ve kalıcı işlem kaydı birlikte ele alınmalı.
+Sonra withdraw, deposit, close/info akışları DB core'a ve tipli paketlere taşınmalı.
+Bu iş bitmeden iki alıcı yarışı, SQL hata telafisi ve crash/relog güvenliği için
+kabul kriteri işaretlenmez. Mevcut ayrı seller-credit yazmasının hata riski sürüyor.
+
+Elle bekleyenler: iki kanal üzerinden vnum/ad/boş arama; UTF-8 adlar; aramadan sonra
+süre dolan ilanı alma; dolan eşyayı geri alma; hızlı arama, DB kopması ve relog;
+_start_server.bat açılışı/syserr. Canlı binary'lere kopyalama yapılmadı.
+
 ## Bekleyen FAZ 1 işleri
 
-- 1-B: Offline shop DB core/async, vnum araması, süre dolumu, yarış/hata telafisi.
+- 1-B: Arama/expiry ilk adımı uygulandı; mutasyonların DB core/async ve tipli
+  paketlere taşınması, kalıcı işlem/cache koordinasyonu ve yarış/hata telafisi bekliyor.
 - 1-C: Battle pass v2 CG/GC, ilerleme hook'ları ve tekrar ödül koruması.
 - 1-E: Ortak reroll kuralları, aktif oyuncu pulse'ları, Alternative Arts ayarı.
 - FAZ 1 bütünleşik oyun testleri. Claude review, kullanıcının isteğiyle en sona ertelendi.

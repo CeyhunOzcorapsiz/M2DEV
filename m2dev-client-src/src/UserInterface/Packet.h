@@ -3,6 +3,9 @@
 #include "GameType.h"
 
 #include <cstdint>
+#ifdef ENABLE_OFFLINE_SHOP
+#include "../../../m2dev-server-src/src/common/offline_shop_search.h"
+#endif
 
 // Control-plane structs + headers (shared with EterLib/NetStream base class)
 #include "EterLib/ControlPackets.h"

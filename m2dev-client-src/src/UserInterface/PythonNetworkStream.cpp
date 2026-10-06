@@ -915,6 +915,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 	h[GC::MALL_SET]               = { &CPythonNetworkStream::RecvMallItemSetPacket,        sizeof(TPacketGCItemSet),                    false };
 	h[GC::MALL_DEL]               = { &CPythonNetworkStream::RecvMallItemDelPacket,        sizeof(TPacketGCItemDel),                    false };
 
+#ifdef ENABLE_OFFLINE_SHOP
+    h[OfflineShopSearch::GCHeader] = { &CPythonNetworkStream::RecvOfflineShopSearch, sizeof(OfflineShopSearch::GCResult), false };
+#endif
 	// Lover
 	h[GC::LOVER_INFO]             = { &CPythonNetworkStream::RecvLoverInfoPacket,          sizeof(TPacketGCLoverInfo),                  false };
 	h[GC::LOVE_POINT_UPDATE]      = { &CPythonNetworkStream::RecvLovePointUpdatePacket,    sizeof(TPacketGCLovePointUpdate),            false };

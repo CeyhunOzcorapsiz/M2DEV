@@ -1723,10 +1723,25 @@ PyObject* netSendSwitchbotStop(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+#ifdef ENABLE_OFFLINE_SHOP
+PyObject* netSendOfflineShopSearch(PyObject*, PyObject* args)
+{
+    char* keyword = nullptr;
+    if (!PyTuple_GetString(args, 0, &keyword))
+        return Py_BuildException();
+    if (strlen(keyword) >= OfflineShopSearch::KeywordBytes)
+        return PyErr_Format(PyExc_ValueError, "Offline shop keyword is too long");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendOfflineShopSearch(keyword));
+}
+#endif
+
 void initnet()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_OFFLINE_SHOP
+        { "SendOfflineShopSearch", netSendOfflineShopSearch, METH_VARARGS },
+#endif
 		{ "GetBettingGuildWarValue",			netGetBettingGuildWarValue,				METH_VARARGS },
 		{ "EnableChatInsultFilter",				netEnableChatInsultFilter,				METH_VARARGS },
 		{ "SetServerInfo",						netSetServerInfo,						METH_VARARGS },

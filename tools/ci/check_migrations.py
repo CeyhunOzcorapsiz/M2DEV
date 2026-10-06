@@ -104,6 +104,8 @@ def main():
         actual = sql(query)
         if actual != expected:
             raise RuntimeError(f"Migration schema assertion failed: expected {expected}, got {actual}")
+    from check_offline_shop_search import check_search
+    check_search(sql)
     print("All migrations and historical schema/data assertions passed", flush=True)
 
 

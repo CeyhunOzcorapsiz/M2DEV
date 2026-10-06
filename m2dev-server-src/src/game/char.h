@@ -793,6 +793,11 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			m_bPolyMaintainStat;
 		DWORD			m_dwLoginPlayTime;
 		DWORD			m_dwPlayerID;
+#ifdef ENABLE_OFFLINE_SHOP
+        friend class COfflineShopManager;
+        uint32_t m_offlineSearchSequence = 0;
+        uint32_t m_offlineSearchTime = 0;
+#endif
 		VID				m_vid;
 		std::string		m_stName;
 		BYTE			m_bCharType;

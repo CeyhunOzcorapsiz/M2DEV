@@ -17,6 +17,7 @@
 #include "Marriage.h"
 #include "ItemIDRangeManager.h"
 #include "Cache.h"
+#include "OfflineShopSearch.h"
 
 #include <memory>
 
@@ -2087,6 +2088,14 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				QUERY_LOGOUT(peer, dwHandle, data);
 				break;
 
+#ifdef ENABLE_OFFLINE_SHOP
+            case OfflineShopSearch::GDHeader:
+                if (dwLength == sizeof(OfflineShopSearch::GDRequest))
+                    OfflineShopDB::Search(peer, dwHandle, *reinterpret_cast<const OfflineShopSearch::GDRequest*>(data));
+                else
+                    sys_err("OFFLINE_SHOP: invalid search request size %u", dwLength);
+                break;
+#endif
 			case GD::PLAYER_LOAD:
 				sys_log(1, "GD::PLAYER_LOAD (handle: %d length: %d)", dwHandle, dwLength);
 				QUERY_PLAYER_LOAD(peer, dwHandle, (TPlayerLoadPacket *) data);
@@ -2492,6 +2501,12 @@ int CClientManager::AnalyzeQueryResult(SQLMsg * msg)
 #endif
 	switch (qi->iType)
 	{
+#ifdef ENABLE_OFFLINE_SHOP
+        case QID_OFFLINE_SHOP_SEARCH:
+            OfflineShopDB::Result(peer, msg);
+            delete qi;
+            return true;
+#endif
 		case QID_ITEM_AWARD_LOAD:
 			ItemAwardManager::instance().Load(msg);
 			delete qi;

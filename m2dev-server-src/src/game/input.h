@@ -143,6 +143,9 @@ class CInputMain : public CInputProcessor
 		int SimpleHandlerV(LPDESC d, const char* p);
 
 		int HandlePong(LPDESC d, const char* p);
+#ifdef ENABLE_OFFLINE_SHOP
+        int HandleOfflineShopSearch(LPDESC d, const char* p);
+#endif
 		int HandleChat(LPDESC d, const char* p);
 		int HandleWhisper(LPDESC d, const char* p);
 		int HandleMove(LPDESC d, const char* p);

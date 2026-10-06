@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "common/stl.h"
 #include "constants.h"
+#include "common/offline_shop_search.h"
 #include "packet_info.h"
 
 CPacketInfo::CPacketInfo()
@@ -172,6 +173,9 @@ CPacketInfoCG::CPacketInfoCG()
 	Set(CG::CHANGE_NAME, sizeof(TPacketCGChangeName), "ChangeName");
 
 	Set(CG::CLIENT_VERSION, sizeof(TPacketCGClientVersion), "Version");
+#ifdef ENABLE_OFFLINE_SHOP
+    Set(OfflineShopSearch::CGHeader, sizeof(OfflineShopSearch::CGRequest), "OfflineShopSearch");
+#endif
 	Set(CG::PONG, sizeof(TPacketCGPong), "Pong");
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 

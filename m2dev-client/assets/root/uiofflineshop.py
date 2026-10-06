@@ -509,10 +509,12 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
 
     def __OnSearchClick(self):
         kw = self.searchEdit.GetText().strip()
-        net.SendChatPacket(f"/offline_shop search {kw}")
+        if hasattr(net, "SendOfflineShopSearch"):
+            net.SendOfflineShopSearch(kw)
 
     def __OnRefreshClick(self):
-        net.SendChatPacket("/offline_shop search")
+        if hasattr(net, "SendOfflineShopSearch"):
+            net.SendOfflineShopSearch("")
 
     def __OnAddStagingItem(self):
         try:
