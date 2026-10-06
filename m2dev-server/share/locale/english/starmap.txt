@@ -1,0 +1,2723 @@
+# M2DEV Star Map (Yıldız Haritası) Node Configuration
+TotalNodes	160
+
+Group Node_1
+{
+	Id	1
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	0
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	60
+	Name	"Kılıç Düğümü 1"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_2
+{
+	Id	2
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	0
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	60
+	Name	"Kılıç Düğümü 2"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_3
+{
+	Id	3
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	2
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	60
+	Name	"Kılıç Düğümü 3"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_4
+{
+	Id	4
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	2
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	60
+	Name	"Kılıç Düğümü 4"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_5
+{
+	Id	5
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	4
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	60
+	Name	"Kılıç Düğümü 5"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_6
+{
+	Id	6
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	4
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	105
+	Name	"Kılıç Düğümü 6"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_7
+{
+	Id	7
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	6
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	105
+	Name	"Kılıç Düğümü 7"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_8
+{
+	Id	8
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	6
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	105
+	Name	"Kılıç Düğümü 8"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_9
+{
+	Id	9
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	8
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	105
+	Name	"Kılıç Düğümü 9"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_10
+{
+	Id	10
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	8
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	105
+	Name	"Kılıç Düğümü 10"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_11
+{
+	Id	11
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	10
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	150
+	Name	"Kılıç Düğümü 11"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_12
+{
+	Id	12
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	10
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	150
+	Name	"Kılıç Düğümü 12"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_13
+{
+	Id	13
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	12
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	150
+	Name	"Kılıç Düğümü 13"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_14
+{
+	Id	14
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	12
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	150
+	Name	"Kılıç Düğümü 14"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_15
+{
+	Id	15
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	14
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	150
+	Name	"Kılıç Düğümü 15"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_16
+{
+	Id	16
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	14
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	195
+	Name	"Kılıç Düğümü 16"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_17
+{
+	Id	17
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	16
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	195
+	Name	"Kılıç Düğümü 17"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_18
+{
+	Id	18
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	16
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	195
+	Name	"Kılıç Düğümü 18"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_19
+{
+	Id	19
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	18
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	195
+	Name	"Kılıç Düğümü 19"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_20
+{
+	Id	20
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	18
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	195
+	Name	"Kılıç Düğümü 20"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_21
+{
+	Id	21
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	20
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	240
+	Name	"Kılıç Düğümü 21"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_22
+{
+	Id	22
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	20
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	240
+	Name	"Kılıç Düğümü 22"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_23
+{
+	Id	23
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	22
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	240
+	Name	"Kılıç Düğümü 23"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_24
+{
+	Id	24
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	22
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	240
+	Name	"Kılıç Düğümü 24"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_25
+{
+	Id	25
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	24
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	240
+	Name	"Kılıç Düğümü 25"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_26
+{
+	Id	26
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	24
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	285
+	Name	"Kılıç Düğümü 26"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_27
+{
+	Id	27
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	26
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	285
+	Name	"Kılıç Düğümü 27"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_28
+{
+	Id	28
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	26
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	285
+	Name	"Kılıç Düğümü 28"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_29
+{
+	Id	29
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	28
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	285
+	Name	"Kılıç Düğümü 29"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_30
+{
+	Id	30
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	28
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	285
+	Name	"Kılıç Düğümü 30"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_31
+{
+	Id	31
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	30
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	330
+	Name	"Kılıç Düğümü 31"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_32
+{
+	Id	32
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	30
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	330
+	Name	"Kılıç Düğümü 32"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_33
+{
+	Id	33
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	32
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	330
+	Name	"Kılıç Düğümü 33"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_34
+{
+	Id	34
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	32
+	ApplyType1	APPLY_ATT_SPEED
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	330
+	Name	"Kılıç Düğümü 34"
+	Desc	"+1 Saldırı Hızı"
+}
+
+Group Node_35
+{
+	Id	35
+	Constellation	0
+	Tier	2
+	Cost	3
+	ParentNode	34
+	ApplyType1	APPLY_ATT_GRADE_BONUS
+	ApplyValue1	45
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	330
+	Name	"Kılıç Düğümü 35"
+	Desc	"+45 Saldırı Değeri"
+}
+
+Group Node_36
+{
+	Id	36
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	34
+	ApplyType1	APPLY_MAGIC_ATT_GRADE
+	ApplyValue1	12
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	375
+	Name	"Kılıç Düğümü 36"
+	Desc	"+12 Büyülü Saldırı Değeri"
+}
+
+Group Node_37
+{
+	Id	37
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	36
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	375
+	Name	"Kılıç Düğümü 37"
+	Desc	"+1 Kritik Vuruş Şansı"
+}
+
+Group Node_38
+{
+	Id	38
+	Constellation	0
+	Tier	1
+	Cost	1
+	ParentNode	36
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	375
+	Name	"Kılıç Düğümü 38"
+	Desc	"+1 Delici Vuruş Şansı"
+}
+
+Group Node_39
+{
+	Id	39
+	Constellation	0
+	Tier	3
+	Cost	5
+	ParentNode	35
+	ApplyType1	APPLY_CRITICAL_PCT
+	ApplyValue1	8
+	ApplyType2	APPLY_MAX_HP_PCT
+	ApplyValue2	-6
+	PosX	170
+	PosY	425
+	Name	"Kan Ayini"
+	Desc	"+%12 Kritik Hasar, -%6 Max HP"
+}
+
+Group Node_40
+{
+	Id	40
+	Constellation	0
+	Tier	3
+	Cost	5
+	ParentNode	35
+	ApplyType1	APPLY_PENETRATE_PCT
+	ApplyValue1	8
+	ApplyType2	APPLY_MOV_SPEED
+	ApplyValue2	-5
+	PosX	330
+	PosY	425
+	Name	"Kusursuz Bıçak"
+	Desc	"+%10 Delici Vuruş, -%5 Hareket Hızı"
+}
+
+Group Node_41
+{
+	Id	41
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	0
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	60
+	Name	"Kalkan Düğümü 1"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_42
+{
+	Id	42
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	40
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	60
+	Name	"Kalkan Düğümü 2"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_43
+{
+	Id	43
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	42
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	60
+	Name	"Kalkan Düğümü 3"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_44
+{
+	Id	44
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	42
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	60
+	Name	"Kalkan Düğümü 4"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_45
+{
+	Id	45
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	44
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	60
+	Name	"Kalkan Düğümü 5"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_46
+{
+	Id	46
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	44
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	105
+	Name	"Kalkan Düğümü 6"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_47
+{
+	Id	47
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	46
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	105
+	Name	"Kalkan Düğümü 7"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_48
+{
+	Id	48
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	46
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	105
+	Name	"Kalkan Düğümü 8"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_49
+{
+	Id	49
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	48
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	105
+	Name	"Kalkan Düğümü 9"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_50
+{
+	Id	50
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	48
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	105
+	Name	"Kalkan Düğümü 10"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_51
+{
+	Id	51
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	50
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	150
+	Name	"Kalkan Düğümü 11"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_52
+{
+	Id	52
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	50
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	150
+	Name	"Kalkan Düğümü 12"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_53
+{
+	Id	53
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	52
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	150
+	Name	"Kalkan Düğümü 13"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_54
+{
+	Id	54
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	52
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	150
+	Name	"Kalkan Düğümü 14"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_55
+{
+	Id	55
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	54
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	150
+	Name	"Kalkan Düğümü 15"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_56
+{
+	Id	56
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	54
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	195
+	Name	"Kalkan Düğümü 16"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_57
+{
+	Id	57
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	56
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	195
+	Name	"Kalkan Düğümü 17"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_58
+{
+	Id	58
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	56
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	195
+	Name	"Kalkan Düğümü 18"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_59
+{
+	Id	59
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	58
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	195
+	Name	"Kalkan Düğümü 19"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_60
+{
+	Id	60
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	58
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	195
+	Name	"Kalkan Düğümü 20"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_61
+{
+	Id	61
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	60
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	240
+	Name	"Kalkan Düğümü 21"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_62
+{
+	Id	62
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	60
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	240
+	Name	"Kalkan Düğümü 22"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_63
+{
+	Id	63
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	62
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	240
+	Name	"Kalkan Düğümü 23"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_64
+{
+	Id	64
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	62
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	240
+	Name	"Kalkan Düğümü 24"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_65
+{
+	Id	65
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	64
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	240
+	Name	"Kalkan Düğümü 25"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_66
+{
+	Id	66
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	64
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	285
+	Name	"Kalkan Düğümü 26"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_67
+{
+	Id	67
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	66
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	285
+	Name	"Kalkan Düğümü 27"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_68
+{
+	Id	68
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	66
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	285
+	Name	"Kalkan Düğümü 28"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_69
+{
+	Id	69
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	68
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	285
+	Name	"Kalkan Düğümü 29"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_70
+{
+	Id	70
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	68
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	285
+	Name	"Kalkan Düğümü 30"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_71
+{
+	Id	71
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	70
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	330
+	Name	"Kalkan Düğümü 31"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_72
+{
+	Id	72
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	70
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	330
+	Name	"Kalkan Düğümü 32"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_73
+{
+	Id	73
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	72
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	330
+	Name	"Kalkan Düğümü 33"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_74
+{
+	Id	74
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	72
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	330
+	Name	"Kalkan Düğümü 34"
+	Desc	"+1 Ortalama Zarara Direnç"
+}
+
+Group Node_75
+{
+	Id	75
+	Constellation	1
+	Tier	2
+	Cost	3
+	ParentNode	74
+	ApplyType1	APPLY_MAX_HP
+	ApplyValue1	800
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	330
+	Name	"Kalkan Düğümü 35"
+	Desc	"+800 Maksimum HP"
+}
+
+Group Node_76
+{
+	Id	76
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	74
+	ApplyType1	APPLY_DEF_GRADE_BONUS
+	ApplyValue1	15
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	375
+	Name	"Kalkan Düğümü 36"
+	Desc	"+15 Savunma Değeri"
+}
+
+Group Node_77
+{
+	Id	77
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	76
+	ApplyType1	APPLY_MAGIC_DEF_GRADE
+	ApplyValue1	10
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	375
+	Name	"Kalkan Düğümü 37"
+	Desc	"+10 Büyü Savunması"
+}
+
+Group Node_78
+{
+	Id	78
+	Constellation	1
+	Tier	1
+	Cost	1
+	ParentNode	76
+	ApplyType1	APPLY_BLOCK
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	375
+	Name	"Kalkan Düğümü 38"
+	Desc	"+1 Beden Bloklama Şansı"
+}
+
+Group Node_79
+{
+	Id	79
+	Constellation	1
+	Tier	3
+	Cost	5
+	ParentNode	75
+	ApplyType1	APPLY_NORMAL_HIT_DEFEND_BONUS
+	ApplyValue1	6
+	ApplyType2	APPLY_ATT_GRADE_BONUS
+	ApplyValue2	-50
+	PosX	170
+	PosY	425
+	Name	"Çelik İrade"
+	Desc	"+%8 Tüm Savunmalar, -%5 Saldırı Gücü"
+}
+
+Group Node_80
+{
+	Id	80
+	Constellation	1
+	Tier	3
+	Cost	5
+	ParentNode	75
+	ApplyType1	APPLY_REFLECT_MELEE
+	ApplyValue1	15
+	ApplyType2	APPLY_MAGIC_DEF_GRADE
+	ApplyValue2	-40
+	PosX	330
+	PosY	425
+	Name	"Dikenli Zırh"
+	Desc	"+%15 Hasar Yansıtma, -%5 Büyü Savunması"
+}
+
+Group Node_81
+{
+	Id	81
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	0
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	60
+	Name	"Avcı Düğümü 1"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_82
+{
+	Id	82
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	80
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	60
+	Name	"Avcı Düğümü 2"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_83
+{
+	Id	83
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	82
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	60
+	Name	"Avcı Düğümü 3"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_84
+{
+	Id	84
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	82
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	60
+	Name	"Avcı Düğümü 4"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_85
+{
+	Id	85
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	84
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	60
+	Name	"Avcı Düğümü 5"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_86
+{
+	Id	86
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	84
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	105
+	Name	"Avcı Düğümü 6"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_87
+{
+	Id	87
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	86
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	105
+	Name	"Avcı Düğümü 7"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_88
+{
+	Id	88
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	86
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	105
+	Name	"Avcı Düğümü 8"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_89
+{
+	Id	89
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	88
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	105
+	Name	"Avcı Düğümü 9"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_90
+{
+	Id	90
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	88
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	105
+	Name	"Avcı Düğümü 10"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_91
+{
+	Id	91
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	90
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	150
+	Name	"Avcı Düğümü 11"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_92
+{
+	Id	92
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	90
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	150
+	Name	"Avcı Düğümü 12"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_93
+{
+	Id	93
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	92
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	150
+	Name	"Avcı Düğümü 13"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_94
+{
+	Id	94
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	92
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	150
+	Name	"Avcı Düğümü 14"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_95
+{
+	Id	95
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	94
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	150
+	Name	"Avcı Düğümü 15"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_96
+{
+	Id	96
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	94
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	195
+	Name	"Avcı Düğümü 16"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_97
+{
+	Id	97
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	96
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	195
+	Name	"Avcı Düğümü 17"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_98
+{
+	Id	98
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	96
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	195
+	Name	"Avcı Düğümü 18"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_99
+{
+	Id	99
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	98
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	195
+	Name	"Avcı Düğümü 19"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_100
+{
+	Id	100
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	98
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	195
+	Name	"Avcı Düğümü 20"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_101
+{
+	Id	101
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	100
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	240
+	Name	"Avcı Düğümü 21"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_102
+{
+	Id	102
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	100
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	240
+	Name	"Avcı Düğümü 22"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_103
+{
+	Id	103
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	102
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	240
+	Name	"Avcı Düğümü 23"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_104
+{
+	Id	104
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	102
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	240
+	Name	"Avcı Düğümü 24"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_105
+{
+	Id	105
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	104
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	240
+	Name	"Avcı Düğümü 25"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_106
+{
+	Id	106
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	104
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	285
+	Name	"Avcı Düğümü 26"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_107
+{
+	Id	107
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	106
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	285
+	Name	"Avcı Düğümü 27"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_108
+{
+	Id	108
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	106
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	285
+	Name	"Avcı Düğümü 28"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_109
+{
+	Id	109
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	108
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	285
+	Name	"Avcı Düğümü 29"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_110
+{
+	Id	110
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	108
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	285
+	Name	"Avcı Düğümü 30"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_111
+{
+	Id	111
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	110
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	330
+	Name	"Avcı Düğümü 31"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_112
+{
+	Id	112
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	110
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	330
+	Name	"Avcı Düğümü 32"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_113
+{
+	Id	113
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	112
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	330
+	Name	"Avcı Düğümü 33"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_114
+{
+	Id	114
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	112
+	ApplyType1	APPLY_SKILL_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	330
+	Name	"Avcı Düğümü 34"
+	Desc	"+1 Beceri Hasarı"
+}
+
+Group Node_115
+{
+	Id	115
+	Constellation	2
+	Tier	2
+	Cost	3
+	ParentNode	114
+	ApplyType1	APPLY_ATTBONUS_MONSTER
+	ApplyValue1	5
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	330
+	Name	"Avcı Düğümü 35"
+	Desc	"+5 Canavarlara Karşı Güç"
+}
+
+Group Node_116
+{
+	Id	116
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	114
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	375
+	Name	"Avcı Düğümü 36"
+	Desc	"+2 Metin Taşlarına Karşı Güç"
+}
+
+Group Node_117
+{
+	Id	117
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	116
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	375
+	Name	"Avcı Düğümü 37"
+	Desc	"+2 Patronlara Karşı Güç"
+}
+
+Group Node_118
+{
+	Id	118
+	Constellation	2
+	Tier	1
+	Cost	1
+	ParentNode	116
+	ApplyType1	APPLY_NORMAL_HIT_DAMAGE_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	375
+	Name	"Avcı Düğümü 38"
+	Desc	"+1 Ortalama Hasar"
+}
+
+Group Node_119
+{
+	Id	119
+	Constellation	2
+	Tier	3
+	Cost	5
+	ParentNode	115
+	ApplyType1	APPLY_ATTBONUS_METIN
+	ApplyValue1	15
+	ApplyType2	APPLY_ATTBONUS_MONSTER
+	ApplyValue2	-5
+	PosX	170
+	PosY	425
+	Name	"Metin Yıkıcı"
+	Desc	"+%15 Metin Taşı Hasarı, -%5 Canavar Hasarı"
+}
+
+Group Node_120
+{
+	Id	120
+	Constellation	2
+	Tier	3
+	Cost	5
+	ParentNode	115
+	ApplyType1	APPLY_ATTBONUS_BOSS
+	ApplyValue1	15
+	ApplyType2	APPLY_ATTBONUS_METIN
+	ApplyValue2	-5
+	PosX	330
+	PosY	425
+	Name	"Patron Avcısı"
+	Desc	"+%15 Patron Hasarı, -%5 Metin Taşı Hasarı"
+}
+
+Group Node_121
+{
+	Id	121
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	0
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	60
+	Name	"Talih Düğümü 1"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_122
+{
+	Id	122
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	120
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	60
+	Name	"Talih Düğümü 2"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_123
+{
+	Id	123
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	122
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	60
+	Name	"Talih Düğümü 3"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_124
+{
+	Id	124
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	122
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	60
+	Name	"Talih Düğümü 4"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_125
+{
+	Id	125
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	124
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	60
+	Name	"Talih Düğümü 5"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_126
+{
+	Id	126
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	124
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	105
+	Name	"Talih Düğümü 6"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_127
+{
+	Id	127
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	126
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	105
+	Name	"Talih Düğümü 7"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_128
+{
+	Id	128
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	126
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	105
+	Name	"Talih Düğümü 8"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_129
+{
+	Id	129
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	128
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	105
+	Name	"Talih Düğümü 9"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_130
+{
+	Id	130
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	128
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	105
+	Name	"Talih Düğümü 10"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_131
+{
+	Id	131
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	130
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	150
+	Name	"Talih Düğümü 11"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_132
+{
+	Id	132
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	130
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	150
+	Name	"Talih Düğümü 12"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_133
+{
+	Id	133
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	132
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	150
+	Name	"Talih Düğümü 13"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_134
+{
+	Id	134
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	132
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	150
+	Name	"Talih Düğümü 14"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_135
+{
+	Id	135
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	134
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	150
+	Name	"Talih Düğümü 15"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_136
+{
+	Id	136
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	134
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	195
+	Name	"Talih Düğümü 16"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_137
+{
+	Id	137
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	136
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	195
+	Name	"Talih Düğümü 17"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_138
+{
+	Id	138
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	136
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	195
+	Name	"Talih Düğümü 18"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_139
+{
+	Id	139
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	138
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	195
+	Name	"Talih Düğümü 19"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_140
+{
+	Id	140
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	138
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	195
+	Name	"Talih Düğümü 20"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_141
+{
+	Id	141
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	140
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	240
+	Name	"Talih Düğümü 21"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_142
+{
+	Id	142
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	140
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	240
+	Name	"Talih Düğümü 22"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_143
+{
+	Id	143
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	142
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	240
+	Name	"Talih Düğümü 23"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_144
+{
+	Id	144
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	142
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	240
+	Name	"Talih Düğümü 24"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_145
+{
+	Id	145
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	144
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	240
+	Name	"Talih Düğümü 25"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_146
+{
+	Id	146
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	144
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	285
+	Name	"Talih Düğümü 26"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_147
+{
+	Id	147
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	146
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	285
+	Name	"Talih Düğümü 27"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_148
+{
+	Id	148
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	146
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	285
+	Name	"Talih Düğümü 28"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_149
+{
+	Id	149
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	148
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	285
+	Name	"Talih Düğümü 29"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_150
+{
+	Id	150
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	148
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	285
+	Name	"Talih Düğümü 30"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_151
+{
+	Id	151
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	150
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	330
+	Name	"Talih Düğümü 31"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_152
+{
+	Id	152
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	150
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	330
+	Name	"Talih Düğümü 32"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_153
+{
+	Id	153
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	152
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	330
+	Name	"Talih Düğümü 33"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_154
+{
+	Id	154
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	152
+	ApplyType1	APPLY_HP_REGEN
+	ApplyValue1	3
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	350
+	PosY	330
+	Name	"Talih Düğümü 34"
+	Desc	"+3 HP Yenileme"
+}
+
+Group Node_155
+{
+	Id	155
+	Constellation	3
+	Tier	2
+	Cost	3
+	ParentNode	154
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	6
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	440
+	PosY	330
+	Name	"Talih Düğümü 35"
+	Desc	"+6 İki Kat Yang Kazanma"
+}
+
+Group Node_156
+{
+	Id	156
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	154
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	80
+	PosY	375
+	Name	"Talih Düğümü 36"
+	Desc	"+1 İki Kat Eşya Düşürme"
+}
+
+Group Node_157
+{
+	Id	157
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	156
+	ApplyType1	APPLY_EXP_DOUBLE_BONUS
+	ApplyValue1	2
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	170
+	PosY	375
+	Name	"Talih Düğümü 37"
+	Desc	"+2 Ekstra Ustalık EXP"
+}
+
+Group Node_158
+{
+	Id	158
+	Constellation	3
+	Tier	1
+	Cost	1
+	ParentNode	156
+	ApplyType1	APPLY_POISON_REDUCE
+	ApplyValue1	1
+	ApplyType2	0
+	ApplyValue2	0
+	PosX	260
+	PosY	375
+	Name	"Talih Düğümü 38"
+	Desc	"+1 Zehre Karşı Koyma"
+}
+
+Group Node_159
+{
+	Id	159
+	Constellation	3
+	Tier	3
+	Cost	5
+	ParentNode	155
+	ApplyType1	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue1	25
+	ApplyType2	APPLY_DEF_GRADE_BONUS
+	ApplyValue2	-40
+	PosX	170
+	PosY	425
+	Name	"Hazine Avcısı"
+	Desc	"+%25 Yang Düşürme, -%5 Toplam Savunma"
+}
+
+Group Node_160
+{
+	Id	160
+	Constellation	3
+	Tier	3
+	Cost	5
+	ParentNode	155
+	ApplyType1	APPLY_ITEM_DROP_BONUS
+	ApplyValue1	15
+	ApplyType2	APPLY_GOLD_DOUBLE_BONUS
+	ApplyValue2	-15
+	PosX	330
+	PosY	425
+	Name	"Yıldız Lütfu"
+	Desc	"+%15 Eşya Düşürme Şansı, -%10 Yang Miktarı"
+}
+

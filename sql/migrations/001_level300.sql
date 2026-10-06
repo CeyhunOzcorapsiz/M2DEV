@@ -1,0 +1,18 @@
+-- M2DEV Migration 001: Level 300 Infrastructure
+-- Convert level fields from TINYINT UNSIGNED (max 255) to SMALLINT UNSIGNED (max 65535)
+-- Ensure exp is INT UNSIGNED (max 4.29B)
+
+USE player;
+
+ALTER TABLE player.player 
+    MODIFY level SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    MODIFY exp INT UNSIGNED NOT NULL DEFAULT 0;
+
+ALTER TABLE player.player_deleted 
+    MODIFY level SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    MODIFY exp INT UNSIGNED NOT NULL DEFAULT 0;
+
+USE log;
+
+ALTER TABLE log.levellog 
+    MODIFY level SMALLINT UNSIGNED NOT NULL DEFAULT 1;

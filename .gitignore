@@ -1,0 +1,65 @@
+# =======================================================
+# M2DEV Monorepo .gitignore
+# =======================================================
+
+# Raw external archives and unpacked reference dumps
+/Celestial/
+/Celestial_extracted/
+/Nihor2 - Chronicles of Jinteia/
+/Origins_extracted/
+/metin2-eternexus/
+/.subrepos_git_backup/
+
+# Python caches and bytecode
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*/__pycache__/
+**/*.pyc
+
+# Build directories and compiler outputs
+/m2dev-server-src/build/
+/m2dev-client-src/build/
+**/build/
+*.obj
+*.ilk
+*.pdb
+*.tlog
+*.lastbuildstate
+*.idb
+
+# Server runtime directories & generated data
+/m2dev-server/channels/
+/m2dev-server/pids.json
+/m2dev-server/share/locale/english/quest/object/
+/m2dev-server/share/locale/english/quest/pre_qc/
+*.log
+*syserr*
+*syslog*
+
+# Client runtime directories & generated pack archives
+/m2dev-client/pack/*.pck
+/m2dev-client/pack/*.eix
+/m2dev-client/pack/*.epk
+/m2dev-client/syserr.txt
+/m2dev-client/log.txt
+/m2dev-client/packetdump.txt
+/m2dev-client/pdlog.txt
+/m2dev-client/ErrorLog.txt
+/m2dev-client/*.cfg
+/m2dev-client/*.inf
+
+# Backups
+*_BK
+*_Bk
+*_bK
+*_bk
+*.BK
+*.Bk
+*.bK
+*.bk
+*_BAK
+*_bak
+*.BAK
+*.bak

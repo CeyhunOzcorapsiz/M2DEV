@@ -1,0 +1,37 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+# Source code files
+*.c text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+*.hpp text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+# Batch scripts on Windows need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# Binary files
+*.exe binary
+*.dll binary
+*.lib binary
+*.obj binary
+*.pdb binary
+*.pck binary
+*.eix binary
+*.epk binary
+*.dds binary
+*.gr2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.mp3 binary
+*.wav binary
+# Git LFS tracking for python314_static.lib (99.7 MB) to prevent GitHub 100MB limit issues
+m2dev-client-src/extern/library/Python/*.lib filter=lfs diff=lfs merge=lfs -text
