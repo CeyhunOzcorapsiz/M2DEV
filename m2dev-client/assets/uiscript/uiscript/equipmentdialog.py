@@ -79,3 +79,7 @@ window = {
 		},
 	),
 }
+
+# Shared visual skin; original slot coordinates and IDs remain unchanged.
+import uimodern
+uimodern.ModernizeInventoryLayout(window)

@@ -79,3 +79,11 @@ korunur. Sonraki ekranlar ilgili gameplay fazının verisi ve review kapısıyla
 Tasarımdaki 28–32 px buton/14–16 px metin ve 100/125/150% ölçek prototip
 hedefidir; mevcut 24 px/Tahoma:12 runtime bu belgeyle değişmez. Yeni ekran
 durumları, dar ekran alternatifleri ve elle testler DESIGN-01 içinde yazılıdır.
+
+## UI-01 teslim durumu
+
+Envanter/ekipman/kostüm paneli, slot ve sekme dokuları ile ortak tooltip düzenlendi.
+11 native TGA ve Figma doku geometrisi tablosu eklendi. Slot ID ve koordinatları
+koruma, UI yükleyicisi, RTL kapatma konumu ve tooltip kontrolleri iki Python flag
+modunda geçti; MSVC Release artımlı derleme başarılı. Canlı oyun testleri ve review
+bekliyor. Ayrıntılar `docs/tasks/ui-01-inventory-tooltip.md` içindedir.

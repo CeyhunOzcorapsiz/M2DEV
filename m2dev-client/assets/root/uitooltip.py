@@ -15,6 +15,7 @@ import nonplayer
 import chr
 
 import ui
+import uimodern
 import mouseModule
 import constInfo
 
@@ -26,7 +27,7 @@ DESC_MAX_WIDTH = 280
 def chop(n):
 	return round(n - 0.5, 1)
 
-def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
+def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName, breakLongWords=False):
 	"""
 	Splits description into lines that fit in maxWidthPx, measured in pixels.
 	Respects forced breaks: '\n' and '|'.
@@ -47,6 +48,20 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
 			continue
 
 		tokens = raw.split()
+		if breakLongWords:
+			pieces = []
+			for token in tokens:
+				part = ""
+				for char in token:
+					measure.SetText(part + char)
+					if part and measure.GetTextSize()[0] > maxWidthPx:
+						pieces.append(part)
+						part = char
+					else:
+						part += char
+				if part:
+					pieces.append(part)
+			tokens = pieces
 		cur = ""
 
 		for token in tokens:
@@ -76,7 +91,9 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
 ##   NOTE: Currently Item and Skill are specialized through inheritance
 ##         However, this doesn't seem very meaningful
 ##
-class ToolTip(ui.ThinBoard):
+ToolTipBoard = uimodern.ModernPanel if uimodern.ENABLED else ui.ThinBoard
+
+class ToolTip(ToolTipBoard):
 
 	TOOL_TIP_WIDTH = 190
 	TOOL_TIP_HEIGHT = 10
@@ -107,7 +124,7 @@ class ToolTip(ui.ThinBoard):
 	NEED_SKILL_POINT_COLOR = 0xff9A9CDB
 
 	def __init__(self, width = TOOL_TIP_WIDTH, isPickable=False):
-		ui.ThinBoard.__init__(self, "TOP_MOST")
+		ToolTipBoard.__init__(self, "TOP_MOST")
 
 		if isPickable:
 			pass
@@ -128,7 +145,7 @@ class ToolTip(ui.ThinBoard):
 		self.ClearToolTip()
 
 	def __del__(self):
-		ui.ThinBoard.__del__(self)
+		ToolTipBoard.__del__(self)
 
 	def ClearToolTip(self):
 		self.toolTipHeight = 12
@@ -221,6 +238,16 @@ class ToolTip(ui.ThinBoard):
 		return textLine
 
 	def AppendTextLine(self, text, color=FONT_COLOR, centerAlign=True, show=True):
+		if uimodern.ENABLED:
+			measure = ui.TextLine()
+			measure.SetFontName(self.defFontName)
+			measure.SetText(text)
+			available = max(50, min(360, wndMgr.GetScreenWidth() - 40))
+			if measure.GetTextSize()[0] > available:
+				last = None
+				for line in SplitDescriptionByPixelWidth(text, available, self.defFontName, True):
+					last = ToolTip.AppendTextLine(self, line, color, centerAlign, show)
+				return last
 		textLine = ui.TextLine()
 		textLine.SetParent(self)
 		textLine.SetFontName(self.defFontName)
@@ -268,7 +295,7 @@ class ToolTip(ui.ThinBoard):
 		padding = 20  # left+right safe padding inside tooltip
 		maxWidthPx = max(50, self.toolTipWidth - padding)
 
-		lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName)
+		lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName, uimodern.ENABLED)
 		if not lines:
 			return
 
@@ -349,6 +376,9 @@ class ToolTip(ui.ThinBoard):
 		y = max(y, 0)
 		x = min(x + width // 2, wndMgr.GetScreenWidth() - width // 2) - width // 2
 		y = min(y + self.GetHeight(), wndMgr.GetScreenHeight()) - self.GetHeight()
+		if uimodern.ENABLED:
+			x, y = uimodern.ClampTooltipPosition(x, y, width, self.GetHeight(),
+				wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight())
 
 		parentWindow = self.GetParentProxy()
 		if parentWindow:
