@@ -41,6 +41,7 @@ jobs:
           lfs: false
           persist-credentials: false
       - name: Review with Claude
+        id: claude
         uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +50,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
           prompt: |
-            Review PR number from REVIEW_PR in this repository at its current head SHA.
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+            Review this PR at its current head SHA; use the explicit repository and PR number above in gh commands.
             Read CLAUDE.md and AGENTS.md and the relevant docs/tasks/ phase file.
             Use gh pr view and gh pr diff to inspect every changed line, then read surrounding code.
             Focus on item duplication/races and affected DB rows, int32/long overflow on Windows x64,
@@ -57,8 +60,19 @@ jobs:
             Check ENABLE_* and CG/GC compatibility, migration order and deployment copies.
             Read CI results; clearly distinguish passed, failed and unexecuted tests.
             Local MSVC builds, quest builds and server startup must be reported as unexecuted here.
-            Post a review summary with head SHA, severity and file:line findings to the PR using gh pr comment.
+            Return a Markdown review summary with head SHA, severity and file:line findings as your final result.
+            The workflow publishes that final result to the PR; do not post comments yourself.
             Do not modify code, push commits, approve or merge the PR.
           claude_args: >-
             --max-turns 20
-            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git show:*)"
+            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(git diff:*),Bash(git show:*)"
+      - name: Publish review result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REVIEW_PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          python3 tools/ci/claude_review_report.py "$EXECUTION_FILE" "$RUNNER_TEMP/claude-review.md"
+          gh pr comment "$REVIEW_PR" --body-file "$RUNNER_TEMP/claude-review.md"
+          test ! -f "$RUNNER_TEMP/claude-review.md.incomplete"
