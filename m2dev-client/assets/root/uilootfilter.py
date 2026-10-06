@@ -10,6 +10,7 @@ import app
 import snd
 import json
 import os
+import wndMgr
 
 CONFIG_PATH = "settings/lootfilter.json"
 
@@ -43,7 +44,7 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         WIDTH = 380
         HEIGHT = 390
         self.SetSize(WIDTH, HEIGHT)
-        self.SetPosition((app.GetScreenWidth() - WIDTH) // 2, (app.GetScreenHeight() - HEIGHT) // 2)
+        self.SetPosition((wndMgr.GetScreenWidth() - WIDTH) // 2, (wndMgr.GetScreenHeight() - HEIGHT) // 2)
 
         # Master Toggle Bar
         self.masterBar = ui.Bar()

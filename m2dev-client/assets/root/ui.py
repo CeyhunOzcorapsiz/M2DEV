@@ -540,8 +540,11 @@ class TextLine(Window):
 	def SetDefaultFontName(self):
 		wndMgr.SetFontName(self.hWnd, localeInfo.UI_DEF_FONT)
 
-	def SetFontColor(self, red, green, blue):
-		wndMgr.SetFontColor(self.hWnd, red, green, blue)
+	def SetFontColor(self, red, green = None, blue = None):
+		if green is None and blue is None:
+			wndMgr.SetFontColor(self.hWnd, red)
+		else:
+			wndMgr.SetFontColor(self.hWnd, red, green, blue)
 
 	def SetPackedFontColor(self, color):
 		wndMgr.SetFontColor(self.hWnd, color)
@@ -1101,6 +1104,9 @@ class Button(Window):
 	def SetToolTipWindow(self, toolTip):		
 		self.ToolTipText=toolTip		
 		self.ToolTipText.SetParentProxy(self)
+
+	def SetToolTip(self, toolTip):
+		self.SetToolTipWindow(toolTip)
 
 	def SetToolTipText(self, text, x=0, y = -19):
 		self.SetFormToolTipText("TEXT", text, x, y)

@@ -12,6 +12,7 @@ import app
 import snd
 import localeInfo
 import mouseModule
+import wndMgr
 
 SWITCHBOT_SLOT_COUNT = 5
 SWITCHBOT_ATTR_COUNT = 5
@@ -113,7 +114,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
         WIDTH = 480
         HEIGHT = 440
         self.SetSize(WIDTH, HEIGHT)
-        self.SetPosition((app.GetScreenWidth() - WIDTH) // 2, (app.GetScreenHeight() - HEIGHT) // 2)
+        self.SetPosition((wndMgr.GetScreenWidth() - WIDTH) // 2, (wndMgr.GetScreenHeight() - HEIGHT) // 2)
 
         # Tab Buttons (Slot 1..5)
         self.tabButtons = []

@@ -397,9 +397,17 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_B]			= lambda: self.__PressBKey()
 		onPressKeyDict[app.DIK_F]			= lambda: self.__PressFKey()
 
-		# CUBE_TEST
-		#onPressKeyDict[app.DIK_K]			= lambda : self.interface.OpenCubeWindow()
-		# CUBE_TEST_END
+		# M2DEV Modern System Shortcuts
+		onPressKeyDict[app.DIK_U]			= lambda: self.interface.ToggleEmblemWindow()
+		onPressKeyDict[app.DIK_Y]			= lambda: self.interface.ToggleAlternativeArtsHUD()
+		onPressKeyDict[app.DIK_F12]			= lambda: self.interface.ToggleLiveLootWindow()
+		onPressKeyDict[app.DIK_F7]			= lambda: self.interface.ToggleStarMapWindow()
+		onPressKeyDict[app.DIK_F5]			= lambda: self.interface.ToggleSwitchbot()
+		onPressKeyDict[app.DIK_F6]			= lambda: self.interface.ToggleLootFilter()
+		onPressKeyDict[app.DIK_F8]			= lambda: self.interface.ToggleBiologistWindow()
+		onPressKeyDict[app.DIK_F9]			= lambda: self.interface.ToggleDungeonInfoWindow()
+		onPressKeyDict[app.DIK_F10]			= lambda: self.interface.ToggleBattlePassWindow()
+		onPressKeyDict[app.DIK_F11]			= lambda: self.interface.ToggleOfflineShopWindow()
 
 		self.onPressKeyDict = onPressKeyDict
 

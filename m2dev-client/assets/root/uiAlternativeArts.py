@@ -4,17 +4,18 @@ import app
 import chat
 import player
 import localeInfo
+import wndMgr
 
 COLOR_GOLD = 0xFFFFD700
 COLOR_GOLD_LIGHT = 0xFFFBE07A
 COLOR_WHITE = 0xFFFFFFFF
-COLOR_GREEN = 0xFF55FF55
+COLOR_GREEN = 0xFF22C55E
 COLOR_CYAN = 0xFF38BDF8
 COLOR_PURPLE = 0xFFA855F7
 COLOR_ORANGE = 0xFFFB923C
-COLOR_RED = 0xFFFF5555
-COLOR_GRAY = 0xFF888888
-COLOR_BG = 0xCC0D121C
+COLOR_RED = 0xFFEF4444
+COLOR_GRAY = 0xFF94A3B8
+COLOR_BG = 0xEE0D121C
 
 class AlternativeArtsHUD(ui.Window):
 	"""
@@ -26,17 +27,17 @@ class AlternativeArtsHUD(ui.Window):
 	- Void Blade & Dark Curse (Weapon Sura)
 	- Abyssal Nova & Flame Split (Black Magic Sura)
 	- Solar Flare & Star Shower (Dragon Shaman)
-	- Chain Conductor (Archer Ninja)
+	- Chain Conductor & Lightning (Healer / Archer)
 	- Cavalry Charge (Mounted Combat - M2DEV Unique Innovation)
 	"""
 	def __init__(self):
 		ui.Window.__init__(self)
 		self.SetPosition(20, 160)
-		self.SetSize(190, 140)
+		self.SetSize(210, 165)
 		self.AddFlag("movable")
 		self.AddFlag("float")
 
-		self.artType = "NONE"
+		self.artType = "CYCLONE"
 		self.stacks = 0
 		self.maxStacks = 5
 		self.charges = 0
@@ -55,7 +56,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.board = ui.Bar()
 		self.board.SetParent(self)
 		self.board.SetPosition(0, 0)
-		self.board.SetSize(190, 140)
+		self.board.SetSize(210, 165)
 		self.board.SetColor(COLOR_BG)
 		self.board.Show()
 
@@ -63,7 +64,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.topBorder = ui.Bar()
 		self.topBorder.SetParent(self)
 		self.topBorder.SetPosition(0, 0)
-		self.topBorder.SetSize(190, 2)
+		self.topBorder.SetSize(210, 2)
 		self.topBorder.SetColor(COLOR_GOLD)
 		self.topBorder.Show()
 
@@ -71,24 +72,34 @@ class AlternativeArtsHUD(ui.Window):
 		self.titleText = ui.TextLine()
 		self.titleText.SetParent(self.board)
 		self.titleText.SetPosition(10, 8)
-		self.titleText.SetFontColor(COLOR_GOLD_LIGHT)
+		self.titleText.SetPackedFontColor(COLOR_GOLD_LIGHT)
 		self.titleText.SetText("⚔ ALTERNATIVE ARTS")
 		self.titleText.Show()
+
+		# Close button
+		self.btnClose = ui.Button()
+		self.btnClose.SetParent(self.board)
+		self.btnClose.SetPosition(186, 6)
+		self.btnClose.SetUpVisual("d:/ymir work/ui/public/close_button_01.sub")
+		self.btnClose.SetOverVisual("d:/ymir work/ui/public/close_button_02.sub")
+		self.btnClose.SetDownVisual("d:/ymir work/ui/public/close_button_03.sub")
+		self.btnClose.SetEvent(ui.__mem_func__(self.Hide))
+		self.btnClose.Show()
 
 		# Subtitle / Current Art Name
 		self.artNameText = ui.TextLine()
 		self.artNameText.SetParent(self.board)
 		self.artNameText.SetPosition(10, 26)
-		self.artNameText.SetFontColor(COLOR_CYAN)
-		self.artNameText.SetText("Sistem Hazır")
+		self.artNameText.SetPackedFontColor(COLOR_CYAN)
+		self.artNameText.SetText("Bedensel: Kasırga Modu")
 		self.artNameText.Show()
 
 		# Stack Counter text
 		self.stackText = ui.TextLine()
 		self.stackText.SetParent(self.board)
 		self.stackText.SetPosition(10, 48)
-		self.stackText.SetFontColor(COLOR_WHITE)
-		self.stackText.SetText("Momentum: 0 / 5")
+		self.stackText.SetPackedFontColor(COLOR_WHITE)
+		self.stackText.SetText("Yük / Seviye: 0 / 5 (+0% Bonus)")
 		self.stackText.Show()
 
 		# Stack Pips / Visual indicators (5 boxes)
@@ -96,8 +107,8 @@ class AlternativeArtsHUD(ui.Window):
 		for i in range(5):
 			pip = ui.Bar()
 			pip.SetParent(self.board)
-			pip.SetPosition(10 + i * 34, 68)
-			pip.SetSize(30, 8)
+			pip.SetPosition(10 + i * 38, 68)
+			pip.SetSize(34, 8)
 			pip.SetColor(0xFF222834)
 			pip.Show()
 			self.pipBars.append(pip)
@@ -106,7 +117,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.durationBack = ui.Bar()
 		self.durationBack.SetParent(self.board)
 		self.durationBack.SetPosition(10, 84)
-		self.durationBack.SetSize(170, 6)
+		self.durationBack.SetSize(190, 6)
 		self.durationBack.SetColor(0xFF1E2430)
 		self.durationBack.Show()
 
@@ -122,7 +133,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.chargeText = ui.TextLine()
 		self.chargeText.SetParent(self.board)
 		self.chargeText.SetPosition(10, 96)
-		self.chargeText.SetFontColor(COLOR_PURPLE)
+		self.chargeText.SetPackedFontColor(COLOR_PURPLE)
 		self.chargeText.SetText("Flicker Şarjı: 6 / 6 [HAZIR]")
 		self.chargeText.Show()
 
@@ -130,9 +141,55 @@ class AlternativeArtsHUD(ui.Window):
 		self.mountSurgeText = ui.TextLine()
 		self.mountSurgeText.SetParent(self.board)
 		self.mountSurgeText.SetPosition(10, 114)
-		self.mountSurgeText.SetFontColor(COLOR_GREEN)
+		self.mountSurgeText.SetPackedFontColor(COLOR_GREEN)
 		self.mountSurgeText.SetText("Süvari Şarjı: Aktif (+35% Hasar)")
 		self.mountSurgeText.Show()
+
+		# Quick Preview / Test buttons row (8 classes switcher)
+		self.btnCycle = ui.Button()
+		self.btnCycle.SetParent(self.board)
+		self.btnCycle.SetPosition(10, 134)
+		self.btnCycle.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
+		self.btnCycle.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
+		self.btnCycle.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+		self.btnCycle.SetText("Sınıf Değiştir 🔁")
+		self.btnCycle.SetEvent(ui.__mem_func__(self.CycleNextArt))
+		self.btnCycle.Show()
+
+		self.btnStack = ui.Button()
+		self.btnStack.SetParent(self.board)
+		self.btnStack.SetPosition(110, 134)
+		self.btnStack.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
+		self.btnStack.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
+		self.btnStack.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+		self.btnStack.SetText("Yük Ekle ⚡")
+		self.btnStack.SetEvent(ui.__mem_func__(self.TestAddStack))
+		self.btnStack.Show()
+
+		self.artList = [
+			("CYCLONE", "Bedensel: Kasırga Modu", COLOR_GOLD),
+			("FRENZY", "Bedensel: Hiddet Yükü (3-Way)", COLOR_RED),
+			("SHADOW_MOMENTUM", "Bıçakçı: Gölge Momentumu", COLOR_PURPLE),
+			("FLICKER", "Bıçakçı: Flicker Strike", COLOR_CYAN),
+			("EARTHSHAKER", "Zihinsel: Yere Vurma Titreşimi", COLOR_ORANGE),
+			("VOID_BLADE", "Büyülü Sura: Kara Lanet", COLOR_CYAN),
+			("ABYSSAL_NOVA", "Kara Büyü: Alev Patlaması", COLOR_RED),
+			("SOLAR_FLARE", "Ejderha Şaman: Güneş Parıltısı", COLOR_GOLD_LIGHT),
+			("CHAIN", "Okçu / İyileştirme: Yıldırım Ağı", COLOR_GREEN),
+			("MOUNT_CHARGE", "Süvari Sanatı: Atlı Akın", COLOR_GREEN),
+		]
+		self.curArtIdx = 0
+
+	def CycleNextArt(self):
+		self.curArtIdx = (self.curArtIdx + 1) % len(self.artList)
+		artType, name, col = self.artList[self.curArtIdx]
+		self.UpdateArtStatus(artType, 3, 5, 4, 6, 5.0, 7.0)
+		chat.AppendChat(chat.CHAT_TYPE_INFO, "<M2DEV Arts HUD> Seçilen Sanat: " + name)
+
+	def TestAddStack(self):
+		newStack = (self.stacks + 1) % (self.maxStacks + 1)
+		artType, name, col = self.artList[self.curArtIdx]
+		self.UpdateArtStatus(artType, newStack, 5, min(6, newStack + 1), 6, 6.0, 7.0)
 
 	def UpdateArtStatus(self, artType, stacks, maxStacks, charges, maxCharges, durationRemain, maxDuration):
 		self.artType = artType
@@ -154,7 +211,7 @@ class AlternativeArtsHUD(ui.Window):
 			"VOID_BLADE": "Büyülü Sura: Kara Lanet",
 			"ABYSSAL_NOVA": "Kara Büyü: Alev Patlaması",
 			"SOLAR_FLARE": "Ejderha Şaman: Güneş Parıltısı",
-			"CHAIN": "Okçu Ninja: Yıldırım Ağı",
+			"CHAIN": "Okçu / İyileştirme: Yıldırım Ağı",
 			"MOUNT_CHARGE": "Süvari Sanatı: Atlı Akın",
 		}
 		self.artNameText.SetText(names.get(artType, artType))
@@ -188,35 +245,14 @@ class AlternativeArtsHUD(ui.Window):
 		# Duration bar
 		if self.maxDuration > 0:
 			pct = max(0.0, min(1.0, self.durationRemain / self.maxDuration))
-			self.durationFill.SetSize(int(170 * pct), 6)
+			self.durationFill.SetSize(int(190 * pct), 6)
 
 		# Charges
 		if self.maxCharges > 0:
 			self.chargeText.SetText("Flicker Şarjı: %d / %d" % (self.charges, self.maxCharges))
 			if self.charges == self.maxCharges:
-				self.chargeText.SetFontColor(COLOR_GREEN)
+				self.chargeText.SetPackedFontColor(COLOR_GREEN)
 			elif self.charges > 0:
-				self.chargeText.SetFontColor(COLOR_CYAN)
+				self.chargeText.SetPackedFontColor(COLOR_CYAN)
 			else:
-				self.chargeText.SetFontColor(COLOR_RED)
-
-		# Mount status
-		if player.IsMountingHorse():
-			self.mountSurgeText.SetText("🐎 Süvari: Aktif (+35% Darbe)")
-			self.mountSurgeText.SetFontColor(COLOR_GREEN)
-		else:
-			self.mountSurgeText.SetText("Yaya Dövüş: Normal Hız")
-			self.mountSurgeText.SetFontColor(COLOR_GRAY)
-
-		if not self.IsShow():
-			self.Show()
-
-	def HideHUD(self):
-		self.Hide()
-
-	def OnUpdate(self):
-		if self.durationRemain > 0:
-			self.durationRemain = max(0.0, self.durationRemain - 0.05)
-			if self.maxDuration > 0:
-				pct = max(0.0, min(1.0, self.durationRemain / self.maxDuration))
-				self.durationFill.SetSize(int(170 * pct), 6)
+				self.chargeText.SetPackedFontColor(COLOR_GRAY)

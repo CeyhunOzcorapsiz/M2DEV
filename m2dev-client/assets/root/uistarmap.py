@@ -215,7 +215,7 @@ class StarMapWindow(ui.ScriptWindow):
 			btn.SetPosition(data["x"], data["y"])
 			btn.SetText(str(data["id"]))
 			btn.SetEvent(lambda nid=node_id: self.OnNodeClick(nid))
-			btn.SetToolTip(self.tooltip)
+			btn.SetToolTipWindow(self.tooltip)
 			btn.Hide()
 
 			self.nodeButtons[node_id] = btn

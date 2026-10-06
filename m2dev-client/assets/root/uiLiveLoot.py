@@ -4,6 +4,7 @@ import app
 import chat
 import player
 import localeInfo
+import wndMgr
 
 COLOR_GOLD = 0xFFFFD700
 COLOR_GOLD_LIGHT = 0xFFFBE07A
@@ -33,7 +34,7 @@ class LiveLootAnalyzer(ui.Window):
 	"""
 	def __init__(self):
 		ui.Window.__init__(self)
-		self.SetPosition(app.GetScreenWidth() - 250, 200)
+		self.SetPosition(wndMgr.GetScreenWidth() - 250, 200)
 		self.SetSize(240, 280)
 		self.AddFlag("movable")
 		self.AddFlag("float")
@@ -78,7 +79,7 @@ class LiveLootAnalyzer(ui.Window):
 		self.title = ui.TextLine()
 		self.title.SetParent(self.header)
 		self.title.SetPosition(8, 5)
-		self.title.SetFontColor(COLOR_GOLD_LIGHT)
+		self.title.SetPackedFontColor(COLOR_GOLD_LIGHT)
 		self.title.SetText("📊 CANLI LOOT & YANG ANALİZİ")
 		self.title.Show()
 
@@ -103,21 +104,21 @@ class LiveLootAnalyzer(ui.Window):
 		self.timerText = ui.TextLine()
 		self.timerText.SetParent(self.body)
 		self.timerText.SetPosition(12, 6)
-		self.timerText.SetFontColor(COLOR_GRAY)
+		self.timerText.SetPackedFontColor(COLOR_GRAY)
 		self.timerText.SetText("Oturum: 00:00:00")
 		self.timerText.Show()
 
 		self.yangTotalText = ui.TextLine()
 		self.yangTotalText.SetParent(self.body)
 		self.yangTotalText.SetPosition(12, 24)
-		self.yangTotalText.SetFontColor(COLOR_GOLD)
+		self.yangTotalText.SetPackedFontColor(COLOR_GOLD)
 		self.yangTotalText.SetText("Toplam Yang: 0")
 		self.yangTotalText.Show()
 
 		self.yangPerHourText = ui.TextLine()
 		self.yangPerHourText.SetParent(self.body)
 		self.yangPerHourText.SetPosition(12, 42)
-		self.yangPerHourText.SetFontColor(COLOR_GREEN)
+		self.yangPerHourText.SetPackedFontColor(COLOR_GREEN)
 		self.yangPerHourText.SetText("Yang / Saat: 0 Yang/h")
 		self.yangPerHourText.Show()
 
@@ -133,14 +134,14 @@ class LiveLootAnalyzer(ui.Window):
 		self.metinText = ui.TextLine()
 		self.metinText.SetParent(self.body)
 		self.metinText.SetPosition(12, 68)
-		self.metinText.SetFontColor(COLOR_ORANGE)
+		self.metinText.SetPackedFontColor(COLOR_ORANGE)
 		self.metinText.SetText("Kesilen Metin: 0")
 		self.metinText.Show()
 
 		self.bossText = ui.TextLine()
 		self.bossText.SetParent(self.body)
 		self.bossText.SetPosition(120, 68)
-		self.bossText.SetFontColor(COLOR_RED)
+		self.bossText.SetPackedFontColor(COLOR_RED)
 		self.bossText.SetText("Kesilen Boss: 0")
 		self.bossText.Show()
 
@@ -148,7 +149,7 @@ class LiveLootAnalyzer(ui.Window):
 		dropTitle = ui.TextLine()
 		dropTitle.SetParent(self.body)
 		dropTitle.SetPosition(12, 88)
-		dropTitle.SetFontColor(COLOR_CYAN)
+		dropTitle.SetPackedFontColor(COLOR_CYAN)
 		dropTitle.SetText("Düşen Özel Eşyalar:")
 		dropTitle.Show()
 
@@ -169,25 +170,21 @@ class LiveLootAnalyzer(ui.Window):
 			lbl = ui.TextLine()
 			lbl.SetParent(self.body)
 			lbl.SetPosition(16, yPos)
-			lbl.SetFontColor(col)
+			lbl.SetPackedFontColor(col)
 			lbl.SetText("• %s: 0" % itemName)
 			lbl.Show()
 			self.dropLabels[itemName] = lbl
 
 		# Reset button
-		self.btnReset = ui.Bar()
+		self.btnReset = ui.Button()
 		self.btnReset.SetParent(self.body)
-		self.btnReset.SetPosition(12, 230)
-		self.btnReset.SetSize(216, 18)
-		self.btnReset.SetColor(0x66EF4444)
+		self.btnReset.SetPosition(12, 226)
+		self.btnReset.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
+		self.btnReset.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
+		self.btnReset.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+		self.btnReset.SetText("🔄 Oturumu Sıfırla")
+		self.btnReset.SetEvent(ui.__mem_func__(self.ResetSession))
 		self.btnReset.Show()
-
-		self.resetText = ui.TextLine()
-		self.resetText.SetParent(self.btnReset)
-		self.resetText.SetPosition(70, 1)
-		self.resetText.SetFontColor(COLOR_WHITE)
-		self.resetText.SetText("🔄 Oturumu Sıfırla")
-		self.resetText.Show()
 
 	def ToggleMinimize(self):
 		self.isMinimized = not self.isMinimized

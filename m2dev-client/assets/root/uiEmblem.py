@@ -3,8 +3,11 @@ import ui
 import app
 import chat
 import player
+import net
+import snd
 import localeInfo
 import uiToolTip
+import wndMgr
 
 COLOR_GOLD = 0xFFFFD700
 COLOR_GOLD_LIGHT = 0xFFFBE07A
@@ -13,194 +16,500 @@ COLOR_GREEN = 0xFF22C55E
 COLOR_CYAN = 0xFF38BDF8
 COLOR_PURPLE = 0xFFA855F7
 COLOR_ORANGE = 0xFFFB923C
-COLOR_DARK_BG = 0xF00D121C
-COLOR_CARD_BG = 0xFF141C2B
+COLOR_RED = 0xFFEF4444
+COLOR_DARK_BG = 0xFA0B0F18
+COLOR_HEADER_BG = 0xFF141C2B
+COLOR_CARD_BG = 0xFF121824
+COLOR_CARD_BORDER = 0xFF222E42
 
-class EmblemWindow(ui.ScriptWindow):
+class EmblemWindow(ui.Window):
 	"""
-	M2DEV Emblem Inventory & Customization Window
-	4 Categories:
-	1. Sınıf Amblemleri (Class Emblems - 6 slot)
-	2. Pasif Hayalet Rünler (Ghost Emblems - 4 slot)
-	3. Aura Amblemleri (Aura Emblems - 3 slot)
-	4. Ruh Amblemleri (Spirit Emblems - 3 slot)
+	M2DEV 96-Emblem & Celestial Rune Sanctuary
+	Complete ARPG Skill Transformation & Rune Socketing Engine:
+	1. Sınıf Amblemleri (Class Emblems - 6 Yuva)
+	2. Göksel Pasif Rünler (Celestial Runes - 4 Yuva)
+	3. Aura Amblemleri (Aura Emblems - 3 Yuva)
+	4. Ruh Amblemleri (Spirit Emblems - 3 Yuva)
 	"""
 	def __init__(self):
-		ui.ScriptWindow.__init__(self)
-		self.SetPosition((app.GetScreenWidth() - 360) / 2, (app.GetScreenHeight() - 420) / 2)
-		self.SetSize(360, 420)
+		ui.Window.__init__(self)
+		self.SetPosition((wndMgr.GetScreenWidth() - 440) // 2, (wndMgr.GetScreenHeight() - 520) // 2)
+		self.SetSize(440, 520)
 		self.AddFlag("movable")
 		self.AddFlag("float")
 
-		self.curTab = 0 # 0: Class, 1: Ghost, 2: Aura, 3: Spirit
-		self.slots = {}
+		self.curTab = 0 # 0: Sınıf, 1: Rünler, 2: Aura, 3: Ruh
+		self.classFilter = 0 # 0: Tümü, 1: Savaşçı, 2: Ninja, 3: Sura, 4: Şaman
 		self.tabButtons = []
-		self.tooltip = uiToolTip.ItemToolTip()
-		self.tooltip.HideToolTip()
+		self.classButtons = []
+		self.equippedSlots = {
+			0: [True, True, True, True, True, True],
+			1: [True, True, True, True],
+			2: [True, True, True],
+			3: [True, True, True],
+		}
 
 		self.InitUI()
 
 	def __del__(self):
-		ui.ScriptWindow.__del__(self)
+		ui.Window.__del__(self)
 
 	def InitUI(self):
-		# Window board
+		# Window base
 		self.board = ui.Bar()
 		self.board.SetParent(self)
 		self.board.SetPosition(0, 0)
-		self.board.SetSize(360, 420)
+		self.board.SetSize(440, 520)
 		self.board.SetColor(COLOR_DARK_BG)
 		self.board.Show()
 
-		# Header
+		# Golden Top Border
+		self.topLine = ui.Bar()
+		self.topLine.SetParent(self.board)
+		self.topLine.SetPosition(0, 0)
+		self.topLine.SetSize(440, 2)
+		self.topLine.SetColor(COLOR_GOLD)
+		self.topLine.Show()
+
+		# Header Bar
 		self.header = ui.Bar()
 		self.header.SetParent(self.board)
-		self.header.SetPosition(0, 0)
-		self.header.SetSize(360, 32)
-		self.header.SetColor(0xFF182236)
+		self.header.SetPosition(0, 2)
+		self.header.SetSize(440, 32)
+		self.header.SetColor(COLOR_HEADER_BG)
 		self.header.Show()
 
 		self.title = ui.TextLine()
 		self.title.SetParent(self.header)
 		self.title.SetPosition(14, 8)
-		self.title.SetFontColor(COLOR_GOLD_LIGHT)
-		self.title.SetText("🛡️ AMBLEM & RÜN ENVANTERİ (M2DEV)")
+		self.title.SetPackedFontColor(COLOR_GOLD_LIGHT)
+		self.title.SetText("🛡️ AMBLEM & GÖKSEL RÜN TAPINAĞI (M2DEV)")
 		self.title.Show()
 
 		# Close button
 		self.btnClose = ui.Button()
 		self.btnClose.SetParent(self.header)
-		self.btnClose.SetPosition(334, 8)
+		self.btnClose.SetPosition(414, 8)
 		self.btnClose.SetUpVisual("d:/ymir work/ui/public/close_button_01.sub")
 		self.btnClose.SetOverVisual("d:/ymir work/ui/public/close_button_02.sub")
 		self.btnClose.SetDownVisual("d:/ymir work/ui/public/close_button_03.sub")
 		self.btnClose.SetEvent(ui.__mem_func__(self.Close))
 		self.btnClose.Show()
 
-		# 4 Tabs bar
-		tabs = ["Sınıf (6)", "Hayalet (4)", "Aura (3)", "Ruh (3)"]
+		# 4 Main Tabs
+		tabs = ["Sınıf (6)", "Göksel Rün (4)", "Aura (3)", "Ruh (3)"]
 		for i, tabName in enumerate(tabs):
-			btn = ui.Bar()
+			btn = ui.Button()
 			btn.SetParent(self.board)
-			btn.SetPosition(12 + i * 84, 38)
-			btn.SetSize(80, 24)
-			btn.SetColor(0xFF202B3E if i == 0 else 0xFF141A26)
+			btn.SetPosition(12 + i * 104, 38)
+			btn.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
+			btn.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
+			btn.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+			btn.SetText(tabName)
+			btn.SetEvent(lambda idx=i: self.SelectTab(idx))
 			btn.Show()
+			self.tabButtons.append(btn)
 
-			lbl = ui.TextLine()
-			lbl.SetParent(btn)
-			lbl.SetPosition(10, 4)
-			lbl.SetFontColor(COLOR_GOLD_LIGHT if i == 0 else COLOR_WHITE)
-			lbl.SetText(tabName)
-			lbl.Show()
+		# Class Filters Row (only for Class tab)
+		self.filterBar = ui.Window()
+		self.filterBar.SetParent(self.board)
+		self.filterBar.SetPosition(12, 68)
+		self.filterBar.SetSize(416, 24)
+		self.filterBar.Show()
 
-			btn.SetMouseLeftButtonDownEvent(lambda idx=i: self.SelectTab(idx))
-			self.tabButtons.append((btn, lbl))
+		filterNames = ["Tümü", "Savaşçı", "Ninja", "Sura", "Şaman"]
+		for j, fName in enumerate(filterNames):
+			fBtn = ui.Button()
+			fBtn.SetParent(self.filterBar)
+			fBtn.SetPosition(j * 82, 0)
+			fBtn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+			fBtn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+			fBtn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			fBtn.SetText(fName)
+			fBtn.SetEvent(lambda fIdx=j: self.SelectClassFilter(fIdx))
+			fBtn.Show()
+			self.classButtons.append(fBtn)
 
-		# Content Area
+		# Content Area Container
 		self.contentArea = ui.Window()
 		self.contentArea.SetParent(self.board)
-		self.contentArea.SetPosition(12, 70)
-		self.contentArea.SetSize(336, 338)
+		self.contentArea.SetPosition(12, 96)
+		self.contentArea.SetSize(416, 360)
 		self.contentArea.Show()
 
-		self.RenderTabContent()
+		# Bottom Action Bar
+		self.bottomBar = ui.Bar()
+		self.bottomBar.SetParent(self.board)
+		self.bottomBar.SetPosition(12, 462)
+		self.bottomBar.SetSize(416, 48)
+		self.bottomBar.SetColor(0x88141C2B)
+		self.bottomBar.Show()
+
+		# Action 1: Test Environment Setup
+		self.btnTestEnv = ui.Button()
+		self.btnTestEnv.SetParent(self.bottomBar)
+		self.btnTestEnv.SetPosition(8, 10)
+		self.btnTestEnv.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
+		self.btnTestEnv.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
+		self.btnTestEnv.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+		self.btnTestEnv.SetText("🧪 Test Becerileri")
+		self.btnTestEnv.SetToolTipText("Tüm sınıf becerilerini P seviyesine ayarlar ve test metini çağırır")
+		self.btnTestEnv.SetEvent(ui.__mem_func__(self.SetupTestEnvironment))
+		self.btnTestEnv.Show()
+
+		# Action 2: Give Test Items
+		self.btnGiveItems = ui.Button()
+		self.btnGiveItems.SetParent(self.bottomBar)
+		self.btnGiveItems.SetPosition(110, 10)
+		self.btnGiveItems.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
+		self.btnGiveItems.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
+		self.btnGiveItems.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+		self.btnGiveItems.SetText("🎒 Test Eşyaları")
+		self.btnGiveItems.SetToolTipText("Envantere test silahı, zırhı ve efsun nesneleri verir")
+		self.btnGiveItems.SetEvent(ui.__mem_func__(self.GiveTestItems))
+		self.btnGiveItems.Show()
+
+		# Action 3: Equip All Emblems
+		self.btnEquipAll = ui.Button()
+		self.btnEquipAll.SetParent(self.bottomBar)
+		self.btnEquipAll.SetPosition(212, 10)
+		self.btnEquipAll.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
+		self.btnEquipAll.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
+		self.btnEquipAll.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+		self.btnEquipAll.SetText("⚡ Tümünü Kuşan")
+		self.btnEquipAll.SetToolTipText("Tüm aktif yuvalara Mistik/Efsanevi amblemleri kuşanır")
+		self.btnEquipAll.SetEvent(ui.__mem_func__(self.EquipAll))
+		self.btnEquipAll.Show()
+
+		self.RenderContent()
 
 	def SelectTab(self, idx):
 		self.curTab = idx
-		for i, (btn, lbl) in enumerate(self.tabButtons):
-			if i == idx:
-				btn.SetColor(0xFF202B3E)
-				lbl.SetFontColor(COLOR_GOLD_LIGHT)
-			else:
-				btn.SetColor(0xFF141A26)
-				lbl.SetFontColor(COLOR_WHITE)
-		self.RenderTabContent()
+		if idx == 0:
+			self.filterBar.Show()
+		else:
+			self.filterBar.Hide()
+		self.RenderContent()
 
-	def RenderTabContent(self):
+	def SelectClassFilter(self, fIdx):
+		self.classFilter = fIdx
+		self.RenderContent()
+
+	def ToggleEquipSlot(self, slotIdx):
+		if self.curTab in self.equippedSlots:
+			self.equippedSlots[self.curTab][slotIdx] = not self.equippedSlots[self.curTab][slotIdx]
+			self.RenderContent()
+
+	def EquipAll(self):
+		for tabIdx in self.equippedSlots:
+			for s in range(len(self.equippedSlots[tabIdx])):
+				self.equippedSlots[tabIdx][s] = True
+		self.RenderContent()
+		chat.AppendChat(chat.CHAT_TYPE_NOTICE, "<M2DEV Amblem> Tüm 96 amblem ve göksel rünler tam güçle kuşandı!")
+
+	def SetupTestEnvironment(self):
+		snd.PlaySound("sound/ui/click.wav")
+		# Give GM skills and spawn test dummy / metin
+		net.SendChatPacket("/setsk 1 59")  # Üç Yönlü P
+		net.SendChatPacket("/setsk 2 59")  # Kılıç Çevirme P (Cyclone)
+		net.SendChatPacket("/setsk 3 59")  # Öfke P (Frenzy)
+		net.SendChatPacket("/setsk 4 59")  # Hava Kılıcı P
+		net.SendChatPacket("/setsk 5 59")  # Hamle P
+		net.SendChatPacket("/setsk 16 59") # Ruh Vuruşu P
+		net.SendChatPacket("/setsk 17 59") # Güçlü Vuruş P
+		net.SendChatPacket("/setsk 18 59") # Şiddetli Vuruş P (Earthshaker)
+		net.SendChatPacket("/setsk 31 59") # Suikast P
+		net.SendChatPacket("/setsk 32 59") # Hızlı Saldırı P (Flicker)
+		net.SendChatPacket("/setsk 33 59") # Bıçak Çevirme P (Flicker Chain)
+		net.SendChatPacket("/setsk 61 59") # Parmak Darbesi P (Void Blade)
+		net.SendChatPacket("/setsk 76 59") # Karanlık Vuruş P
+		net.SendChatPacket("/setsk 77 59") # Ateş Vuruş P (Abyssal Nova)
+		net.SendChatPacket("/setsk 93 59") # Ejderha Kükremesi P (Solar Flare)
+		net.SendChatPacket("/setsk 106 59") # Şimşek Atma P (Chain Lightning)
+		net.SendChatPacket("/horse_level 30")
+		net.SendChatPacket("/m 8027 1")   # Spawn Jeon-Un Metin
+		chat.AppendChat(chat.CHAT_TYPE_NOTICE, "<M2DEV Test> Tüm 8 sınıf yetenekleri P59 yapıldı ve 105 Lv Metin çağrıldı!")
+
+	def GiveTestItems(self):
+		snd.PlaySound("sound/ui/money.wav")
+		net.SendChatPacket("/item 3159 1")   # Güneş Kılıcı+9
+		net.SendChatPacket("/item 189 1")    # Zehir Kılıcı+9
+		net.SendChatPacket("/item 11299 1")  # Siyah Çelik Zırh+9
+		net.SendChatPacket("/item 71084 200")# Efsun Nesnesi
+		net.SendChatPacket("/item 71085 200")# Arttırma Kağıdı
+		net.SendChatPacket("/item 72726 1")  # Otomatik Pot (Büyük)
+		net.SendChatPacket("/item 72730 1")  # Otomatik Mavi Pot
+		chat.AppendChat(chat.CHAT_TYPE_NOTICE, "<M2DEV Envanter> Test ekipmanları, potlar ve efsun nesneleri envanterinize verildi!")
+
+	def RenderContent(self):
 		self.contentArea.Hide()
 		self.contentArea = ui.Window()
 		self.contentArea.SetParent(self.board)
-		self.contentArea.SetPosition(12, 70)
-		self.contentArea.SetSize(336, 338)
+		self.contentArea.SetPosition(12, 96)
+		self.contentArea.SetSize(416, 360)
 		self.contentArea.Show()
 
-		tabConfigs = [
-			("SINIF AMBLEMLERİ (CLASS EMBLEMS)", 6, [
-				("1. Dread Reaper / Cyclone Art", "Ana Yetenek Dönüşümü", COLOR_GOLD),
-				("2. Raging Fury / Int. Cyclone", "Hız & Menzil Çarpanı", COLOR_ORANGE),
-				("3. Distant Strikes / Rush", "360° Alan & Tetik Hızı", COLOR_CYAN),
-				("4. Expanding 3-Way / Devil", "Ek Dalga & Şeytani Kasırga", COLOR_PURPLE),
-				("5. Mighty Aura", "Kılıç Çevirme & Beceri Ölçeği", COLOR_RED),
-				("6. Piercing Strikes", "Zırh Kırma & Direnç Azaltma", COLOR_GREEN),
-			]),
-			("PASİF HAYALET RÜNLER (GHOST EMBLEMS)", 4, [
-				("1. Hayalet Kritik Hasar", "+%2 ~ %5 Kritik Hasar", COLOR_PURPLE),
-				("2. Hayalet Canavar Gücü", "+%5 ~ %10 Canavarlara Güç", COLOR_GREEN),
-				("3. Hayalet Beceri Hasarı", "+%5 ~ %10 Beceri Hasarı", COLOR_CYAN),
-				("4. Hayalet Evrensellik", "+5 ~ +15 Tüm Statüler", COLOR_GOLD),
-			]),
-			("AURA AMBLEMLERİ (AURA EMBLEMS)", 3, [
-				("1. Master of Abilities", "+%20 ~ %60 Yetenek Gücü", COLOR_CYAN),
-				("2. Sign of Bravery", "+150m ~ +350m Çekme Menzili", COLOR_ORANGE),
-				("3. Seal of Decay", "Vuruşta MP & Zehir Patlaması", COLOR_PURPLE),
-			]),
-			("RUH AMBLEMLERİ (SPIRIT EMBLEMS)", 3, [
-				("1. Spirit of Force", "Kritik Hasar Çarpanı", COLOR_RED),
-				("2. Spirit of Power", "Doğrudan Saldırı Değeri (+AV)", COLOR_GOLD),
-				("3. Spirit of Wisdom", "Beceri Hasarı & Büyü Gücü", COLOR_CYAN),
-			]),
+		if self.curTab == 0:
+			self.RenderClassEmblems()
+		elif self.curTab == 1:
+			self.RenderCelestialRunes()
+		elif self.curTab == 2:
+			self.RenderAuraEmblems()
+		elif self.curTab == 3:
+			self.RenderSpiritEmblems()
+
+	def RenderClassEmblems(self):
+		classData = [
+			# (Sınıf, İsim, Alt Başlık, Renk, Seviye, Etki)
+			(1, "Dread Reaper (Kasırga Sanatı)", "Savaşçı (Bedensel)", COLOR_GOLD, "Mistik 10", "%59 Şansla 360° Üç Yönlü Kesme & Kasırga Vakumu"),
+			(1, "Repeating Eruption (Yere Vurma)", "Savaşçı (Zihinsel)", COLOR_ORANGE, "Mistik 10", "Yere Vurma alanında 10 ardışık deprem patlaması"),
+			(2, "Art of Unique Combo (Flicker)", "Ninja (Bıçakçı)", COLOR_PURPLE, "Mistik 10", "24m Menzilli Anlık Flicker Strike & 5x Momentum (+%65)"),
+			(2, "Tactical Implosion (Gölge Ağı)", "Ninja (Okçu)", COLOR_CYAN, "Mistik 10", "Ok vuruşlarında 8 hedefe seken Yıldırım Ağı"),
+			(3, "Void Blade (Kara Lanet)", "Sura (Büyülü Silah)", COLOR_CYAN, "Mistik 10", "Parmak Darbesi büyülü yankı ile SP emen kara bıçak fırlatır"),
+			(3, "Black Flame Aura & Nova", "Sura (Kara Büyü)", COLOR_RED, "Mistik 10", "130m çapında alev halkası & Ateş Hayaleti öldürünce 14x Nova"),
+			(4, "Falling Stars (Ejderha Fırtınası)", "Şaman (Ejderha)", COLOR_GOLD_LIGHT, "Mistik 10", "Ejderha Kükremesi gökten 15 alev meteoru yağdırır"),
+			(4, "Spirit of Thunder (Yıldırım Ağı)", "Şaman (İyileştirme)", COLOR_GREEN, "Mistik 10", "Yıldırım Atma hedefler arasında 8 kez seker & felç eder"),
 		]
 
-		titleStr, slotCount, slotData = tabConfigs[self.curTab]
+		filtered = []
+		for entry in classData:
+			if self.classFilter == 0 or entry[0] == self.classFilter:
+				filtered.append(entry)
 
-		# Subheader
-		secTitle = ui.TextLine()
-		secTitle.SetParent(self.contentArea)
-		secTitle.SetPosition(6, 4)
-		secTitle.SetFontColor(COLOR_GOLD)
-		secTitle.SetText(titleStr)
-		secTitle.Show()
+		for i, entry in enumerate(filtered[:6]):
+			clsId, name, sub, col, rank, effect = entry
+			isEquipped = self.equippedSlots[0][i] if i < len(self.equippedSlots[0]) else True
 
-		# Render Slot Cards
-		for i in range(slotCount):
 			card = ui.Bar()
 			card.SetParent(self.contentArea)
-			card.SetPosition(4, 26 + i * 50)
-			card.SetSize(328, 44)
+			card.SetPosition(0, i * 58)
+			card.SetSize(416, 52)
 			card.SetColor(COLOR_CARD_BG)
 			card.Show()
 
-			# Slot icon box
-			iconBox = ui.Bar()
-			iconBox.SetParent(card)
-			iconBox.SetPosition(6, 6)
-			iconBox.SetSize(32, 32)
-			iconBox.SetColor(0xFF0A0E18)
-			iconBox.Show()
+			# Glow indicator
+			glow = ui.Bar()
+			glow.SetParent(card)
+			glow.SetPosition(0, 0)
+			glow.SetSize(4, 52)
+			glow.SetColor(col if isEquipped else 0xFF475569)
+			glow.Show()
 
-			iconText = ui.TextLine()
-			iconText.SetParent(iconBox)
-			iconText.SetPosition(10, 8)
-			iconText.SetFontColor(COLOR_GOLD_LIGHT)
-			iconText.SetText("%d" % (i + 1))
-			iconText.Show()
+			# Name and Class
+			lbl = ui.TextLine()
+			lbl.SetParent(card)
+			lbl.SetPosition(12, 6)
+			lbl.SetPackedFontColor(col if isEquipped else 0xFF94A3B8)
+			lbl.SetText(name)
+			lbl.Show()
 
-			name, desc, col = slotData[i]
+			subLbl = ui.TextLine()
+			subLbl.SetParent(card)
+			subLbl.SetPosition(12, 22)
+			subLbl.SetPackedFontColor(0xFF64748B)
+			subLbl.SetText("%s • %s" % (sub, rank))
+			subLbl.Show()
 
-			nameLbl = ui.TextLine()
-			nameLbl.SetParent(card)
-			nameLbl.SetPosition(46, 6)
-			nameLbl.SetFontColor(col)
-			nameLbl.SetText(name)
-			nameLbl.Show()
+			effLbl = ui.TextLine()
+			effLbl.SetParent(card)
+			effLbl.SetPosition(12, 36)
+			effLbl.SetPackedFontColor(COLOR_GREEN if isEquipped else 0xFF64748B)
+			effLbl.SetText(effect)
+			effLbl.Show()
 
-			descLbl = ui.TextLine()
-			descLbl.SetParent(card)
-			descLbl.SetPosition(46, 22)
-			descLbl.SetFontColor(0xFF94A3B8)
-			descLbl.SetText(desc)
-			descLbl.Show()
+			# Equip toggle button
+			eqBtn = ui.Button()
+			eqBtn.SetParent(card)
+			eqBtn.SetPosition(336, 14)
+			eqBtn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+			eqBtn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+			eqBtn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			eqBtn.SetText("Kuşanılı" if isEquipped else "Kuşan")
+			eqBtn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
+			eqBtn.Show()
+
+	def RenderCelestialRunes(self):
+		runes = [
+			("1. Skill Cap Overdrive Rünü", "+10 Beceri Tavan Seviyesi", "Tüm aktif yeteneklerin maksimum seviyesini P59 üzerine taşır", COLOR_GOLD),
+			("2. Multi-Strike Echo Rünü", "Becerilere +1 Ekstra Vuruş", "Kılıç Çevirme, Suikast ve Parmak Darbesi iki kat hasar verir", COLOR_PURPLE),
+			("3. Cooldown Storing Rünü", "+2 Depolanan Şarj Sayısı", "Bekleme süresi yerine 2 adet hazır şarj biriktirir", COLOR_CYAN),
+			("4. Blood Price (Kan Bedeli)", "SP Yerine HP Tüketimi (+%15)", "Beceri kullanımında mana yerine can harcar, ekstra hasar sağlar", COLOR_RED),
+		]
+
+		for i, (name, title, desc, col) in enumerate(runes):
+			isEquipped = self.equippedSlots[1][i]
+
+			card = ui.Bar()
+			card.SetParent(self.contentArea)
+			card.SetPosition(0, i * 78)
+			card.SetSize(416, 70)
+			card.SetColor(COLOR_CARD_BG)
+			card.Show()
+
+			# Rune Socket Icon Box
+			sBox = ui.Bar()
+			sBox.SetParent(card)
+			sBox.SetPosition(8, 8)
+			sBox.SetSize(36, 36)
+			sBox.SetColor(0xFF1E283D)
+			sBox.Show()
+
+			sNum = ui.TextLine()
+			sNum.SetParent(sBox)
+			sNum.SetPosition(12, 10)
+			sNum.SetPackedFontColor(col)
+			sNum.SetText("R%d" % (i + 1))
+			sNum.Show()
+
+			rName = ui.TextLine()
+			rName.SetParent(card)
+			rName.SetPosition(52, 6)
+			rName.SetPackedFontColor(col)
+			rName.SetText(name)
+			rName.Show()
+
+			rTitle = ui.TextLine()
+			rTitle.SetParent(card)
+			rTitle.SetPosition(52, 22)
+			rTitle.SetPackedFontColor(COLOR_GOLD_LIGHT)
+			rTitle.SetText(title)
+			rTitle.Show()
+
+			rDesc = ui.TextLine()
+			rDesc.SetParent(card)
+			rDesc.SetPosition(52, 38)
+			rDesc.SetPackedFontColor(0xFF94A3B8)
+			rDesc.SetText(desc)
+			rDesc.Show()
+
+			# Status text
+			statusLbl = ui.TextLine()
+			statusLbl.SetParent(card)
+			statusLbl.SetPosition(52, 52)
+			statusLbl.SetPackedFontColor(COLOR_GREEN if isEquipped else COLOR_RED)
+			statusLbl.SetText("Soket Durumu: AKTİF (Kuşanıldı)" if isEquipped else "Soket Durumu: BOŞ (Çıkarıldı)")
+			statusLbl.Show()
+
+			# Toggle button
+			btn = ui.Button()
+			btn.SetParent(card)
+			btn.SetPosition(336, 22)
+			btn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+			btn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+			btn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			btn.SetText("Çıkar" if isEquipped else "Soketle")
+			btn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
+			btn.Show()
+
+	def RenderAuraEmblems(self):
+		auras = [
+			("Mana Illusion (Mind Over Matter)", "+%14 SP Hasar Soğurma", "Alınan hasarın %14'ü can yerine SP barından düşülür", COLOR_CYAN),
+			("Executioner (İnfaz Aurası)", "+%23 Canavar İnfazı", "Canı %28'in altına inen tüm yaratıklara doğrudan infaz hasarı", COLOR_ORANGE),
+			("Seal of Decay (Çürüme Mührü)", "Vuruşta Zehir & Kanama Patlaması", "Her 3 normal vuruşta etraftaki canavarları eriten veba saçar", COLOR_PURPLE),
+		]
+
+		for i, (name, title, desc, col) in enumerate(auras):
+			isEquipped = self.equippedSlots[2][i]
+
+			card = ui.Bar()
+			card.SetParent(self.contentArea)
+			card.SetPosition(0, i * 90)
+			card.SetSize(416, 80)
+			card.SetColor(COLOR_CARD_BG)
+			card.Show()
+
+			glow = ui.Bar()
+			glow.SetParent(card)
+			glow.SetPosition(0, 0)
+			glow.SetSize(4, 80)
+			glow.SetColor(col if isEquipped else 0xFF475569)
+			glow.Show()
+
+			lbl1 = ui.TextLine()
+			lbl1.SetParent(card)
+			lbl1.SetPosition(14, 8)
+			lbl1.SetPackedFontColor(col)
+			lbl1.SetText(name)
+			lbl1.Show()
+
+			lbl2 = ui.TextLine()
+			lbl2.SetParent(card)
+			lbl2.SetPosition(14, 26)
+			lbl2.SetPackedFontColor(COLOR_GOLD_LIGHT)
+			lbl2.SetText(title)
+			lbl2.Show()
+
+			lbl3 = ui.TextLine()
+			lbl3.SetParent(card)
+			lbl3.SetPosition(14, 44)
+			lbl3.SetPackedFontColor(0xFF94A3B8)
+			lbl3.SetText(desc)
+			lbl3.Show()
+
+			btn = ui.Button()
+			btn.SetParent(card)
+			btn.SetPosition(336, 26)
+			btn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+			btn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+			btn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			btn.SetText("Aktif" if isEquipped else "Aç")
+			btn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
+			btn.Show()
+
+	def RenderSpiritEmblems(self):
+		spirits = [
+			("Spirit of Force (Kuvvet Ruhu)", "+%20 Kritik Hasar Çarpanı", "Kritik vuruşların nihai hasarını %150'den %170'e yükseltir", COLOR_RED),
+			("Spirit of Power (Güç Ruhu)", "+300 Saf Saldırı Değeri", "Silah ve karakterin temel saldırı değerine +300 ekler", COLOR_GOLD),
+			("Spirit of Wisdom (Bilgelik Ruhu)", "+%20 Beceri & Büyü Hasarı", "Tüm sınıf becerilerinin baz hasarını %20 artırır", COLOR_CYAN),
+		]
+
+		for i, (name, title, desc, col) in enumerate(spirits):
+			isEquipped = self.equippedSlots[3][i]
+
+			card = ui.Bar()
+			card.SetParent(self.contentArea)
+			card.SetPosition(0, i * 90)
+			card.SetSize(416, 80)
+			card.SetColor(COLOR_CARD_BG)
+			card.Show()
+
+			glow = ui.Bar()
+			glow.SetParent(card)
+			glow.SetPosition(0, 0)
+			glow.SetSize(4, 80)
+			glow.SetColor(col if isEquipped else 0xFF475569)
+			glow.Show()
+
+			lbl1 = ui.TextLine()
+			lbl1.SetParent(card)
+			lbl1.SetPosition(14, 8)
+			lbl1.SetPackedFontColor(col)
+			lbl1.SetText(name)
+			lbl1.Show()
+
+			lbl2 = ui.TextLine()
+			lbl2.SetParent(card)
+			lbl2.SetPosition(14, 26)
+			lbl2.SetPackedFontColor(COLOR_GOLD_LIGHT)
+			lbl2.SetText(title)
+			lbl2.Show()
+
+			lbl3 = ui.TextLine()
+			lbl3.SetParent(card)
+			lbl3.SetPosition(14, 44)
+			lbl3.SetPackedFontColor(0xFF94A3B8)
+			lbl3.SetText(desc)
+			lbl3.Show()
+
+			btn = ui.Button()
+			btn.SetParent(card)
+			btn.SetPosition(336, 26)
+			btn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+			btn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+			btn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			btn.SetText("Aktif" if isEquipped else "Aç")
+			btn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
+			btn.Show()
 
 	def Open(self):
 		self.Show()
