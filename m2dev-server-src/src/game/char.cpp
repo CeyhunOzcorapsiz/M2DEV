@@ -59,6 +59,10 @@
 #include "PetSystem.h"
 #endif
 #include "DragonSoul.h"
+#ifdef ENABLE_ALTERNATIVE_ARTS
+#include "alternative_arts.h"
+#endif
+
 
 extern const BYTE g_aBuffOnAttrPoints;
 extern bool RaceToJob(unsigned race, unsigned *ret_job);
@@ -402,7 +406,13 @@ void CHARACTER::Create(const char * c_pszName, DWORD vid, bool isPC)
 
 void CHARACTER::Destroy()
 {
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (IsPC())
+		CAlternativeArtsManager::instance().RemoveCharacter(this);
+#endif
+
 	CloseMyShop();
+
 
 	if (m_pkRegen)
 	{
@@ -1757,6 +1767,11 @@ void CHARACTER::SetPlayerProto(const TPlayerTable * t)
 	m_bCharType = CHAR_TYPE_PC;
 
 	m_dwPlayerID = t->id;
+
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	CAlternativeArtsManager::instance().InitializeCharacter(this);
+#endif
+
 
 	m_iAlignment = t->lAlignment;
 	m_iRealAlignment = t->lAlignment;

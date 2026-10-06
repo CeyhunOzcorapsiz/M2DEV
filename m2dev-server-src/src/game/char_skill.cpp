@@ -21,6 +21,10 @@
 #include "log.h"
 #include "unique_item.h"
 #include "questmanager.h"
+#ifdef ENABLE_ALTERNATIVE_ARTS
+#include "alternative_arts.h"
+#endif
+
 
 extern int test_server;
 
@@ -2468,6 +2472,14 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 
 	if (!CanMove())
 		return false;
+
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (CAlternativeArtsManager::instance().OnSkillUse(this, dwVnum, pkVictim))
+	{
+		return true;
+	}
+#endif
+
 
 	if (IsPolymorphed())
 		return false;

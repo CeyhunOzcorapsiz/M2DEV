@@ -69,6 +69,10 @@
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
+#ifdef ENABLE_ALTERNATIVE_ARTS
+#include "alternative_arts.h"
+#endif
+
 
 // #ifndef OS_WINDOWS
 // #include <gtest/gtest.h>
@@ -255,6 +259,20 @@ void heartbeat(LPHEART ht, int pulse)
 	if (!(pulse % (passes_per_sec + 4)))
 		CHARACTER_MANAGER::instance().ProcessDelayedSave();
 
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (!(pulse % (ht->passes_per_sec / 2))) // 2 times per second (500ms)
+	{
+		const DESC_MANAGER::DESC_SET& set = DESC_MANAGER::instance().GetClientSet();
+		for (auto it = set.begin(); it != set.end(); ++it)
+		{
+			LPCHARACTER ch = (*it)->GetCharacter();
+			if (ch)
+				CAlternativeArtsManager::instance().OnHeartbeatPulse(ch);
+		}
+	}
+#endif
+
+
 	// 약 5.08초마다
 	if (!(pulse % (passes_per_sec * 5 + 2)))
 	{
@@ -371,6 +389,10 @@ int main(int argc, char **argv)
 #ifdef ENABLE_OFFLINE_SHOP
 	COfflineShopManager offlineShopManager;
 #endif
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	CAlternativeArtsManager alternativeArtsManager;
+#endif
+
 
 	if (!start(argc, argv)) {
 		CleanUpForEarlyExit();

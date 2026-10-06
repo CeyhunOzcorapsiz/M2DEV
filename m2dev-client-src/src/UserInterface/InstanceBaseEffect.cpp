@@ -176,10 +176,9 @@ void CInstanceBase::ProcessDamage()
 
 	while (damage > 0)
 	{
-		if (index > 7)
+		if (index > 14)
 		{
-			TraceError("ProcessDamage무한루프 가능성");
-
+			TraceError("ProcessDamage digit limit reached");
 			break;
 		}
 

@@ -33,6 +33,10 @@
 #include "guild.h"
 #include "guild_manager.h"
 #include "questmanager.h"
+#ifdef ENABLE_ALTERNATIVE_ARTS
+#include "alternative_arts.h"
+#endif
+
 #include "questlua.h"
 #include "threeway_war.h"
 #include "BlueDragon.h"
@@ -1694,10 +1698,21 @@ void CHARACTER::EnterCombat()
 
 bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // returns true if dead
 {
+	if (!pAttacker)
+		return false;
+
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (pAttacker->IsPC())
+	{
+		CAlternativeArtsManager::instance().OnAttackHit(pAttacker, this, dam);
+	}
+#endif
+
 	if (DAMAGE_TYPE_MAGIC == type)
 	{
 		dam = (int)((float)dam * (100 + (pAttacker->GetPoint(POINT_MAGIC_ATT_BONUS_PER) + pAttacker->GetPoint(POINT_MELEE_MAGIC_ATT_BONUS_PER))) / 100.f + 0.5f);
 	}
+
 
 	if (GetRaceNum() == 5001)
 	{

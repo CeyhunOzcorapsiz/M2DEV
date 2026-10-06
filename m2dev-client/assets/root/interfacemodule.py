@@ -1938,3 +1938,59 @@ if __name__ == "__main__":
 				return
 		self.wndOfflineShop.AddSearchResult(itemId, ownerId, ownerName, shopName, vnum, count, price)
 
+	def ToggleAlternativeArtsHUD(self):
+		if not hasattr(self, 'wndAlternativeArtsHUD') or not self.wndAlternativeArtsHUD:
+			try:
+				import uiAlternativeArts
+				self.wndAlternativeArtsHUD = uiAlternativeArts.AlternativeArtsHUD()
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Arts HUD Error] " + str(e))
+				return
+		if self.wndAlternativeArtsHUD.IsShow():
+			self.wndAlternativeArtsHUD.Hide()
+		else:
+			self.wndAlternativeArtsHUD.Show()
+
+	def UpdateAlternativeArtStatus(self, artType, stacks, maxStacks, charges, maxCharges, durationRemain, maxDuration):
+		if not hasattr(self, 'wndAlternativeArtsHUD') or not self.wndAlternativeArtsHUD:
+			try:
+				import uiAlternativeArts
+				self.wndAlternativeArtsHUD = uiAlternativeArts.AlternativeArtsHUD()
+			except Exception as e:
+				return
+		self.wndAlternativeArtsHUD.UpdateArtStatus(artType, stacks, maxStacks, charges, maxCharges, durationRemain, maxDuration)
+
+	def ToggleLiveLootWindow(self):
+		if not hasattr(self, 'wndLiveLoot') or not self.wndLiveLoot:
+			try:
+				import uiLiveLoot
+				self.wndLiveLoot = uiLiveLoot.LiveLootAnalyzer()
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[LiveLoot Error] " + str(e))
+				return
+		if self.wndLiveLoot.IsShow():
+			self.wndLiveLoot.Hide()
+		else:
+			self.wndLiveLoot.Show()
+
+	def RecordLootDrop(self, itemName, count=1):
+		if hasattr(self, 'wndLiveLoot') and self.wndLiveLoot:
+			self.wndLiveLoot.RecordDrop(itemName, count)
+
+	def RecordLootYang(self, amount):
+		if hasattr(self, 'wndLiveLoot') and self.wndLiveLoot:
+			self.wndLiveLoot.RecordYang(amount)
+
+	def ToggleEmblemWindow(self):
+		if not hasattr(self, 'wndEmblem') or not self.wndEmblem:
+			try:
+				import uiEmblem
+				self.wndEmblem = uiEmblem.EmblemWindow()
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Emblem Error] " + str(e))
+				return
+		if self.wndEmblem.IsShow():
+			self.wndEmblem.Close()
+		else:
+			self.wndEmblem.Open()
+

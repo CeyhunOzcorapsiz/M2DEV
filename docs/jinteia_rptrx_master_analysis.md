@@ -4,21 +4,26 @@ Bu doküman, yüklenen **"JINTEIA GUIDES BY RPTRX" (223 Sayfalık Master PDF)** 
 
 ---
 
-## 🧭 1. 0'dan 300'e Seviye Atlama & İlerleme Rotası
+## 🧭 1. 0'dan 300'e Seviye Atlama & İlerleme Rotası (index yedek.html & RPTRX Verisi)
 
 * **Süre:** 1'den 300'e kasmak ortalama **60 - 90 dakika** sürer.
+* **Başlangıç Efsunları & Hazırlık:**
+  * Oyuna girildiğinde envantere hazır +9 boş ekipman seti ve bol miktarda efsun nesnesi verilir.
+  * **Shift + Sol Tık** ile eşyalara seri şekilde 1-5 ve 6-7 efsunları eklenir.
+  * **6-7. Efsun Kuralı:** Tüm eşyalara otomatik max gelen **Ortalama Hasar + Canavarlara Karşı Güç** eklenir (300'e kadar düz vuruş/auto-attack ile kasılır).
+  * Kalkan, küpe, kolye ve ayakkabıya **% EXP Bonusu (30x)** ve canavar efsunları getirilir. Ayakkabıya ayrıca **Saldırı Değeri** eklenir.
+  * **Statü & Pet Uyarısı:** Başlangıç peti açıkken statü puanı verilemez; statü verirken peti **kapatın**. Skillerin hangi statüden güçlendiğini görmek için skilin üstünde **Shift** tuşuna basılı tutun.
 * **Binek Kuralı (Nihor2 Kısıtı):** *"DO NOT PLAY ON MOUNT! Mounts are not useful (and will never be) on this server! On mount you move and attack slower."* (Nihor2'de binekler saldırı ve hareket hızını kestiği için binek üzerinde oynanmaz — M2DEV'de bu handikap Süvari Sanatları ile avantaja çevrilmiştir).
-* **Harita Sıralaması:**
-  1. **Map 1 (Lv 1 - 20):** Başlangıç sandığını aç, Mor İksir (+Hız) ve Tecrübe Yüzüğü kullan. 6/7 efsunlara Otomatik Ortalama + Canavar at.
-  2. **Map 2 / Seungryong Vadisi (Lv 20 - 30):** White Eid Bozos kes. 30'da skili M1 yap, statüleri ver, Silah Satıcısından 30 level silahını (Dolunay/KDP) al.
-  3. **Örümcek Zindanı 1 (Lv 30 - 50):** 1 level sandığından çıkan Perma Boni Adder ile tüm eşyalara 5 efsun ekle.
-  4. **Örümcek Zindanı 2 (Lv 50 - 75):** **55 level olunca Zırh Satıcısından 1k Yang'a 55 level Kraliyet Zırhı ve Kalkanı al** (yüksek defans, HP ve canavar bonusu).
-  5. **Sürgün Mağarası 1 (Lv 75 - 100):** 75 level Zehir Kılıcı ve 70 level zırhları düşür.
-  6. **Sürgün Mağarası 2 (Lv 100 - 120).**
-  7. **Eskişehir / Old City (Lv 120 - 150):** Ezoterik/Ork haritası.
-  8. **Nefrit Körfezi (Lv 150 - 200):** İlerideki canavarlara Ölümsüz efsunu etki eder.
-  9. **Gautama Uçurumu (Lv 200 - 250):** Ork ve Şeytan efsunları etkilidir.
-  10. **Yıldırım Dağları (Lv 250 - 300):** Ork efsunu. **300 Max Level** zirvesi!
+* **F5 Level Maps Harita Sıralaması:**
+  1. **2. Köy (Lv 1 - 30):** Işınlanma Yüzüğü (`F5`) ➔ Şehirler ➔ 2. Köy (Bakra / Bokjung / Jayang). **Metinlerle vakit kaybetmeyin!** Sadece canavarları kesin. 30'da skili M1 yapın, statüleri verin ve Silah Satıcısından kendi sınıfınızın 30 level silahını (Dolunay, KDP vb.) alın.
+  2. **Örümcek Zindanı 1 (Lv 30 - 50):** Yoğun canavar odalarında seri 50 level olunur. Hayvan efsunları etkilidir.
+  3. **Örümcek Zindanı 2 (Lv 50 - 75):** **55 level olunca Zırh Satıcısından 1.000 Yang'a 55 level Kraliyet Zırhı ve Kalkanını alın** (yüksek defans, HP ve canavar bonusu sağlar).
+  4. **Sürgün Mağarası 1 (Lv 75 - 100):** Şeytan efsunları devreye girer. 75 level silahları (Zehir Kılıcı vb.) ve 70 level zırhlar burada düşer.
+  5. **Sürgün Mağarası 2 (Lv 100 - 120):** Komutan ve Setaou slotlarında 120'ye hızlı geçiş.
+  6. **Eskişehir / Old City (Lv 120 - 150):** Özel canavar tipleri (Ezoterik/Ork).
+  7. **Nefrit Körfezi (Lv 150 - 200):** İlerideki canavarlara **Ölümsüzlere Karşı Güçlü** efsunu etki eder.
+  8. **Gautama Uçurumu (Lv 200 - 250):** İlerideki yakın dövüş canavarlarına **Ork** ve **Şeytan** efsunları etki eder.
+  9. **Yıldırım Dağları (Lv 250 - 300):** İlerideki canavarlarda kasılın, **Ork** efsunu etkilidir. **300 Max Level** zirvesi!
 
 ---
 
