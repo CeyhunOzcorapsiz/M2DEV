@@ -610,10 +610,12 @@ bool LoadMobProto(const char* fileName = "mob_proto")
     const auto recordSize = mob_proto::RecordSize(header.magic);
     if (zObj.GetSize() != header.count * recordSize)
         return false;
+    std::set<DWORD> vnums;
     for (DWORD i = 0; i < header.count; ++i)
     {
         TMobTable row;
-        if (!mob_proto::DecodeRecord(zObj.GetBuffer() + i * recordSize, recordSize, header.magic, row))
+        if (!mob_proto::DecodeRecord(zObj.GetBuffer() + i * recordSize, recordSize, header.magic, row) ||
+            !row.dwVnum || !row.bLevel || !vnums.insert(row.dwVnum).second)
             return false;
         printf("%u %s level %u\n", row.dwVnum, row.szName, row.bLevel);
     }
@@ -1120,6 +1122,7 @@ int main(int argc, char ** argv)
 	} else {
 		printf("=== BuildMobTable returned FALSE ===\n");
 		fflush(stdout);
+		return 1;
 	}
 	
 

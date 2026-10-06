@@ -63,6 +63,14 @@ def main():
             assert result.returncode == 1, (result.returncode, result.stderr)
         print('Truncation, count mismatch, encrypted-size overflow and corrupt payload rejected')
 
+        invalid = fixtures[0].split(b'\t')
+        invalid[5] = b'65536'
+        (scratch / 'mob_proto.txt').write_bytes(b'\n'.join([source[0], b'\t'.join(invalid)]) + b'\n')
+        result = run(exe, scratch)
+        assert result.returncode == 1, 'Invalid level was reported as a successful build'
+        assert proto.read_bytes() == data, 'Failed build overwrote the valid proto'
+        print('Invalid text level rejected without overwriting the existing proto')
+
         legacy_files = sorted((ROOT / 'm2dev-client/assets/locale/locale').glob('*/mob_proto'))
         checked = 0
         for legacy in legacy_files:

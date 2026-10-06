@@ -1,6 +1,7 @@
 # FAZ 1 — ilerleme ve doğrulama
 
-Branch: `codex/phase-1-teknik-borc`. FAZ 0 iş birliği PR'ı henüz merge edilmediği
+Branch: `codex/phase-1-teknik-borc`; [taslak PR #2](https://github.com/CeyhunOzcorapsiz/M2DEV/pull/2).
+FAZ 0 iş birliği PR'ı henüz merge edilmediği
 için bu branch onun üstünden ilerler. PR taslak kalır; Codex merge etmez.
 Kullanıcının isteğiyle Claude review geçici olarak ertelendi ve GitHub workflow'u
 `disabled_manually` durumundadır. Bu kayıt FAZ 1'in tamamlandığı anlamına gelmez.
@@ -39,11 +40,15 @@ feature flag eklenmez; mevcut seviye altyapısı düzeltilir.
 - DumpProto MSVC x64 Release: geçti.
 - `check_dump_proto.py`: geçti. Gerçek araçla 255/256/300 metin → şifreli LZO → kayıt
   dönüşümü; kesik/bozuk dosyanın reddi; mevcut 17 `MMPT` locale proto dosyası.
+  Geçersiz seviye metni de başarısız çıkış koduyla reddedilir ve mevcut proto korunur.
 - `tools/ci/check_migrations.py --check-only`: mevcut 5 migration'ın numara/kopya
   kontrolü geçti. Bu komut SQL'i bir veritabanına uygulamaz.
 - İstemci MSVC x64 Release `UserInterface`: geçti. Mevcut Python static library'de
   eksik PDB için LNK4099 uyarıları vardır; link başarıyla `Metin2_Release.exe` üretti.
-- Remote CI/LFS doğrulaması ve PR bağlantısı teslimde güncellenir.
+- Linux game/db + MariaDB'de baseline ve 5 migration: [CI 37513617102](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37513617102)
+  `0ed37530` kaynak revizyonunda geçti. Sonraki teslim ekleri yalnızca proto
+  doğrulama aracında satır geçerliliği/hata kodu, LFS kontrol aracı ve bu doğrulama kaydıdır;
+  sunucu/migration kaynakları değişmez.
 
 ### Dağıtım ve kalan elle testler
 
@@ -69,7 +74,14 @@ Metin2.exe'nin içeriği güncellenmedi; bu değişiklik onun saklanma biçimini
 da `.gitignore` istisnasıyla version control'e eklenir. Bunlar generated build
 çıktısı değil, vendor sürümünün 18 CMake kaynak dosyasıdır.
 
-Remote LFS yükleme ve temiz sparse clone hash kontrolü teslimde kaydedilir.
+Remote'a 10 yeni LFS nesnesi (68 MB) yüklendi; daha önce LFS'te olan Python library
+korundu. Yerel `git lfs fsck --objects` geçti. `check_lfs_clone.py` ayrı, boş LFS
+cache'i olan temiz sparse clone'da 11 nesneyi remote'dan indirip SHA256 kontrolü
+yaptı: 11/11 geçti (172.540.688 byte). İlk indirme beş dakikalık sınırı aştığı için
+aynı temiz clone'da tamamlandı; kontrol aracı indirme sınırını 15 dakikaya çıkarır
+ve `--resume-clone` destekler. Tam-repo fsck sparse clone'daki normal Git bloblarının
+eksikliğinde çalışmadığından, sparse test doğrudan her LFS OID'sinin SHA256 değerini
+kontrol eder; tam çalışma kopyasında `git lfs fsck --objects` ayrıca geçmiştir.
 
 ## Bekleyen FAZ 1 işleri
 
