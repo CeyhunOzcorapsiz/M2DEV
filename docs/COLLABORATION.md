@@ -15,6 +15,10 @@ ile PR'a yorum olarak yazar. Merge kararı kullanıcıdadır; Codex PR merge etm
    sonra Faz 1'e başla. Gerekirse otomatik review'u Actions → Claude Review →
    Run workflow üzerinden PR numarasıyla tekrar çalıştır.
 
+Manuel ve otomatik çalışmada checkout doğrudan PR head SHA'sına yapılır. Claude'un
+nihai raporu ayrı adımda PR'a yorum yazılır; boş/hatalı sonuç veya araç izin reddi
+varsa rapor "tamamlanamadı" diye yayınlanır ve job başarısız olur.
+
 ## CI kapsamı
 
 - `ubuntu-latest`: CMake Release, yalnızca `game` + `db` hedefleri.
@@ -52,5 +56,13 @@ koruması geçti. Ubuntu/MariaDB 10.11 sonucu GitHub CI üzerinden ayrıca doğr
 YAML/Python sözdizimi, migration kopyaları ve faz görevlerinin kabul/elle test
 başlıkları yerel olarak kontrol edildi. İstemci/quest ve gerçek oyun açılış testi
 bu altyapı değişikliği için çalıştırılmadı; Claude yerel review'da raporlayacak.
+
+PR'ın ilk CI turunda `*syslog*` ignore kuralının kaynak header'ı dışladığı görüldü.
+Mevcut `syslog_rotate_sink.h` izlenir hale getirildi; arşiv klasörü yoksa oluşturulur,
+arşivleme başarısızsa özgün log silinmez ve dosya açma/yazma hataları raporlanır.
+Yerel MSVC ile normal rotasyon, eksik klasör, engellenmiş klasör/başarısız arşivleme
+ve dosya açma hatası senaryolarındaki dört log koruma testi geçti.
+`fe5642a6` CI turunda Ubuntu game+db ve MariaDB 10.11 testleri geçti;
+sonraki commit'lerin geçerliliği PR'ın güncel head CI sonucuyla değerlendirilir.
 
 [Faz görevleri](tasks/README.md) · [Review kriterleri](../CLAUDE.md)

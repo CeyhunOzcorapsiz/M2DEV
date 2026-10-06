@@ -16,6 +16,7 @@ permissions:
   pull-requests: write
   issues: write
   actions: read
+  checks: read
 
 concurrency:
   group: claude-review-${{ github.event.pull_request.number || inputs.pr_number }}
@@ -35,8 +36,22 @@ jobs:
             echo '::error::Repository Actions secret CLAUDE_CODE_OAUTH_TOKEN must be configured.'
             exit 1
           fi
+      - name: Resolve PR head
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REVIEW_PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          case "$REVIEW_PR" in
+            ''|*[!0-9]*) echo '::error::Invalid PR number'; exit 1 ;;
+          esac
+          sha=$(gh pr view "$REVIEW_PR" --json headRefOid --jq .headRefOid)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
+          ref: ${{ steps.target.outputs.sha }}
           fetch-depth: 0
           lfs: false
           persist-credentials: false
@@ -51,8 +66,8 @@ jobs:
           github_token: ${{ github.token }}
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
-            Review this PR at its current head SHA; use the explicit repository and PR number above in gh commands.
+            Review PR #${{ github.event.pull_request.number || inputs.pr_number }} at head ${{ steps.target.outputs.sha }}.
+            Use this explicit repository and numeric PR number in gh commands, never shell variables.
             Read CLAUDE.md and AGENTS.md and the relevant docs/tasks/ phase file.
             Use gh pr view and gh pr diff to inspect every changed line, then read surrounding code.
             Focus on item duplication/races and affected DB rows, int32/long overflow on Windows x64,
@@ -63,9 +78,11 @@ jobs:
             Return a Markdown review summary with head SHA, severity and file:line findings as your final result.
             The workflow publishes that final result to the PR; do not post comments yourself.
             Do not modify code, push commits, approve or merge the PR.
+            Only use the permitted shell commands below. Use Read/Glob/Grep for file inspection.
+            Use gh run list/view for CI details. You may run the migration --check-only command, never import a database.
           claude_args: >-
-            --max-turns 20
-            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(git diff:*),Bash(git show:*)"
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run list:*),Bash(gh run view:*),Bash(git diff:*),Bash(git show:*),Bash(cmp:*),Bash(rg:*),Bash(python3 tools/ci/check_migrations.py --check-only)"
       - name: Publish review result
         env:
           GH_TOKEN: ${{ github.token }}

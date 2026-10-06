@@ -4,6 +4,7 @@
 #include <chrono>
 #include <iomanip>
 #include <ctime>
+#include <cstring>
 
 #include <spdlog/spdlog.h>
 #include <spdlog/async.h>
@@ -32,21 +33,36 @@ protected:
         spdlog::memory_buf_t formatted;
         base_sink<std::mutex>::formatter_->format(msg, formatted);
         m_file.write(formatted.data(), static_cast<std::streamsize>(formatted.size()));
+        if (!m_file) {
+            throw spdlog::spdlog_ex("Cannot write syslog.log");
+        }
     }
 
     void flush_() override {
         m_file.flush();
+        if (!m_file) {
+            throw spdlog::spdlog_ex("Cannot flush syslog.log");
+        }
     }
 
 protected:
     void open_stream() {
+        m_file.clear();
         m_file.open("syslog.log", std::ios::out | std::ios::app | std::ios::binary);
+        if (!m_file.is_open()) {
+            throw spdlog::spdlog_ex("Cannot open syslog.log");
+        }
     }
 
     void rotate(const spdlog::log_clock::time_point& now_tp) {
         m_file.close();
 
         std::error_code ec;
+        std::filesystem::create_directories("log", ec);
+        if (ec) {
+            open_stream();
+            throw spdlog::spdlog_ex("Cannot create log archive directory: " + ec.message());
+        }
         const auto archived = fmt::format("log/syslog_{}.log", m_current_day);
         std::filesystem::rename("syslog.log", archived, ec);
         if (ec) {
@@ -56,7 +72,15 @@ protected:
                 std::filesystem::copy_options::overwrite_existing,
                 ec
             );
-            std::filesystem::remove("syslog.log");
+            if (ec) {
+                open_stream();
+                throw spdlog::spdlog_ex("Cannot archive syslog.log: " + ec.message());
+            }
+            std::filesystem::remove("syslog.log", ec);
+            if (ec) {
+                open_stream();
+                throw spdlog::spdlog_ex("Cannot remove archived syslog.log: " + ec.message());
+            }
         }
 
         try {
