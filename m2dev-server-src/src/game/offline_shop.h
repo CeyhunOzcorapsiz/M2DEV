@@ -50,6 +50,9 @@ public:
 	// Cross-Channel Market Search & Buying
 	void SearchShops(LPCHARACTER ch, const char* szKeyword);
 	void BuyItem(LPCHARACTER ch, DWORD dwOwnerPID, DWORD dwItemId);
+
+private:
+	long long WithdrawInternal(LPCHARACTER ch);
 };
 
 #endif

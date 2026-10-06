@@ -49,8 +49,11 @@ public:
 	uint32_t GetMasteryNextExp(uint16_t mastery_level) const;
 
 	bool IsNodeUnlocked(const uint8_t* active_nodes, uint16_t node_id) const;
-	void SetNodeUnlocked(uint8_t* active_nodes, uint16_t node_id, bool unlocked);
+	void SetNodeUnlocked(uint8_t* active_nodes, uint16_t node_id, bool unlocked) const;
 	bool CanUnlockNode(LPCHARACTER ch, uint16_t node_id) const;
+
+	// Drops unknown nodes and resets the active tree if it breaks the point, parent or keystone rules.
+	bool Sanitize(TStarMapData& data, uint16_t mastery_level) const;
 
 	void ProcessPacket(LPCHARACTER ch, const char* c_pData);
 	bool UnlockNode(LPCHARACTER ch, uint16_t node_id);
@@ -64,6 +67,7 @@ public:
 private:
 	std::unordered_map<uint16_t, TStarMapNode> m_nodes;
 	uint8_t ParseApplyType(const std::string& str) const;
+	uint16_t GetExclusiveKeystone(uint16_t node_id) const;
 };
 
 #endif // ENABLE_STARMAP_SYSTEM

@@ -2229,7 +2229,7 @@ ACMD(do_offline_shop)
 					BYTE pos = (BYTE)atoi(token.substr(0, colon).c_str());
 					long long price = 0;
 					str_to_number(price, token.substr(colon + 1).c_str());
-					if (price > 0)
+					if (price > 0 && price <= GOLD_MAX)
 						itemsToSell.push_back(std::make_pair(pos, price));
 				}
 			}

@@ -208,11 +208,11 @@ uint32_t CStarMapManager::GetMasteryNextExp(uint16_t mastery_level) const
 	if (mastery_level >= STARMAP_MAX_MASTERY_LEVEL)
 		return 0;
 
+	// Character points are stored as 32-bit long, so the curve has to stay below INT_MAX (max ~1.94B at level 149).
+	constexpr uint64_t MAX_MASTERY_EXP = 2000000000ULL;
 	uint64_t base_exp = 50000000ULL;
-	uint64_t step_exp = 15000000ULL * (mastery_level + 1);
-	uint64_t total_exp = base_exp + step_exp;
-	if (total_exp > 3500000000ULL)
-		total_exp = 3500000000ULL;
+	uint64_t step_exp = 12500000ULL * (mastery_level + 1);
+	uint64_t total_exp = std::min(base_exp + step_exp, MAX_MASTERY_EXP);
 
 	return static_cast<uint32_t>(total_exp);
 }
@@ -228,7 +228,7 @@ bool CStarMapManager::IsNodeUnlocked(const uint8_t* active_nodes, uint16_t node_
 	return (active_nodes[byte_idx] & (1 << bit_idx)) != 0;
 }
 
-void CStarMapManager::SetNodeUnlocked(uint8_t* active_nodes, uint16_t node_id, bool unlocked)
+void CStarMapManager::SetNodeUnlocked(uint8_t* active_nodes, uint16_t node_id, bool unlocked) const
 {
 	if (!active_nodes || node_id < 1 || node_id > STARMAP_MAX_NODES)
 		return;
@@ -269,20 +269,82 @@ bool CStarMapManager::CanUnlockNode(LPCHARACTER ch, uint16_t node_id) const
 	// Keystone mutual exclusivity checks
 	if (pNode->tier == 3)
 	{
-		if (node_id == 39 && IsNodeUnlocked(data.active_nodes, 40)) return false;
-		if (node_id == 40 && IsNodeUnlocked(data.active_nodes, 39)) return false;
-
-		if (node_id == 79 && IsNodeUnlocked(data.active_nodes, 80)) return false;
-		if (node_id == 80 && IsNodeUnlocked(data.active_nodes, 79)) return false;
-
-		if (node_id == 119 && IsNodeUnlocked(data.active_nodes, 120)) return false;
-		if (node_id == 120 && IsNodeUnlocked(data.active_nodes, 119)) return false;
-
-		if (node_id == 159 && IsNodeUnlocked(data.active_nodes, 160)) return false;
-		if (node_id == 160 && IsNodeUnlocked(data.active_nodes, 159)) return false;
+		uint16_t rival = GetExclusiveKeystone(node_id);
+		if (rival && IsNodeUnlocked(data.active_nodes, rival))
+			return false;
 	}
 
 	return true;
+}
+
+uint16_t CStarMapManager::GetExclusiveKeystone(uint16_t node_id) const
+{
+	// Each constellation ends with two keystones (39/40, 79/80, 119/120, 159/160) that exclude each other.
+	switch (node_id)
+	{
+		case 39:  return 40;
+		case 40:  return 39;
+		case 79:  return 80;
+		case 80:  return 79;
+		case 119: return 120;
+		case 120: return 119;
+		case 159: return 160;
+		case 160: return 159;
+		default:  return 0;
+	}
+}
+
+bool CStarMapManager::Sanitize(TStarMapData& data, uint16_t mastery_level) const
+{
+	bool changed = false;
+
+	for (uint16_t id = 1; id <= STARMAP_MAX_NODES; ++id)
+	{
+		if (GetNode(id))
+			continue;
+
+		if (IsNodeUnlocked(data.active_nodes, id))
+		{
+			SetNodeUnlocked(data.active_nodes, id, false);
+			changed = true;
+		}
+
+		for (uint8_t slot = 0; slot < STARMAP_BUILD_SLOTS; ++slot)
+		{
+			if (IsNodeUnlocked(data.build_slots[slot], id))
+			{
+				SetNodeUnlocked(data.build_slots[slot], id, false);
+				changed = true;
+			}
+		}
+	}
+
+	bool valid = CalculateSpentPoints(data.active_nodes) <= GetTotalPointsEarned(mastery_level);
+
+	for (const auto& pair : m_nodes)
+	{
+		if (!valid)
+			break;
+
+		if (!IsNodeUnlocked(data.active_nodes, pair.first))
+			continue;
+
+		const TStarMapNode& node = pair.second;
+		if (node.parent_id > 0 && !IsNodeUnlocked(data.active_nodes, node.parent_id))
+			valid = false;
+
+		uint16_t rival = GetExclusiveKeystone(pair.first);
+		if (node.tier == 3 && rival && IsNodeUnlocked(data.active_nodes, rival))
+			valid = false;
+	}
+
+	if (!valid)
+	{
+		memset(data.active_nodes, 0, sizeof(data.active_nodes));
+		changed = true;
+	}
+
+	return changed;
 }
 
 bool CStarMapManager::UnlockNode(LPCHARACTER ch, uint16_t node_id)

@@ -586,7 +586,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             self.shopStatusText.SetText("Durum: KAPALI (Pazar Yok)")
             self.shopNameText.SetText("Pazar Adi: Yok")
             self.shopTimeText.SetText("Kalan Sure: -")
-            self.goldValText.SetText("0 Yang")
+            self.goldValText.SetText(FormatMoney(earnedGold))
             self.createShopBox.Show()
             self.myItemsBox.Hide()
             self.btnCloseShop.Hide()
