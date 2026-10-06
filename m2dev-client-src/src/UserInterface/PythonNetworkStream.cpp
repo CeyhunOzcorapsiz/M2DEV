@@ -341,6 +341,19 @@ bool CPythonNetworkStream::DispatchPacket(const PacketHandlerMap& handlers)
 	auto it = handlers.find(header);
 	if (it == handlers.end())
 	{
+		TDynamicSizePacketHeader packetFrame;
+		if (Peek(sizeof(TDynamicSizePacketHeader), &packetFrame) &&
+			packetFrame.length >= PACKET_HEADER_SIZE && packetFrame.length <= 65000 &&
+			Peek(packetFrame.length))
+		{
+			TraceError("Skipping unhandled packet header: 0x%04X (len %u, recv_seq #%u), Phase: %s",
+				header, packetFrame.length, m_dwRecvPacketSeq, m_strPhase.c_str());
+			std::vector<char> dummy(packetFrame.length);
+			Recv(packetFrame.length, dummy.data());
+			m_dwRecvPacketSeq++;
+			return true;
+		}
+
 		TraceError("Unknown packet header: 0x%04X (recv_seq #%u), Phase: %s", header, m_dwRecvPacketSeq, m_strPhase.c_str());
 		DumpRecentPackets();
 		ClearRecvBuffer();
@@ -755,6 +768,8 @@ void CPythonNetworkStream::RegisterSelectHandlers()
 	h[GC::PING]                        = { &CPythonNetworkStream::RecvPingPacket,                   sizeof(TPacketGCPing),                       false };
 	h[GC::KEY_CHALLENGE]               = { &CPythonNetworkStream::RecvKeyChallenge,                 sizeof(TPacketGCKeyChallenge),               true };
 	h[GC::KEY_COMPLETE]                = { &CPythonNetworkStream::RecvKeyComplete,                  sizeof(TPacketGCKeyComplete),                true };
+	h[GC::CHAT]                        = { &CPythonNetworkStream::RecvChatPacket,                   sizeof(TPacketGCChat),                       false };
+	h[GC::WHISPER]                     = { &CPythonNetworkStream::RecvWhisperPacket,                sizeof(TPacketGCWhisper),                    false };
 }
 
 void CPythonNetworkStream::RegisterGameHandlers()
