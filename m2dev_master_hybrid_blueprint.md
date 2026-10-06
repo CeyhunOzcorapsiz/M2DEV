@@ -1,3 +1,5 @@
+> Yerine geçti: güncel ve yetkili plan [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md). Bu dosya tarihsel referanstır.
+
 # M2DEV — Nihor × Celestial × Origins2 Hibrit Sunucu Master Planı
 
 ## 1. Vizyon ve Mimari Temel

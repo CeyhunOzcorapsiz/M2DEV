@@ -1,0 +1,512 @@
+# M2DEV — Tüm Oyun Master Planı (Nihor2 × Celestial uyarlaması, PvE odaklı)
+
+## Context
+Faz A (offline shop dupe + Yıldız Haritası düzeltmeleri) bitti ve `fix/phase-a-critical` branch'inde duruyor. Kullanıcı iki şey istiyor:
+1. Her şeyin GitHub'a gönderilmesi.
+2. Tüm oyun için çok detaylı bir plan.
+
+Plan dört kaynağın tamamına dayanıyor:
+- RPTRX'in 223 sayfalık Jinteia rehberi (PDF)
+- nihor2.com: 96 sınıf amblemi, 58 rün/pasif, 25 aura, 24 spirit, 3 companion, Pet Mastery ağacı (66 düğüm), 5 Daevanion ağacı, Chest Gamble ve Loot Analyzer
+- `REHBER_DATA_YEDEK.md` ve `index_YEDEK.html` (1-300 rotası, envanter yanı 12 sistem, HUD, ayarlar)
+- YouTube başlıkları: Dragon Shaman totem/burn showcase, "Great Portal(20)" showcase, server showcase
+
+YouTube videolarının içeriği okunamadı, yalnızca başlıklara erişilebildi. Videolardaki sistemler zaten PDF'de ve sitede var.
+
+**Kullanıcı kararları:**
+- **İlerleme:** Yıldız Haritası kalır ve Paragon eklenir. Nihor'daki içerik kapıları Paragon seviyelerine bağlanır.
+- **Amblem / rün / aura:** Nihor mekaniği temel alınır, ama daha farklı ve daha iyi bir uyarlama yapılır. İsimler Türkçe ve özgün olur, mekaniklere yenilikler eklenir.
+- **GitHub:** merge, push, referans dosyaları ve master plan dokümanı gönderilir.
+- **PvP:** hiç yok. Azphel PvP ağacı, turnuva ve arena kapsam dışı.
+
+---
+
+## FAZ 0 — GitHub'a gönderim (ilk iş)
+1. `git checkout main && git merge --no-ff fix/phase-a-critical`. İki branch arasında çakışma beklenmiyor.
+2. `docs/reference/` altına şunları ekle (repo private olduğu için uygun):
+   - `Jinteia_Guides_RPTRX.pdf` (7,6 MB)
+   - `REHBER_DATA_YEDEK.md`
+   - `index_YEDEK.html`
+   - `nihor2_site_dump.md`: bu oturumda çıkarılan amblem, rün, aura, spirit, companion ve ağaç verilerinin ham hali
+3. Kökteki `REHBER_DATA_YEDEK.md` ve `index_YEDEK.html` kopyalarını `docs/reference/` altına taşı (`git mv`).
+4. Bu planı `docs/MASTER_PLAN.md` olarak yaz. Eski `m2dev_master_hybrid_blueprint.md` dosyasının başına "yerine geçti" notu ekle.
+5. Commit at ve `git push origin main` yap. `fix/phase-a-critical` branch'ini de push et (geçmiş için).
+6. PDF için Git LFS gerekmez (8 MB). `Metin2.exe`'nin LFS'e alınması Faz 1'de yapılacak.
+
+---
+
+## OYUN VİZYONU
+- **Tür:** PvE, farm ve build odaklı ARPG-Metin2.
+- **1-300 seviye:** 60-90 dakikada biter (Nihor'daki gibi). Bu aşamada düz vuruş ve canavar efsunu yeterli.
+- **300 sonrası asıl oyun:** Paragon 0→1000, Yıldız Haritası, amblem build'leri, Portal kademeleri, zindan merdiveni, gear merdiveni ve ekonomi.
+- **Tasarım ilkesi:** her güç sisteminin bir tavanı ve bir seçimi var. Celestial'deki sonsuz grind yok. Nihor'un en güçlü yanı olan "skill'i dönüştüren amblem" fikri, bizde daha derin ve daha adil olacak.
+
+### Ana döngü
+Haritada metin ve canavar kes → shard, materyal, bilet ve yang topla → Pazar Aynası'nda sat ve gear/amblem al → zindan ve portal kademesi zorla → daha iyi drop → Paragon / Yıldız / amblem gelişimi.
+
+---
+
+## SİSTEM KATALOĞU
+Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → Teknik.
+
+### 1. Seviye 1-300 ve harita rotası
+- **Rota:** 1-30 2. köy → 30-50 Örümcek Zindanı 1 → 50-75 Örümcek Zindanı 2 → 75-100 Sürgün Mağarası 1 → 100-120 Sürgün Mağarası 2 → 120-150 Eskişehir → 150-200 Nefrit Körfezi → 200-250 Gautama Uçurumu → 250-300 Yıldırım Dağları.
+- **Başlangıç sandığı (Lv1 Chest):**
+  - +9 set
+  - 200 efsun nesnesi ve 200 arttırma kağıdı
+  - Tecrübe Yüzüğü ve Vio İksiri
+  - Perma Boni Adder (5 efsun ekler)
+  - Companion's Reading (otomatik toplama)
+- **6-7. efsun kuralı:** 300'e kadar Ortalama + Canavar. 300 sonrasında Metin + Canavar, ya da Beceri + Canavar.
+- **300'e kadar gear geliştirilemez.** Güç yalnızca seviyeden ve efsundan gelir. Lv55 zırh ve kalkan NPC'den 1.000 yang'a alınır.
+- **Teknik:**
+  - Level 300 altyapısı hazır. Faz D işlerini tamamla: mob seviyesini `uint16` yap, `PERCENT_LVDELTA` değerini kısıtla, stat puanı kuralını düzelt.
+  - `exp_table` 1-300'ü 60-90 dakikaya göre yeniden kalibre et. Bunu `tools/exp_curve.py` ile simüle et.
+  - Haritalar: mevcut 68 haritaya eksikler eklenir (Nefrit Körfezi, Gautama, Yıldırım Dağları: `metin2_map_n_*`). Spawn ve `mob_proto` 150-300 seviye mobları için düzenlenir.
+  - F5 Işınlanma Yüzüğü:
+    - Sekmeler: Şehirler / Seviye Haritaları / Farm / Zindan Lobisi / Özel
+    - Hotkey atama
+    - Quest + Python ile yapılır. Mevcut `uidungeoninfo.py` ışınlanma kodu yeniden kullanılır.
+
+### 2. Paragon (YENİ, 300 sonrası tek exp barı)
+- **Tasarım:**
+  - Lv300'den sonra tüm exp **Paragon 0→1000** barına akar.
+  - Her Paragon seviyesi **+2 Saldırı Değeri** ve **4 sayfaya 1'er puan** verir.
+  - **4 sayfa ve 16 stat:**
+    1. Temel: STR / INT / DEX / VIT
+    2. Saldırı: Kritik / Saldırı Değeri / Büyü Hızı / Delici
+    3. Savunma: Canavar Savunması / Zırh / Max HP / HP Yenilenme
+    4. Özel: EXP / Drop / Yang / Hareket Hızı
+  - Her statın tavanı var (örnek: Canavar Savunması en fazla 1000 puan).
+  - **Build profilleri:** 3 slot kaydet/yükle. İlk 3 sıfırlama ücretsiz, sonrası "Paragon Mühürü" ile.
+- **İçerik kapıları (Nihor'dan uyarlanmış):**
+
+  | Paragon | Açılan içerik |
+  |---|---|
+  | P25 | Kemer |
+  | P50 | P50 silah ve zırh, Yakut takı seti |
+  | P150 | Dünya Ödül Sandığı (World Bounty), P150+ ekipman |
+  | P250 | Pet Artefaktları ve Pet Ekipmanı |
+  | P350 | Büyük Portal, Taliko'ya karşılık gelen zindan |
+  | P500 | Mistik Portal, Zodyak Çölü haritası |
+  | P650 | Elit Portal, Maymun Tanrı zindanı |
+  | P1000 | Kahraman zindanları ve Takım Seferi (Platun karşılığı) |
+
+- **Nihor'dan farkımız:**
+  - Tavan 1000 (Nihor'da 2000). Prestige yok.
+  - P1000'e ulaşıldığında exp, "Yıldız Tozu" ve kozmetik ödüllere dönüşür.
+- **Teknik:**
+  - Mevcut `mastery_level` / `mastery_exp` alanları **Paragon** olarak yeniden adlandırılır (migration 006).
+    - `TPlayerTable` içine `paragon_points[16]` (uint16) ve `paragon_builds[3][16]` eklenir.
+    - Kayıt `starmap` blob'u gibi VARBINARY ile yapılır. Uzunluk kontrolü Faz A'da eklenen kalıpla yapılır.
+  - `StarMap_GainExp` fonksiyonu `Paragon_GainExp` olur. Exp eğrisi 1000 seviyeye ve 2 milyarın altına kalibre edilir.
+  - Bonuslar `ComputePoints` içinde uygulanır. Bunun için `CStarMapManager::ApplyBonuses` kalıbının aynısı `CParagonManager` olarak yazılır.
+  - Paket: `CG::PARAGON` (puan ver, sıfırla, build kaydet/yükle), `GC::PARAGON`.
+  - UI: `uiparagon.py`'ın 16 statlık iskeleti zaten var. `cw_player` stub'ı gerçek pakete bağlanır.
+
+### 3. Yıldız Haritası (mevcut, Paragon'a bağlanır)
+- **Yıldız puanı kaynağı:**
+  - Her 6 Paragon seviyesinde 1 puan (P1000'de 166 puan).
+  - Ayrıca "Takımyıldız Taşı" ile en fazla +10 puan. Bu taş Kahraman zindanı ilk geçişlerinde düşer.
+- **4 takımyıldız** (PvP yok, Azphel karşılığı eklenmez):
+  - Kılıç
+  - Kalkan
+  - Avcı (canavar, metin, boss)
+  - Talih (yang, drop, exp)
+- **Ekler:**
+  - APPLY tavanları `starmap.txt` içindeki `Caps` grubuyla tanımlanır (Faz E).
+  - Keystone dışlamaları config'e taşınır.
+  - Nihor'daki Daevanion fikrinden **Mitik düğümler** alınır: belirli bir becerinin seviyesi +1 (Rün sistemindeki "Skill level +10" ile birlikte çalışır).
+- **Teknik:**
+  - `starmap.txt` formatına `SkillLevel`, `Exclusive` ve `Caps` alanları eklenir.
+  - `CStarMapManager::GetTotalPointsEarned` artık Paragon seviyesini okur.
+
+### 4. Amblem Sistemi ("Mühür" sistemi, ana farklılaşma)
+**Nihor'da:** her alt sınıfa 2 set × 6 = 12 amblem düşer, toplam 96. Her amblemin sabit, değiştirilemez roll'ları var ve sandıktan rastgele çıkar.
+
+**Bizim uyarlamamız ("Kadim Mühürler"):**
+- **96 mühür.** 8 alt sınıf × 2 ekol × 6. Her ekolün bir **Çekirdek** mühürü (becerinin davranışını dönüştürür) ve 5 **Destek** mühürü var. Mekanik arketipler Nihor'la aynı aileden; isimler, değerler ve ek mekanikler bizim.
+
+  | Alt sınıf | Ekol A | Ekol B |
+  |---|---|---|
+  | Bedensel Savaşçı | Üç Yönlü Kesme / Frenzy | Kasırga (Cyclone) |
+  | Zihinsel Savaşçı | Yere Vurma tekrarları | Diken Öfkesi (Thorn Rage) |
+  | Bıçakçı | Zehir Dartı ve patlama | Flicker şarjları |
+  | Okçu | Ateşli Ok zinciri | Ok Yağmuru fırtınası |
+  | Silahlı Sura | Ejderha Hortumu | Karanlık Lanet |
+  | Büyülü Sura | Alev Ruhu | Kara Alev Aurası |
+  | Ejderha Şaman | Totem / Yanık | Meteor Yağmuru |
+  | İyileştirme Şaman | Gök Gürültüsü Ruhu | Pençe Kaskadı |
+
+- **Nihor'dan daha iyi olduğu 6 nokta:**
+  1. **Ekol Rezonansı:** aynı ekolden 3 mühür takılınca küçük bonus, 6 mühür takılınca büyük bonus (Nihor'da set bonusu yok). Karışık 3|3 ve 4|2 build'ler de bu sayede ödüllendirilir.
+  2. **Roll İnceltme:** Nihor'da roll'lar değişmez. Bizde "Mühür Özü" ile tek bir roll satırı yeniden atılabilir. Diğer satırlar kilitli kalır, maliyet her denemede artar. Böylece kötü roll'lu bir amblem çöp olmaz.
+  3. **Mühür Seviyesi +0→+5:** Aynı mühürden ikinci bir kopya beslenerek roll aralığının tavanı %5'er yükselir. Kopya amblemler bu yolla değer kazanır.
+  4. **Stat ölçekleme Nihor'la aynı:** STR menzil, INT tick hızı, Mana zincir/meteor sayısı, Kritik zincir sayısı, DEX menzil/tick, Saldırı Değeri tick. Ek olarak tooltip'te Shift tuşuyla ölçekleme formülü gösterilir.
+  5. **Build Ön İzleme:** Oyun içi wiki'de "Mühür Simülatörü". Nihor'daki Chest Gamble benzeri bir sandık simülasyonu ve oran tablosu da olur.
+  6. **Atıl ekol yok.** Nihor'da Okçu Yağmuru ve Zihinsel Diken gibi oynanmayan build'ler var. Bizde her ekol kendi içeriğinde (portal, boss veya metin) en az bir alanda en iyisi olacak şekilde dengelenir.
+- **Kaynak:**
+  - Mühür Sandığı: zanaat (F10), Mavi Ölüm ve Baykuş zindanı sandıkları, Ödül Sandıkları.
+  - Sandıktan 96 mühürden biri rastgele çıkar. "Ekol Sandığı" ile kendi ekolünü hedeflemek mümkün, ama daha pahalı.
+- **Teknik:**
+  - **Mevcut altyapı yeniden kullanılır.** `alternative_arts.cpp/h` zaten Flicker, Cyclone, Earthshaker, Void Blade, Abyssal Nova, Solar Flare, Chain Lightning ve Master of Chains davranışlarını hook'luyor:
+    - `OnSkillUse` (`char_skill.cpp:2477`)
+    - `OnAttackHit` (`char_battle.cpp:1707`)
+    - `OnHeartbeatPulse` (`main.cpp:270`)
+  - Bu modül veri güdümlü bir **`CEmblemManager`** motoruna dönüştürülür:
+    - `share/locale/english/emblem_proto.txt` her mühürü tanımlar: id, sınıf, ekol, çekirdek mi, roll satırları (min/max/tip), stat ölçekleme ve davranış kodu.
+    - Davranış kodları C++ handler'lara eşlenir, toplam yaklaşık 40 handler: `CYCLONE_TOGGLE`, `CHAIN_BOUNCE`, `TOTEM_SUMMON` vb.
+  - **Item:** yeni `ITEM_EMBLEM` tipi.
+    - Roll değerleri soketlerde saklanır: `alSockets[3]` + attr'ler. Her roll satırı bir attr çifti olur (`ITEM_ATTRIBUTE_MAX_NUM` = 7 satıra yeter).
+    - Mühür seviyesi ve rezonans flag'i `socket2`'de durur.
+  - **Ekipman penceresi:** yeni envanter penceresi `EMBLEM_INVENTORY`. 6 sınıf slotu + 4 aura + 4 ruh + 1 yoldaş = 15 slot.
+    - Dragon Soul envanter kalıbı (`DRAGON_SOUL_INVENTORY`) örnek alınır.
+    - `TItemPos` window tipi eklenir. Equip, unequip ve DB kaydı `item` tablosunda `window` değeriyle yapılır.
+  - **Performans:**
+    - Pulse taraması saniyede 2 kez tüm oyuncuları dolaşmak yerine sadece aktif mühürü olanları gezer. Bunun için `CEmblemManager` içinde bir set tutulur.
+    - Efektler istemcide `InstanceBaseEffect.cpp` (mevcut) ile çizilir.
+  - **Client:** `uiEmblem.py` mevcut (518 satır, şimdilik GM test komutları). Gerçek pencereye dönüştürülür: slotlar, tooltip'ler, rezonans göstergesi.
+  - **Denge aracı:** `tools/emblem_sim.py` DPS simülasyonu yapar. Hedef değerler PDF'deki sınıf puan tablosundan (temizleme, tek hedef, metin, hız) alınır.
+
+### 5. Göksel Rünler (beceri pasifleri)
+- **Nihor'da:** her beceriye "Celestial Rune: <beceri>" basılır. Her rün rastgele bir pasif verir ve her pasif o beceride yalnızca bir kez olabilir.
+  - Pasif havuzu: CD -10%, Mana -15%, Hasar +8%, Skill Lv +10, +1 vuruş, Skill Speed +200, Şarj +2, Kan Bedeli (+15%), Alan +50%, Menzil +250/300/400, Etki +25% (buff becerileri için).
+  - Ek olarak 8 adet "Mastery" (bütün beceriler +10 seviye) ve 10 adet "Focus" (yanık, lanet ve zehir yığınlarına +1).
+- **Uyarlama ("Göksel Yazıt"):**
+  - Her beceride en fazla **4 yazıt yuvası** olur. Yuvalar Yıldız Haritası'ndaki mitik düğümlerle açılır.
+  - Hedefleme Nihor'dan iyi: **Yazıt Kalemi** ile istenmeyen pasif silinip yeniden basılabilir.
+  - **Focus rünleri** doğrudan ekol mühürleriyle eşleşir. Örnek: Kara Lanet Odağı, Karanlık Lanet ekolünün yığınına +1 ekler. Böylece rün sistemi amblem sistemine bağlanır.
+  - Sınıf Mastery'leri P750 sonrası Kahraman zindanı drop'udur.
+- **Teknik:**
+  - Beceri başına rün durumu yeni bir `player_skill_rune` tablosunda tutulur: `pid`, `skill_vnum`, `slot`, `passive_id`. Yükleme `TPlayerTable`'a değil, ayrı bir GD/DG paketiyle yapılır.
+  - Etkiler `CHARACTER::ComputeSkill` ve becerinin hasar formülünde uygulanır (`char_skill.cpp`): CD, mana, hasar, vuruş sayısı, alan, menzil.
+  - Skill seviyesinin 40'ın üstüne çıkması (Skill Lv +10) `SKILL_MAX_LEVEL` sınırını etkiler. Gösterim için "efektif seviye" ayrı hesaplanır; `skill_proto` formülleri 50 seviyeye kadar genişletilir.
+
+### 6. Aura Mühürleri
+- **2 sandık tipi:** normal ve Mistik.
+- **Normal havuz (Nihor'daki 10'dan uyarlama):**
+  - Yetenek Ustası (Beceri Hasarı +%1-98, mana +%30)
+  - Barbarlık Ustası (Ortalama +%1-84, vuruş başına %5 HP)
+  - Akıl > Madde (+HP/SP)
+  - Ejderha Kutsaması (Kritik + Normal Hasar Direnci)
+  - Doğa Kutsaması (Saldırı Değeri + Hareket Hızı)
+  - Çürüme Mührü (düşman yenilenmesini engeller)
+  - Cesaret Nişanı (Pelerin menzili)
+  - Eterik Akış (mana -%)
+  - Ezici Darbe (sersemletme)
+- **Mistik havuz (15):**
+  - Mana İllüzyonu, Tam Can Uzmanı, Güçlü Kalkan, Hayalet Yürüyüş, Demir Deri
+  - İnfazcı, Kana Susamışlık, Son Direniş, Arkan Aşırı Yük, Amansız
+  - Vahşi Aşırı Yük, Kıyım, Yük Hayvanı, Sürü Kırıcı, Direnç Kırıcı (12 direnç tipinden biri)
+- **Uyarlama:** 4 aura yuvası olur. Mistik auralar en fazla 2 tane takılabilir.
+- **Teknik:** Mühür motorunun "pasif stat" ve "koşullu çarpan" handler'ları kullanılır: tam HP, düşük HP, yakındaki mob sayısı, öldürme sonrası buff.
+
+### 7. Ruh Mühürleri (Spirit)
+- **24 tip, 5 toz rengi:** Sarı, Yeşil, Beyaz, Mor, Elemental.
+- **Örnek değerler (normal → Efsanevi):**
+  - Kritik Hasar %2 → %20
+  - Saldırı Değeri 30 → 300
+  - Beceri Hasarı %5 → %20
+  - Canavar %5 → %20
+  - Evrensellik 5 → 15
+- **4 yuva.**
+- **Yükseltme:** +0 → Efsanevi, "Elemental Toz" ile yapılır.
+- **Uyarlama:** Efsanevi bir mühür "Saflaştırma" ile başka bir ruh tipine dönüştürülebilir (toz iadesi %50). Böylece yanlış tipte efsanevi çıkınca emek boşa gitmez.
+
+### 8. Yoldaş Mühürleri ve Pet Sistemi
+- **Yoldaş mühürleri** (Lv35 / 50 / 65 açılır):
+  - Pet statları +%75
+  - Binek ekipmanı +%50
+  - Pet exp ×2
+- **Pet:**
+  - Seviye 1 → 500. Pet Serumu ile tavan 100 → 500'e çıkar.
+  - Her pet Lv1'de Canavar +%20 ile başlar. Lv500'de bu değer yaklaşık +%240 olur.
+  - Seviye başına 1 stat puanı. Verilebilecek statlar: Delici +0.5, Kritik +0.5, Zehir/Lanet/Büyü/Yanık/Yıldırım +0.15, Diken +25, Beceri/Ortalama +0.2.
+  - **Pet bonusları:** en fazla 3 tane, iç roll'lu. Pet Bonus Ekleyici, Maymun Tanrı zindanından düşer.
+  - **Pet Artefaktları:** yaklaşık 12 tür, sadece portal drop'u. Her türden yalnızca biri takılabilir.
+  - **Yuvalar:** başta 3, Bel Çantası (Elit Portal Süper-Elit drop'u) ile 5'e çıkar.
+  - **Otomatik toplama:** Yoldaş Okuması.
+- **Pet Mastery ağacı** (nihor2.com'dan tam liste alındı, 66 düğüm):
+  - Bağlar: Soul Link, Vitality/Dex/Int/Str, Ultimate, Divine
+  - Element dalları: Ateş, Yıldırım, Zehir, Lanet, Büyü
+  - Kritik dalı: Deadly Precision → Ruthless → Predator's Eye, Killing Instinct (%75 kritik hasar)
+  - Savunma: Iron Shell, Guardian
+  - Keystone'lar: Ghostwalk, Titan's Resilience, Bloodfury, Soul Harvest, Thornmail
+- **Uyarlama:**
+  - Ağaç bizim 5 element temamıza göre yeniden çizilir, isimler Türkçe olur.
+  - Puan kaynağı: pet seviyesi ve "Ustalık Rozeti".
+  - **Sefer Ustalığı düğümü** Sefer sisteminin slotunu açar.
+- **Teknik:**
+  - Mevcut `__PET_SYSTEM__` (`petsystem.cpp`) temel alınır. Yeni `pet_data` tablosu: `pid`, `pet_vnum`, `level`, `exp`, `stats[10]`, `bonus[3]`, `mastery_blob`.
+  - Artefaktlar `ITEM_PET_ARTIFACT` tipiyle pet ekipman penceresine takılır (envanter yanı 5. buton).
+  - Bonuslar sahibe `ComputePoints` sırasında uygulanır. Yoldaş mühürü çarpanı bu aşamada eklenir.
+
+### 9. Portallar (endgame motoru)
+- **Döngü:**
+  - Portal açılınca rastgele harita ve rastgele mob seti gelir. %100'e ulaşınca boss çıkar.
+  - %100 yaklaşık 2.000 mob demek. Her metin %10 sayılır.
+  - Her geçişte **Kademe** artar: mob gücü ve drop artar.
+- **Portal tipleri:**
+  - **Büyük Portal** (P350): +1 kademe.
+  - **Mistik Portal** (P500): +N kademe.
+  - **Elit Portal** (P650):
+    - 25 elit (sarı) mob şartı var.
+    - İlk haritada düşük şansla Süper-Elit (kırmızı) çıkar ve Bel Çantası düşürür. Bu şans kademeden bağımsızdır.
+    - "Büyülü Küre" Süper-Elit'in çıkıp çıkmadığını gösterir. Portal Kırığı ile yapılır.
+- **İnfüzyonlar:** EXP+, Drop+, Çift Boss Drop, Boss Drop+, Kırık Drop+, Kademe Kilidi. Üst üste eklenebilir.
+- **Droplar:**
+  - Yeşil ve Mavi Gem (Ortalama %150 / Beceri %75)
+  - Lapis (Kehanet için)
+  - 8. efsun ekleyici ve değiştirici
+  - Divine Küre
+  - Egzotik ekipman ve taş
+  - Pet artefaktı
+  - Paragon Parşömeni
+- **Uyarlama ("Kadim Geçitler"):**
+  - **Geçit Modifikatörleri:** her portal 1-3 rastgele modifikatörle açılır (örnek: "moblar %20 hızlı", "boss iki kez"). Modifikatör zorluğu arttırır, drop da onunla birlikte artar. Celestial'in portal modifikatör fikri buradan geliyor; PoE'deki harita mod sistemine benzer.
+  - **Haftalık Sezon Ligi yok** (PvP olmadığı için). Bunun yerine kişisel kademe rekoru ve sıralama tablosu tutulur (PvE).
+- **Teknik:**
+  - Yeni `game/portal.{h,cpp}`. Mevcut `dungeon.cpp` instance altyapısı kullanılır (`CDungeonManager::Create(mapIndex)`).
+  - Harita havuzu: mevcut 118 harita klasöründen seçilecek yaklaşık 15 harita. Mob havuzu: kademe ölçeklemeli `mob_proto` grupları.
+  - Kademe ölçeklemesi spawn sırasında HP, hasar ve direnç çarpanı olarak uygulanır: `CHARACTER::SetPoint` ile mob özel çarpanı. `TMobTable` değişmez.
+  - **Kritik teknik gereksinim:** Nihor'da kahraman boss HP'si 30 milyara kadar çıkıyor. HP ve hasar şu an `int32`.
+    - **Seçenek A (önerilen):** Mob HP ölçeklemesi "yüzde HP" ile yapılır. HP ≤ 2 milyar tutulur ve direnç ile hasar azaltma çarpanı uygulanır. Böylece HP `int32` kalabilir.
+    - **Seçenek B:** HP ve hasar `int64` yapılır. Bu çok büyük bir refactor: `points[]` long, paketler, istemci ve 14 haneli hasar. İstemcideki `ENABLE_FOURTEEN_DIGIT_DAMAGE` sadece gösterim.
+    - Plan Seçenek A'yı kullanır. Hasar sayıları istemcide "k / kk / kkk" kısaltmasıyla gösterilir.
+  - Portal kademesi ve infüzyon durumu quest flag'lerinde (`portal.<tip>.tier`) tutulur.
+
+### 10. Kehanetler (Prophecy)
+- 1 Lapis → 1 rastgele kehanet (Ctrl+P). Kehanet tamamlanınca Kehanet EXP gelir ve kehanet seviyesi yeni kehanetleri açar.
+- **Faydalı kehanetler** (Nihor'daki 12 kehanetten uyarlandı):
+  - Sonraki Mavi Ölüm sandığından garanti amblem sandığı çıkar
+  - Ödül sandığı ×2
+  - Sonraki Nemere / Razador kesiminde Ebedi Buz / Ateş düşer
+  - Kalıcı efsun ≥150 Ortalama veya ≥100 Beceri
+  - Demirci: materyalsiz, garanti başarılı ya da +2 atlamalı yükseltme
+  - Garanti Süper-Elit
+  - Daha iyi Divine sonucu
+  - "Kadim Sözler": 9. efsun
+- **Teknik:** `prophecy` quest + C++ yardımcıları. Etkiler tek kullanımlık flag olarak tutulur ve ilgili hook'ta tüketilir: refine (`DoRefine`), boss drop ve sandık açma.
+
+### 11. Efsun Katmanları ve Zanaat Küreleri
+- **Efsun slot yapısı:**
+  - 1-5: normal efsunlar (switch ve Perma Adder)
+  - 6-7: Greater küreler
+  - 8: Portal Ekleyici ve Değiştirici. Örnek değerler: %3 Işık Hızı, %5 Metin, %5 Beceri, 5 Evrensellik.
+  - 9: Kadim Sözler
+- **Küreler:** Annulment (sil), Exalted (ekle), Chaos (yeniden at), Divine (kademe yükselt T5 → T10 → İlahi). Her birinin Greater versiyonu 6-7. slotlar için.
+- **Exalted havuzu:** Portal Hasarı, Büyü Gücü, Boss, Kritik Şansı, Kritik Hasar, Yanık, Lanet, Direnç Yoksayma (sadece 1-5. slotlar).
+- **Uyarlama:**
+  - **Kilit küresi:** Chaos atılırken 1 satır kilitlenebilir. Bu, Nihor'daki saf RNG'yi yumuşatır.
+  - İlahi kademe görsel olarak altın renkte gösterilir.
+- **Teknik:**
+  - 7 normal attr slotu var (`ITEM_ATTRIBUTE_MAX_NUM = 7`). 8. ve 9. slot için `ITEM_ATTRIBUTE_MAX_NUM` 9'a çıkarılır. Bu değişiklik `item` tablosuna, `TPlayerItem`'a, paketlere, istemciye ve offline shop'a dokunur. Ayrı ve dikkatli bir migration gerekir (007).
+  - Tier değeri attr değerinin içine kodlanır, ya da `attr_tier` sütunu eklenir.
+  - Kürelerin kullanımı mevcut `USE_CHANGE_ATTRIBUTE` akışının (`char_item.cpp` ~4538) genişletilmesiyle yapılır. Switchbot için planlanan `TryChangeAttribute` refactor'ü burada ortak kullanılır.
+  - `item_attr.txt` exalted havuzu ve tier tabloları için genişletilir: `item_attr_exalted.txt`.
+
+### 12. Tılsımlar
+- 6 tılsım + 1 Çekirdek:
+  - Yıldırım (+Beceri)
+  - Ateş (+Ortalama)
+  - Rüzgar (+Canavar)
+  - Buz (+Metin)
+  - Karanlık (+Kritik Hasar)
+  - Toprak (+Boss)
+- **+200'de değerler:** element %100, ikincil bonus %50 (Rüzgar'da %100, Karanlık'ta %30).
+- +0'dan +200'e çıkmak için 20.100 Ruh Taşı ve shard gerekir. Her 50 seviyede bir **SR** atlanır ve maliyet o noktada sıçrar.
+- **Çekirdek:** 6 tılsımın hepsi takılıysa çalışır. Bonusu tüm tılsımların SR seviyesine göre ölçeklenir.
+- **Uyarlama:** element mob ikonu HP barında gösterilir. Nihor'da tılsımlar portalda çalışmıyor; bizde portallar da elementli olur.
+- **Teknik:**
+  - `ITEM_TALISMAN` tipi ve 7 slotlu pencere.
+  - Mob elementi `mob_proto`'ya yeni bir `element` sütunu olarak eklenir. Bu `TMobTable` değişikliği Faz D'deki uint16 seviye işiyle birlikte yapılır.
+
+### 13. Ruh Taşları (Spirit Stones)
+- **Saldırı taşları:** Canavar, Ölümcül Darbe, Delici, Diriliş.
+- **Savunma taşları:** Kaçınma, Sıyrılma, Hız, Mana/Can Çalma, Canlılık. Ayrıca Kritik, Blok, Büyü Hızı ve Bekleme Süresi taşları.
+- +12'ye kadar yükseltilir, sonra Egzotik versiyonu var.
+- Envanter III sekmesinde ayrı bir pencerede takılır. Söküp takma %100 başarılı.
+- **Teknik:** mevcut Dragon Soul (Simya) sistemi bu işe uyarlanabilir. `DSManager` ve `DRAGON_SOUL_INVENTORY` hazır. **Öneri:** Dragon Soul altyapısı "Ruh Taşı" olarak yeniden tematize edilir; yeni bir sistem yazılmaz.
+
+### 14. Beceri Güçlendirici ve Kutsama Yüzüğü
+- **Beceri Güçlendirici** (beceri başına bir item):
+  - Kademeler: M1-M5 → G1-G7 → P.
+  - Üretildiğinde hasarı yaklaşık 2 katına çıkarır. Üst kademeler bekleme süresini azaltır.
+  - Örnek: G-1'de Ateşli Ok'a +%28 kritik hasar.
+  - Teknik: `ITEM_SKILL_BOOSTER` (vnum başına bir beceri). Etkiler `ComputeSkill` içinde uygulanır.
+- **Kutsama Yüzüğü:**
+  - %10'dan %100'e kadar yükseltilir. Her %10 adımı +10/20 Beceri Hasarı verir. Sonrası Egzotik.
+  - "Demirci Becerisi" bonus itemi takılır: beceri hasarı, Saldırı Değeri, Kritik, Canavar, Evrensellik, statlar ve Metin/Boss.
+
+### 15. Gear Merdiveni
+1. Lv75 silah ve Lv80 "Ruh Kristali" seti (+0'dan +9'a, 4 takı yuvası)
+2. P25 Kemer ve P50 Kemer (2, 4 ya da 7 bonus)
+3. P50 silah ve zırh
+4. Yakut, sonra Sitrin takı setleri (+0, +2, +6)
+5. Kyanit zırh, sonra Magma zırh
+6. Rün Kılıcı ve Ejderha Ateşi silahı
+7. Omuz Kuşağı (7 bonus)
+8. İlahi Kalkan ve İlahi Kemer
+9. Silah Kalitesi %5-20
+
+- Silah ve zırhın temel rollü: Beceri %27 ya da Ortalama %60. Yeşil Gem ile en fazla 140 Ortalama / -30 Beceri yapılabilir.
+- **Kaynak:** Celestial'den alınmış mevcut itemler kullanılır. `tools/import_celestial_items.py` ile 5., 6. ve 7. zırhlar ve Zin silahları zaten eklenmiş. Eksik tier'lar için yeni vnum aralığı ayrılır: **90000-99999**.
+
+### 16. Sarf Malzemeleri (kalıcı)
+- Mavi, Sarı, Kırmızı, Beyaz, Turuncu ve Yeşil Çiy. Kademeler: +9 → "+" → "++".
+- Mor İksir (hareket hızı), Altın Madalya / Para (Yang Faktörü), Hırsız Eldiveni (drop), Yeşil İksir, Hız Çiyi, EXP Çiyi.
+- Hepsi kalıcı (permanent) item. Bunlar mevcut `affect` sisteminde süresiz affect olarak uygulanır.
+
+### 17. Zindan ve Harita Merdiveni
+| İçerik | Kapı | Not |
+|---|---|---|
+| Razador / Nemere / Jotun / Mavi Ölüm | 300 | Düşük zindanlar, amblem sandığı |
+| Natuhu (Baykuş) | 300 | Amblem ve materyal |
+| Farm haritaları 1-2 (Çöl / Wüste) | 300 | Shard, Enerji Kırığı, Ruh Taşı, anahtar, pity item |
+| Koloni 1-2 (Jinno) | P150 | Ödül görevleri |
+| Taliko karşılığı | P350 | Kuşak Ekleyici. %70 blok gerekir; oyuncu ölürse boss yenilenir |
+| Zodyak Çölü | P500 | Taliko bileti, Kuşak Değiştirici |
+| Maymun Vadisi | P500 | Kemer Değiştirici, Maymun Tanrı bileti |
+| Maymun Tanrı zindanı | P650 | Kemer ve Pet Bonus Ekleyici |
+| Kuzey Rüzgarı / Mağara 3 | P1000 | Yang |
+| Kahraman Razador / Nemere / Jotun | P1000 | Mühür ve küreler. %65 direnç |
+| Takım Seferi (Platun karşılığı) | P1000 | Chaos küresi ve Mühür |
+| Nalantir karşılığı | P1500 → bizde P1000+ | Uç içerik |
+
+- **Teknik:**
+  - Zindanlar mevcut `dungeon` + quest altyapısıyla yazılır.
+  - Zindan Bilgi penceresi (`dungeon_info.cpp`) bu listeye göre güncellenir.
+  - "Zindan katları arası ışınlanma gecikmesi yok" seçeneği eklenir.
+  - Battle pass'teki `BP_MISSION_DUNGEON` tetikleyicisi buraya bağlanır (Faz C).
+
+### 18. Ödül Sandıkları (Bounty)
+- **Türler:** Dünya, Zindan, Portal ve Kahraman sandıkları.
+  - Aynı anda yalnızca 1 sandık aktif olabilir. İptal edilemez, sadece yok edilebilir.
+  - Hedef listeleri harita ve zindan bazında PDF'den alındı.
+- **Ödül havuzu:** Gerçeğin Kitabı, Mühür ve Aura sandıkları, pity itemleri. Kahraman sandığında Mistik Aura sandığı çıkar.
+- **Teknik:** quest tabanlı. "Görev sandığı" item'ı açılınca quest başlar. Kesim sayaçları için battle pass'teki `TriggerProgress` hook'ları yeniden kullanılır.
+
+### 19. Sefer Sistemi (Expedition)
+- **Yerleşimciler:** Common ve Uncommon tier'ları var. Rare ve üstü bizim tasarımımız olacak.
+- **Perkler:** Hızlı, Güçlü, Şanslı, Gölge, Bilge, İlahi, Anka.
+- **Görev süreleri:** 1, 3, 6, 12 ve 24 saat; kolay ve zor. Bir sonraki süreye geçme eşiği %60 başarı.
+- **Ödüller:** Taskal, Kemer Ekleyici, Divine Küre, Adanos Taşı.
+- **Teknik:**
+  - Yeni `expedition` tabloları: settler ve mission.
+  - Zamanlayıcı çevrimdışıyken de çalışır. Sonuç girişte ve pencere açıldığında hesaplanır (`start_time + duration`).
+  - Pencere Python ile, sonuçlar `GC::EXPEDITION` paketiyle gelir.
+
+### 20. Sigiller
+- Seviye atlatılabilen, tier kırılabilen ve değiştirilebilen ekipman. Takım Seferi ve uç zindan drop'u.
+- Bonus havuzu: Büyü Gücü, Kritik Hasar, Ortalama, Beceri, Canavar, Metin.
+- Endgame'in son halkası.
+
+### 21. Ekonomi
+- **Yang Faktörü:** nihai çarpan. Faktör 2 = %20.
+- **Çift Yang:** %100 stat ile %10 şans. Tavan %1000 statta yaklaşık %99,6.
+- **Yüksek zindanlar yang düşürmez.** Yang kaynakları portal, seviye haritaları ve farm haritaları.
+- **Drop Şansı:** ek item şansı verir. Sandıkta ve portalda çalışmaz.
+- **Balıkçı NPC'si (pity mağazası, 3 sekme):**
+  - Biletler (Nemere / Razador / Jotun)
+  - Yeşil Üçgen Kristal: 50.000 yang, beceriyi G yapar
+  - Kırmızı Üçgen Kristal: 2,5 milyon yang, beceriyi P yapar
+  - Yükseltme sekmesi
+  - Tüketim sekmesi: Hırsız Eldiveni ve Altın Şans Parası, %180 yang ve drop
+- **Perma Switcher:** Genel Satıcı'da yaklaşık 2,5 milyon yang.
+- **Pazar Aynası:**
+  - Faz B'deki offline shop'un DB core'a taşınmasıyla birlikte gelir.
+  - Filtreler: isim, fiyat aralığı, Ortalama Hasar ve Beceri Hasarı minimumu, yığın, efsun filtresi ve kategoriler (Silah, Ekipman, Ruh Taşı, Muska, Mühür, Kostüm, Pet/Binek, Sandık).
+  - Alt+X ile fiyat sorgulama.
+- **Denge aracı:** `tools/economy_sim.py` saatlik yang ve drop beklentisini her içerik için simüle eder. Hedef bir "saatlik kazanç bandı" tablosu tutulur.
+
+### 22. Arayüz ve QoL
+- **Envanter yanındaki 12 buton:**
+  1. Kostüm
+  2. Yükseltme Deposu (10 sayfa)
+  3. Zanaat Tezgahı (küreler)
+  4. Pazar Aynası
+  5. Pet Ekipmanı
+  6. Mühürler
+  7. Beceri Kostümleri
+  8. Gardırop (set bonusu)
+  9. Wiki
+  10. Sıralamalar (PvE)
+  11. Prop
+  12. Zanaat (F10)
+  - Mevcut `QuickSystemToolbar` (main'deki son commit) bu butonların yerleşimi için kullanılır.
+- **HUD (10 buton):** Işınlanma Yüzüğü, Günlük Görev (D), Pet, Ödül Sıralaması, Loot Tracker (mevcut `uiLiveLoot.py`), Karakter, Envanter, Mesaj, Arkadaşlar, Ayarlar.
+- **Ayarlar:**
+  - Kat ışınlanma gecikmesi
+  - Ölüm analizi penceresi
+  - Metin ve Boss boyutu
+  - Görüş mesafesi
+  - Drop penceresi ve log dosyası
+  - Zindan duyurularını gizle
+  - Tuş ve fare makrosu
+- **Oyun içi Wiki:**
+  - Mob drop tabloları, zindan gereksinimleri, artı basma oranları, mühür ve rün veritabanı, Mühür Simülatörü.
+  - Veriler `tools/gen_wiki_data.py` ile protolardan ve config dosyalarından üretilir.
+- **Mevcut sistemler** (Faz B-E düzeltmeleriyle birlikte kalır): switchbot (F5), loot filter, biyolog, battle pass.
+
+---
+
+## TEKNİK ALTYAPI (tüm sistemler için ortak)
+1. **Veri güdümlü config dosyaları** (`share/locale/english/`):
+   - `emblem_proto.txt`, `rune_table.txt`, `aura_table.txt`, `spirit_table.txt`
+   - `paragon.txt`, `portal.txt`, `prophecy.txt`, `talisman.txt`, `booster.txt`, `expedition.txt`
+   - Hepsi `CGroupTextParseTreeLoader` ya da `starmap.cpp`'deki parser kalıbıyla okunur.
+   - İstemciye `tools/gen_*_client.py` ile Python modülü üretilir. Sunucu ile istemci arasında CRC kontrolü yapılır.
+2. **Yeni item tipleri ve pencereler** (`common/item_length.h`):
+   - Tipler: `ITEM_EMBLEM`, `ITEM_PET_ARTIFACT`, `ITEM_TALISMAN`, `ITEM_SKILL_BOOSTER`, `ITEM_SIGIL`
+   - Pencereler: `EMBLEM_INVENTORY`, `TALISMAN_INVENTORY`, `UPGRADE_INVENTORY` (10 sayfa)
+   - İstemcide `Packet.h` ve `PythonItem` bunlara göre güncellenir.
+3. **Yeni sistemlerde paket kuralı:** "chat command" yerine `CG/GC` paketleri kullanılır. Battle pass ve offline shop da sırayla buraya taşınır.
+4. **Migration'lar:**
+   - 006: Paragon
+   - 007: 9 efsun slotu
+   - 008: pet_data
+   - 009: skill_rune
+   - 010: expedition
+   - 011: portal / prophecy
+5. **Performans:** pulse döngüleri sadece aktif oyuncu setleri üzerinde döner. Ağır SQL işlerinin oyun thread'inde çalışmaması için DB core / async kullanılır.
+6. **Git LFS:** `Metin2.exe`, `*.lib` ve PDF'ler LFS'e alınır. `.gitattributes` buna göre düzenlenir.
+
+---
+
+## YOL HARİTASI (sıra ve bağımlılıklar)
+| Faz | İçerik | Bağımlılık |
+|---|---|---|
+| **0** | GitHub merge, push, referanslar, MASTER_PLAN.md | – |
+| **1** | Teknik borç. Faz B: offline shop DB core'a taşınır, vnum araması, süre dolumu. Faz C: battle pass v2. Faz D: mob seviyesi uint16, `LVDELTA` ve stat düzeltmeleri. Faz E: switchbot kuralları, Alternative Arts ayarı, LFS. | 0 |
+| **2** | 1-300 deneyimi: exp eğrisi, harita rotası, başlangıç sandığı, F5 yüzük, Balıkçı NPC | 1 |
+| **3** | Paragon (4 sayfa) ve Yıldız Haritası'nın Paragon'a bağlanması, içerik kapıları | 1 |
+| **4** | 9 efsun slotu, küreler, Yeşil/Mavi Gem, Ruh Taşları (Dragon Soul uyarlaması) | 1 |
+| **5** | **Mühür motoru** (Alternative Arts'tan): ilk 2 sınıfın 24 mühürü (Savaşçı) + aura + ruh. Sonra kalan 72 mühür sınıf sınıf eklenir. | 3, 4 |
+| **6** | Göksel Yazıtlar (rünler) | 5 |
+| **7** | Pet 1-500, Pet Mastery ağacı, artefaktlar, Yoldaş mühürleri | 3 |
+| **8** | Portallar (3 tip, kademe, infüzyon, modifikatör) ve Kehanetler | 5, 7 |
+| **9** | Zindan merdiveni (Taliko → Kahraman → Takım Seferi), Ödül Sandıkları | 8 |
+| **10** | Tılsımlar, Güçlendiriciler, Kutsama Yüzüğü, gear merdiveni tamamlanması | 4 |
+| **11** | Sefer sistemi, Sigiller | 9 |
+| **12** | Wiki ve simülatörler, ekonomi simülasyonu, denge turu | hepsi |
+
+Her faz kendi branch'inde geliştirilir (`feature/<faz>`). Faz sonunda review yapılır, sonra merge.
+
+---
+
+## Doğrulama
+- **Her faz sonunda:**
+  - Sunucu ve istemci CMake derlemesi hatasız (VS2022 cmake yolu).
+  - Migration uygulanır.
+  - `_start_server.bat` ile açılır, syserr temiz olmalı.
+  - GM karakterle senaryo testleri yapılır.
+- **Sistem testleri:**
+  - **Paragon:** P0 → P1000 exp ve puan doğru. Relog ve kanal değişiminde veri korunuyor. Build kaydet/yükle çalışıyor.
+  - **Mühür:** takılan her mühürün etkisi `test_server` loguyla doğrulanır. Rezonans 3/6 bonusu stat penceresinde görünür. Roll inceltme sadece seçilen satırı değiştirir.
+  - **9 efsun:** item kaydet/yükle, offline shop ve ticaret sonrası 9 slotun hepsi korunuyor.
+  - **Portal:** kademe artışı ve kilit çalışıyor. Süper-Elit şansı kademeden bağımsız. Boss HP'si `int32` sınırını aşmıyor (Seçenek A).
+  - **Ekonomi:** `tools/economy_sim.py` çıktısı hedef bantta.
+- **Denge:** `tools/emblem_sim.py` ile 16 ekolün DPS ve temizleme puanları PDF'deki sınıf puan tablosu formatında raporlanır. Hedef: hiçbir ekolün oynanmaz durumda kalmaması.
+
+## Kapsam dışı
+PvP (Azphel PvP ağacı, turnuva, arena), Lycan, Prestige, ağ şifrelemesi.
