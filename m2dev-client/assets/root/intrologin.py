@@ -897,7 +897,7 @@ class LoginWindow(ui.ScriptWindow):
 
 		## Auto-fill / Remember Account
 		savedId = "admin"
-		savedPwd = "1234"
+		savedPwd = "admin"
 		try:
 			import os
 			if os.path.exists("config/account.cfg"):

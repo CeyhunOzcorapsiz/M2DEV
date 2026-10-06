@@ -237,6 +237,45 @@ class BeltInventoryWindow(ui.ScriptWindow):
 		self.wndBeltInventorySlot.RefreshSlot()
 
 		
+class QuickSystemToolbar(ui.Bar):
+	def __init__(self, inventory):
+		ui.Bar.__init__(self)
+		self.inventory = inventory
+		self.SetSize(44, 268)
+		self.SetColor(0xEE0B0F17)
+		self.buttons = []
+		self.InitButtons()
+
+	def __del__(self):
+		ui.Bar.__del__(self)
+
+	def InitButtons(self):
+		btnConfigs = [
+			("AMB", "Amblem & Rün Envanteri (U)", lambda: self.inventory.interface.ToggleEmblemWindow()),
+			("LOOT", "Canlı Loot & Yang Analizörü (F12)", lambda: self.inventory.interface.ToggleLiveLootWindow()),
+			("ARTS", "Alternative Arts HUD (Y)", lambda: self.inventory.interface.ToggleAlternativeArtsHUD()),
+			("STAR", "Star Map (F7 / X)", lambda: self.inventory.interface.ToggleStarMapWindow()),
+			("BOT", "Sunucu Efsun Botu (F5)", lambda: self.inventory.interface.ToggleSwitchbot()),
+			("FILT", "Loot & Drop Filtresi (F6)", lambda: self.inventory.interface.ToggleLootFilter()),
+			("PASS", "Savaş Bileti (F10)", lambda: self.inventory.interface.ToggleBattlePassWindow()),
+			("SHOP", "Pazar / Pazar Aynası (F11)", lambda: self.inventory.interface.ToggleOfflineShopWindow()),
+			("BIO", "Biyolog Görevleri (F8)", lambda: self.inventory.interface.ToggleBiologistWindow()),
+			("DUN", "Zindan Bilgisi (F9)", lambda: self.inventory.interface.ToggleDungeonInfoWindow()),
+		]
+
+		for i, (text, tooltip, evt) in enumerate(btnConfigs):
+			btn = ui.Button()
+			btn.SetParent(self)
+			btn.SetPosition(2, 4 + i * 26)
+			btn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+			btn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+			btn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			btn.SetText(text)
+			btn.SetEvent(evt)
+			btn.SetToolTipText(tooltip)
+			btn.Show()
+			self.buttons.append(btn)
+
 class InventoryWindow(ui.ScriptWindow):
 
 	USE_TYPE_TUPLE = ("USE_CLEAN_SOCKET", "USE_CHANGE_ATTRIBUTE", "USE_ADD_ATTRIBUTE", "USE_ADD_ATTRIBUTE2", "USE_ADD_ACCESSORY_SOCKET", "USE_PUT_INTO_ACCESSORY_SOCKET", "USE_PUT_INTO_BELT_SOCKET", "USE_PUT_INTO_RING_SOCKET")
@@ -246,6 +285,7 @@ class InventoryWindow(ui.ScriptWindow):
 	wndCostume = None
 	wndBelt = None
 	dlgPickMoney = None
+	sideToolbar = None
 	
 	sellingSlotNumber = -1
 	isLoaded = 0
@@ -275,8 +315,20 @@ class InventoryWindow(ui.ScriptWindow):
 		if self.wndBelt:
 			self.wndBelt.Show(self.isOpenedBeltWindowWhenClosingInventory)
 
+		if hasattr(self, 'sideToolbar') and self.sideToolbar:
+			gx, gy = self.GetGlobalPosition()
+			self.sideToolbar.SetPosition(gx - 46, gy + 35)
+			self.sideToolbar.Show()
+
+	def OnUpdate(self):
+		if hasattr(self, 'sideToolbar') and self.sideToolbar and self.IsShow():
+			gx, gy = self.GetGlobalPosition()
+			self.sideToolbar.SetPosition(gx - 46, gy + 35)
+
 	def BindInterfaceClass(self, interface):
 		self.interface = interface
+		if not hasattr(self, 'sideToolbar') or not self.sideToolbar:
+			self.sideToolbar = QuickSystemToolbar(self)
 		
 	def __LoadWindow(self):
 		if self.isLoaded == 1:
@@ -448,7 +500,10 @@ class InventoryWindow(ui.ScriptWindow):
   
 		if self.dlgPickMoney:
 			self.dlgPickMoney.Close()
-		
+
+		if hasattr(self, 'sideToolbar') and self.sideToolbar:
+			self.sideToolbar.Hide()
+
 		wndMgr.Hide(self.hWnd)
 		
 	
