@@ -10,8 +10,11 @@ import nonplayer
 import localeInfo
 import constInfo
 import uiCommon
+import uimodern
 
-class TargetBoard(ui.ThinBoard):
+TargetPanel = uimodern.ModernPanel if uimodern.ENABLED else ui.ThinBoard
+
+class TargetBoard(TargetPanel):
 
 	# Locale-independent button identifiers (never use translated strings as dict keys)
 	BTN_WHISPER = 0
@@ -70,7 +73,7 @@ class TargetBoard(ui.ThinBoard):
 		}
 
 	def __init__(self):
-		ui.ThinBoard.__init__(self)
+		TargetPanel.__init__(self)
 
 		name = ui.TextLine()
 		name.SetParent(self)
@@ -78,7 +81,7 @@ class TargetBoard(ui.ThinBoard):
 		name.SetOutline()
 		name.Show()
 
-		hpGauge = ui.Gauge()
+		hpGauge = uimodern.CreateGauge()
 		hpGauge.SetParent(self)
 		hpGauge.MakeGauge(130, "red")
 		hpGauge.Hide()
@@ -147,6 +150,14 @@ class TargetBoard(ui.ThinBoard):
 
 		self.name = name
 		self.hpGauge = hpGauge
+		self.hpText = None
+		if uimodern.ENABLED:
+			self.hpText = ui.TextLine()
+			self.hpText.SetParent(self)
+			self.hpText.SetDefaultFontName()
+			self.hpText.SetPackedFontColor(uimodern.COLORS["text"])
+			self.hpText.AddFlag("not_pick")
+			self.hpText.Hide()
 		self.closeButton = closeButton
 		self.nameString = 0
 		self.nameLength = 0
@@ -158,7 +169,7 @@ class TargetBoard(ui.ThinBoard):
 		self.ResetTargetBoard()
 
 	def __del__(self):
-		ui.ThinBoard.__del__(self)
+		TargetPanel.__del__(self)
 
 		print("===================================================== DESTROYED TARGET BOARD")
 
@@ -175,6 +186,7 @@ class TargetBoard(ui.ThinBoard):
 		self.buttonDict = None
 		self.name = None
 		self.hpGauge = None
+		self.hpText = None
 		self.__Initialize()
 
 	def OnPressedCloseButton(self):
@@ -264,6 +276,13 @@ class TargetBoard(ui.ThinBoard):
 		self.name.SetHorizontalAlignCenter()
 		self.name.SetWindowHorizontalAlignCenter()
 		self.hpGauge.Hide()
+		if self.hpText:
+			self.hpText.Hide()
+			self.closeButton.SetPosition(30, 13)
+			if app.IsRTL():
+				self.closeButton.SetWindowHorizontalAlignLeft()
+			else:
+				self.closeButton.SetWindowHorizontalAlignRight()
 		self.SetSize(250, 40)
 
 	def SetTargetVID(self, vid):
@@ -294,8 +313,41 @@ class TargetBoard(ui.ThinBoard):
 		self.nameString = name
 		self.nameLength = len(name)
 		self.name.SetText(name)
+		if uimodern.ENABLED and self.hpGauge.IsShow():
+			self.__LayoutModernHP()
+
+	def __LayoutModernHP(self):
+		# Only the percentage is provided by the existing target packet.
+		self._hpScreenWidth = wndMgr.GetScreenWidth()
+		measure = ui.TextLine()
+		measure.SetDefaultFontName()
+		measure.SetText(self.nameString)
+		width = min(max(280, measure.GetTextSize()[0] + 56), max(120, wndMgr.GetScreenWidth() - 32))
+		self.SetSize(width, 54)
+		self.name.SetWindowHorizontalAlignLeft()
+		self.name.SetHorizontalAlignLeft()
+		self.name.SetPosition(16, 8)
+		if app.IsRTL():
+			self.name.SetHorizontalAlignRight()
+			self.name.SetPosition(width - 16, 8)
+		self.name.SetText(uimodern.FitText(self.nameString, width - 56))
+		self.hpGauge.SetWindowHorizontalAlignLeft()
+		self.hpGauge.SetPosition(16, 34)
+		self.hpGauge.MakeGauge(width - 80, "red")
+		self.hpText.SetPosition(width - 54, 29)
+		self.closeButton.SetWindowHorizontalAlignLeft()
+		self.closeButton.SetPosition(8 if app.IsRTL() else width - 27, 8)
+		self.UpdatePosition()
 
 	def SetHP(self, hpPercentage):
+		if uimodern.ENABLED:
+			if not self.hpGauge.IsShow():
+				self.__LayoutModernHP()
+			self.hpGauge.Show()
+			self.hpGauge.SetPercentage(hpPercentage, 100)
+			self.hpText.SetText("%.0f%%" % max(0, min(100, hpPercentage)))
+			self.hpText.Show()
+			return
 		if not self.hpGauge.IsShow():
 
 			self.SetSize(200 + 7 * self.nameLength, self.GetHeight())
@@ -526,6 +578,9 @@ class TargetBoard(ui.ThinBoard):
 		self.UpdatePosition()
 
 	def OnUpdate(self):
+		if uimodern.ENABLED and self.hpGauge and self.hpGauge.IsShow():
+			if getattr(self, "_hpScreenWidth", 0) != wndMgr.GetScreenWidth():
+				self.__LayoutModernHP()
 		if self.isShowButton:
 
 			exchangeButton = self.buttonDict[self.BTN_EXCHANGE]

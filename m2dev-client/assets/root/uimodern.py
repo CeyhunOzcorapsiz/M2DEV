@@ -7,6 +7,8 @@ ASSET_ROOT = "d:/ymir work/ui/modern/"
 COLORS = {"canvas": 0xFF10141C, "panel": 0xFF1A202B,
           "raised": 0xFF242D3B, "input": 0xFF111722,
           "text": 0xFFF2EDE3, "disabled": 0xFF89929F}
+GAUGE_COLORS = {"red": 0xFFD45F6B, "blue": 0xFF649FD9,
+                "yellow": 0xFFD2B46E}
 
 class ModernButton(ui.Button):
     def __init__(self, role, size):
@@ -89,6 +91,16 @@ class ModernPanel(ui.Window):
                 (width - 1, 0, 1, height))):
             edge.SetPosition(rect[0], rect[1])
             edge.SetSize(rect[2], rect[3])
+
+    def ShowInternal(self):
+        self._surface.Show()
+        for edge in self._edges:
+            edge.Show()
+
+    def HideInternal(self):
+        self._surface.Hide()
+        for edge in self._edges:
+            edge.Hide()
 
 class ModernTitleBar(ui.Window):
     def __init__(self):
@@ -174,3 +186,89 @@ def ClampTooltipPosition(x, y, width, height, screenWidth, screenHeight):
     # Oversized content is anchored at zero rather than a negative coordinate.
     return (max(0, min(int(x), max(0, screenWidth - width))),
             max(0, min(int(y), max(0, screenHeight - height))))
+
+class ModernGauge(ui.Window):
+    """Native bars with bounded fill; keeps the standard Gauge interface."""
+    def __init__(self):
+        ui.Window.__init__(self)
+        self._track = ui.Bar()
+        self._fill = ui.Bar()
+        for bar in (self._track, self._fill):
+            bar.SetParent(self)
+            bar.AddFlag("not_pick")
+        self._track.SetColor(COLORS["raised"])
+        self._track.Show()
+        self.width = 0
+        self.percentage = 0.0
+
+    def MakeGauge(self, width, color):
+        self.width = max(48, int(width))
+        self.SetSize(self.width, 7)
+        self._track.SetSize(self.width, 7)
+        self._fill.SetColor(GAUGE_COLORS.get(color, GAUGE_COLORS["red"]))
+        self.SetPercentage(self.percentage, 1)
+
+    def SetPercentage(self, current, maximum):
+        self.percentage = max(0.0, min(1.0, float(current) / float(maximum))) if maximum > 0 else 0.0
+        width = int(self.width * self.percentage)
+        self._fill.SetSize(width, 7)
+        if width:
+            self._fill.Show()
+        else:
+            self._fill.Hide()
+
+def CreateGauge():
+    return ModernGauge() if ENABLED else ui.Gauge()
+
+def FitText(text, maxWidth, fontName=None):
+    measure = ui.TextLine()
+    if fontName:
+        measure.SetFontName(fontName)
+    else:
+        measure.SetDefaultFontName()
+    measure.SetText(text)
+    if measure.GetTextSize()[0] <= maxWidth:
+        return text
+    suffix = "..."
+    # Binary search avoids repeated measurement for very long target names.
+    low, high = 0, len(text)
+    while low < high:
+        middle = (low + high + 1) // 2
+        measure.SetText(text[:middle] + suffix)
+        if measure.GetTextSize()[0] <= maxWidth:
+            low = middle
+        else:
+            high = middle - 1
+    measure.SetText(suffix)
+    return text[:low] + suffix if measure.GetTextSize()[0] <= maxWidth else ""
+
+def ModernizeHudLayout(window):
+    if not ENABLED:
+        return
+    images = {"Base_Board_01": "hud_base.tga", "Gauge_Board": "hud_gauge_board.tga",
+              "OpenWindowBGI": "minimap_frame.tga"}
+    gauges = {"HPGauge": "hud_hp.tga", "SPGauge": "hud_sp.tga", "STGauge": "hud_st.tga"}
+    def visit(node):
+        kind = node.get("type")
+        name = node.get("name", "")
+        if kind == "board_with_titlebar":
+            node["type"] = "modern_board_with_titlebar"
+        elif kind == "thinboard":
+            node["type"] = "modern_board"
+        elif kind == "gauge":
+            node["type"] = "modern_gauge"
+        elif kind == "window" and name in ("quickslot_board", "ExpanedTaskBar_Board"):
+            node["type"] = "modern_board"
+        if name in images and "image" in node:
+            node["image"] = ASSET_ROOT + images[name]
+        if name in gauges and "images" in node:
+            node["images"] = tuple(ASSET_ROOT + gauges[name] for _ in node["images"])
+        if kind == "grid_table":
+            node["image"] = ASSET_ROOT + "slot_base.tga"
+        if name == "NameSlot" and kind == "bar":
+            node["color"] = COLORS["panel"]
+        if kind == "text" and name in ("ServerInfo", "PositionInfo", "ObserverCount", "NamePrint"):
+            node["color"] = COLORS["text"]
+        for child in node.get("children", ()):
+            visit(child)
+    visit(window)

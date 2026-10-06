@@ -29,3 +29,6 @@ window = {
 		},
 	),
 }
+
+import uimodern
+uimodern.ModernizeHudLayout(window)
