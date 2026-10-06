@@ -1,0 +1,116 @@
+"""Validate migration copies and apply them to an EMPTY, disposable MariaDB instance.
+
+This imports repository baseline dumps, which DROP tables. Never target a live DB.
+MYSQL_PWD is read by the MariaDB client; credentials are never passed on the command line.
+"""
+
+import argparse
+import re
+import subprocess
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATIONS = ROOT / "sql" / "migrations"
+DEPLOY = ROOT / "m2dev-server" / "sql"
+DATABASES = ("account", "common", "log", "player", "hotbackup")
+
+
+def migration_files():
+    files = sorted(MIGRATIONS.glob("*.sql"))
+    if not files:
+        raise RuntimeError("No migrations found")
+    seen = set()
+    for path in files:
+        match = re.fullmatch(r"(\d{3})_[a-z0-9_]+\.sql", path.name)
+        if not match:
+            raise RuntimeError(f"Invalid migration filename: {path.name}")
+        number = int(match[1])
+        if number in seen:
+            raise RuntimeError(f"Duplicate migration number: {number:03d}")
+        seen.add(number)
+        copy = DEPLOY / path.name
+        if not copy.is_file() or path.read_bytes() != copy.read_bytes():
+            raise RuntimeError(f"Missing or different deployment copy: {path.name}")
+    if sorted(seen) != list(range(1, max(seen) + 1)):
+        raise RuntimeError("Migration numbering must be contiguous from 001")
+    extra = {p.name for p in DEPLOY.glob("[0-9][0-9][0-9]_*.sql")} - {p.name for p in files}
+    if extra:
+        raise RuntimeError(f"Deployment migrations without canonical source: {sorted(extra)}")
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-only", action="store_true", help="Only validate names and copies")
+    parser.add_argument("--client", default="mariadb")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=3306)
+    parser.add_argument("--user", default="root")
+    args = parser.parse_args()
+    files = migration_files()
+    print(f"Validated {len(files)} numbered migration deployment copies", flush=True)
+    if args.check_only:
+        return
+    command = [args.client, "--no-defaults", "--protocol=TCP", f"--host={args.host}",
+               f"--port={args.port}", f"--user={args.user}", "--batch", "--skip-column-names",
+               "--binary-mode", "--default-character-set=utf8mb4"]
+
+    def sql(statement):
+        data = statement.encode("utf-8") if isinstance(statement, str) else statement
+        return subprocess.run(command, input=data, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, check=True).stdout.decode("utf-8").strip()
+
+    # Refuse baseline imports if any target schema already contains tables.
+    names = ",".join(f"'{name}'" for name in DATABASES)
+    existing = sql(f"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ({names});")
+    if existing != "0":
+        raise RuntimeError("Refusing to import: target schemas contain tables; use an isolated empty instance")
+    for name in DATABASES:
+        sql(f"CREATE DATABASE IF NOT EXISTS `{name}`;")
+        baseline = DEPLOY / ("hotbackup_(empty).sql" if name == "hotbackup" else f"{name}.sql")
+        sql(f"USE `{name}`;\n".encode() + baseline.read_bytes())
+        print(f"Imported baseline {name}", flush=True)
+
+    for path in files:
+        if path.name == "005_starmap_sanitize.sql":
+            sql("INSERT INTO player.player (id, name, mastery_level, starmap) VALUES "
+                "(2000000001, 'ci_legacy_blob', 0, UNHEX(REPEAT('FF', 160))), "
+                "(2000000002, 'ci_valid_blob', 1, UNHEX(REPEAT('01', 160)));")
+        print(f"Applying {path.name}", flush=True)
+        sql(path.read_bytes())
+        if path.name == "005_starmap_sanitize.sql":
+            result = sql("SELECT id, OCTET_LENGTH(starmap), HEX(LEFT(starmap, 1)) "
+                         "FROM player.player WHERE id IN (2000000001, 2000000002) ORDER BY id;")
+            if result != "2000000001\t0\t\n2000000002\t160\t01":
+                raise RuntimeError(f"005 cleanup regression: {result!r}")
+            sql("DELETE FROM player.player WHERE id IN (2000000001, 2000000002);")
+
+    # Verify the historical schema guarantees after the complete migration chain.
+    checks = [
+        ("SELECT COUNT(*) FROM information_schema.columns WHERE "
+         "(table_schema='player' AND table_name IN ('player','player_deleted') "
+         "OR table_schema='log' AND table_name='levellog') AND column_name='level' "
+         "AND data_type='smallint' AND column_type LIKE '%unsigned%';", "3"),
+        ("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='player' "
+         "AND table_name IN ('player','player_deleted') AND column_name='starmap' "
+         "AND data_type='varbinary' AND character_maximum_length=160;", "2"),
+        ("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='player' "
+         "AND table_name='offline_shop_item' AND column_name REGEXP '^attr_(type|value)[0-6]$';", "14"),
+        ("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='player' "
+         "AND table_name='offline_shop_item' AND index_name='idx_offline_shop_item_vnum';", "1"),
+    ]
+    for query, expected in checks:
+        actual = sql(query)
+        if actual != expected:
+            raise RuntimeError(f"Migration schema assertion failed: expected {expected}, got {actual}")
+    print("All migrations and historical schema/data assertions passed", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(f"MariaDB failed: {error.stderr.decode('utf-8', errors='replace')}") from error
+    except (RuntimeError, OSError) as error:
+        raise SystemExit(str(error)) from error

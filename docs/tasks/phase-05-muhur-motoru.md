@@ -1,0 +1,61 @@
+# FAZ 5 — Mühür motoru, aura ve ruh
+
+Durum: Planlandı; uygulama ve review henüz yapılmadı.
+Bağımlılık: 3, 4. Master plan kapsamı: §4–7.
+Branch: `codex/phase-5-muhur-motoru`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
+
+## 5-MOTOR Veri güdümlü mühürler
+
+**İş:** Alternative Arts temelinden CEmblemManager ve ITEM_EMBLEM motorunu kur; EMBLEM_INVENTORY 6 sınıf+4 aura+4 ruh+1 yoldaş = 15 slot içerir. Türkçe config, tavan/seçim, aktif oyuncu seti ve CG/GC UI uygula; socket/attr kayıt sözleşmesini belgeleyip istemci config CRC üretimini tamamla.
+
+**Kabul kriterleri:**
+
+- [ ] Flag açık/kapalı çalışır; config server/client CRC eşleşir; takma/sökme bonusu tam bir kez uygulanır; geçersiz item/slot reddedilir.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Tak/sök/dönüştür döngüsü ve relog yap; bozuk config/CRC, sınıf dışı mühür ve kopyalanmış paketi dene.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 5-SAVAŞÇI İlk 24 mühür
+
+**İş:** Bedensel ve Zihinsel Savaşçı için ikişer ekolün toplam 24 mühür etkisini, beceri dönüşümlerini, roll inceltmeyi ve 3/6 rezonansını uygula. Aynı mühür kopyasıyla +0→+5 besleme, seviye başına %5 roll tavan artışı, artan inceltme maliyeti ve Shift tooltip formülünü tamamla.
+
+**Kabul kriterleri:**
+
+- [ ] 24 etki test_server loguyla doğrulanır; seçilen roll dışında satır değişmez; rezonans ve DPS tavanları belgelenir.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Her mühürle beceri kullan; 2/3/5/6 rezonans sınırını ve stat penceresini kontrol et; inceltme/dupe/maliyet testlerini yap.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 5-AURA Ruh ve kalan sınıflar
+
+**İş:** Aura/ruh mekaniklerini config'e ekle: dört aura yuvasında en fazla iki Mistik, dört ruh yuvası ve Elemental Toz yükseltmesi; Efsanevi Saflaştırma %50 toz iadesi. Kalan 72 mühürü sınıf sınıf ve ayrı inceleme commit'leriyle aynı faz PR'ında tamamla; 16 ekol ölçümü hazırla.
+
+**Kabul kriterleri:**
+
+- [ ] Toplam 96 sınıf mührü ve aura/ruh katalogları izlenebilir; sınıflar arası beceri hook'ları sızıntı yapmaz; PvP etkisi eklenmez.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Her ekol için boss/metin/kalabalık test et; aura/ruh slot ve stat çakışmasını dene; tools/emblem_sim.py çıktısını karşılaştır.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+
+## Faz teslimi
+
+- [ ] Her görevin kriteri ve elle testi PR açıklamasında sonuç/kanıt ile karşılanır.
+- [ ] Ubuntu CI game+db ve MariaDB migration sonucu kaydedilir (FAZ 0 arşiv tesliminde henüz CI yoktu).
+- [ ] İstemci MSVC, gereken quest ve sunucu açılış testi Claude yerel review'da raporlanır.
+- [ ] Claude satır satır inceleme yapıp head SHA ile PR'a yorum yazar; merge kararı kullanıcıdadır.
+
+[Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
+

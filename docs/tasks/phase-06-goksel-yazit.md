@@ -1,0 +1,46 @@
+# FAZ 6 — Göksel Yazıtlar
+
+Durum: Planlandı; uygulama ve review henüz yapılmadı.
+Bağımlılık: 5. Master plan kapsamı: §5; migration 009.
+Branch: `codex/phase-6-goksel-yazit`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
+
+## 6-VERİ Rün kataloğu ve kayıt
+
+**İş:** §5'teki rün/pasif kataloğunu Türkçe config ile uygula; player_skill_rune migration 009 ve CG/GC pencere ekle. Beceri başına dört yuva mitik node'larla açılır; aynı pasif aynı beceride bir kez olabilir. Yazıt Kalemi silme, Mastery ve Focus kurallarını kur; kayıt GD/DG ile ayrı yüklenir.
+
+**Kabul kriterleri:**
+
+- [ ] Rün açma/takma/silme durumları kalıcıdır; maliyet, dört yuva tavanı ve eşik sunucudadır; önce 008 migration'ın uygulanabilirliği doğrulanır.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Rün aç/yükselt/tak, relog/restart/kanal değiştir; olmayan rün, yetersiz materyal ve kısa paket dene.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 6-ETKİ Beceri kombinasyonları
+
+**İş:** Rün hook'larını mühür/beceri motoruna bağla; aynı bonusun iki kez uygulanmasını ve sınıf dışı kombinasyonları engelle.
+
+**Kabul kriterleri:**
+
+- [ ] Tüm aktif/pasif etkiler config ile izlenir; limitler ve cooldown uygulanır; flag kapalı derlemede paket/UI görünmez.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Mühür+rün kombinasyonlarında beklenen stat/hasarı ölç; tak/sök, reset, cooldown spam ve sınıf dışı seçimi dene; efektif skill level 50 ve dördüncü/beşinci yuva sınırını test et.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+
+## Faz teslimi
+
+- [ ] Her görevin kriteri ve elle testi PR açıklamasında sonuç/kanıt ile karşılanır.
+- [ ] Ubuntu CI game+db ve MariaDB migration sonucu kaydedilir (FAZ 0 arşiv tesliminde henüz CI yoktu).
+- [ ] İstemci MSVC, gereken quest ve sunucu açılış testi Claude yerel review'da raporlanır.
+- [ ] Claude satır satır inceleme yapıp head SHA ile PR'a yorum yazar; merge kararı kullanıcıdadır.
+
+[Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
+
