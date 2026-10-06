@@ -17,6 +17,7 @@
 //������exe���� ����鼭 ���� �߰� : ���� �о�� �� �ֵ��� �Ͽ���.
 #include "CsvFile.h"
 #include "ItemCSVReader.h"
+#include "GameLib/MobProtoFormat.h"
 
 
 #pragma comment(lib, "lzo2.lib")
@@ -64,76 +65,8 @@ enum EMobResists
 };
 
 
-#pragma pack(1)
-typedef struct SMobSkillLevel
-{
-	DWORD	dwVnum;
-	BYTE	bLevel;
-} TMobSkillLevel;
-#pragma pack()
-
-#pragma pack(1)
-typedef struct SMobTable
-{
-	DWORD	dwVnum;
-	char	szName[CHARACTER_NAME_MAX_LEN + 1];
-	char	szLocaleName[CHARACTER_NAME_MAX_LEN + 1];
-
-	BYTE	bType;			// Monster, NPC
-	BYTE	bRank;			// PAWN, KNIGHT, KING
-	BYTE	bBattleType;		// MELEE, etc..
-	BYTE	bLevel;			// Level
-	BYTE	bSize;
-
-	DWORD	dwGoldMin;
-	DWORD	dwGoldMax;
-	DWORD	dwExp;
-	DWORD	dwMaxHP;
-	BYTE	bRegenCycle;
-	BYTE	bRegenPercent;
-	WORD	wDef;
-
-	DWORD	dwAIFlag;
-	DWORD	dwRaceFlag;
-	DWORD	dwImmuneFlag;
-
-	BYTE	bStr, bDex, bCon, bInt;
-	DWORD	dwDamageRange[2];
-
-	short	sAttackSpeed;
-	short	sMovingSpeed;
-	BYTE	bAggresiveHPPct;
-	WORD	wAggressiveSight;
-	WORD	wAttackRange;
-
-	char	cEnchants[MOB_ENCHANTS_MAX_NUM];
-	char	cResists[MOB_RESISTS_MAX_NUM];
-
-	DWORD	dwResurrectionVnum;
-	DWORD	dwDropItemVnum;
-
-	BYTE	bMountCapacity;
-	BYTE	bOnClickType;
-
-	BYTE	bEmpire;
-	char	szFolder[64 + 1];
-
-	float	fDamMultiply;
-
-	DWORD	dwSummonVnum;
-	DWORD	dwDrainSP;
-	DWORD	dwMobColor;
-	DWORD	dwPolymorphItemVnum;
-
-	TMobSkillLevel Skills[MOB_SKILL_MAX_NUM];
-
-	BYTE	bBerserkPoint;
-	BYTE	bStoneSkinPoint;
-	BYTE	bGodSpeedPoint;
-	BYTE	bDeathBlowPoint;
-	BYTE	bRevivePoint;
-} TMobTable;
-#pragma pack()
+using TMobSkillLevel = mob_proto::SkillLevel;
+using TMobTable = mob_proto::MobTable;
 
 
 using namespace std;
@@ -241,7 +174,13 @@ bool Set_Proto_Mob_Table(TMobTable *mobTable, cCsvTable &csvTable, std::map<int,
 	int battleTypeValue = get_Mob_BattleType_Value(csvTable.AsStringByIndex(col++));
 	mobTable->bBattleType          = battleTypeValue;
 
-	mobTable->bLevel		= atoi(csvTable.AsStringByIndex(col++));
+	const int mobLevel = atoi(csvTable.AsStringByIndex(col++));
+	if (mobLevel < 1 || mobLevel > 65535)
+	{
+		fprintf(stderr, "Invalid mob level %d for vnum %u\n", mobLevel, mobTable->dwVnum);
+		return false;
+	}
+	mobTable->bLevel = static_cast<uint16_t>(mobLevel);
 	//8. SIZE
 	int sizeValue = get_Mob_Size_Value(csvTable.AsStringByIndex(col++));
 	mobTable->bSize                = sizeValue;
@@ -297,7 +236,7 @@ bool Set_Proto_Mob_Table(TMobTable *mobTable, cCsvTable &csvTable, std::map<int,
 	mobTable->fDamMultiply		= atoi(csvTable.AsStringByIndex(col++));
 	mobTable->dwSummonVnum		= atoi(csvTable.AsStringByIndex(col++));
 	mobTable->dwDrainSP		= atoi(csvTable.AsStringByIndex(col++));
-	mobTable->dwMobColor		= atoi(csvTable.AsStringByIndex(col++));
+	mobTable->dwMonsterColor		= atoi(csvTable.AsStringByIndex(col++));
 	
 	return true;
 }
@@ -361,6 +300,7 @@ bool BuildMobTable(const char* nameFile)
 			if (!Set_Proto_Mob_Table(test_mob_table, test_data, localMap))
 			{
 				fprintf(stderr, "�� ������ ���̺� ���� ����.\n");			
+				return false;
 			}
 			
 
@@ -430,6 +370,7 @@ bool BuildMobTable(const char* nameFile)
 			if (!Set_Proto_Mob_Table(mob_table, data, localMap))
 			{
 				fprintf(stderr, "�� ������ ���̺� ���� ����.\n");			
+				return false;
 			}
 
 		} else {	//$$$$$$$$$$$$$$$$$$$$$$$ �׽�Ʈ ���� ������ �ִ�!	
@@ -473,11 +414,11 @@ bool BuildMobTable(const char* nameFile)
 			mob_table->fDamMultiply		= tempTable->fDamMultiply;
 			mob_table->dwSummonVnum		= tempTable->dwSummonVnum;
 			mob_table->dwDrainSP		= tempTable->dwDrainSP;
-			mob_table->dwMobColor		= tempTable->dwMobColor;
+			mob_table->dwMonsterColor		= tempTable->dwMonsterColor;
 
 		}
 
-		fprintf(stdout, "MOB #%-5d %-16s %-16s sight: %u color %u[%s]\n", mob_table->dwVnum, mob_table->szName, mob_table->szLocaleName, mob_table->wAggressiveSight, mob_table->dwMobColor, 0);
+		fprintf(stdout, "MOB #%-5d %-16s %-16s sight: %u color %u[%s]\n", mob_table->dwVnum, mob_table->szName, mob_table->szLocaleName, mob_table->wAggressiveSight, mob_table->dwMonsterColor, 0);
 
 		//�¿� vnum �߰�
 		vnumSet.insert(mob_table->dwVnum);
@@ -514,9 +455,10 @@ bool BuildMobTable(const char* nameFile)
 			if (!Set_Proto_Mob_Table(mob_table, test_data, localMap))
 			{
 				fprintf(stderr, "�� ������ ���̺� ���� ����.\n");			
+				return false;
 			}
 
-			fprintf(stdout, "[New]MOB #%-5d %-16s sight: %u color %u[%s]\n", mob_table->dwVnum, mob_table->szLocaleName, mob_table->wAggressiveSight, mob_table->dwMobColor, test_data.AsStringByIndex(54));
+			fprintf(stdout, "[New]MOB #%-5d %-16s sight: %u color %u[%s]\n", mob_table->dwVnum, mob_table->szLocaleName, mob_table->wAggressiveSight, mob_table->dwMonsterColor, test_data.AsStringByIndex(54));
 
 			//�¿� vnum �߰�
 			vnumSet.insert(mob_table->dwVnum);
@@ -606,7 +548,7 @@ void SaveMobProto(const char* outputPath)
 		return;
 	}
 
-	DWORD fourcc = MAKEFOURCC('M', 'M', 'P', 'T');
+	DWORD fourcc = mob_proto::Magic;
 	fwrite(&fourcc, sizeof(DWORD), 1, fp);      
 
 	DWORD dwElements = m_iMobTableSize;
@@ -640,43 +582,43 @@ void SaveMobProto()
 	SaveMobProto("mob_proto");
 }
 
-void LoadMobProto()
+bool LoadMobProto(const char* fileName = "mob_proto")
 {
-	FILE * fp;
-	DWORD fourcc, tableSize, dataSize;
-
-	fp = fopen("mob_proto", "rb");
-
-	fread(&fourcc, sizeof(DWORD), 1, fp);
-	fread(&tableSize, sizeof(DWORD), 1, fp);
-	fread(&dataSize, sizeof(DWORD), 1, fp);
-	BYTE * data = (BYTE *) malloc(dataSize);
-
-	if (data)
-	{
-		fread(data, dataSize, 1, fp);
-
-		CLZObject zObj;
-
-		if (CLZO::instance().Decompress(zObj, data, g_adwMobProtoKey))
-		{
-			printf("real_size %u\n", zObj.GetSize());
-
-			for (DWORD i = 0; i < tableSize; ++i)
-			{
-				TMobTable & rTable = *((TMobTable *) zObj.GetBuffer() + i);
-				printf("%u %s\n", rTable.dwVnum, rTable.szName);
-			}
-		}
-
-		free(data);
-	}
-
-	fclose(fp);
+    FILE* fp = fopen(fileName, "rb");
+    if (!fp)
+        return false;
+    fseek(fp, 0, SEEK_END);
+    const long length = ftell(fp);
+    rewind(fp);
+    if (length <= 0)
+    {
+        fclose(fp);
+        return false;
+    }
+    std::vector<BYTE> data(static_cast<size_t>(length));
+    const bool readOK = fread(data.data(), 1, data.size(), fp) == data.size();
+    fclose(fp);
+    mob_proto::Header header;
+    if (!readOK || !mob_proto::ValidateFile(data.data(), data.size(), header))
+    {
+        fprintf(stderr, "Invalid mob proto header\n");
+        return false;
+    }
+    CLZObject zObj;
+    if (!CLZO::instance().Decompress(zObj, data.data() + sizeof(header), g_adwMobProtoKey))
+        return false;
+    const auto recordSize = mob_proto::RecordSize(header.magic);
+    if (zObj.GetSize() != header.count * recordSize)
+        return false;
+    for (DWORD i = 0; i < header.count; ++i)
+    {
+        TMobTable row;
+        if (!mob_proto::DecodeRecord(zObj.GetBuffer() + i * recordSize, recordSize, header.magic, row))
+            return false;
+        printf("%u %s level %u\n", row.dwVnum, row.szName, row.bLevel);
+    }
+    return true;
 }
-
-
-
 
 //==													==//
 //==													==//
@@ -1159,6 +1101,9 @@ int main(int argc, char ** argv)
 		fprintf(stderr, "sodium_init() failed\n");
 		return 1;
 	}
+
+	if (argc == 3 && strcmp(argv[1], "--verify-mob") == 0)
+		return LoadMobProto(argv[2]) ? 0 : 1;
 
 	if (BuildMobTable())
 	{

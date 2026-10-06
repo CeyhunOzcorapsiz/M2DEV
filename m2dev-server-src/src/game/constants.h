@@ -2,6 +2,7 @@
 #define __INC_METIN_II_GAME_CONSTANTS_H__
 
 #include "common/tables.h"
+#include "common/level_rules.h"
 
 enum EMonsterChatState
 {
@@ -105,9 +106,9 @@ extern const DWORD		guild_exp_table[GUILD_MAX_LEVEL + 1];
 extern const DWORD		guild_exp_table2[GUILD_MAX_LEVEL + 1];
 
 #define MAX_EXP_DELTA_OF_LEV	31
-#define PERCENT_LVDELTA(me, victim) aiPercentByDeltaLev[MINMAX(0, (victim + 15) - me, MAX_EXP_DELTA_OF_LEV - 1)]
-#define PERCENT_LVDELTA_BOSS(me, victim) aiPercentByDeltaLevForBoss[MINMAX(0, (victim + 15) - me, MAX_EXP_DELTA_OF_LEV - 1)]
-#define CALCULATE_VALUE_LVDELTA(me, victim, val) ((val * PERCENT_LVDELTA(me, victim)) / 100)
+#define PERCENT_LVDELTA(me, victim) aiPercentByDeltaLev[level_rules::DeltaIndex((me), (victim))]
+#define PERCENT_LVDELTA_BOSS(me, victim) aiPercentByDeltaLevForBoss[level_rules::DeltaIndex((me), (victim))]
+#define CALCULATE_VALUE_LVDELTA(me, victim, val) level_rules::ScaleExp((val), PERCENT_LVDELTA(me, victim))
 extern const int		aiPercentByDeltaLev_euckr[MAX_EXP_DELTA_OF_LEV];
 extern const int		aiPercentByDeltaLevForBoss_euckr[MAX_EXP_DELTA_OF_LEV];
 extern const int *		aiPercentByDeltaLev;

@@ -2504,31 +2504,31 @@ void CHARACTER::DistributeHP(LPCHARACTER pkKiller)
 static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 {
 	// 레벨차 경험치 가감비율
-	iExp = CALCULATE_VALUE_LVDELTA(MIN(to->GetLevel(), 255), from->GetLevel(), iExp);
+	iExp = CALCULATE_VALUE_LVDELTA(to->GetLevel(), from->GetLevel(), iExp);
 
 	int iBaseExp = iExp;
 
 	// 점술, 회사 경험치 이벤트 적용
-	iExp = iExp * (100 + CPrivManager::instance().GetPriv(to, PRIV_EXP_PCT)) / 100;
+	iExp = level_rules::ScaleExp(iExp, 100LL + CPrivManager::instance().GetPriv(to, PRIV_EXP_PCT));
 
 	// 게임내 기본 제공되는 경험치 보너스
 	{
 		// 노동절 메달
 		if (to->IsEquipUniqueItem(UNIQUE_ITEM_LARBOR_MEDAL))
-			iExp += iExp * 20 /100;
+			iExp = level_rules::AddExpBonus(iExp, 20);
 
 		// 사귀타워 경험치 보너스
 		if (to->GetMapIndex() >= 660000 && to->GetMapIndex() < 670000) 
-			iExp += iExp * 20 / 100; // 1.2배 (20%)
+			iExp = level_rules::AddExpBonus(iExp, 20); // 1.2배 (20%)
 
 		// 아이템 경험치 두배 속성
 		if (to->GetPoint(POINT_EXP_DOUBLE_BONUS))
 			if (number(1, 100) <= to->GetPoint(POINT_EXP_DOUBLE_BONUS))
-				iExp += iExp * 30 / 100; // 1.3배 (30%)
+				iExp = level_rules::AddExpBonus(iExp, 30); // 1.3배 (30%)
 
 		// 경험의 반지 (2시간짜리)
 		if (to->IsEquipUniqueItem(UNIQUE_ITEM_DOUBLE_EXP))
-			iExp += iExp * 50 / 100;
+			iExp = level_rules::AddExpBonus(iExp, 50);
 
 		switch (to->GetMountVnum())
 		{
@@ -2539,7 +2539,7 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 				if (to->IsEquipUniqueItem(71115) || to->IsEquipUniqueItem(71117) || to->IsEquipUniqueItem(71119) ||
 						to->IsEquipUniqueItem(71121) )
 				{
-					iExp += iExp * 10 / 100;
+					iExp = level_rules::AddExpBonus(iExp, 10);
 				}
 				break;
 
@@ -2551,7 +2551,7 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 			case 20124:
 			case 20125:
 				// 백사자 경험치 보너스
-				iExp += iExp * 30 / 100;
+				iExp = level_rules::AddExpBonus(iExp, 30);
 				break;
 		}
 	}
@@ -2562,53 +2562,53 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 		// 아이템 몰: 경험치 결제
 		if (to->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
 		{
-			iExp += (iExp * 50 / 100);
+			iExp = level_rules::AddExpBonus(iExp, 50);
 		}
 
 		if (to->IsEquipUniqueGroup(UNIQUE_GROUP_RING_OF_EXP) == true)
 		{
-			iExp += (iExp * 50 / 100);
+			iExp = level_rules::AddExpBonus(iExp, 50);
 		}
 
 		// 결혼 보너스
-		iExp += iExp * to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS) / 100;
+		iExp = level_rules::AddExpBonus(iExp, to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS));
 	}
 	else if (/*LC_IsNewCIBN() || */LC_IsBrazil())
 	{
 		// 아이템 몰: 경험치 결제
 		if (to->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
 		{
-			iExp += iExp;
+			iExp = level_rules::AddExpBonus(iExp, 100);
 		}
 
 		if (to->IsEquipUniqueGroup(UNIQUE_GROUP_RING_OF_EXP) == true)
 		{
-			iExp += iExp;
+			iExp = level_rules::AddExpBonus(iExp, 100);
 		}
 
 		// 결혼 보너스
-		iExp += iExp * to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS) / 100;
+		iExp = level_rules::AddExpBonus(iExp, to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS));
 	}
 	else
 	{
 		// 아이템 몰: 경험치 결제
 		if (to->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
 		{
-			iExp += (iExp * 20 / 100);
+			iExp = level_rules::AddExpBonus(iExp, 20);
 		}
 
 		if (to->IsEquipUniqueGroup(UNIQUE_GROUP_RING_OF_EXP) == true)
 		{
-			iExp += (iExp * 20 / 100);
+			iExp = level_rules::AddExpBonus(iExp, 20);
 		}
 
 		// 결혼 보너스
-		iExp += iExp * to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS) / 100;
+		iExp = level_rules::AddExpBonus(iExp, to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS));
 	}
 
-	iExp += (iExp * to->GetPoint(POINT_RAMADAN_CANDY_BONUS_EXP)/100);
-	iExp += (iExp * to->GetPoint(POINT_MALL_EXPBONUS)/100);
-	iExp += (iExp * to->GetPoint(POINT_EXP)/100);
+	iExp = level_rules::AddExpBonus(iExp, to->GetPoint(POINT_RAMADAN_CANDY_BONUS_EXP));
+	iExp = level_rules::AddExpBonus(iExp, to->GetPoint(POINT_MALL_EXPBONUS));
+	iExp = level_rules::AddExpBonus(iExp, to->GetPoint(POINT_EXP));
 
 	if (test_server)
 	{
@@ -2620,7 +2620,7 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 	}
 
 	// 기획측 조정값 2005.04.21 현재 85%
-	iExp = iExp * CHARACTER_MANAGER::instance().GetMobExpRate(to) / 100;
+	iExp = level_rules::ScaleExp(iExp, CHARACTER_MANAGER::instance().GetMobExpRate(to));
 
 	// 경험치 한번 획득량 제한
 	iExp = MIN(to->GetNextExp() / 10, iExp);
@@ -2628,7 +2628,7 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 	if (test_server)
 	{
 		if (quest::CQuestManager::instance().GetEventFlag("exp_bonus_log") && iBaseExp>0)
-			to->ChatPacket(CHAT_TYPE_INFO, "exp bonus %d%%", (iExp-iBaseExp)*100/iBaseExp);
+			to->ChatPacket(CHAT_TYPE_INFO, "exp bonus %d%%", static_cast<int>((static_cast<int64_t>(iExp)-iBaseExp)*100/iBaseExp));
 	}
 
 	iExp = AdjustExpByLevel(to, iExp);
@@ -2642,7 +2642,7 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 		if (you)
 		{
 			// 1억이 100%
-			DWORD dwUpdatePoint = 2000*iExp/to->GetLevel()/to->GetLevel()/3;
+			DWORD dwUpdatePoint = 2000ULL*iExp/to->GetLevel()/to->GetLevel()/3;
 
 			if (to->GetPremiumRemainSeconds(PREMIUM_MARRIAGE_FAST) > 0 || 
 					you->GetPremiumRemainSeconds(PREMIUM_MARRIAGE_FAST) > 0)
@@ -2752,7 +2752,7 @@ typedef struct SDamageInfo
 			pParty->ForEachOnlineMember(f);
 
 			if (pParty->IsPositionNearLeader(ch))
-				iExp = iExp * (100 + pParty->GetExpBonusPercent()) / 100;
+				iExp = level_rules::ScaleExp(iExp, 100LL + pParty->GetExpBonusPercent());
 
 			if (test_server)
 			{

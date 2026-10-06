@@ -1,6 +1,8 @@
 # FAZ 1 — Teknik borç
 
-Durum: Planlandı; uygulama ve review henüz yapılmadı.
+Durum: Geliştirme başladı. 1-D seviye/proto/EXP/stat düzeltmeleri ve 1-LFS dağıtım
+politikası uygulanıyor; 1-B, 1-C ve 1-E bekliyor. Kullanıcı Claude review'u erteledi.
+Derleme ve regresyon kanıtları: [FAZ 1 ilerleme kaydı](../PHASE_1_PROGRESS.md).
 Bağımlılık: 0. Master plan kapsamı: §1, §21–22; teknik altyapı; eski Faz B–E.
 Branch: `codex/phase-1-teknik-borc`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 

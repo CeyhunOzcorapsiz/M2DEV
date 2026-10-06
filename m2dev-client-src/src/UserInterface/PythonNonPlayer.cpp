@@ -1,70 +1,58 @@
 #include "stdafx.h"
+#include <memory>
 #include "EterBase/lzo.h"
 #include "PackLib/PackManager.h"
 #include "pythonnonplayer.h"
 #include "InstanceBase.h"
 #include "PythonCharacterManager.h"
 
-bool CPythonNonPlayer::LoadNonPlayerData(const char * c_szFileName)
+bool CPythonNonPlayer::LoadNonPlayerData(const char* fileName)
 {
-	static DWORD s_adwMobProtoKey[4] =
-	{   
-		4813894,
-		18955,
-		552631,
-		6822045
-	};
+    static DWORD keys[4] = {4813894, 18955, 552631, 6822045};
+    TPackFile file;
+    if (!CPackManager::Instance().GetFile(fileName, file))
+        return false;
 
-	TPackFile file;
+    mob_proto::Header header;
+    if (!mob_proto::ValidateFile(file.data(), file.size(), header))
+    {
+        TraceError("Invalid mob proto header: %s", fileName);
+        return false;
+    }
+    // CLZO retains a pointer to this input until zObj is destroyed.
+    std::vector<BYTE> compressed(file.begin() + sizeof(header), file.end());
+    CLZObject zObj;
+    if (!CLZO::Instance().Decompress(zObj, compressed.data(), keys))
+        return false;
+    const auto recordSize = mob_proto::RecordSize(header.magic);
+    if (zObj.GetSize() != header.count * recordSize)
+        return false;
 
-	Tracef("CPythonNonPlayer::LoadNonPlayerData: %s, sizeof(TMobTable)=%u\n", c_szFileName, sizeof(TMobTable));
-
-	if (!CPackManager::Instance().GetFile(c_szFileName, file))
-		return false;
-
-	DWORD dwFourCC, dwElements, dwDataSize;
-	memcpy(&dwFourCC, file.data(), sizeof(DWORD));
-
-	if (dwFourCC != MAKEFOURCC('M', 'M', 'P', 'T'))
-	{
-		TraceError("CPythonNonPlayer::LoadNonPlayerData: invalid Mob proto type %s", c_szFileName);
-		return false;
-	}
-
-	memcpy(&dwElements, file.data() + sizeof(DWORD), sizeof(DWORD));
-	memcpy(&dwDataSize, file.data() + sizeof(DWORD) * 2, sizeof(DWORD));
-
-	BYTE * pbData = new BYTE[dwDataSize];
-	memcpy(pbData, file.data() + sizeof(DWORD) * 3, dwDataSize);
-	/////
-
-	CLZObject zObj;
-
-	if (!CLZO::Instance().Decompress(zObj, pbData, s_adwMobProtoKey))
-	{
-		delete [] pbData;
-		return false;
-	}
-
-	if ((zObj.GetSize() % sizeof(TMobTable)) != 0)
-	{
-		TraceError("CPythonNonPlayer::LoadNonPlayerData: invalid size %u check data format.", zObj.GetSize());
-		return false;
-	}
-
-	TMobTable * pTable = (TMobTable *) zObj.GetBuffer();
-    for (DWORD i = 0; i < dwElements; ++i, ++pTable)
-	{
-		TMobTable * pNonPlayerData = new TMobTable;
-
-		memcpy(pNonPlayerData, pTable, sizeof(TMobTable));
-
-		//TraceError("%d : %s type[%d] color[%d]", pNonPlayerData->dwVnum, pNonPlayerData->szLocaleName, pNonPlayerData->bType, pNonPlayerData->dwMonsterColor);
-		m_NonPlayerDataMap.insert(TNonPlayerDataMap::value_type(pNonPlayerData->dwVnum, pNonPlayerData));
-	}
-
-	delete [] pbData;
-	return true;
+    std::map<DWORD, std::unique_ptr<TMobTable>> decoded;
+    for (DWORD i = 0; i < header.count; ++i)
+    {
+        auto row = std::make_unique<TMobTable>();
+        if (!mob_proto::DecodeRecord(zObj.GetBuffer() + i * recordSize, recordSize, header.magic, *row) ||
+            !row->dwVnum || !row->bLevel || decoded.count(row->dwVnum))
+        {
+            TraceError("Invalid or duplicate mob proto row: %s, row %u", fileName, i);
+            return false;
+        }
+        const DWORD vnum = row->dwVnum;
+        decoded.emplace(vnum, std::move(row));
+    }
+    for (auto& entry : decoded)
+    {
+        auto it = m_NonPlayerDataMap.find(entry.first);
+        if (it != m_NonPlayerDataMap.end())
+        {
+            delete it->second;
+            it->second = entry.second.release();
+        }
+        else
+            m_NonPlayerDataMap.emplace(entry.first, entry.second.release());
+    }
+    return true;
 }
 
 bool CPythonNonPlayer::GetName(DWORD dwVnum, const char ** c_pszName)

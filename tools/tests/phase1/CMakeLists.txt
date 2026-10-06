@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.15)
+project(phase1_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(level300_regressions level300_regressions.cpp)
+target_compile_features(level300_regressions PRIVATE cxx_std_20)
+target_compile_definitions(level300_regressions PRIVATE NOMINMAX)
+add_test(NAME level300_regressions COMMAND level300_regressions)
