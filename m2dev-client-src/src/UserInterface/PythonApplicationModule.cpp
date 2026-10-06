@@ -1461,6 +1461,11 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "CAMERA_TO_NEGATIVE",		CPythonApplication::CAMERA_TO_NEGITIVE);
 	PyModule_AddIntConstant(poModule, "CAMERA_STOP",			CPythonApplication::CAMERA_STOP);
 
+#ifdef ENABLE_DUNGEON_INFO
+	PyModule_AddIntConstant(poModule, "ENABLE_DUNGEON_INFO", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_DUNGEON_INFO", 0);
+#endif
 #ifdef ENABLE_MODERN_UI
 	PyModule_AddIntConstant(poModule, "ENABLE_MODERN_UI", 1);
 #else

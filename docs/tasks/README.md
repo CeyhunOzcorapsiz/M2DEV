@@ -37,6 +37,7 @@ Kullanıcının 2026-10-06 talebi için [UI modernizasyon planı](../UI_MODERNIZ
 uygulanır. İlk bağımsız PR: [UI-00 ortak altyapı ve pazar pilotu](ui-00-modern-foundation.md).
 İkinci bağımsız PR: [UI-01 envanter, ekipman ve tooltip](ui-01-inventory-tooltip.md).
 Üçüncü bağımsız PR: [UI-02 HUD, hedef, minimap, parti ve görev](ui-02-hud-target-minimap.md).
+Dördüncü bağımsız PR: [UI-03 sunucu verili zindan/boss rehberi](ui-03-dungeon-journal.md).
 Envanter/eşya, HUD, zindan/boss, grafik ayarları ve diğer ekranların kabul/elle test
 kriterleri UI planında bulunur. Oyun fazları tamamlandı sayılmaz.
 

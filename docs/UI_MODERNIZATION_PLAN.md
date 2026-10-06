@@ -96,3 +96,13 @@ uzun hedef/parti isimlerinin tam verisi korunur. Altı yeni TGA ve Figma HUD ren
 referansı eklendi. İki Python flag modu, çözünürlük/LTR/RTL ve olay kontrolleri ile
 MSVC Release artımlı derleme geçti. Canlı oyun testleri ve review bekliyor.
 Ayrıntılar `docs/tasks/ui-02-hud-target-minimap.md` içindedir.
+
+## UI-03 teslim durumu
+
+Mevcut zindan kataloğu ve boss rehberi, sunucu verisiyle modern iki sekmeli ekrana
+taşındı. Arama, filtre, sayfalama, bilet tooltip'i ve boş/bekleyen/hatalı cevap
+durumları var. Liste ve geçiş CG/GC'ye taşındı; giriş koşulları sunucuda yeniden
+doğrulanır. Boss kesim geçmişi ve ödül listesi mevcut backend tarafından sağlanmaz;
+UI bunları varmış gibi göstermez. Yeni zindanlar FAZ 9 kapsamındadır.
+Yerel game/db ve istemci MSVC Release ile C++/Python kontrolleri geçti; canlı oyun,
+Linux/flag kapalı native derleme ve review bekliyor. Görev: `docs/tasks/ui-03-dungeon-journal.md`.

@@ -1739,10 +1739,27 @@ PyObject* netSendOfflineShopSearch(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_DUNGEON_INFO
+PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
+{
+    int operation = 0, index = 0;
+    unsigned int sequence = 0;
+    if (!PyArg_ParseTuple(args, "iiI", &operation, &index, &sequence)) return nullptr;
+    if (operation < 0 || operation > DungeonJournal::Travel || index < 0 || index > 255 || !sequence ||
+        (operation == DungeonJournal::List ? index != 0 : index == 0))
+        return PyErr_Format(PyExc_ValueError, "Invalid dungeon journal request");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendDungeonJournal(
+        static_cast<uint8_t>(operation), static_cast<uint8_t>(index), sequence));
+}
+#endif
+
 void initnet()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_DUNGEON_INFO
+        { "SendDungeonJournal", netSendDungeonJournal, METH_VARARGS },
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
         { "SendOfflineShopInfo", netSendOfflineShopInfo, METH_NOARGS },
         { "SendOfflineShopSearch", netSendOfflineShopSearch, METH_VARARGS },

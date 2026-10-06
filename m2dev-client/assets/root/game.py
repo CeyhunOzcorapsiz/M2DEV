@@ -2038,6 +2038,10 @@ class GameWindow(ui.ScriptWindow):
 			)
 
 	# DUNGEON INFO
+	def BINARY_DungeonJournal(self, operation, sequence, status, rows):
+		if self.interface:
+			self.interface.OnDungeonJournalResult(operation, sequence, status, rows)
+
 	def __DungeonInfo_Update(self, dIndex, minLv, maxLv, partyType, ticketVnum, ticketCount, remainCd, bossVnum, isAvail):
 		if self.interface:
 			self.interface.OnDungeonInfoUpdate(

@@ -919,6 +919,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
     h[OfflineShopInfo::GCHeader] = { &CPythonNetworkStream::RecvOfflineShopInfo, sizeof(OfflineShopInfo::GCResult), false };
     h[OfflineShopSearch::GCHeader] = { &CPythonNetworkStream::RecvOfflineShopSearch, sizeof(OfflineShopSearch::GCResult), false };
 #endif
+#ifdef ENABLE_DUNGEON_INFO
+    h[DungeonJournal::GCHeader] = { &CPythonNetworkStream::RecvDungeonJournal, sizeof(DungeonJournal::GCResult), false };
+#endif
 	// Lover
 	h[GC::LOVER_INFO]             = { &CPythonNetworkStream::RecvLoverInfoPacket,          sizeof(TPacketGCLoverInfo),                  false };
 	h[GC::LOVE_POINT_UPDATE]      = { &CPythonNetworkStream::RecvLovePointUpdatePacket,    sizeof(TPacketGCLovePointUpdate),            false };

@@ -36,6 +36,10 @@ Branch: `codex/phase-9-zindan-merdiveni`. Bu faz ayrı PR olarak açılır; Code
 
 ## 9-QOL Zindan bilgi penceresi
 
+Mevcut katalog modernizasyonu ve tipli protokol UI-03'te hazırlanır:
+[UI-03](ui-03-dungeon-journal.md). Bu, yeni merdiven/quest/battlepass bağlantısının
+veya FAZ 9'un tamamlandığı anlamına gelmez; aşağıdaki kriterler ayrıca uygulanır.
+
 **İş:** Dungeon info ve battle pass dungeon hook'unu yeni merdivene bağla; katlar arası gecikme ayarını ekle.
 
 **Kabul kriterleri:**

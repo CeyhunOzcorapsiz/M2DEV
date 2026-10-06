@@ -1860,6 +1860,10 @@ class Interface(object):
 				return
 		self.wndDungeonInfo.UpdateDungeon(dIndex, minLv, maxLv, partyType, ticketVnum, ticketCount, remainCd, bossVnum, isAvail)
 
+	def OnDungeonJournalResult(self, operation, sequence, status, rows):
+		if self.wndDungeonInfo and hasattr(self.wndDungeonInfo, "OnJournalResult"):
+			self.wndDungeonInfo.OnJournalResult(operation, sequence, status, rows)
+
 	def ToggleBattlePassWindow(self):
 		if not self.wndBattlePass:
 			try:

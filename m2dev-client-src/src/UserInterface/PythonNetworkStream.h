@@ -327,6 +327,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		// Main Game Phase
 		bool SendC2CPacket(DWORD dwSize, void * pData);
+#ifdef ENABLE_DUNGEON_INFO
+        bool SendDungeonJournal(uint8_t operation, uint8_t index, uint32_t sequence);
+        bool RecvDungeonJournal();
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
         bool SendOfflineShopInfo();
         bool RecvOfflineShopInfo();

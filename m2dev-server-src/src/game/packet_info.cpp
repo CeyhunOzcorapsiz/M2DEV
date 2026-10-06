@@ -3,6 +3,7 @@
 #include "constants.h"
 #include "common/offline_shop_search.h"
 #include "common/offline_shop_info.h"
+#include "common/dungeon_journal.h"
 #include "packet_info.h"
 
 CPacketInfo::CPacketInfo()
@@ -179,6 +180,9 @@ CPacketInfoCG::CPacketInfoCG()
     Set(OfflineShopSearch::CGHeader, sizeof(OfflineShopSearch::CGRequest), "OfflineShopSearch");
 #endif
 	Set(CG::PONG, sizeof(TPacketCGPong), "Pong");
+#ifdef ENABLE_DUNGEON_INFO
+    Set(DungeonJournal::CGHeader, sizeof(DungeonJournal::CGRequest), "DungeonJournal");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

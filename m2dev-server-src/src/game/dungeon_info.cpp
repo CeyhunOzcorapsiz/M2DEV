@@ -6,6 +6,9 @@
 #include "char.h"
 #include "item.h"
 #include "utils.h"
+#include "desc.h"
+#include "map_location.h"
+#include <limits>
 
 CDungeonInfoManager::CDungeonInfoManager()
 {
@@ -246,56 +249,85 @@ void CDungeonInfoManager::SendDungeonList(LPCHARACTER ch)
 	}
 }
 
-void CDungeonInfoManager::WarpToDungeon(LPCHARACTER ch, BYTE bDungeonIndex)
+DungeonJournal::Row CDungeonInfoManager::BuildJournalRow(LPCHARACTER ch, const TDungeonData& d) const
 {
-	if (!ch)
-		return;
+    DungeonJournal::Row row{};
+    row.index = d.bIndex;
+    row.minimum = d.wMinLevel;
+    row.maximum = d.wMaxLevel;
+    row.partyType = d.bPartyType;
+    row.ticket = d.dwTicketVnum;
+    row.ticketCount = d.wTicketCount;
+    row.cooldown = d.dwCooldownSec;
+    row.boss = d.dwBossVnum;
+    strlcpy(row.name, d.strName.c_str(), sizeof(row.name));
+    const int64_t expiry = ch->GetQuestFlag(d.strFlagName);
+    const int64_t now = get_global_time();
+    row.remaining = expiry > now ? static_cast<uint32_t>(expiry - now) : 0;
+    const auto& warp = ch->GetWarpPosition();
+    const bool busy = ch->IsDead() || ch->IsStun() || ch->IsObserverMode() || !ch->CanWarp() || warp.x || warp.y;
+    const bool ticket = !d.dwTicketVnum || ch->CountSpecifyItem(d.dwTicketVnum) >= d.wTicketCount;
+    row.state = DungeonJournal::Evaluate(ch->GetLevel(), row.minimum, row.maximum,
+        row.partyType, ch->GetParty() != nullptr, ticket, row.remaining, busy);
+    if (row.state == DungeonJournal::Ready)
+    {
+        uint32_t address = 0;
+        int32_t map = 0;
+        uint16_t port = 0;
+        if (!CMapLocation::instance().Get(d.lWarpX, d.lWarpY, map, address, port))
+            row.state = DungeonJournal::MapUnavailable;
+    }
+    return row;
+}
 
-	if (ch->IsDead() || ch->GetExchange() || ch->GetMyShop() || ch->IsOpenSafebox())
-	{
-		ch->ChatPacket(CHAT_TYPE_INFO, "Pazar veya ticaret acikken isinlanamazsiniz.");
-		return;
-	}
+void CDungeonInfoManager::HandleJournal(LPCHARACTER ch, const DungeonJournal::CGRequest& request)
+{
+    if (!ch || !ch->IsPC() || !ch->GetDesc() || !DungeonJournal::Valid(request)) return;
+    DungeonJournal::GCResult result{};
+    result.header = DungeonJournal::GCHeader;
+    result.length = sizeof(result);
+    result.operation = request.operation;
+    result.sequence = request.sequence;
+    const uint32_t now = get_dword_time();
+    const auto operation = request.operation;
+    if (ch->m_dungeonJournalSequence[operation] && uint32_t(now - ch->m_dungeonJournalTime[operation]) < 500)
+        result.status = DungeonJournal::RateLimited;
+    else
+    {
+        ch->m_dungeonJournalSequence[operation] = request.sequence;
+        ch->m_dungeonJournalTime[operation] = now;
+        if (request.operation == DungeonJournal::Travel)
+            result.status = WarpToDungeon(ch, request.index);
+        else
+            for (const auto& dungeon : m_vecDungeons)
+            {
+                if (result.count == DungeonJournal::MaxRows) break;
+                result.rows[result.count++] = BuildJournalRow(ch, dungeon);
+            }
+    }
+    ch->GetDesc()->Packet(&result, sizeof(result));
+}
 
-	const TDungeonData* pDungeon = GetDungeon(bDungeonIndex);
-	if (!pDungeon)
-	{
-		ch->ChatPacket(CHAT_TYPE_INFO, "Gecersiz zindan secimi!");
-		return;
-	}
-
-	if (ch->GetLevel() < pDungeon->wMinLevel || ch->GetLevel() > pDungeon->wMaxLevel)
-	{
-		ch->ChatPacket(CHAT_TYPE_INFO, "Bu zindana girmek icin seviyeniz uygun degil! (Gereken: %d - %d)", pDungeon->wMinLevel, pDungeon->wMaxLevel);
-		return;
-	}
-
-	int cd = ch->GetQuestFlag(pDungeon->strFlagName);
-	int now = (int)get_global_time();
-	if (cd > now)
-	{
-		ch->ChatPacket(CHAT_TYPE_INFO, "Bu zindan bekleme suresinde! Kalan sure: %d saniye.", cd - now);
-		return;
-	}
-
-	if (pDungeon->dwTicketVnum > 0)
-	{
-		if (ch->CountSpecifyItem(pDungeon->dwTicketVnum) < pDungeon->wTicketCount)
-		{
-			ch->ChatPacket(CHAT_TYPE_INFO, "Giris biletiniz eksik! Gereken: %d adet.", pDungeon->wTicketCount);
-			return;
-		}
-		ch->RemoveSpecifyItem(pDungeon->dwTicketVnum, pDungeon->wTicketCount);
-	}
-
-	// Set cooldown
-	if (pDungeon->dwCooldownSec > 0)
-	{
-		ch->SetQuestFlag(pDungeon->strFlagName, now + pDungeon->dwCooldownSec);
-	}
-
-	ch->ChatPacket(CHAT_TYPE_INFO, "[Zindan Bilgi] %s zindanina isinlaniyorsunuz...", pDungeon->strName.c_str());
-	ch->WarpSet(pDungeon->lWarpX, pDungeon->lWarpY);
+uint8_t CDungeonInfoManager::WarpToDungeon(LPCHARACTER ch, BYTE index)
+{
+    if (!ch || !ch->IsPC() || !ch->GetDesc()) return DungeonJournal::Busy;
+    const auto* dungeon = GetDungeon(index);
+    if (!dungeon) return DungeonJournal::InvalidRequest;
+    const auto row = BuildJournalRow(ch, *dungeon);
+    if (row.state != DungeonJournal::Ready) return row.state;
+    const int64_t now = get_global_time();
+    if (now < 0 || now + dungeon->dwCooldownSec > std::numeric_limits<int>::max())
+        return DungeonJournal::MapUnavailable; // Quest flags store signed 32-bit timestamps.
+    uint32_t address = 0;
+    int32_t map = 0;
+    uint16_t port = 0;
+    if (!CMapLocation::instance().Get(dungeon->lWarpX, dungeon->lWarpY, map, address, port))
+        return DungeonJournal::MapUnavailable;
+    // Failure must not consume a ticket or start a cooldown. No async gap between checks and warp.
+    if (!ch->WarpSet(dungeon->lWarpX, dungeon->lWarpY)) return DungeonJournal::MapUnavailable;
+    if (dungeon->dwTicketVnum) ch->RemoveSpecifyItem(dungeon->dwTicketVnum, dungeon->wTicketCount);
+    if (dungeon->dwCooldownSec) ch->SetQuestFlag(dungeon->strFlagName, static_cast<int>(now + dungeon->dwCooldownSec));
+    return DungeonJournal::Ready;
 }
 
 #endif

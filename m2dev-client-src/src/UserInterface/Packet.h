@@ -3,6 +3,9 @@
 #include "GameType.h"
 
 #include <cstdint>
+#ifdef ENABLE_DUNGEON_INFO
+#include "../../../m2dev-server-src/src/common/dungeon_journal.h"
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 #include "../../../m2dev-server-src/src/common/offline_shop_search.h"
 #include "../../../m2dev-server-src/src/common/offline_shop_info.h"

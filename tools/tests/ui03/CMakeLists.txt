@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.15)
+project(dungeon_journal_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(dungeon_journal_regressions dungeon_journal_regressions.cpp)
+target_compile_features(dungeon_journal_regressions PRIVATE cxx_std_20)
+target_compile_definitions(dungeon_journal_regressions PRIVATE NOMINMAX)
+add_test(NAME dungeon_journal_regressions COMMAND dungeon_journal_regressions)

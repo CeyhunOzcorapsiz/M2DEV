@@ -6,6 +6,7 @@
 #include <string>
 #include "char.h"
 #include "singleton.h"
+#include "common/dungeon_journal.h"
 
 struct TDungeonData
 {
@@ -34,7 +35,9 @@ public:
 	const std::vector<TDungeonData>& GetDungeons() const { return m_vecDungeons; }
 
 	void SendDungeonList(LPCHARACTER ch);
-	void WarpToDungeon(LPCHARACTER ch, BYTE bDungeonIndex);
+	uint8_t WarpToDungeon(LPCHARACTER ch, BYTE bDungeonIndex);
+	void HandleJournal(LPCHARACTER ch, const DungeonJournal::CGRequest& request);
+	DungeonJournal::Row BuildJournalRow(LPCHARACTER ch, const TDungeonData& dungeon) const;
 
 private:
 	std::vector<TDungeonData> m_vecDungeons;
