@@ -23,6 +23,13 @@ FAZ 0 main'e kullanıcı talebiyle gönderildi. İş birliği altyapısı `codex
 
 Her faz kendi PR'ında review edilir. Gerektiğinde aynı faz PR'ına küçük commit'lerle görevler eklenir; sonraki bağımlı faza başlamadan gerekli PR'lar kullanıcı tarafından merge edilir. Kabul/test kutuları gerçek kanıt olmadan işaretlenmez.
 
+## Modern UI ek kapsamı
+
+Kullanıcının 2026-10-06 talebi için [UI modernizasyon planı](../UI_MODERNIZATION_PLAN.md)
+uygulanır. İlk bağımsız PR: [UI-00 ortak altyapı ve pazar pilotu](ui-00-modern-foundation.md).
+Envanter/eşya, HUD, zindan/boss, grafik ayarları ve diğer ekranların kabul/elle test
+kriterleri UI planında bulunur. Oyun fazları tamamlandı sayılmaz.
+
 ## Çözülecek plan kararları
 
 - Faz 2'de ışınlanma yüzüğünün F5 ataması mevcut switchbot F5 ile çakışıyor. Tuş haritası uygulanmadan karar verilip belgelenmeli.
