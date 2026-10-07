@@ -180,8 +180,13 @@ bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
 7 Ekim transaction altyapısı: DB'de bağımsız bağlantı/thread, bounded queue,
 64-bit etkilenen satır kontrolü ve commit belirsizliği sonuçları eklendi.
 `ENABLE_OFFLINE_SHOP_TRANSACTIONS` varsayılan kapalı; üretimde worker oluşturulmaz.
-6/6 native test geçti. MariaDB fixture testi CI'a eklendi. Bu adım legacy satın
+6/6 native test ve MSVC game/db flag açık/kapalı derlemeleri geçti. Gerçek MariaDB
+worker fixture testi [CI 37621001989](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37621001989)
+üzerinde geçti (kaynak `9bc11519`): iki alıcı yarışı, tek teslim/Yang toplamı,
+SQL hata rollback'i, kuyruk sınırı ve shutdown. Bu adım legacy satın
 almayı değiştirmez; ayrıntı ve entegrasyon önkoşulları aşağıdaki sözleşmededir.
+CI'ın worker flag açık Linux game+db derlemesi de geçti. Sonraki teslim commit'i
+yalnız doğrulama belgeleridir; test edilen kaynak `9bc11519` olarak kalır.
 
 Mutasyon önkoşulları [transaction sözleşmesinde](OFFLINE_SHOP_TRANSACTION_CONTRACT.md)
 kaydedildi: kaynak player Aria/item InnoDB, asıl ilan item ID'si eksik ve DB

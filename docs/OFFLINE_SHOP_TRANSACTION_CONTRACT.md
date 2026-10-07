@@ -106,9 +106,14 @@ kimliği, durable journal, schema gate, cache fence ve sahiplik/antiflag/envante
 kontrolleri sonraki entegrasyonun zorunlu önkoşullarıdır. Worker context ID'si
 idempotency garantisi değildir. Şema değişmedi, yeni migration yoktur.
 
+Yerel MSVC Release game+db, transaction flag açık ve kapalı derlemeleri geçti.
 Yerel native regresyon 6/6 geçti: mevcut dört test ve transaction flag açık/kapalı.
 SQL hata noktaları, 0/2/32-bit üstü satır sayısı, rollback/commit cevabı kaybı,
 geçersiz plan ve DDL/multi-statement reddi doğrulandı. Gerçek worker MariaDB testi
-hafif migration CI'ına eklendi; ayrı disposable InnoDB fixture'ında iki alıcı,
-Yang toplamı, tek teslim, SQL hata rollback'i, kuyruk sınırı ve shutdown kontrol edilir.
+hafif migration CI'ında geçti: [CI 37621001989](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37621001989),
+kaynak `9bc11519`. Ayrı disposable InnoDB fixture'ında iki alıcıdan yalnız biri
+commit etti; Yang toplamı, tek teslim, SQL hata rollback'i, kuyruk sınırı ve
+shutdown doğrulandı. Baseline + 5 migration ve mevcut arama/info SQL testleri de geçti.
+Bu CI'da worker flag açık Linux game+db derlemesi de geçti. Sonraki teslim
+commit'i yalnız doğrulama belgelerini günceller; test edilen kaynak aynıdır.
 Canlı oyun/cache/journal/crash/relog garantileri henüz test edilmedi.
