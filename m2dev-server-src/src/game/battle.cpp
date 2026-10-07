@@ -61,6 +61,11 @@ bool timed_event_cancel(LPCHARACTER ch)
 
 bool battle_is_attackable(LPCHARACTER ch, LPCHARACTER victim)
 {
+#ifdef ENABLE_PVE_ONLY
+	// Before guild/arena shortcuts: player combat is never authorized.
+	if (ch->IsPC() && victim->IsPC())
+		return false;
+#endif
 	// 상대방이 죽었으면 중단한다.
 	if (victim->IsDead())
 		return false;

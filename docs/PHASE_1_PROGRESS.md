@@ -276,3 +276,20 @@ login/harita/relog/restart yapılmadı. Syserr lag kayıtları, CH1 360/361 map 
 prototype UI ve baseline PvP kapatılması açık; global yayın hazır sayılmaz.
 [Manifest](deployments/2026-10-07-phase-1-local.json) ve
 [kaynak audit'i](SOURCE_AND_GLOBAL_AUDIT.md) gerçek teslim kapsamını kaydeder.
+
+### PvE runtime politikası ve Celestial map izni
+
+`ENABLE_PVE_ONLY` game ve istemci CMake'de varsayılan açıktır. PC→PC attack,
+lonca/arena kısayollarından önce reddedilir; doğrudan Damage on-hit hook öncesinde
+engellenir. Öz hasar ve mob→PC/PC→mob korunur. Düello kaydı ve lonca savaş isteği
+oluşturulmaz; PC PK modu Peace/Protect ile sınırlandırılır. Parti yardım becerileri
+değiştirilmedi. İstemci flag'i app modülünden UI'a aktarılır; düello/avenge/accept
+düğmeleri, PvP mode ve hotkey kapalıdır. Flag kapalı eski yol korunur; yeni paket
+veya DB migration yoktur. Eski admin parola loglaması da kaldırıldı/maskelendi.
+
+Mevcut map 360/361 yalnız MAP_ALLOW_NORMAL'a eklendi; map/drop/quest tasarımı
+değişmedi. Bu haritalarda giriş/farm/zindan clear kabul testi halen gereklidir.
+Native CTest 11/11 ve üç üretim UI metodu testi geçti. Adapter testinde gerçek
+battle/PK/CanStartWar fonksiyonları; Damage/duel/war request'in hook öncesi prefix'i
+çalışır, tam combat/HP ve canlı oyuncu düellosu test edilmiş sayılmaz. MSVC flag açık
+game/db/istemci geçti; açık/kapalı final derleme ve yerel teslim sonuçları ayrıca kaydedilecek.

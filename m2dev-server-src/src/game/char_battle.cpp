@@ -1701,6 +1701,13 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 	if (!pAttacker)
 		return false;
 
+#ifdef ENABLE_PVE_ONLY
+	// Direct/AoE damage must not bypass attack authorization or invoke on-hit hooks.
+	// Preserve intentional self damage and environmental/monster damage.
+	if (pAttacker != this && pAttacker->IsPC() && IsPC())
+		return false;
+#endif
+
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (pAttacker->IsPC())
 	{
@@ -3489,6 +3496,11 @@ void CHARACTER::SetPKMode(BYTE bPKMode)
 {
 	if (bPKMode >= PK_MODE_MAX_NUM)
 		return;
+
+#ifdef ENABLE_PVE_ONLY
+	if (IsPC() && bPKMode != PK_MODE_PROTECT)
+		bPKMode = PK_MODE_PEACE;
+#endif
 
 	if (m_bPKMode == bPKMode)
 		return;

@@ -1,6 +1,9 @@
 ﻿file(GLOB_RECURSE FILE_SOURCES "*.h" "*.c" "*.cpp")
 
 add_executable(UserInterface WIN32 ${FILE_SOURCES} ${CMAKE_SOURCE_DIR}/src/UserInterface/UserInterface.rc)
+if(ENABLE_PVE_ONLY)
+    target_compile_definitions(UserInterface PRIVATE ENABLE_PVE_ONLY)
+endif()
 set_target_properties(UserInterface PROPERTIES LINK_FLAGS "/level='requireAdministrator' /uiAccess='false'"
 	RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 	OUTPUT_NAME_DEBUG "Metin2_Debug"
