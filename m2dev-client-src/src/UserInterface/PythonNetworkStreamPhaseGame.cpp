@@ -4493,6 +4493,52 @@ bool CPythonNetworkStream::SendSwitchbotStop(uint8_t slot)
 }
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
+bool CPythonNetworkStream::SendOfflineShopInfo()
+{
+    const OfflineShopInfo::CGRequest request{OfflineShopInfo::CGHeader, sizeof(OfflineShopInfo::CGRequest)};
+    return Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvOfflineShopInfo()
+{
+    uint16_t frame[2]{};
+    if (!Peek(sizeof(frame), frame)) return false;
+    if (frame[0] != OfflineShopInfo::GCHeader || frame[1] != sizeof(OfflineShopInfo::GCResult))
+    {
+        TraceError("Offline shop info: invalid frame length %u", frame[1]);
+        ClearRecvBuffer();
+        return false;
+    }
+    OfflineShopInfo::GCResult result{};
+    if (!Recv(sizeof(result), &result) || !OfflineShopInfo::Valid(result.snapshot))
+        return false;
+    const auto& data = result.snapshot;
+    auto* name = PyUnicode_DecodeUTF8(data.shopName, strlen(data.shopName), "replace");
+    auto* rows = PyList_New(data.count);
+    if (!name || !rows)
+    {
+        Py_XDECREF(name); Py_XDECREF(rows);
+        return false;
+    }
+    for (unsigned i = 0; i < data.count; ++i)
+    {
+        const auto& row = data.rows[i];
+        auto* tuple = Py_BuildValue("(IIIL)", row.id, row.vnum,
+            static_cast<unsigned int>(row.count), static_cast<long long>(row.price));
+        if (!tuple)
+        {
+            Py_DECREF(name); Py_DECREF(rows);
+            return false;
+        }
+        PyList_SET_ITEM(rows, i, tuple);
+    }
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_OfflineShopInfo",
+        Py_BuildValue("(iiLKOO)", static_cast<int>(data.status), static_cast<int>(data.hasShop),
+            static_cast<long long>(data.earnedGold), static_cast<unsigned long long>(data.remaining), name, rows));
+    Py_DECREF(name); Py_DECREF(rows);
+    return true;
+}
+
 bool CPythonNetworkStream::SendOfflineShopSearch(const char* keyword)
 {
     OfflineShopSearch::CGRequest request{};

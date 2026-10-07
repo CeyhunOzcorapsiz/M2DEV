@@ -328,6 +328,8 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		// Main Game Phase
 		bool SendC2CPacket(DWORD dwSize, void * pData);
 #ifdef ENABLE_OFFLINE_SHOP
+        bool SendOfflineShopInfo();
+        bool RecvOfflineShopInfo();
         bool SendOfflineShopSearch(const char* keyword);
         bool RecvOfflineShopSearch();
 #endif

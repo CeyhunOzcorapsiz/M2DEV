@@ -5,6 +5,7 @@
 #include <cstdint>
 #ifdef ENABLE_OFFLINE_SHOP
 #include "../../../m2dev-server-src/src/common/offline_shop_search.h"
+#include "../../../m2dev-server-src/src/common/offline_shop_info.h"
 #endif
 
 // Control-plane structs + headers (shared with EterLib/NetStream base class)

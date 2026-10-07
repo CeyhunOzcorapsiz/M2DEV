@@ -106,6 +106,8 @@ def main():
             raise RuntimeError(f"Migration schema assertion failed: expected {expected}, got {actual}")
     from check_offline_shop_search import check_search
     check_search(sql)
+    from check_offline_shop_info import check_info
+    check_info(sql)
     print("All migrations and historical schema/data assertions passed", flush=True)
 
 

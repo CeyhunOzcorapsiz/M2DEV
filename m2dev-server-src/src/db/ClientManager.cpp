@@ -2089,6 +2089,12 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				break;
 
 #ifdef ENABLE_OFFLINE_SHOP
+            case OfflineShopInfo::GDHeader:
+                if (dwLength == sizeof(OfflineShopInfo::GDRequest))
+                    OfflineShopDB::MyInfo(peer, dwHandle, *reinterpret_cast<const OfflineShopInfo::GDRequest*>(data));
+                else
+                    sys_err("OFFLINE_SHOP: invalid info request size %u", dwLength);
+                break;
             case OfflineShopSearch::GDHeader:
                 if (dwLength == sizeof(OfflineShopSearch::GDRequest))
                     OfflineShopDB::Search(peer, dwHandle, *reinterpret_cast<const OfflineShopSearch::GDRequest*>(data));
@@ -2502,6 +2508,10 @@ int CClientManager::AnalyzeQueryResult(SQLMsg * msg)
 	switch (qi->iType)
 	{
 #ifdef ENABLE_OFFLINE_SHOP
+        case QID_OFFLINE_SHOP_INFO:
+            OfflineShopDB::InfoResult(peer, msg);
+            delete qi;
+            return true;
         case QID_OFFLINE_SHOP_SEARCH:
             OfflineShopDB::Result(peer, msg);
             delete qi;

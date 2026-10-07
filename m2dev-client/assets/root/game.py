@@ -2064,6 +2064,14 @@ class GameWindow(ui.ScriptWindow):
 			self.interface.OnBattlePassMission(int(mId), int(curProg), int(maxCount), int(expReward))
 
 	# OFFLINE SHOP
+	def BINARY_OfflineShopInfo(self, status, hasShop, earnedGold, remainSec, shopTitle, rows):
+		if status:
+			chat.AppendChat(chat.CHAT_TYPE_INFO, "[Pazar] Pazar bilgisi su anda kullanilamiyor. Tekrar deneyin.")
+			return
+		self.__OfflineShop_MyInfo(hasShop, earnedGold, remainSec, shopTitle)
+		for row in rows:
+			self.__OfflineShop_MyItem(*row)
+
 	def BINARY_OfflineShopSearch(self, status, rows):
 		if status:
 			chat.AppendChat(chat.CHAT_TYPE_INFO, "[Pazar] Arama su anda kullanilamiyor. Tekrar deneyin.")

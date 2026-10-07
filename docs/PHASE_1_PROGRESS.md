@@ -140,6 +140,39 @@ _start_server.bat açılışı/syserr. Canlı binary'lere kopyalama yapılmadı.
 
 ## Bekleyen FAZ 1 işleri
 
+## 1-B ikinci adım — kendi pazar bilgisi, 7 Ekim
+
+`SendMyShopInfo` içindeki üç game-thread SQL okuması kaldırıldı. DB core
+ReturnQuery kuyruğunda owner PID ile tek bounded LEFT JOIN sorgusu çalışır.
+Kasa, başlık, kalan süre ve bütün item satırları tek snapshot'ta gelir.
+CG/GC `0804/0813`, GD/DG `9061/9161`; ortak packed wire fixed-width tiplerdir.
+CG 4, GC 4665, GD 8, DG 4669 byte; en fazla 256 item satırı. SQL 257. satırı
+görürse kırpmak yerine DB hata durumu döner. Başlık boşluk/underscore kimliği
+korunur; client yanlış UTF-8'i güvenli replacement ile gösterir.
+
+Handle/PID/tekil sıra ve 30 saniye TTL, geç/relog öncesi cevabı eler. Kullanıcı
+info isteği saniyede bir; sunucunun open/close/withdraw sonrası yenilemesi bu
+limiti bypass edip önceki cevabı geçersiz kılar. Kayıtsız pazar ve kasası kalan
+boş ledger başarıdır; bozuk/taşan/hatalı DB cevabı eski ekranı korur. Eski
+`/offline_shop info` girişi aynı async yolu çağırır; cevabı artık chat değildir.
+
+MSVC Release game+db ve UserInterface geçti. CTest 4/4: önceki iki regresyon,
+info wire/süre/para sınırları ve üretim DB query/parser/game session metotlarını
+izole adapterlerle çalıştıran callback testi. SQL hata/bozuk field/kayıtsız/boş
+ledger/256+1 satır/peer kopması/eski PID-sıra/TTL/clock wrap doğrulandı. Gerçek
+UI metotlarıyla native binding yokken güvenli davranış, tipli info, 64-bit kasa/
+süre ve DB hata koruması geçti. İzole adapter testi gerçek MariaDB veya oyun turu
+değildir; MariaDB production SQL assertions hafif CI'a eklendi.
+
+Yeni migration yok; mevcut 003/004 kullanılır. Game/db/istemci binary ve
+`game.py`/`uiofflineshop.py` eşleşen revizyonla birlikte dağıtılmalıdır. Karışık
+eski/yeni binary dağıtımı doğrulanmadı. Full flag kapalı native derleme, quest,
+canlı `_start_server.bat`/syserr ve oyun testleri çalıştırılmadı; review ertelendi.
+Satın alma/satıcı kasası transaction'ı ve diğer mutasyonlar henüz düzeltilmedi;
+bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
+
+### Bekleyen işler (güncel)
+
 - 1-B: Arama/expiry ilk adımı uygulandı; mutasyonların DB core/async ve tipli
   paketlere taşınması, kalıcı işlem/cache koordinasyonu ve yarış/hata telafisi bekliyor.
 - 1-C: Battle pass v2 CG/GC, ilerleme hook'ları ve tekrar ödül koruması.

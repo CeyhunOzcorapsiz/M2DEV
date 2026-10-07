@@ -56,6 +56,24 @@ def main():
     assert events == ["clear", row] and len(messages) == 1
     game.BINARY_OfflineShopSearch(0, [])
     assert events[-1] == "clear"
+    info_requests = []
+    info_namespace = {"net": SimpleNamespace(SendOfflineShopInfo=lambda:info_requests.append(True))}
+    own_ui = load_methods("m2dev-client/assets/root/uiofflineshop.py",class_name,["__RequestMyInfo"],info_namespace)
+    getattr(own_ui,f"_{class_name}__RequestMyInfo")()
+    info_namespace["net"] = SimpleNamespace()
+    getattr(own_ui,f"_{class_name}__RequestMyInfo")()
+    assert info_requests == [True]
+    info_events = []
+    own = load_methods("m2dev-client/assets/root/game.py","GameWindow",
+        ["BINARY_OfflineShopInfo","__OfflineShop_MyInfo","__OfflineShop_MyItem"],{"chat":chat})
+    own.interface = SimpleNamespace(OnOfflineShopMyInfo=lambda *args:info_events.append(args),
+                                   OnOfflineShopMyItem=lambda *args:info_events.append(args))
+    own.BINARY_OfflineShopInfo(0,1,2**40,2**32,"Pazar_Özgün Ad",[(1,11299,2,2000000000)])
+    assert info_events == [(1,2**40,2**32,"Pazar_Özgün Ad"),(1,11299,2,2000000000)]
+    own.BINARY_OfflineShopInfo(1,0,0,0,"",[])
+    assert len(info_events)==2 and len(messages)==2
+    own.BINARY_OfflineShopInfo(0,0,999,0,"",[])
+    assert info_events[-1]==(0,999,0,"")
     print("Offline shop typed UI/Unicode/flag-off/error regressions passed")
 
 

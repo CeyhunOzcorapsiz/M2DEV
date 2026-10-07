@@ -2153,7 +2153,15 @@ bool CInputDB::Process(LPDESC d, const void * orig, int bytes, int & r_iBytesPro
 		const char * pRealData = (c_pData + FRAME_SIZE);
 
 #ifdef ENABLE_OFFLINE_SHOP
-        if (wHeader == OfflineShopSearch::DGHeader)
+        if (wHeader == OfflineShopInfo::DGHeader)
+        {
+            if (iSize == sizeof(OfflineShopInfo::DGResult))
+                COfflineShopManager::instance().ReceiveInfoResult(m_dwHandle,
+                    *reinterpret_cast<const OfflineShopInfo::DGResult*>(pRealData));
+            else
+                sys_err("OFFLINE_SHOP: invalid info result size %d", iSize);
+        }
+        else if (wHeader == OfflineShopSearch::DGHeader)
         {
             if (iSize == sizeof(OfflineShopSearch::DGResult))
                 COfflineShopManager::instance().ReceiveSearchResult(m_dwHandle,

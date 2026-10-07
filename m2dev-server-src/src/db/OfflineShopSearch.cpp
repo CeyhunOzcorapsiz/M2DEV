@@ -65,6 +65,70 @@ void Search(CPeer* peer, uint32_t handle, const OfflineShopSearch::GDRequest& re
         peer->GetHandle(), new Context{handle, request.player, request.sequence});
 }
 
+void MyInfo(CPeer* peer, uint32_t handle, const OfflineShopInfo::GDRequest& request)
+{
+    if (!request.player || !request.sequence)
+        return;
+    // One bounded, consistent read; no game-thread SQL and no data mutations.
+    const std::string query =
+        "SELECT s.shop_name,s.earned_gold,CASE WHEN s.duration_sec>0 THEN "
+        "GREATEST(CAST(s.created_at AS SIGNED)+CAST(s.duration_sec AS SIGNED)-"
+        "CAST(UNIX_TIMESTAMP() AS SIGNED),0) ELSE 0 END,i.id,i.vnum,i.count,i.price "
+        "FROM player.offline_shop s LEFT JOIN player.offline_shop_item i ON i.owner_id=s.owner_id "
+        "WHERE s.owner_id=" + std::to_string(request.player) + " ORDER BY i.id LIMIT 257";
+    CDBManager::instance().ReturnQuery(query.c_str(), QID_OFFLINE_SHOP_INFO,
+        peer->GetHandle(), new Context{handle, request.player, request.sequence});
+}
+
+void InfoResult(CPeer* peer, SQLMsg* message)
+{
+    auto* info = static_cast<CQueryInfo*>(message->pvUserData);
+    std::unique_ptr<Context> context(static_cast<Context*>(info->pvData));
+    if (!peer)
+        return;
+    OfflineShopInfo::DGResult result{};
+    result.player = context->player;
+    result.sequence = context->sequence;
+    auto& snapshot = result.snapshot;
+    auto* sql = message->Get();
+    bool valid = !message->uiSQLErrno && sql && sql->pSQLResult &&
+        mysql_num_fields(sql->pSQLResult) == 7;
+    if (valid)
+    {
+        MYSQL_ROW row;
+        while ((row = mysql_fetch_row(sql->pSQLResult)))
+        {
+            uint64_t earned, remaining;
+            if (!Number(row[1], INT64_MAX, earned) || !Number(row[2], UINT64_MAX, remaining))
+            { valid = false; break; }
+            snapshot.earnedGold = static_cast<int64_t>(earned);
+            snapshot.remaining = remaining;
+            strlcpy(snapshot.shopName, row[0] ? row[0] : "", sizeof(snapshot.shopName));
+            if (!row[3])
+                continue; // A ledger row without any listed items is still valid.
+            uint64_t id, vnum, count, price;
+            if (snapshot.count == OfflineShopInfo::MaxRows ||
+                !Number(row[3], UINT32_MAX, id) || !id ||
+                !Number(row[4], UINT32_MAX, vnum) || !vnum ||
+                !Number(row[5], UINT16_MAX, count) || !count ||
+                !Number(row[6], INT64_MAX, price) || !price)
+            { valid = false; break; }
+            auto& item = snapshot.rows[snapshot.count++];
+            item = {static_cast<uint32_t>(id), static_cast<uint32_t>(vnum),
+                static_cast<uint16_t>(count), static_cast<int64_t>(price)};
+        }
+    }
+    snapshot.hasShop = snapshot.count > 0;
+    if (!snapshot.hasShop) snapshot.remaining = 0;
+    if (!valid)
+    {
+        snapshot = {};
+        snapshot.status = OfflineShopInfo::DatabaseError;
+    }
+    peer->EncodeHeader(OfflineShopInfo::DGHeader, context->handle, sizeof(result));
+    peer->Encode(&result, sizeof(result));
+}
+
 void Result(CPeer* peer, SQLMsg* message)
 {
     auto* info = static_cast<CQueryInfo*>(message->pvUserData);

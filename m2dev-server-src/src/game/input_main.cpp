@@ -3409,6 +3409,19 @@ int CInputMain::HandleSwitchbot(LPDESC d, const char* c_pData)
 // ---------------------------------------------------------------------------
 
 #ifdef ENABLE_OFFLINE_SHOP
+int CInputMain::HandleOfflineShopInfo(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(OfflineShopInfo::CGRequest))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    COfflineShopManager::instance().SendMyShopInfo(desc->GetCharacter());
+    return 0;
+}
+
 int CInputMain::HandleOfflineShopSearch(LPDESC desc, const char* data)
 {
     // The framing layer supplies at least four bytes, but does not enforce fixed sizes.
@@ -3437,6 +3450,7 @@ void CInputMain::RegisterHandlers()
 	};
 
 #ifdef ENABLE_OFFLINE_SHOP
+    reg(OfflineShopInfo::CGHeader, &CInputMain::HandleOfflineShopInfo);
     reg(OfflineShopSearch::CGHeader, &CInputMain::HandleOfflineShopSearch);
 #endif
 	// Pong

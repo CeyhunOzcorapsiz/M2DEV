@@ -1724,6 +1724,10 @@ PyObject* netSendSwitchbotStop(PyObject* poSelf, PyObject* poArgs)
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP
+PyObject* netSendOfflineShopInfo(PyObject*, PyObject*)
+{
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendOfflineShopInfo());
+}
 PyObject* netSendOfflineShopSearch(PyObject*, PyObject* args)
 {
     char* keyword = nullptr;
@@ -1740,6 +1744,7 @@ void initnet()
 	static PyMethodDef s_methods[] =
 	{
 #ifdef ENABLE_OFFLINE_SHOP
+        { "SendOfflineShopInfo", netSendOfflineShopInfo, METH_NOARGS },
         { "SendOfflineShopSearch", netSendOfflineShopSearch, METH_VARARGS },
 #endif
 		{ "GetBettingGuildWarValue",			netGetBettingGuildWarValue,				METH_VARARGS },

@@ -9,3 +9,12 @@ add_executable(offline_shop_search_regressions offline_shop_search_regressions.c
 target_compile_features(offline_shop_search_regressions PRIVATE cxx_std_20)
 target_compile_definitions(offline_shop_search_regressions PRIVATE NOMINMAX)
 add_test(NAME offline_shop_search_regressions COMMAND offline_shop_search_regressions)
+add_executable(offline_shop_info_regressions offline_shop_info_regressions.cpp)
+target_compile_features(offline_shop_info_regressions PRIVATE cxx_std_17)
+add_test(NAME offline_shop_info_regressions COMMAND offline_shop_info_regressions)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_info_callback_harness.py"
+    "${CMAKE_CURRENT_BINARY_DIR}/actual_info_callback.cpp" COMMAND_ERROR_IS_FATAL ANY)
+add_executable(offline_shop_info_callbacks "${CMAKE_CURRENT_BINARY_DIR}/actual_info_callback.cpp")
+target_compile_features(offline_shop_info_callbacks PRIVATE cxx_std_17)
+add_test(NAME offline_shop_info_callbacks COMMAND offline_shop_info_callbacks)

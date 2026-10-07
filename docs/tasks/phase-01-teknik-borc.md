@@ -9,8 +9,15 @@ Branch: `codex/phase-1-teknik-borc`. Bu faz ayrı PR olarak açılır; Codex mer
 ## 1-B Offline shop DB core
 
 Ara durum: Vnum/aktif ilan araması DB core async ve CG/GC üzerinden çalışır;
-satın almada süre yeniden kontrol edilir. Purchase/withdraw/deposit/close/info
+satın almada süre yeniden kontrol edilir. Kendi pazar bilgisi DB core tek sorgu ve
+CG/GC snapshot'a taşındı. Purchase/withdraw/deposit/close
 mutasyon ve protokol geçişi tamamlanmadı; aşağıdaki kabul kriterleri açık kalır.
+
+7 Ekim bilgi akışı doğrulaması: MSVC game/db/istemci geçti; native CTest 4/4,
+gerçek UI metotları ve üretim DB parser/session gate testleri geçti. Snapshot
+satır sınırı 256; taşan/bozuk cevap eski ekranı koruyacak DB hata durumu döner.
+Yeni MariaDB SQL assertions CI'da çalıştırılacak; canlı oyun/flag kapalı tam
+derleme ve mutasyon crash güvenliği henüz doğrulanmadı.
 
 **İş:** Offline shop mutasyonlarını DB core/async'a taşı; vnum indeksi/arama ve süre dolumu akışlarını tamamla; CG/GC geçişini planla.
 

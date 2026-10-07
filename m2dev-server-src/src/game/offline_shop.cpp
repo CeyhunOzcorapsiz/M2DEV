@@ -56,14 +56,6 @@ static LPITEM CreateItemFromRow(MYSQL_ROW row, int col)
 	return pkItem;
 }
 
-// The client splits command arguments on spaces, so names travel with '_' (the client turns them back).
-static std::string ToCommandToken(const char* str)
-{
-	std::string s = (str && *str) ? str : "-";
-	std::replace(s.begin(), s.end(), ' ', '_');
-	return s;
-}
-
 static long long GetEarnedGold(DWORD dwOwnerPID)
 {
 	auto pMsg = DBManager::instance().DirectQuery("SELECT earned_gold FROM player.offline_shop WHERE owner_id = %u", dwOwnerPID);
@@ -207,13 +199,13 @@ void COfflineShopManager::OpenShop(LPCHARACTER ch, const char* szShopName, const
 	if (listedCount == 0)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Pazara uygun esya eklenemedi.");
-		SendMyShopInfo(ch);
+		SendMyShopInfo(ch, true);
 		return;
 	}
 
 	ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] '%s' pazar basariyla kuruldu! Oyundan ciksaniz dahi acik kalacaktir.", szShopName);
 	ch->EffectPacket(SE_SUCCESS);
-	SendMyShopInfo(ch);
+	SendMyShopInfo(ch, true);
 }
 
 // Moves as much earned gold as the character can hold. The DB decrement is conditional, so a sale landing in
@@ -309,7 +301,7 @@ void COfflineShopManager::CloseShop(LPCHARACTER ch)
 	if (returnedCount == 0 && leftCount == 0 && withdrawn == 0)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Aktif bir cevrimdisi pazariniz bulunmuyor.");
-		SendMyShopInfo(ch);
+		SendMyShopInfo(ch, true);
 		return;
 	}
 
@@ -318,7 +310,7 @@ void COfflineShopManager::CloseShop(LPCHARACTER ch)
 	else
 		ch->ChatPacket(CHAT_TYPE_NOTICE, "[Cevrimdisi Pazar] Pazar kapatildi ve satilmayan %d esyaniz teslim edildi.", returnedCount);
 
-	SendMyShopInfo(ch);
+	SendMyShopInfo(ch, true);
 }
 
 void COfflineShopManager::WithdrawGold(LPCHARACTER ch)
@@ -333,59 +325,38 @@ void COfflineShopManager::WithdrawGold(LPCHARACTER ch)
 	}
 
 	WithdrawInternal(ch);
-	SendMyShopInfo(ch);
+	SendMyShopInfo(ch, true);
 }
 
-void COfflineShopManager::SendMyShopInfo(LPCHARACTER ch)
+void COfflineShopManager::SendMyShopInfo(LPCHARACTER ch, bool force)
 {
-	if (!ch || !ch->IsPC())
-		return;
+    if (!ch || !ch->IsPC() || !ch->GetDesc() || !db_clientdesc ||
+        db_clientdesc->GetPhase() != PHASE_DBCLIENT)
+        return;
+    const auto now = get_dword_time();
+    if (!force && ch->m_offlineInfoSequence && now - ch->m_offlineInfoTime < 1000)
+        return;
+    OfflineShopInfo::GDRequest request{};
+    request.player = ch->GetPlayerID();
+    if (++m_infoSequence == 0) ++m_infoSequence;
+    request.sequence = m_infoSequence;
+    ch->m_offlineInfoSequence = request.sequence;
+    ch->m_offlineInfoTime = now;
+    db_clientdesc->DBPacket(OfflineShopInfo::GDHeader, ch->GetDesc()->GetHandle(), &request, sizeof(request));
+}
 
-	auto pMsg = DBManager::instance().DirectQuery("SELECT shop_name, earned_gold, duration_sec, created_at FROM player.offline_shop WHERE owner_id = %u", ch->GetPlayerID());
-	if (!pMsg || !pMsg->Get() || pMsg->Get()->uiNumRows == 0)
-	{
-		// No shop
-		ch->ChatPacket(CHAT_TYPE_COMMAND, "OfflineShopMyInfo 0 0 0 None");
-		return;
-	}
-
-	MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
-	std::string shopName = ToCommandToken(row[0]);
-	long long earnedGold = 0;
-	int durationSec = 86400;
-	int createdAt = 0;
-
-	if (row[1]) str_to_number(earnedGold, row[1]);
-	if (row[2]) durationSec = atoi(row[2]);
-	if (row[3]) createdAt = atoi(row[3]);
-
-	int now = (int)get_global_time();
-	int remainSec = std::max<int>(0, (createdAt + durationSec) - now);
-
-	// A closed shop keeps its row as a gold ledger; it is only "open" while items are listed.
-	bool hasShop = CountListedItems(ch->GetPlayerID()) > 0;
-
-	ch->ChatPacket(CHAT_TYPE_COMMAND, "OfflineShopMyInfo %d %lld %d %s", hasShop ? 1 : 0, earnedGold, hasShop ? remainSec : 0, shopName.c_str());
-
-	if (!hasShop)
-		return;
-
-	// Send current selling items
-	auto pItems = DBManager::instance().DirectQuery("SELECT id, vnum, count, price FROM player.offline_shop_item WHERE owner_id = %u", ch->GetPlayerID());
-	if (pItems && pItems->Get())
-	{
-		MYSQL_ROW iRow;
-		while ((iRow = mysql_fetch_row(pItems->Get()->pSQLResult)))
-		{
-			DWORD id = (DWORD)atoi(iRow[0]);
-			DWORD vnum = (DWORD)atoi(iRow[1]);
-			WORD count = (WORD)atoi(iRow[2]);
-			long long price = 0;
-			str_to_number(price, iRow[3]);
-
-			ch->ChatPacket(CHAT_TYPE_COMMAND, "OfflineShopMyItem %u %u %u %lld", id, vnum, count, price);
-		}
-	}
+void COfflineShopManager::ReceiveInfoResult(uint32_t handle, const OfflineShopInfo::DGResult& result)
+{
+    LPDESC desc = DESC_MANAGER::instance().FindByHandle(handle);
+    LPCHARACTER ch = desc ? desc->GetCharacter() : nullptr;
+    if (!ch || ch->GetPlayerID() != result.player || ch->m_offlineInfoSequence != result.sequence ||
+        get_dword_time() - ch->m_offlineInfoTime > 30000 || !OfflineShopInfo::Valid(result.snapshot))
+        return;
+    OfflineShopInfo::GCResult packet{};
+    packet.header = OfflineShopInfo::GCHeader;
+    packet.length = sizeof(packet);
+    packet.snapshot = result.snapshot;
+    desc->Packet(&packet, sizeof(packet));
 }
 
 void COfflineShopManager::SearchShops(LPCHARACTER ch, const char* keyword)
