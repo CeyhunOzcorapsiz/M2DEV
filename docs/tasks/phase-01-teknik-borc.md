@@ -142,3 +142,17 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 - [ ] Game peer kapanışı/yeniden açılışı; farklı peer'de yeniden yüklenen karakterin
   bağı eski peer kapanışıyla silinmez; flag kapalı davranış ayrıca denenir.
 
+## L0 gerçek oyun kabul turu — yeni öncelik
+
+İlk FAZ 1 runtime teslimi 47 dosya + hash/yedek ile yapılmıştır; kullanıcı giriş
+ekranını doğruladı. Fazın tamamı kabul edilmiş değildir.
+
+- [ ] Karakter login, harita/farm, item/Yang, relog/kanal ve restart gerçek oyunda.
+- [ ] CH1'de 360/361 map izin/config ve gerçek giriş kontrolü; map varlığı tek başına
+  teslim değildir. Core syserr'deki 32–39 saniye lag ölçülüp nedeni çözülür.
+- [ ] PvE kapsamı sunucuda uygulanır: PC→PC hasar/düello/lonca savaş yolları kapalı,
+  PC→mob ve parti yardım becerileri çalışır; UI prototipleri/GM test girişleri
+  normal oyuncuya çalışan sistem olarak sunulmaz.
+- [ ] Sonrasında L1 kalıcı revision/reconnect/item cache fence ve L2 mutasyon
+  bağlantısı sürer; ilk runtime teslimi bu işler bitene kadar ertelenmez.
+

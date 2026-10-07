@@ -36,6 +36,11 @@ YouTube videolarının içeriği okunamadı, yalnızca başlıklara erişilebild
 ---
 
 ## OYUN VİZYONU
+- **7 Ekim hedef netleştirmesi:** Nihor × Celestial × Origins güçlü yanlarının özgün,
+  modern ve kullanışlı bir PvE özel sunucuda birleşimi; büyük global oyuncu kitlesi
+  hedeflenir. Oyuncular arası savaş eklenmez. Kaynakların gerçek entegrasyon durumu
+  ve global kabul kapıları [kaynak audit'inde](SOURCE_AND_GLOBAL_AUDIT.md), çalışan
+  yerel teslim sırası [yerel uygulama planında](LIVE_IMPLEMENTATION_PLAN.md).
 - **Tür:** PvE, farm ve build odaklı ARPG-Metin2.
 - **1-300 seviye:** 60-90 dakikada biter (Nihor'daki gibi). Bu aşamada düz vuruş ve canavar efsunu yeterli.
 - **300 sonrası asıl oyun:** Paragon 0→1000, Yıldız Haritası, amblem build'leri, Portal kademeleri, zindan merdiveni, gear merdiveni ve ekonomi.

@@ -41,6 +41,11 @@ Yerel kaynak revizyonu binary revizyonunun kanıtı değildir; SHA manifest gere
 
 ### L0 — kurulum envanteri, açılış ve teslim disiplini
 
+**7 Ekim düzeltmesi:** ilk eşleşen, yedekli geliştirme runtime teslimi L0'da yapılır;
+FAZ 1'in tamamının bitmesi beklenmez. L3 bütünleşik faz kabulü olarak kalır. Her
+teslimde çalışan ve henüz eksik sistemler ayrıca belirtilir. Global Nihor ×
+Celestial × Origins hedefi ve klasör bulguları [audit'te](SOURCE_AND_GLOBAL_AUDIT.md).
+
 1. Hedef source revizyonu, çalışan süreçler, MariaDB sürümü/erişim, DB/schema,
    core executable/config/locale, istemci binary ve root/ETC pack envanterini çıkar.
    Credentials loglanmaz; mevcut oyuncu/veri ve kullanıcı değişiklikleri korunur.
@@ -170,3 +175,22 @@ yok; istemci/quest derlemesi ve canlı login/relog testi bu adımda çalıştır
 Hedef yerel kurulum değiştirilmedi; Claude review ertelenmiş ve PR taslak kalmıştır.
 Kaynak `ecb094b7` için [CI 37665659498](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37665659498)
 Linux game/db ve MariaDB baseline + altı migration/worker regresyonu geçti.
+
+## Güncel L0 teslimi — 7 Ekim, ilk oynanabilir kurulum adımı
+
+Hedef artık yalnız FAZ 0 binary'si değildir: FAZ 1 kaynaklarıyla eşleşen 47 runtime
+dosyası SHA256 doğrulaması ve eski dosya + fiziksel/SQL DB yedeğiyle dağıtıldı.
+MSVC istemci/DumpProto/PackMaker derlendi; root ve locale yeniden paketlendi,
+16 dil mob proto doğrulandı; BR legacy proto korundu. Session guard açık,
+transaction worker kapalı; migration 006 uygulanmadı; modern UI PR'ları taşınmadı.
+DB/auth/CH1/CH99 ve beş TCP port hazır. Kullanıcı giriş ekranını doğruladı.
+
+Karakter login/harita/farm/relog/restart ve UI/FPS testleri açık. CH1'de Celestial
+360/361 MAP_ALLOW eksik; core'larda 32–39 saniyelik lag gözlendi. İlk gerçek turda
+bu iki sorun ve mevcut prototype/GM UI girişleri ele alınır; kaynak envanterinde
+tespit edilen baseline PvP yolları da PvE kabulünden önce sunucuda kapatılmalı.
+Global yayın öncesi DB ağ/yetki config'i ayrı düzeltilir. İki bozuk log tablosu
+fiziksel yedek sonrası onarıldı; restore tatbikatı yapılmadı. Tam faz kabulü yoktur.
+
+[Kaynak/global audit](SOURCE_AND_GLOBAL_AUDIT.md) ·
+[Teslim manifest'i](deployments/2026-10-07-phase-1-local.json).

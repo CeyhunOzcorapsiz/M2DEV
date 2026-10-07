@@ -263,3 +263,16 @@ Kaynak `ecb094b7` için [CI 37665659498](https://github.com/CeyhunOzcorapsiz/M2D
 Linux game/db ve MariaDB baseline + 001–006 migration/worker regresyonlarını geçti.
 Sonraki teslim commit'i yalnız doğrulama belgeleridir; bu kaynak için istemci,
 quest ve gerçek oyun testleri çalıştırılmış sayılmaz.
+
+### İlk yerel runtime dağıtımı — 7 Ekim
+
+FAZ 1 game/db/client + root/proto/pack seti Desktop hedefe yedekli aktarıldı,
+47 dosyanın SHA256 eşleşmesi doğrulandı. MSVC UserInterface/DumpProto/PackMaker
+tekrar derlendi. 16 mob proto verify geçti, BR legacy korundu. Yeni SQL uygulanmadı;
+transaction OFF/session guard ON. Fiziksel DB yedeği ardından iki bozuk log tablosu
+onarılıp dört schema SQL dump'ı alındı; restore tatbikatı yoktur.
+DB/auth/CH1/CH99, beş port ve kullanıcıdan login ekranı kanıtı var. Karakter
+login/harita/relog/restart yapılmadı. Syserr lag kayıtları, CH1 360/361 map izni,
+prototype UI ve baseline PvP kapatılması açık; global yayın hazır sayılmaz.
+[Manifest](deployments/2026-10-07-phase-1-local.json) ve
+[kaynak audit'i](SOURCE_AND_GLOBAL_AUDIT.md) gerçek teslim kapsamını kaydeder.

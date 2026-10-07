@@ -1,0 +1,285 @@
+{
+  "source_git": "6ec3513b32debdce2a5ec7a5e5a649e71be8667c",
+  "validated_cpp_source": "ecb094b7",
+  "target": "C:\\Users\\Ceyhun\\Desktop\\M2DEV",
+  "created_utc": "2026-10-07T19:03:20.682786+00:00",
+  "applied_utc": "2026-10-07T19:07:55.766791+00:00",
+  "flags": {
+    "ENABLE_PLAYER_SAVE_SESSION_GUARD": true,
+    "ENABLE_OFFLINE_SHOP_TRANSACTIONS": false
+  },
+  "sql_changes": false,
+  "includes_modern_ui_prs": false,
+  "database_backup_sha256": "16cae196f4312d03ef90f13890e92c22b956ed41fc0f238256c9ee6f42936b33",
+  "files": [
+    {
+      "relative": "m2dev-server/share/bin/game.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-server/share/bin/db.exe",
+      "sha256": "9afcf7795409c8b20fdfd16ff0054105a45f07d47e2d1c53618aedc9c9e7a863",
+      "before": "8a199ba1ff50162d9345c765139927d0d4e9fdc06ee686e30e5bc371c05bc52c"
+    },
+    {
+      "relative": "m2dev-server/channels/auth/game_auth.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-server/channels/db/db.exe",
+      "sha256": "9afcf7795409c8b20fdfd16ff0054105a45f07d47e2d1c53618aedc9c9e7a863",
+      "before": "8a199ba1ff50162d9345c765139927d0d4e9fdc06ee686e30e5bc371c05bc52c"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/channel1_core1.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/channel2_core1.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/channel3_core1.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/channel4_core1.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel99/core1/channel99_core1.exe",
+      "sha256": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "before": "1f8450aa4ff79ff8ca499636c5a83cfb7bc0e48b2fc81b16d719e0009f0fb88a"
+    },
+    {
+      "relative": "m2dev-client/Metin2_Release.exe",
+      "sha256": "242e2882d7345b0b8c1352f6336a6bfe0f3f75cd8ef61535fdf827f8652b19bf",
+      "before": "dac3389c11eb6bb047b87dea799de1d32a2a70e9076106e7bd7b459e7a426d93"
+    },
+    {
+      "relative": "m2dev-server/start.py",
+      "sha256": "7258e547451a315a3ae3bf4ced4b7764a9b28e6c17490bbc513afb72455173ea",
+      "before": "4a1d47fe596c9d3e3066c3c3b8bd1d610a6e58e38c9c3feb09c1a1869afaec2a"
+    },
+    {
+      "relative": "m2dev-client/assets/root/game.py",
+      "sha256": "9c57ec47364391e5f27f306da5512344f7761e301c4faa7b04c300ce621e462b",
+      "before": "4ab98b3a959fd978d5212da35f9f0dea3fc4d7574a8305648debd42c16aa34db"
+    },
+    {
+      "relative": "m2dev-client/assets/root/uiofflineshop.py",
+      "sha256": "16335872340ede64e6bf882d07d2ce5d7ac6534d28fa2c0c784d346922a80958",
+      "before": "019bad906b5caec50a86bf808c7344876973ec54194bbce5e8e44df5b3dc90f6"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/en/item_proto",
+      "sha256": "fb0c0867d7aaae435517b0527a7bc58452de0d2212a96dc9ce6d729ce5fab720",
+      "before": "fb0c0867d7aaae435517b0527a7bc58452de0d2212a96dc9ce6d729ce5fab720"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/en/mob_proto",
+      "sha256": "8f836a663ab839ff5a0243e2aeb5c5c7caed4fc8087e9e1a0fa616bb8e151255",
+      "before": "8f80150be1b02b155f40df77c18515690dbcb1c16aa9fa08253b3dfd53d77ced"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/ae/item_proto",
+      "sha256": "79e86afcdcbe9a66e6d0330661a1861c35748fdc8ccc94d3b8a3b66a69d47ab8",
+      "before": "79e86afcdcbe9a66e6d0330661a1861c35748fdc8ccc94d3b8a3b66a69d47ab8"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/ae/mob_proto",
+      "sha256": "cf8ea99b7b732cb341345ab3142e8e0cdf49e25f21385f544de72be6c3bc706f",
+      "before": "5924c2bcc7d53caeda5473c9bc1ae97d5b8ad9a7f242a5dc4495d152cb106ef0"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/cz/item_proto",
+      "sha256": "1831ddc4bac08a1f7fb359f25ab817bd32858ce35548a0f149b6d5e810e4ffa3",
+      "before": "1831ddc4bac08a1f7fb359f25ab817bd32858ce35548a0f149b6d5e810e4ffa3"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/cz/mob_proto",
+      "sha256": "afc12348811d118e1ec7aa9355046b878087b41e9ed02527a6a0dcea54e9b485",
+      "before": "76e6c5a0396aafc0470c0db3020c57b0a021a0b71d837eb1184c66bb10f585d5"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/de/item_proto",
+      "sha256": "7ba42965902d1a133af43737c5843870be2e0aaa30ad79c0c191184df5a66d44",
+      "before": "7ba42965902d1a133af43737c5843870be2e0aaa30ad79c0c191184df5a66d44"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/de/mob_proto",
+      "sha256": "659431a9e1ff1284a1b147b4705198726c61e13e2e6bdc1cfbb7a0230bc90eaf",
+      "before": "b411921f29dab51f4af66c0c22438f80818dab51fae2d22c6fd724a497ef148b"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/dk/item_proto",
+      "sha256": "54aaeff809f30ae070af42cfe4c844c01b0f8b1e26ff4dc1ffeef903f3011765",
+      "before": "54aaeff809f30ae070af42cfe4c844c01b0f8b1e26ff4dc1ffeef903f3011765"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/dk/mob_proto",
+      "sha256": "d6d560406b33f6020d95613efdf0b62a6fa4f4f05dfad3cfc6b2a8c12519831b",
+      "before": "1c36a57944645645473a0874f4ee241f719e43c0699e8d9850225b6dd7b2ed57"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/es/item_proto",
+      "sha256": "b57b04fdd5a85ad1c701eb8b4909d7c5e701dc642696ca7f91e34d4ee7f7c2b2",
+      "before": "b57b04fdd5a85ad1c701eb8b4909d7c5e701dc642696ca7f91e34d4ee7f7c2b2"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/es/mob_proto",
+      "sha256": "17658591264fe392c9bfe37ba96b2b1a6b3eacee57b532bfeb96d137a35520ef",
+      "before": "b7c467a97b1cd900c631d57f38af797e4d9e1fd3e7165c6a06f500c43f51a0c5"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/fr/item_proto",
+      "sha256": "dda9ae8e1dee8842d3a119dd08f6336f7338bb0a49e6585847c7bf614266d092",
+      "before": "dda9ae8e1dee8842d3a119dd08f6336f7338bb0a49e6585847c7bf614266d092"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/fr/mob_proto",
+      "sha256": "41c82ac3c0ebe20234bae34e0bede878803878057e00ef4d2a2884cd9ab7d7a4",
+      "before": "6a218b2157c7fc0feeebc6c80c9da7c994ae48965999fcf43c565dd13e41074b"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/gr/item_proto",
+      "sha256": "5de84673fac5b3f8814c355db869825e34eb84a4cc9c01253ab83e6bde67050c",
+      "before": "5de84673fac5b3f8814c355db869825e34eb84a4cc9c01253ab83e6bde67050c"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/gr/mob_proto",
+      "sha256": "7b02b5c6898ffed8cff13ea7f678c1cc09bdb90fb645853da9a5924ea6cc9a7c",
+      "before": "252bf3a8544add4f7a5089b9e70969d826ef2c4a0886ca749978002e9478131e"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/hu/item_proto",
+      "sha256": "ac5cc0dd4a8f5cc5cc22e33dd20215b2843893610f1c781b442c1c5d437838f9",
+      "before": "ac5cc0dd4a8f5cc5cc22e33dd20215b2843893610f1c781b442c1c5d437838f9"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/hu/mob_proto",
+      "sha256": "3ddf3c133dbdb53a3d9f7636e620498ed9c125610587db34e2598ec15dcc2cb7",
+      "before": "5e494f17ee3c1d1a1b479afa5cd5c6743a9a2ebbb35f8ca9ba8438d837eb4425"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/it/item_proto",
+      "sha256": "01bc3f1fd5c5adbc4eff557a5fef43bb7769106e4d0cb547a7ff097ed8a94922",
+      "before": "01bc3f1fd5c5adbc4eff557a5fef43bb7769106e4d0cb547a7ff097ed8a94922"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/it/mob_proto",
+      "sha256": "033b9c391d40ad899b85bfadaab19c0ec458ec685a2284e11af312bbe057609b",
+      "before": "a2e25460d47a29ce29deceb70c32a0d5d32fee552e5dae79a2ebf93ae1dc7247"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/nl/item_proto",
+      "sha256": "97e636db82c2daf0dc83bdc97d3a708aee292cb644f1803c4d7aeca24b783544",
+      "before": "97e636db82c2daf0dc83bdc97d3a708aee292cb644f1803c4d7aeca24b783544"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/nl/mob_proto",
+      "sha256": "bda6324ba2e69f8df050498e165f7bce6d3c8484fe0e5044038afd15d7cd2b9e",
+      "before": "8c4770e577b6b442a9cfdd72190372aac41cca268c5604560f231fcb6b378f29"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/pl/item_proto",
+      "sha256": "5985a58cbfa3f9ece997dc9334616c956c2777f8a7cdb130eceb9615c7af16cf",
+      "before": "5985a58cbfa3f9ece997dc9334616c956c2777f8a7cdb130eceb9615c7af16cf"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/pl/mob_proto",
+      "sha256": "5b593a8035b395aa430fcfb29f9a87cd15c65ee5f1abc0df5ea21d9c07645641",
+      "before": "6573af0dc9efe3a7bfa9317fa67298b735e80dffe205e4a80e9a09f162067a80"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/pt/item_proto",
+      "sha256": "939792e1fa3565060a18df3f26dd94691c1d7587dc7b928a434106c64a27a2ab",
+      "before": "939792e1fa3565060a18df3f26dd94691c1d7587dc7b928a434106c64a27a2ab"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/pt/mob_proto",
+      "sha256": "7b0b976ea2c1a2c8eb3afd3f2c6a6be20548befa788380f1f012c6169a92f2a1",
+      "before": "d484459f5bfdc27aaee2e8dc9a04071c4dc08db55186fbb4ca92608b7b110c2a"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/ro/item_proto",
+      "sha256": "91b8b3b9b6177d756e5eefc290f2fb860cf082953c88aa6ef37ea1dccbd4f4b7",
+      "before": "91b8b3b9b6177d756e5eefc290f2fb860cf082953c88aa6ef37ea1dccbd4f4b7"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/ro/mob_proto",
+      "sha256": "1324fd18f4611dcce9fde188c199d903c38b038622999d52521d31f1e8212172",
+      "before": "a0979e3a2a53c78fe6771a2014bf4a256de79209dc5598b56106b2e1058d9da7"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/ru/item_proto",
+      "sha256": "a915f45d86de1b9726d8322bcceb46c47cbf9de9b71e3846f85cd2a9f6d9f35c",
+      "before": "a915f45d86de1b9726d8322bcceb46c47cbf9de9b71e3846f85cd2a9f6d9f35c"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/ru/mob_proto",
+      "sha256": "7a8c765502c6ecce776ddf58a147d141d131decd6baa486cf7373c1e755ecfb6",
+      "before": "0b0aa424035490d4745eb84be35d0c9d5e75bffa28299f5c0b857d1945cb2dbb"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/tr/item_proto",
+      "sha256": "602fdbdd156c511389f5a4a34868fff1854b086a552b0fe3c04ae4b7d24fc94f",
+      "before": "602fdbdd156c511389f5a4a34868fff1854b086a552b0fe3c04ae4b7d24fc94f"
+    },
+    {
+      "relative": "m2dev-client/assets/locale/locale/tr/mob_proto",
+      "sha256": "ead8da18bdbade8fb66fd919e6e73e48a41ee7328e664102f625c40cad9404ec",
+      "before": "87f7ce2a3dc1e72ca9bd8a43a3e5ae8fbcf3314d28add10faefda56fed42a12c"
+    },
+    {
+      "relative": "m2dev-client/pack/root.pck",
+      "sha256": "f1202d336c2e72db6526ba657701d2bde43f91bf33c3a4472f77fa08a4fc934b",
+      "before": "6a6bfaca925c0ce43f661305013408ac6e0248d61de1e51580ebe639934ebff2"
+    },
+    {
+      "relative": "m2dev-client/pack/locale.pck",
+      "sha256": "d57b533041088d993e42da7841120215df37ec14a40b0907e71c9bf99209682a",
+      "before": "75d25e68f7e87f5f2c7f563f9ba749f74d49bf4f4566d5ac6cacabf44c43a246"
+    }
+  ],
+  "verification": {
+    "msvc_game_db_flag_on_off": "passed",
+    "native_ctest": "9/9",
+    "client_dump_proto_packmaker_build": "passed",
+    "generated_mob_proto_verification": "16/16; BR legacy retained",
+    "ci_run": 37665659498,
+    "tcp_ports_ready": [
+      3306,
+      9000,
+      11000,
+      11011,
+      11991
+    ],
+    "processes": [
+      "db",
+      "auth",
+      "CH1 core1",
+      "CH99 core1"
+    ],
+    "login_screen": "confirmed by user",
+    "character_login_relog_restart": "pending",
+    "cold_backup_files": 403,
+    "cold_backup_bytes": 195208960,
+    "backup_restore_rehearsal": "not run",
+    "repaired_tables": [
+      "log.bootlog",
+      "log.log"
+    ],
+    "startup_syserr": [
+      "TABLE_POSTFIX default warning",
+      "CH1 34 sec / CH99 32 sec initial load lag"
+    ],
+    "modern_ui_prs_deployed": false
+  }
+}
