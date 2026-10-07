@@ -135,6 +135,8 @@ sınırlandırılır. Pasif düğmeler modern flag açıkken açıklama gösteri
 engeli korunur. 161 TGA boyut/format/hash manifesti doğrulandı; temel seviyeler
 toplamı yaklaşık 1,42 MiB, gerçek GPU residency/FPS ölçümü yapılmadı.
 İki Python flag modu, native hover/click CTest 2/2 ve MSVC istemci geçti.
-Canlı oyun, DPI, uzun popup ve ekrandan uzun item tooltip davranışı, tüm ekranların
+Popup/tek mesajlı onay metinleri satırlanır ve uzun içerik önceki/sonraki sayfalara
+bölünür; native TextLine ile dört çözünürlükte kaynak testleri geçti.
+Canlı oyun, DPI, diğer diyalog varyantları ve ekrandan uzun item tooltip davranışı, tüm ekranların
 son QA'sı ve review açıktır. UI yenilemesinin bütünü tamamlandı sayılmaz.
 Görev: `docs/tasks/ui-06-visual-qa.md`; manifest: `docs/design/ui06-asset-audit.json`.

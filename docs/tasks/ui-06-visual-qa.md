@@ -16,11 +16,16 @@ kontrolleridir; nihai oyun içi görsel QA ve Claude review bekler.
   dokusu ve tıklama işlemi pasif kalır; flag kapalı eski davranış korunur.
 - 161 modern TGA için format, ölçü, dosya uzunluğu, SHA256 ve atlas referans
   kontrolü. `docs/design/ui06-asset-audit.json` yeniden üretilebilir manifesttir.
+- Popup ve tek mesajlı QuestionDialog'da uzun kelime/paragraf satırlanır; ekran
+  yüksekliğini aşan metin önceki/sonraki sayfalara bölünür. Bütün metin korunur,
+  sayfa geçişi onay/iptal tetiklemez. Kısa metne dönüşte navigasyon gizlenir.
 
 ## Kabul kriterleri
 
 - [x] 12 buton genişliğinde uzun Türkçe metin taşması, tam açıklama ve kısa metne dönüş.
 - [x] Özel tooltip'in caption güncellemesinde korunması, çok satır ve ekran kenarı.
+- [x] Popup/tek mesajlı onay: native 20 px satır aralığı, sayfa/resize, kısa metne
+      dönüş ve ayrı accept/cancel/Enter/ESC olayları dört çözünürlükte doğrulandı.
 - [x] Üretim C++ hover/click metotlarında iki flag modu; pasif click engeli korunur.
 - [x] UI-00/01/02/03/04/05 kaynak regresyonları ve TGA/atlas manifesti.
 - [x] Flag açık MSVC Release istemci derlemesi.
@@ -37,6 +42,13 @@ caption açıklaması, açıkça atanmış açıklama, çok satır, parent proxy
 konumları iki Python flag modunda geçer. Bu test native render kanıtı değildir.
 Manifest değişiklik sonrası `--write-report` ile yeniden üretilir; normal komut
 dosyaların mevcut manifestle birebir eşleşmesini ister.
+
+`python tools/ui/check_dialog_messages.py` gerçek PopupDialog/QuestionDialog ve
+TextLine.SetText metotlarını çalıştırır. 800×600 dahil dört çözünürlükte uzun
+Türkçe kelime, boş paragraf, bütün içeriğin korunması, sayfa sınırları, width
+değişimi, kısa metne dönüş ve olay ayrımı iki flag modunda geçti. Native çizim
+adapterleri stub'dır. İki mesajlı QuestionDialog2/TimeLimit ve input açıklama
+varyantlarının kapsamlı satırlama/yerleşim kontrolü halen açıktır.
 
 `tools/tests/ui06` üretim CButton hover/click gövdelerini izole C++ harness'e
 çıkarır. MSVC Release CTest: **2/2 geçti**, flag açık ve kapalı; etkin düğme normal
@@ -72,7 +84,10 @@ birlikte dağıt. Önceki UI-00–05 ETC/UI script/locale paketleri gereklidir. 
 yeni doku veya SQL migration eklemez. Geri dönüşte eşleşen eski binary ve paketler
 kullanılır. Üretim pack arşivi ve canlı dağıtım bu teslimde oluşturulmadı.
 
-Uzun onay/popup mesajlarının tamamı, ekrandan uzun item tooltip, DPI ve bütün
-locale kombinasyonları henüz bitmiş sayılmaz. Yeni boss modelleri, item ikon
+Popup/tek mesajlı onayın kaynak kontrolleri geçti; canlı oyun ve diğer diyalog
+varyantları, ekrandan uzun item tooltip, DPI ve bütün locale kombinasyonları
+henüz bitmiş sayılmaz. Motorun mevcut mouse-wheel akışı kameraya gider;
+tooltip kaydırması ayrı event yönlendirme ve gerçek oyun doğrulaması gerektirir.
+Yeni boss modelleri, item ikon
 setleri ve oynanabilir zindanlar bu QA tesliminin parçası değildir. Master planın
 FAZ 1 teknik borçları ve sonraki gameplay fazları ayrı PR'larda devam eder.

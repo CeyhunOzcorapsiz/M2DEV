@@ -238,6 +238,95 @@ def SetBoundedLabel(label, text, width):
     label._fullText = text
     label.SetText(FitText(text, width) if ENABLED else text)
 
+def WrapDialogMessage(text, width):
+    """Measure with the native font, preserving explicit paragraphs and long words."""
+    measure = ui.TextLine()
+    measure.SetDefaultFontName()
+    result = []
+    for paragraph in text.replace("\\n", "\n").replace("/n", "\n").split("\n"):
+        if not paragraph:
+            result.append("")
+        while paragraph:
+            measure.SetText(paragraph)
+            if measure.GetTextSize()[0] <= width:
+                result.append(paragraph)
+                break
+            low, high = 1, len(paragraph)
+            while low < high:
+                middle = (low + high + 1) // 2
+                measure.SetText(paragraph[:middle])
+                if measure.GetTextSize()[0] <= width:
+                    low = middle
+                else:
+                    high = middle - 1
+            boundary = paragraph.rfind(" ", 0, low + 1)
+            end = boundary if boundary > 0 else low
+            result.append(paragraph[:end])
+            paragraph = paragraph[end:]
+            if boundary > 0:
+                paragraph = paragraph[1:]
+    return result or [""]
+
+class DialogMessage:
+    """Bounded popup/question text, with navigation separate from action buttons."""
+    def __init__(self, owner, label, buttons):
+        self.owner, self.label, self.buttons = owner, label, buttons
+        self.buttonX = [button.GetLocalPosition()[0] for button in buttons]
+        self.previous = CreateButton(size="compact")
+        self.next = CreateButton(size="compact")
+        self.counter = ui.TextLine()
+        for widget in (self.previous, self.next, self.counter):
+            widget.SetParent(owner.board)
+        self.previous.SetText("Önceki")
+        self.next.SetText("Sonraki")
+        self.previous.SetEvent(self.Turn, -1)
+        self.next.SetEvent(self.Turn, 1)
+        self.counter.SetHorizontalAlignCenter()
+        self.counter.SetPackedFontColor(COLORS["text"])
+
+    def SetText(self, text, width):
+        import wndMgr
+        self.source = text
+        self.width = max(240, min(int(width), wndMgr.GetScreenWidth() - 40))
+        lines = WrapDialogMessage(text, self.width - 40)
+        # Native TextLine extra lines are 20 px apart. Reserve footer/navigation
+        # space and cap the page height so the controls stay on screen.
+        capacity = max(1, min(12, (wndMgr.GetScreenHeight() - 197) // 20 + 1))
+        self.pages = [lines[i:i + capacity] for i in range(0, len(lines), capacity)]
+        self.page = 0
+        self.Render()
+
+    def Turn(self, direction):
+        self.page = max(0, min(len(self.pages) - 1, self.page + direction))
+        self.Render()
+
+    def Render(self):
+        lines = self.pages[self.page]
+        self.label.SetText("\\n".join(lines))
+        extra = (len(lines) - 1) * 20
+        paged = len(self.pages) > 1
+        navigation = 32 if paged else 0
+        height = 105 + extra + navigation
+        self.owner.SetSize(self.width, height)
+        self.owner.board.SetSize(self.width, height)
+        for x, button in zip(self.buttonX, self.buttons):
+            button.SetPosition(x, 63 + extra + navigation)
+        self.previous.SetPosition(16, 56 + extra)
+        self.next.SetPosition(self.width - 88, 56 + extra)
+        self.counter.SetPosition(self.width // 2, 60 + extra)
+        self.counter.SetText("%d / %d" % (self.page + 1, len(self.pages)))
+        for widget in (self.previous, self.next, self.counter):
+            widget.Show() if paged else widget.Hide()
+        self.previous.Enable() if self.page else self.previous.Disable()
+        self.next.Enable() if self.page + 1 < len(self.pages) else self.next.Disable()
+        self.owner.SetCenterPosition()
+        self.owner.UpdateRect()
+
+def SetDialogMessage(owner, label, buttons, text, width):
+    if not hasattr(owner, "_modernMessage"):
+        owner._modernMessage = DialogMessage(owner, label, buttons)
+    owner._modernMessage.SetText(text, width)
+
 class ModernGauge(ui.Window):
     """Native bars with bounded fill; keeps the standard Gauge interface."""
     def __init__(self):

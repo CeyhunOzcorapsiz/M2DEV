@@ -3,6 +3,7 @@ import localeInfo
 import app
 import ime
 import uiScriptLocale
+import uiModern as uimodern
 
 class PopupDialog(ui.ScriptWindow):
 
@@ -42,6 +43,9 @@ class PopupDialog(ui.ScriptWindow):
 		self.ClearDictionary()
 
 	def SetWidth(self, width):
+		if uimodern.ENABLED and hasattr(self, "_modernMessage"):
+			self._modernMessage.SetText(self._modernMessage.source, width)
+			return
 		height = self.GetHeight()
 		self.SetSize(width, height)
 		self.board.SetSize(width, height)
@@ -49,6 +53,9 @@ class PopupDialog(ui.ScriptWindow):
 		self.UpdateRect()
 
 	def SetText(self, text):
+		if uimodern.ENABLED:
+			uimodern.SetDialogMessage(self, self.message, [self.accceptButton], text, self.GetWidth())
+			return
 		self.message.SetText(text)
 
 	def SetAcceptEvent(self, event):
@@ -247,6 +254,9 @@ class QuestionDialog(ui.ScriptWindow):
 		self.Hide()
 
 	def SetWidth(self, width):
+		if uimodern.ENABLED and hasattr(self, "_modernMessage"):
+			self._modernMessage.SetText(self._modernMessage.source, width)
+			return
 		height = self.GetHeight()
 		self.SetSize(width, height)
 		self.board.SetSize(width, height)
@@ -266,6 +276,9 @@ class QuestionDialog(ui.ScriptWindow):
 		self.cancelButton.SetEvent(event)
 
 	def SetText(self, text):
+		if uimodern.ENABLED:
+			uimodern.SetDialogMessage(self, self.textLine, [self.acceptButton, self.cancelButton], text, self.GetWidth())
+			return
 		self.textLine.SetText(text)
 		# MR-15: Multiline dialog messages
 		self.__UpdateLayout()
