@@ -277,8 +277,8 @@ void LogManager::DetailLoginLog(bool isLogin, LPCHARACTER ch)
 	if (true == isLogin)
 	{
 		Query("INSERT INTO loginlog2(type, is_gm, login_time, channel, account_id, pid, ip, client_version) "
-				"VALUES('INVALID', %s, NOW(), %d, %u, %u, inet_aton('%s'), '%s')",
-				ch->IsGM() ? "'Y'" : "'N'",
+				"VALUES('INVALID', %d, NOW(), %d, %u, %u, inet_aton('%s'), '%s')",
+				ch->IsGM() ? 1 : 0,
 				g_bChannel,
 				ch->GetDesc()->GetAccountTable().id,
 				ch->GetPlayerID(),
@@ -291,7 +291,7 @@ void LogManager::DetailLoginLog(bool isLogin, LPCHARACTER ch)
 				ch->GetDesc()->GetAccountTable().id,
 				ch->GetPlayerID());
 
-		Query("UPDATE loginlog2 SET type='VALID', logout_time=NOW(), playtime=TIMEDIFF(logout_time,login_time) WHERE id=@i");
+		Query("UPDATE loginlog2 SET type='VALID', logout_time=NOW(), playtime=TIMESTAMPDIFF(SECOND,login_time,logout_time) WHERE id=@i");
 	}
 }
 
