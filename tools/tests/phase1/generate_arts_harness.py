@@ -20,16 +20,43 @@ prefix = r'''
 #include <cstdlib>
 #include <iostream>
 #include <unordered_map>
+#include <cmath>
+#include <cstdarg>
+#include <cstdio>
+#include <string>
+#define DISTANCE_SQRT(x,y) std::hypot(static_cast<double>(x),static_cast<double>(y))
+#define M_PI 3.14159265358979323846
 #define MIN(a,b) ((a)<(b)?(a):(b))
 uint32_t clock_ms = 0;
 uint32_t get_dword_time() { return clock_ms; }
 constexpr int JOB_SURA = 2, AFF_JUMAGAP = 1;
+constexpr int AFFECT_SHADOW_MOMENTUM=1, POINT_NONE=0, POINT_ATT_GRADE=1;
+constexpr int CHAT_TYPE_COMMAND=1, CHAT_TYPE_INFO=2, DAMAGE_TYPE_NORMAL=0;
+int number(int,int) { return 100; }
 struct CHARACTER {
     uint32_t pid; bool pc = true;
+    int attack=100, x=0, y=0, last_damage=0, removed_affects=0;
+    std::string hud;
     uint32_t GetPlayerID() const { return pid; }
     bool IsPC() const { return pc; }
     int GetJob() const { return 0; }
     bool IsAffectFlag(int) const { return false; }
+    bool IsDead() const { return false; }
+    int GetX() const { return x; } int GetY() const { return y; }
+    int GetZ() const { return 0; } int GetMapIndex() const { return 1; }
+    float GetRotation() const { return 0; }
+    uint32_t GetVID() const { return pid; }
+    int GetPoint(int) const { return attack; }
+    void Show(int,int px,int py,int) { x=px; y=py; }
+    void* GetDesc() { return this; }
+    template<class... Args> void AddAffect(Args...) {}
+    void RemoveAffect(int) { ++removed_affects; }
+    void ChatPacket(int type,const char* fmt,...) {
+        char buffer[256]; va_list args; va_start(args,fmt);
+        vsnprintf(buffer,sizeof(buffer),fmt,args); va_end(args);
+        if(type==CHAT_TYPE_COMMAND) hud=buffer;
+    }
+    void Damage(CHARACTER*,int,int);
 };
 using LPCHARACTER = CHARACTER*;
 '''
@@ -40,16 +67,27 @@ struct CAlternativeArtsManager {
     void RemoveCharacter(LPCHARACTER);
     void AddFlickerCharge(LPCHARACTER, uint8_t);
     void OnHeartbeatPulse(LPCHARACTER);
-    void SendHudUpdate(LPCHARACTER) {}
-    void ResetShadowMomentum(LPCHARACTER) {}
+    void SendHudUpdate(LPCHARACTER);
+    void ResetShadowMomentum(LPCHARACTER);
+    uint8_t GetShadowMomentum(LPCHARACTER);
+    void AddShadowMomentum(LPCHARACTER);
+    void OnAttackHit(LPCHARACTER,LPCHARACTER,int&);
+    bool ConsumeFlickerCharge(LPCHARACTER);
+    bool ProcessFlickerStrike(LPCHARACTER,LPCHARACTER);
     void ProcessCyclonePulse(LPCHARACTER) {}
     void ProcessAbyssalNovaPulse(LPCHARACTER) {}
 };
 void Require(bool ok) { if (!ok) { std::cerr << "Arts player-clock regression failed\n"; std::exit(1); } }
+CAlternativeArtsManager* live_manager = nullptr;
+void CHARACTER::Damage(CHARACTER* attacker,int value,int) {
+    live_manager->OnAttackHit(attacker,this,value);
+    last_damage=value;
+}
 '''
 suffix = r'''
 int main() {
     CAlternativeArtsManager manager;
+    live_manager=&manager;
     CHARACTER a{1}, b{2}, npc{3, false};
     clock_ms = 100;
     manager.InitializeCharacter(&a);
@@ -96,9 +134,51 @@ int main() {
     manager.OnHeartbeatPulse(&a);
     manager.OnHeartbeatPulse(nullptr);
     Require(manager.m_player_states.size() == 1);
+    // Deadline zero is valid when the seven-second effect wraps the clock.
+    clock_ms=UINT32_MAX-6999;
+    manager.InitializeCharacter(&a);
+    Require(a.hud=="art_hud momentum 0 0 6");
+    manager.AddShadowMomentum(&a);
+    auto& momentum=manager.m_player_states.at(1);
+    Require(momentum.shadow_momentum_expire==0);
+    Require(manager.GetShadowMomentum(&a)==1);
+    manager.SendHudUpdate(&a);
+    Require(a.hud=="art_hud momentum 1 7000 6");
+    clock_ms=UINT32_MAX;
+    Require(manager.GetShadowMomentum(&a)==1);
+    clock_ms=0;
+    Require(manager.GetShadowMomentum(&a)==0 && a.removed_affects==1);
+    Require(momentum.shadow_momentum_stacks==0);
+    clock_ms=1000; manager.AddShadowMomentum(&a);
+    clock_ms=8000; manager.OnHeartbeatPulse(&a);
+    Require(momentum.shadow_momentum_stacks==0 && a.removed_affects==2);
+    // Actual Flicker calls the engine's damage hook with unboosted base damage.
+    CHARACTER victim{7,false}; victim.x=200;
+    clock_ms=10000;
+    for(int i=0;i<5;++i) manager.AddShadowMomentum(&a);
+    a.attack=100; momentum.flicker_charges=6;
+    Require(manager.ProcessFlickerStrike(&a,&victim));
+    Require(victim.last_damage==495); // 100 * 3 * 1.65, not * 1.65 twice
+    a.attack=INT32_MAX;
+    Require(manager.ProcessFlickerStrike(&a,&victim));
+    Require(victim.last_damage==INT32_MAX);
+    momentum.frenzy_charges=255;
+    int damage=100;
+    manager.OnAttackHit(&a,&victim,damage);
+    Require(damage==206); // capped 5 Frenzy stacks after 5 Momentum stacks
+    for(uint32_t coefficient : {50u,60u,140u,150u,180u,220u}) {
+        Require(arts_rules::ScaleDamage(-1,coefficient)==0);
+        Require(arts_rules::ScaleDamage(100,coefficient)==static_cast<int>(coefficient));
+        Require(arts_rules::ScaleDamage(INT32_MAX,coefficient)>=0);
+    }
+    Require(arts_rules::ScaleDamage(INT32_MAX,UINT32_MAX,1)==INT32_MAX);
+    Require(arts_rules::ScaleDamage(100,10,0)==0);
     std::cout << "actual Arts heartbeat: independent clocks, boundaries, wrap, cap, relog passed\n";
 }
 '''
-methods = '\n'.join(block(source, 'void CAlternativeArtsManager::' + name + '(')
-                    for name in ('InitializeCharacter', 'RemoveCharacter', 'AddFlickerCharge', 'OnHeartbeatPulse'))
-Path(sys.argv[1]).write_text(prefix + block(header, 'struct TAlternativeArtState') + ';\n' + manager + methods + suffix, encoding='utf-8')
+signatures = [("void", n) for n in ('InitializeCharacter', 'RemoveCharacter', 'AddFlickerCharge', 'OnHeartbeatPulse',
+                                  'SendHudUpdate', 'ResetShadowMomentum', 'AddShadowMomentum', 'OnAttackHit')]
+signatures += [('uint8_t','GetShadowMomentum'),('bool','ConsumeFlickerCharge'),('bool','ProcessFlickerStrike')]
+methods = '\n'.join(block(source, kind+' CAlternativeArtsManager::'+name+'(') for kind,name in signatures)
+rules=(ROOT/'m2dev-server-src/src/common/arts_rules.h').as_posix()
+Path(sys.argv[1]).write_text('#include "'+rules+'"\n'+prefix + block(header, 'struct TAlternativeArtState') + ';\n' + manager + methods + suffix, encoding='utf-8')

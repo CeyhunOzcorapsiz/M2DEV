@@ -10,6 +10,7 @@ extern int test_server;
 
 #include "packet_structs.h"
 #include "utils.h"
+#include "../common/arts_rules.h"
 #include <cmath>
 
 #ifndef M_PI
@@ -111,14 +112,14 @@ uint8_t CAlternativeArtsManager::GetShadowMomentum(LPCHARACTER ch)
 	if (it == m_player_states.end())
 		return 0;
 
-	if (it->second.shadow_momentum_expire > 0 && get_dword_time() > it->second.shadow_momentum_expire)
+	if (it->second.shadow_momentum_stacks > 0 &&
+		arts_rules::MomentumRemaining(get_dword_time(), it->second.shadow_momentum_expire) == 0)
 	{
-		it->second.shadow_momentum_stacks = 0;
-		it->second.shadow_momentum_expire = 0;
+		ResetShadowMomentum(ch);
 		return 0;
 	}
 
-	return it->second.shadow_momentum_stacks;
+	return MIN(arts_rules::MomentumCap, it->second.shadow_momentum_stacks);
 }
 
 void CAlternativeArtsManager::AddShadowMomentum(LPCHARACTER ch)
@@ -130,7 +131,7 @@ void CAlternativeArtsManager::AddShadowMomentum(LPCHARACTER ch)
 		return;
 
 	it->second.shadow_momentum_stacks = MIN(5, it->second.shadow_momentum_stacks + 1);
-	it->second.shadow_momentum_expire = get_dword_time() + 7000; // 7 seconds duration
+	it->second.shadow_momentum_expire = get_dword_time() + arts_rules::MomentumDuration;
 
 	ch->AddAffect(AFFECT_SHADOW_MOMENTUM, POINT_NONE, it->second.shadow_momentum_stacks, 0, 7, 0, false);
 	SendHudUpdate(ch);
@@ -190,7 +191,8 @@ void CAlternativeArtsManager::SendHudUpdate(LPCHARACTER ch)
 		return;
 
 	uint32_t now = get_dword_time();
-	uint32_t timeLeft = (it->second.shadow_momentum_expire > now) ? (it->second.shadow_momentum_expire - now) : 0;
+	uint32_t timeLeft = it->second.shadow_momentum_stacks > 0 ?
+		arts_rules::MomentumRemaining(now, it->second.shadow_momentum_expire) : 0;
 
 	ch->ChatPacket(CHAT_TYPE_COMMAND, "art_hud momentum %u %u %u",
 		it->second.shadow_momentum_stacks,
@@ -257,16 +259,15 @@ void CAlternativeArtsManager::OnAttackHit(LPCHARACTER ch, LPCHARACTER pkVictim, 
 	uint8_t momentum = GetShadowMomentum(ch);
 	if (momentum > 0)
 	{
-		float bonus = 1.0f + (momentum * 0.13f);
-		iDamage = static_cast<int>(iDamage * bonus);
+		iDamage = arts_rules::ScaleDamage(iDamage, 100 + momentum * 13);
 	}
 
 	// Warrior Frenzy charges (+5% damage per stack)
 	auto it = m_player_states.find(ch->GetPlayerID());
 	if (it != m_player_states.end() && it->second.frenzy_charges > 0)
 	{
-		float frenzyBonus = 1.0f + (it->second.frenzy_charges * 0.05f);
-		iDamage = static_cast<int>(iDamage * frenzyBonus);
+		const uint8_t frenzy = MIN(5, it->second.frenzy_charges);
+		iDamage = arts_rules::ScaleDamage(iDamage, 100 + frenzy * 5);
 	}
 }
 
@@ -298,9 +299,8 @@ bool CAlternativeArtsManager::ProcessFlickerStrike(LPCHARACTER ch, LPCHARACTER p
 	ch->Show(ch->GetMapIndex(), targetX, targetY, pkVictim->GetZ());
 
 	// Attack impact
-	int baseDamage = ch->GetPoint(POINT_ATT_GRADE) * 3;
-	float momentumMultiplier = 1.0f + (GetShadowMomentum(ch) * 0.13f);
-	int totalDamage = static_cast<int>(baseDamage * momentumMultiplier);
+	// CHARACTER::Damage applies Momentum through OnAttackHit exactly once.
+	int totalDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_ATT_GRADE), 3, 1);
 
 	// Deliver direct critical damage
 	pkVictim->Damage(ch, totalDamage, DAMAGE_TYPE_NORMAL);
@@ -361,7 +361,7 @@ void CAlternativeArtsManager::ProcessCyclonePulse(LPCHARACTER ch)
 	if (!ch || ch->IsDead() || !ch->GetSectree())
 		return;
 
-	int pulseDamage = static_cast<int>(ch->GetPoint(POINT_ATT_GRADE) * 0.6f);
+	int pulseDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_ATT_GRADE), 60);
 	FVacuumAndDamage f(ch, pulseDamage);
 	ch->GetSectree()->ForEachAround(f);
 
@@ -379,7 +379,7 @@ void CAlternativeArtsManager::ProcessEarthshaker(LPCHARACTER ch, LPCHARACTER pkV
 	if (!ch || !pkVictim || !ch->GetSectree())
 		return;
 
-	int shockDamage = static_cast<int>(ch->GetPoint(POINT_ATT_GRADE) * 1.5f);
+	int shockDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_ATT_GRADE), 150);
 	FVacuumAndDamage f(ch, shockDamage);
 	ch->GetSectree()->ForEachAround(f);
 
@@ -392,7 +392,7 @@ void CAlternativeArtsManager::ProcessVoidBlade(LPCHARACTER ch, LPCHARACTER pkVic
 	if (!ch || !pkVictim)
 		return;
 
-	int echoDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 1.8f);
+	int echoDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 180);
 	pkVictim->Damage(ch, echoDamage, DAMAGE_TYPE_MAGIC);
 
 	ch->ChatPacket(CHAT_TYPE_COMMAND, "art_vfx voidblade %d %d", pkVictim->GetX(), pkVictim->GetY());
@@ -403,7 +403,7 @@ void CAlternativeArtsManager::ProcessAbyssalNovaPulse(LPCHARACTER ch)
 	if (!ch || !ch->GetSectree())
 		return;
 
-	int darkDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 0.5f);
+	int darkDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 50);
 	FVacuumAndDamage f(ch, darkDamage);
 	ch->GetSectree()->ForEachAround(f);
 }
@@ -413,7 +413,7 @@ void CAlternativeArtsManager::ProcessSolarFlare(LPCHARACTER ch, LPCHARACTER pkVi
 	if (!ch || !pkVictim || !ch->GetSectree())
 		return;
 
-	int meteorDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 2.2f);
+	int meteorDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 220);
 	FVacuumAndDamage f(ch, meteorDamage);
 	ch->GetSectree()->ForEachAround(f);
 
@@ -457,7 +457,7 @@ void CAlternativeArtsManager::ProcessChainLightning(LPCHARACTER ch, LPCHARACTER 
 	if (!ch || !pkVictim || !ch->GetSectree())
 		return;
 
-	int chainDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 1.4f);
+	int chainDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 140);
 	pkVictim->Damage(ch, chainDamage, DAMAGE_TYPE_ELEC);
 
 	FChainLightning f(ch, pkVictim, chainDamage);
@@ -476,7 +476,8 @@ void CAlternativeArtsManager::OnHeartbeatPulse(LPCHARACTER ch)
 	uint32_t now = get_dword_time();
 
 	// Check Shadow Momentum expiration
-	if (it->second.shadow_momentum_stacks > 0 && it->second.shadow_momentum_expire > 0 && now >= it->second.shadow_momentum_expire)
+	if (it->second.shadow_momentum_stacks > 0 &&
+		arts_rules::MomentumRemaining(now, it->second.shadow_momentum_expire) == 0)
 	{
 		ResetShadowMomentum(ch);
 	}
