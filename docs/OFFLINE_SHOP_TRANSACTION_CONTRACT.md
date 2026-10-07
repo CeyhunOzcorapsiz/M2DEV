@@ -80,3 +80,35 @@ burada değişiklik yapılmadı.
 
 Bu testler ve v2 mutation kodu henüz çalıştırılmadı. Claude review kullanıcı
 isteğiyle ertelenmiştir; fazın bütün mutasyon kriterleri açık kalır.
+
+## 7 Ekim — transaction worker altyapısı
+
+`ENABLE_OFFLINE_SHOP_TRANSACTIONS` CMake seçeneği varsayılan kapalıdır. Açıkken
+DB target'ı bağımsız `OfflineShopTransactionWorker` sınıfını derler; üretim
+sunucusu henüz worker oluşturmaz veya ona purchase/withdraw isteği göndermez.
+Legacy mutasyon akışı devam eder; bu altyapı onun dupe/crash sorununu çözmüş sayılmaz.
+
+Worker kabul edilen her planı kendi thread'inde, yalnız o plana ait yeni MariaDB
+bağlantısında çalıştırır. Auto-reconnect ve multi-statements kapalıdır. En fazla
+32 DML adımı, adım başına 8192 byte ve sonuçları alınmamış işler dahil 128 iş
+kabul edilir. SQL yalnız güvenilir DB builder'larından gelmelidir; oyuncu paketinde
+SQL veya credentials taşınmaz. Worker ve bağlantı bilgilerinin loglanması yoktur.
+
+Her adımın etkilenen satır sayısı 64-bit olarak tam beklenen değere eşit olmalıdır.
+Hata/uyuşmazlıkta sonraki adımlar çalışmaz, rollback denenir. Başarılı commit ayrı
+sonuçtur; başarısız commit veya rollback `Unknown` döner. Otomatik retry/refund
+yoktur. Bağlantı her iş sonunda kapatılır; başarısız session sonraki işe taşınmaz.
+`Stop` yeni işleri reddeder, kabul edilenleri bitirir; sonuçlar ana thread'de
+`Pop` ile alınır. Stop/Pop ve nesne ömrü DB ana thread'i tarafından yönetilmelidir.
+
+Bu mekanizma hedef tabloların InnoDB olduğunu kendiliğinden doğrulamaz; operasyon
+kimliği, durable journal, schema gate, cache fence ve sahiplik/antiflag/envanter
+kontrolleri sonraki entegrasyonun zorunlu önkoşullarıdır. Worker context ID'si
+idempotency garantisi değildir. Şema değişmedi, yeni migration yoktur.
+
+Yerel native regresyon 6/6 geçti: mevcut dört test ve transaction flag açık/kapalı.
+SQL hata noktaları, 0/2/32-bit üstü satır sayısı, rollback/commit cevabı kaybı,
+geçersiz plan ve DDL/multi-statement reddi doğrulandı. Gerçek worker MariaDB testi
+hafif migration CI'ına eklendi; ayrı disposable InnoDB fixture'ında iki alıcı,
+Yang toplamı, tek teslim, SQL hata rollback'i, kuyruk sınırı ve shutdown kontrol edilir.
+Canlı oyun/cache/journal/crash/relog garantileri henüz test edilmedi.

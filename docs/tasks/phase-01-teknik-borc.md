@@ -21,6 +21,9 @@ assertions geçti: [CI 37618421759](https://github.com/CeyhunOzcorapsiz/M2DEV/ac
 Canlı oyun/flag kapalı tam derleme ve mutasyon crash güvenliği henüz doğrulanmadı.
 Sonraki mutasyon geçişinin engine, item kimliği ve cache önkoşulları
 [transaction sözleşmesinde](../OFFLINE_SHOP_TRANSACTION_CONTRACT.md) kayıtlıdır.
+Transaction worker temel sınıfı `ENABLE_OFFLINE_SHOP_TRANSACTIONS` altında eklendi
+(varsayılan kapalı, canlı purchase/withdraw bağlantısı yok). Yerel native testler
+6/6 geçti; kalıcı journal/schema/cache fence ve gerçek mutasyon geçişi bekliyor.
 
 **İş:** Offline shop mutasyonlarını DB core/async'a taşı; vnum indeksi/arama ve süre dolumu akışlarını tamamla; CG/GC geçişini planla.
 

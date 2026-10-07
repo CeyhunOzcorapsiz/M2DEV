@@ -177,6 +177,12 @@ bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
 
 ## Bekleyen FAZ 1 işleri (güncel)
 
+7 Ekim transaction altyapısı: DB'de bağımsız bağlantı/thread, bounded queue,
+64-bit etkilenen satır kontrolü ve commit belirsizliği sonuçları eklendi.
+`ENABLE_OFFLINE_SHOP_TRANSACTIONS` varsayılan kapalı; üretimde worker oluşturulmaz.
+6/6 native test geçti. MariaDB fixture testi CI'a eklendi. Bu adım legacy satın
+almayı değiştirmez; ayrıntı ve entegrasyon önkoşulları aşağıdaki sözleşmededir.
+
 Mutasyon önkoşulları [transaction sözleşmesinde](OFFLINE_SHOP_TRANSACTION_CONTRACT.md)
 kaydedildi: kaynak player Aria/item InnoDB, asıl ilan item ID'si eksik ve DB
 cache/save sırası atomik sonuçla birlikte çözülmeli. Bu sözleşme aktif transaction
