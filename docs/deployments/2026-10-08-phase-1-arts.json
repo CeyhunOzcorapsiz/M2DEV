@@ -55,7 +55,7 @@
     "native_ctest": "12/12; actual Arts initialization/state/heartbeat adapter",
     "flags": "existing ENABLE_ALTERNATIVE_ARTS; PVE_ONLY ON; session guard ON; transaction worker OFF",
     "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37694231419",
-    "ci_status": "pending",
+    "ci_status": "success: Linux game/db and MariaDB baseline + migrations/worker; tested C++ source b4bbdfc7",
     "manual_pending": [
       "two real Ninjas charge regeneration",
       "death/relog/channel and cooldown bypass",

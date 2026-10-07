@@ -384,4 +384,6 @@ aktarıldı. Auth/CH1/CH99 normal shutdown sonrası yeniden YES; üç açılış
 boş. DB core, istemci, proto ve SQL korundu; migration uygulanmadı. Gerçek iki
 Ninja combat/şarj testi bekliyor. [Manifest](deployments/2026-10-08-phase-1-arts.json).
 Kaynak `b4bbdfc7` için [CI 37694231419](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37694231419)
-başlatıldı; henüz başarılı sayılmaz. Yeni mühür/rün mekanikleri tasarım aşamasında.
+Linux game/db ve MariaDB baseline + migration/worker testlerini geçti. Sonraki
+commit'ler yalnız belgeleri değiştirir; test edilen C++ b4bbdfc7'dir. Yeni
+mühür/rün mekanikleri tasarım aşamasında.
