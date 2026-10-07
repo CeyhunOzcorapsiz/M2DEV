@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "status": "foundation_only",
+  "id_kind": "prototype_id_not_item_vnum",
+  "seals": [
+    {
+      "id": 51001,
+      "job": 0,
+      "skill_group": 1,
+      "school": 0,
+      "role": "core",
+      "name": "Kızıl Tempo Çekirdeği",
+      "behavior": "FRENZY_SEQUENCE",
+      "design_intent": "Boss için ritimli tek hedef patlaması; ritim bozulunca seri yeniden kurulur."
+    },
+    {
+      "id": 51002,
+      "job": 0,
+      "skill_group": 1,
+      "school": 0,
+      "role": "support",
+      "name": "Kızıl Tempo Odak",
+      "behavior": "SUPPORT_ODAK",
+      "design_intent": "Temel becerinin kimliğini destekleyen hasar tercihi."
+    },
+    {
+      "id": 51003,
+      "job": 0,
+      "skill_group": 1,
+      "school": 0,
+      "role": "support",
+      "name": "Kızıl Tempo Akış",
+      "behavior": "SUPPORT_AKIS",
+      "design_intent": "Kaynak verimliliği; ham hasar yerine süreklilik."
+    },
+    {
+      "id": 51004,
+      "job": 0,
+      "skill_group": 1,
+      "school": 0,
+      "role": "support",
+      "name": "Kızıl Tempo Ufuk",
+      "behavior": "SUPPORT_UFUK",
+      "design_intent": "Alan/menzil kontrolü; hedef sayısı sınırı korunur."
+    },
+    {
+      "id": 51005,
+      "job": 0,
+      "skill_group": 1,
+      "school": 0,
+      "role": "support",
+      "name": "Kızıl Tempo İvme",
+      "behavior": "SUPPORT_IVME",
+      "design_intent": "Ritim ve cooldown tercihi; cooldown alt sınırı korunur."
+    },
+    {
+      "id": 51006,
+      "job": 0,
+      "skill_group": 1,
+      "school": 0,
+      "role": "support",
+      "name": "Kızıl Tempo Siper",
+      "behavior": "SUPPORT_SIPER",
+      "design_intent": "Savunma/konumlanma tercihi; saldırı ölçeklemesiyle bağımsız tavan."
+    },
+    {
+      "id": 51007,
+      "job": 0,
+      "skill_group": 1,
+      "school": 1,
+      "role": "core",
+      "name": "Rüzgâr Çemberi Çekirdeği",
+      "behavior": "CYCLONE_TOGGLE",
+      "design_intent": "Kalabalığı toplama ve hareketli alan baskısı; tek hedef patlaması sınırlıdır."
+    },
+    {
+      "id": 51008,
+      "job": 0,
+      "skill_group": 1,
+      "school": 1,
+      "role": "support",
+      "name": "Rüzgâr Çemberi Odak",
+      "behavior": "SUPPORT_ODAK",
+      "design_intent": "Temel becerinin kimliğini destekleyen hasar tercihi."
+    },
+    {
+      "id": 51009,
+      "job": 0,
+      "skill_group": 1,
+      "school": 1,
+      "role": "support",
+      "name": "Rüzgâr Çemberi Akış",
+      "behavior": "SUPPORT_AKIS",
+      "design_intent": "Kaynak verimliliği; ham hasar yerine süreklilik."
+    },
+    {
+      "id": 51010,
+      "job": 0,
+      "skill_group": 1,
+      "school": 1,
+      "role": "support",
+      "name": "Rüzgâr Çemberi Ufuk",
+      "behavior": "SUPPORT_UFUK",
+      "design_intent": "Alan/menzil kontrolü; hedef sayısı sınırı korunur."
+    },
+    {
+      "id": 51011,
+      "job": 0,
+      "skill_group": 1,
+      "school": 1,
+      "role": "support",
+      "name": "Rüzgâr Çemberi İvme",
+      "behavior": "SUPPORT_IVME",
+      "design_intent": "Ritim ve cooldown tercihi; cooldown alt sınırı korunur."
+    },
+    {
+      "id": 51012,
+      "job": 0,
+      "skill_group": 1,
+      "school": 1,
+      "role": "support",
+      "name": "Rüzgâr Çemberi Siper",
+      "behavior": "SUPPORT_SIPER",
+      "design_intent": "Savunma/konumlanma tercihi; saldırı ölçeklemesiyle bağımsız tavan."
+    },
+    {
+      "id": 51013,
+      "job": 0,
+      "skill_group": 2,
+      "school": 2,
+      "role": "core",
+      "name": "Sismik Yankı Çekirdeği",
+      "behavior": "EARTHSHAKER_CASCADE",
+      "design_intent": "Zamanlı artçı darbeler; doğru sıradaki beceri zinciri ödüllendirilir."
+    },
+    {
+      "id": 51014,
+      "job": 0,
+      "skill_group": 2,
+      "school": 2,
+      "role": "support",
+      "name": "Sismik Yankı Odak",
+      "behavior": "SUPPORT_ODAK",
+      "design_intent": "Temel becerinin kimliğini destekleyen hasar tercihi."
+    },
+    {
+      "id": 51015,
+      "job": 0,
+      "skill_group": 2,
+      "school": 2,
+      "role": "support",
+      "name": "Sismik Yankı Akış",
+      "behavior": "SUPPORT_AKIS",
+      "design_intent": "Kaynak verimliliği; ham hasar yerine süreklilik."
+    },
+    {
+      "id": 51016,
+      "job": 0,
+      "skill_group": 2,
+      "school": 2,
+      "role": "support",
+      "name": "Sismik Yankı Ufuk",
+      "behavior": "SUPPORT_UFUK",
+      "design_intent": "Alan/menzil kontrolü; hedef sayısı sınırı korunur."
+    },
+    {
+      "id": 51017,
+      "job": 0,
+      "skill_group": 2,
+      "school": 2,
+      "role": "support",
+      "name": "Sismik Yankı İvme",
+      "behavior": "SUPPORT_IVME",
+      "design_intent": "Ritim ve cooldown tercihi; cooldown alt sınırı korunur."
+    },
+    {
+      "id": 51018,
+      "job": 0,
+      "skill_group": 2,
+      "school": 2,
+      "role": "support",
+      "name": "Sismik Yankı Siper",
+      "behavior": "SUPPORT_SIPER",
+      "design_intent": "Savunma/konumlanma tercihi; saldırı ölçeklemesiyle bağımsız tavan."
+    },
+    {
+      "id": 51019,
+      "job": 0,
+      "skill_group": 2,
+      "school": 3,
+      "role": "core",
+      "name": "Diken Nöbeti Çekirdeği",
+      "behavior": "THORN_GUARD",
+      "design_intent": "PvE darbelerinden sınırlı karşılık yükü; yük süresi ve hedef sayısı tavana bağlıdır."
+    },
+    {
+      "id": 51020,
+      "job": 0,
+      "skill_group": 2,
+      "school": 3,
+      "role": "support",
+      "name": "Diken Nöbeti Odak",
+      "behavior": "SUPPORT_ODAK",
+      "design_intent": "Temel becerinin kimliğini destekleyen hasar tercihi."
+    },
+    {
+      "id": 51021,
+      "job": 0,
+      "skill_group": 2,
+      "school": 3,
+      "role": "support",
+      "name": "Diken Nöbeti Akış",
+      "behavior": "SUPPORT_AKIS",
+      "design_intent": "Kaynak verimliliği; ham hasar yerine süreklilik."
+    },
+    {
+      "id": 51022,
+      "job": 0,
+      "skill_group": 2,
+      "school": 3,
+      "role": "support",
+      "name": "Diken Nöbeti Ufuk",
+      "behavior": "SUPPORT_UFUK",
+      "design_intent": "Alan/menzil kontrolü; hedef sayısı sınırı korunur."
+    },
+    {
+      "id": 51023,
+      "job": 0,
+      "skill_group": 2,
+      "school": 3,
+      "role": "support",
+      "name": "Diken Nöbeti İvme",
+      "behavior": "SUPPORT_IVME",
+      "design_intent": "Ritim ve cooldown tercihi; cooldown alt sınırı korunur."
+    },
+    {
+      "id": 51024,
+      "job": 0,
+      "skill_group": 2,
+      "school": 3,
+      "role": "support",
+      "name": "Diken Nöbeti Siper",
+      "behavior": "SUPPORT_SIPER",
+      "design_intent": "Savunma/konumlanma tercihi; saldırı ölçeklemesiyle bağımsız tavan."
+    }
+  ]
+}

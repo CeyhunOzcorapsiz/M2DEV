@@ -1,8 +1,30 @@
 # FAZ 5 — Mühür motoru, aura ve ruh
 
-Durum: Planlandı; uygulama ve review henüz yapılmadı.
+Durum: Veri ve bağımsız build doğrulama çekirdeği başladı; canlı entegrasyon ve review bekliyor.
 Bağımlılık: 3, 4. Master plan kapsamı: §4–7.
 Branch: `codex/phase-5-muhur-motoru`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
+
+İlk dilim branch'i: `codex/phase-5-muhur-foundation`; mevcut UI06 zinciri üzerine
+ayrı taslak PR. FAZ 3–4 bitmeden aktif gameplay/item/CG-GC entegrasyonu yapılmaz.
+Özgün yön ve modern atölye sözleşmesi: [SYSTEM_V2](../design/emblem/SYSTEM_V2.md).
+
+## 5-TEMEL Veri ve build kuralları — ilk dilim
+
+- [x] İlk 24 savaşçı mührünün prototip kimliği, Türkçe niyeti ve dört ekolü.
+- [x] Aynı canonical server/client JSON, CRC'li generated native metadata;
+      derleyici bozuk kimlik/rol/ekol yapısını reddeder. Runtime CRC kontrolü bekler.
+- [x] Altı slot, tek çekirdek, sınıf/ekol/benzersizlik ve 3/6 eşikleri;
+      3+3 karışık build ve geçersiz reload sonrası eski katalog korunması.
+- [x] MSVC Release izole native test, ENABLE_EMBLEM_V2 açık/kapalı: CTest 2/2.
+- [ ] Config boot yüklemesi ve gerçek runtime CRC uyuşmazlığı testi.
+- [ ] Item sahipliği/antiflag/equip transaction, DB etkilenen satır kontrolü.
+- [ ] CG/GC atölye, combat handler, roll/geliştirme/aura/ruh entegrasyonu.
+- [ ] Full game/db, Linux CI, migration (gerekirse), açılış/syserr ve canlı UI.
+
+Doğrulama: `python tools/emblem/compile_catalog.py`; yeniden üretim `--write`.
+`tools/tests/phase5` native derleme/CTest. Bunlar hasar/DPS veya oynanabilir
+sistem kanıtı değildir. Server/client/quest tam derlemesi, DB ve canlı test bu
+temel dilimde çalıştırılmadı; mevcut service/Locale flag'i açılmadı.
 
 ## 5-MOTOR Veri güdümlü mühürler
 

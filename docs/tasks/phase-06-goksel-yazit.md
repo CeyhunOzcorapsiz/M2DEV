@@ -15,9 +15,17 @@ Branch: `codex/phase-6-goksel-yazit`. Bu faz ayrı PR olarak açılır; Codex me
 
 **İş:** §5'teki rün/pasif kataloğunu Türkçe config ile uygula; player_skill_rune migration 010 ve CG/GC pencere ekle. Beceri başına dört yuva mitik node'larla açılır; aynı pasif aynı beceride bir kez olabilir. Yazıt Kalemi silme, Mastery ve Focus kurallarını kur; kayıt GD/DG ile ayrı yüklenir.
 
+7 Ekim özgünleştirme yönü: [SYSTEM_V2](../design/emblem/SYSTEM_V2.md).
+Güç/Ritim/Alan/Odak filtreleri zorunlu yuva türü değildir. Sunucu iki geçerli pasif
+seçeneği sunar; maliyet/bekleyen teklif kalıcı ve atomiktir, relog teklifleri
+yeniden atmaz. Bu FAZ 6 işi henüz uygulanmadı; FAZ 5 temel PR'ı rün kodu içermez.
+
 **Kabul kriterleri:**
 
 - [ ] Rün açma/takma/silme durumları kalıcıdır; maliyet, dört yuva tavanı ve eşik sunucudadır; önce 009 migration'ın uygulanabilirliği doğrulanır.
+- [ ] Teklif oluşturma/seçme/silme tekrarlarında tek sonuç; relog/restart sonrası
+      aynı teklif, süresi geçmiş veya başkasına ait teklif reddi; iki seçeneğin
+      aile/beceri/benzersizlik kuralları ve migration 010 kayıt sözleşmesi.
 - [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
 - [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
 
