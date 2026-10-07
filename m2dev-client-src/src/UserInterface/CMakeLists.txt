@@ -4,7 +4,8 @@ add_executable(UserInterface WIN32 ${FILE_SOURCES} ${CMAKE_SOURCE_DIR}/src/UserI
 if(ENABLE_PVE_ONLY)
     target_compile_definitions(UserInterface PRIVATE ENABLE_PVE_ONLY)
 endif()
-set_target_properties(UserInterface PROPERTIES LINK_FLAGS "/level='requireAdministrator' /uiAccess='false'"
+# Runtime files live in the user's installation; the client needs no elevation.
+set_target_properties(UserInterface PROPERTIES LINK_FLAGS "/level='asInvoker' /uiAccess='false'"
 	RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 	OUTPUT_NAME_DEBUG "Metin2_Debug"
 	OUTPUT_NAME_RELEASE "Metin2_Release"
