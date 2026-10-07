@@ -52,4 +52,13 @@ class PvEUI(unittest.TestCase):
             self.assertEqual(env["PVPMODE_ENABLE"], expected)
             self.assertEqual(env["PVPMODE_ACCELKEY_ENABLE"], expected)
 
+    def test_actual_guild_war_dialog(self):
+        for enabled in (False, True):
+            sent = []; closed = []
+            env = {"app": SimpleNamespace(ENABLE_PVE_ONLY=enabled), "net": SimpleNamespace(SendChatPacket=sent.append)}
+            board = SimpleNamespace(GetText=lambda: "TestGuild", GetType=lambda: 0, Close=lambda: closed.append(True))
+            method("uiguild.py", "__OnOK", env)(board)
+            self.assertEqual(sent, [] if enabled else ["/war TestGuild 0"])
+            self.assertEqual(closed, [True])
+
 if __name__ == "__main__": unittest.main()

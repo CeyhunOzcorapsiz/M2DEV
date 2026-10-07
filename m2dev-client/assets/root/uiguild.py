@@ -117,6 +117,9 @@ class DeclareGuildWarDialog(ui.ScriptWindow):
 		self.SetCancelEvent(ui.__mem_func__(self.__OnCancel))
 
 	def __OnOK(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			self.Close()
+			return
 		text = self.GetText()
 		type = self.GetType()
 
@@ -1437,7 +1440,7 @@ class GuildWindow(ui.ScriptWindow):
 		if mainCharacterName == masterName:
 			page.uploadMarkButton.Show()
 
-			if DISABLE_DECLARE_WAR:
+			if DISABLE_DECLARE_WAR or getattr(app, "ENABLE_PVE_ONLY", False):
 				page.declareWarButton.Hide()
 			else:
 				page.declareWarButton.Show()
@@ -1685,6 +1688,8 @@ class GuildWindow(ui.ScriptWindow):
 			self.__PopupMessage(localeInfo.GUILD_NO_NOTICE_PERMISSION)
 
 	def __OnClickDeclareWarButton(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			return
 		inputDialog = DeclareGuildWarDialog()		
 		inputDialog.Open()
 		self.inputDialog = inputDialog
