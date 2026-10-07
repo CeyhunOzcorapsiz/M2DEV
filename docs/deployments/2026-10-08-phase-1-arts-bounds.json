@@ -54,7 +54,7 @@
     "native_ctest": "12/12; final HUD change also passed Arts test",
     "msvc_game_db": "passed",
     "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37695385816",
-    "ci_status": "pending",
+    "ci_status": "success: Linux game/db + MariaDB baseline/migrations/worker; C++ source 8c0c77fb",
     "scope": "seven game EXEs; same DB/client/pack/proto/SQL; existing ENABLE_ALTERNATIVE_ARTS",
     "manual_pending": [
       "real Flicker/Momentum damage and HUD",

@@ -420,5 +420,7 @@ Desktop'a aktarıldı, auth/CH1/CH99 normal shutdown sonrası YES ve açılış 
 boş. DB/client/proto/pack/SQL korundu. Yeni mühür gameplay veya gerçek combat
 kabulü değildir. [Manifest](deployments/2026-10-08-phase-1-arts-bounds.json).
 C++ kaynak `8c0c77fb` için [CI 37695385816](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37695385816)
-çalışıyor; henüz başarılı sayılmaz. Sıradaki Arts işi SP/cooldown/skill-group ve
+Linux game/db ve MariaDB baseline/migration/worker testlerini geçti. Sonraki
+commit'ler yalnız teslim belgeleridir; test edilen C++ 8c0c77fb'dir. Sıradaki
+Arts işi SP/cooldown/skill-group ve
 hareket/hedef doğrulama sırasıdır; diğer FAZ 1 ekonomi görevleri açık kalır.
