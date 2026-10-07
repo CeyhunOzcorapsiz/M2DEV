@@ -21,6 +21,15 @@ Branch: `codex/phase-5-muhur-motoru`. Bu faz ayrı PR olarak açılır; Codex me
 
 ## 5-SAVAŞÇI İlk 24 mühür
 
+8 Ekim davranış sözleşmesi: [özgün PvE](../DESIGN_DIFFERENTIATION.md).
+PR #10'un 24 mühür/kural temeli korunur. Önce Kızıl Tempo gerçek equip ve combat
+dilimi, sonra Rüzgâr Çemberi/Sismik Yankı/Diken Nöbeti uygulanır.
+
+- [ ] Başarılı vuruş kaynak sayacı, oyuncu kontrollü tüketim ve süre sınırı;
+  legacy Arts ile çift bonus yok. İki oyuncu/immune/tekrar hit testi yapılır.
+- [ ] SP/ısı bedeli, boss çekme istisnası, gecikmeli event iptali ve karşılık
+  recursion sınırı server'da; gerçek tek hedef/metin/kalabalık ölçümleri raporlanır.
+
 **İş:** Bedensel ve Zihinsel Savaşçı için ikişer ekolün toplam 24 mühür etkisini, beceri dönüşümlerini, roll inceltmeyi ve 3/6 rezonansını uygula. Aynı mühür kopyasıyla +0→+5 besleme, seviye başına %5 roll tavan artışı, artan inceltme maliyeti ve Shift tooltip formülünü tamamla.
 
 **Kabul kriterleri:**

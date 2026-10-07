@@ -40,6 +40,7 @@ void CAlternativeArtsManager::InitializeCharacter(LPCHARACTER ch)
 	state.frenzy_charges = 0;
 	state.last_cyclone_pulse = 0;
 	state.last_abyssal_pulse = 0;
+	state.last_flicker_regen = get_dword_time();
 
 	m_player_states[pid] = state;
 	SendHudUpdate(ch);
@@ -501,10 +502,9 @@ void CAlternativeArtsManager::OnHeartbeatPulse(LPCHARACTER ch)
 	}
 
 	// Regenerate 1 Flicker charge every 4 seconds
-	static uint32_t s_lastChargeRegen = 0;
-	if (now - s_lastChargeRegen >= 4000)
+	if (now - it->second.last_flicker_regen >= 4000)
 	{
-		s_lastChargeRegen = now;
+		it->second.last_flicker_regen = now;
 		if (it->second.flicker_charges < it->second.flicker_max_charges)
 		{
 			AddFlickerCharge(ch, 1);

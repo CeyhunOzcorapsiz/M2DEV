@@ -176,3 +176,13 @@ ekranını doğruladı. Fazın tamamı kabul edilmiş değildir.
 
 - [x] İstemci asInvoker EXE derlendi, manifest/SHA/yedek ve yerel açılış doğrulandı.
 - [ ] Computer Use input hatası çözülür; screenshot okumak kontrol testi değildir.
+
+
+## 1-E ilk Arts adımı — 8 Ekim
+
+- [x] Flicker yenilenme saati oyuncu başına; native gerçek heartbeat ile iki
+  oyuncu, süre sınırı, saat taşması ve lifecycle testi; CTest 12/12 + MSVC game/db.
+- [ ] İki gerçek Ninja aynı anda şarj tüketir/yeniler; tam şarj, bekleme, ölüm,
+  relog/kanal turu ve syserr sonuçları. Başlangıç şarjıyla relog bypass ayrıca ele alınır.
+- [ ] Typed HUD/VFX, beceri doğrulaması, hasar/timer tavanları ve aktif Arts
+  pulse seti. Bu alt düzeltme 1-E veya FAZ 1 tamamlandı anlamına gelmez.

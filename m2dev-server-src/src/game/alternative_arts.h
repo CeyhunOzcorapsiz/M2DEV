@@ -33,6 +33,7 @@ struct TAlternativeArtState
 	uint8_t  frenzy_charges;          // Current warrior frenzy charges (0-5)
 	uint32_t last_cyclone_pulse;      // Last vacuum & damage tick time
 	uint32_t last_abyssal_pulse;      // Last dark aura tick time
+	uint32_t last_flicker_regen;      // Per-character charge clock, including wraparound
 };
 
 class CAlternativeArtsManager : public singleton<CAlternativeArtsManager>

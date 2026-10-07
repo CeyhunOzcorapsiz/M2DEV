@@ -6,6 +6,13 @@ Branch: `codex/phase-6-goksel-yazit`. Bu faz ayrı PR olarak açılır; Codex me
 
 ## 6-VERİ Rün kataloğu ve kayıt
 
+8 Ekim ek sözleşme: [özgün PvE](../DESIGN_DIFFERENTIATION.md).
+
+- [ ] İki seçenekli teklif kimliği/adayları/config sürümü ve maliyeti atomik
+  saklanır; relog/timeout/tekrar paket ücretsiz teklif veya ikinci sonuç üretmez.
+- [ ] Güçlü varyantların bedeli/tavanı tooltip ve server'da eşleşir; alan/tek
+  hedef, şarj/yenilenme, cooldown/kaynak ödünleşimleri gerçek combat'ta ölçülür.
+
 **İş:** §5'teki rün/pasif kataloğunu Türkçe config ile uygula; player_skill_rune migration 010 ve CG/GC pencere ekle. Beceri başına dört yuva mitik node'larla açılır; aynı pasif aynı beceride bir kez olabilir. Yazıt Kalemi silme, Mastery ve Focus kurallarını kur; kayıt GD/DG ile ayrı yüklenir.
 
 **Kabul kriterleri:**

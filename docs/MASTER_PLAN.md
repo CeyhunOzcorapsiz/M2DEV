@@ -36,6 +36,12 @@ YouTube videolarının içeriği okunamadı, yalnızca başlıklara erişilebild
 ---
 
 ## OYUN VİZYONU
+- **8 Ekim özgünlük sözleşmesi:** Nihor referansı kopyalanacak uygulama değildir.
+  Kızıl Tempo/Rüzgâr Çemberi/Sismik Yankı/Diken Nöbeti, oyuncunun kaynak tüketimi
+  ve zamanlama seçimini değiştirir; yazıtlar kalıcı teklif ve açık bedeller sunar.
+  Gerçek kaynak sınırı, davranışlar ve faz kabulü
+  [farklılaşma sözleşmesinde](DESIGN_DIFFERENTIATION.md) ayrıntılıdır. Bu tasarım
+  henüz çalışan sistem veya ölçülmüş üstünlük sayılmaz.
 - **7 Ekim hedef netleştirmesi:** Nihor × Celestial × Origins güçlü yanlarının özgün,
   modern ve kullanışlı bir PvE özel sunucuda birleşimi; büyük global oyuncu kitlesi
   hedeflenir. Oyuncular arası savaş eklenmez. Kaynakların gerçek entegrasyon durumu

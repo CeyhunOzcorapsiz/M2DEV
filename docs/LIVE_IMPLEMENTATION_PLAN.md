@@ -39,6 +39,11 @@ Yerel kaynak revizyonu binary revizyonunun kanıtı değildir; SHA manifest gere
 
 ## Uygulama sırası
 
+8 Ekim farklılaşma kararı [özgün oynanış sözleşmesinde](DESIGN_DIFFERENTIATION.md).
+PR #10'un katalog temeli korunur; yeni gameplay kendi fazına eklenir. İlk gerçek
+FAZ 5 dilimi Kızıl Tempo equip + tek combat döngüsüdür; diğer ekoller bundan sonra.
+FAZ 1 ekonomi/cache ve Arts kabulü atlanmaz. Nihor klasöründe kaynak kod bulunmadı.
+
 ### L0 — kurulum envanteri, açılış ve teslim disiplini
 
 **7 Ekim düzeltmesi:** ilk eşleşen, yedekli geliştirme runtime teslimi L0'da yapılır;

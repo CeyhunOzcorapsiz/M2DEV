@@ -26,6 +26,11 @@ foreach(mode IN ITEMS on off)
     endif()
     add_test(NAME offline_shop_transaction_${mode} COMMAND offline_shop_transaction_${mode})
 endforeach()
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_arts_harness.py"
+    "${CMAKE_CURRENT_BINARY_DIR}/actual_arts.cpp" COMMAND_ERROR_IS_FATAL ANY)
+add_executable(arts_player_clocks "${CMAKE_CURRENT_BINARY_DIR}/actual_arts.cpp")
+target_compile_features(arts_player_clocks PRIVATE cxx_std_17)
+add_test(NAME arts_player_clocks COMMAND arts_player_clocks)
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_destroy_harness.py"
     "${CMAKE_CURRENT_BINARY_DIR}/actual_item_destroy.cpp" COMMAND_ERROR_IS_FATAL ANY)
 add_executable(item_destroy_callbacks "${CMAKE_CURRENT_BINARY_DIR}/actual_item_destroy.cpp")

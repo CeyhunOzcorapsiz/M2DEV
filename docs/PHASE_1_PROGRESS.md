@@ -353,3 +353,27 @@ bekliyor. [İstemci manifest'i](deployments/2026-10-07-phase-1-client-invoker.js
 Log düzeltmesi sonrası gerçek GM girişi DB'de 7 Ekim 23:29:05 tarihli is_gm=1
 satırıyla doğrulandı; integer/Y hatası yok. Normal logout/playtime kabulü ve
 kalıcı item/Yang/relog/kanal/restart turu halen açık.
+
+
+### 8 Ekim — özgünlük yönü ve Arts oyuncu saatleri
+
+Nihor klasöründe 261 dosyanın uzantı envanteri tekrar incelendi; 50 jinteia/58 pak,
+C++/Python/quest kaynak dosyası yok. Nihor sunucu kodu incelenmiş sayılmaz.
+[Özgün PvE sözleşmesi](DESIGN_DIFFERENTIATION.md) PR #10'un 24 mühürlük temelini
+korur; gerçek Kızıl Tempo dilimi, kaynak/ısı bedeli, kalıcı yazıt teklifleri ve
+boss davranışı kabulünü kendi fazlarına bağlar. Yeni mühür/rün combat uygulanmadı.
+
+1-E ilk Arts düzeltmesi: heartbeat içindeki ortak static şarj saati kaldırılıp
+karakter state'ine taşındı. Login'de oyuncunun kendi saatinden başlar; 4 saniyede
+bir yenilenir, doluyken rezerv biriktirmez, gecikmiş pulse toplu şarj vermez.
+Unsigned geçen süre hesabı uint32 saat taşmasını korur. Başlangıçtaki altı şarj
+ve relog davranışı değişmedi; kalıcı cooldown güvencesi bu adımın kapsamında değil.
+Mevcut ENABLE_ALTERNATIVE_ARTS sisteminde hata düzeltmesidir; paket/DB layout,
+istemci veya migration değişmedi. Eski chat HUD dönüşümü ve diğer Arts sınırları
+halen 1-E kapsamında bekliyor.
+
+Gerçek Initialize/Remove/AddFlickerCharge/OnHeartbeatPulse fonksiyonları ve state
+ile native adapter testi eklendi: farklı giriş saatleri, iki oyuncu, ters pulse
+sırası, tam süre sınırı, tekrarlanan pulse, tam şarj, uzun gecikme, saat taşması ve
+relog temizliği. CTest 12/12, tam MSVC game/db geçti. Adapter gerçek çok oyunculu
+combat testi değildir; yerel runtime ve CI sonuçları ayrı kaydedilir.
