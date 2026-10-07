@@ -197,3 +197,16 @@ ekranını doğruladı. Fazın tamamı kabul edilmiş değildir.
   biter, HUD eşleşir; farklı HP/direnç/critical ve yüksek progression ölçülür.
 - [ ] UseSkill SP/cooldown/öğrenilmiş beceri/sınıf-group ve hareket/hedef doğrulama
   sırası; genel Damage ara hesap sınırları, typed HUD/VFX ve aktif pulse seti.
+
+
+## 1-E Arts üçüncü adım — beceri kabul sırası
+
+- [x] Arts normal sınıf-group/seviye/durum/maliyet/cooldown kapılarından sonra;
+  hedef/map/saldırılabilirlik/mesafe/şarj ve hareket edilebilir Flicker inişi.
+- [x] Cooldown reddi SP/HP kesmez; geçersiz formüller int dönüşümünden önce ret;
+  başarısız Show şarj geri verir; Kasırga kapatma ücretsizdir.
+- [x] Üretim fonksiyon adapter'ı flag ON/OFF, CTest 14/14 ve MSVC game/db.
+- [ ] Gerçek karakterde SP/HP/cooldown, skill group, şarjsız/uzak/duvar arkasına
+  ışınlanma retleri; Kasırga aç/kapa, bütün sınıfların hedefli Arts turu ve syserr.
+- [ ] Genel cooldown saat taşması, relog şarj bypass, aktif pulse seti,
+  typed HUD/VFX ve genel Damage sınırları; Claude review. 1-E tamamlanmadı.

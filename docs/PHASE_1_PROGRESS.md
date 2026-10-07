@@ -424,3 +424,30 @@ Linux game/db ve MariaDB baseline/migration/worker testlerini geçti. Sonraki
 commit'ler yalnız teslim belgeleridir; test edilen C++ 8c0c77fb'dir. Sıradaki
 Arts işi SP/cooldown/skill-group ve
 hareket/hedef doğrulama sırasıdır; diğer FAZ 1 ekonomi görevleri açık kalır.
+
+
+### 8 Ekim — Arts beceri kabul sırası
+
+Arts artık CanUseSkill/sınıf-group, öğrenilmiş seviye, observer/mount/polymorph,
+maden aracı ve normal maliyet/cooldown kapılarından sonra çalışır. Ön kontrol
+hedefin aynı haritada, saldırılabilir ve sectree içinde olduğunu doğrular.
+Flicker için şarj, 2000 mesafe ve hareket edilebilir iniş noktası gerekir;
+diğer hedefli Arts proto hedef mesafesini kullanır (0 eski sınırsız davranıştır).
+Başarısız Show şarjı geri verir, Arts hasarı/Momentum üretmez; kabul edilen cast'in
+SP/cooldown'u geri alınmaz ve mevcut normal beceri yolu devam edebilir.
+Aktif Kasırga normal toggle gibi maliyetsiz kapatılır; açılış normal kapılara tabidir.
+
+Normal skill cooldown reddi artık SP/HP kesmez. Maliyet ve cooldown formülleri
+int dönüşümünden önce sonlu, negatif olmayan ve taşmasız aralıkta doğrulanır.
+Bu kaynak düzeltmesi Arts kapalıyken de normal beceri maliyet sırasını korur;
+yeni gameplay, paket, DB, istemci veya migration değildir.
+
+Gerçek UseSkill/CanUseSkill/TSkillUseInfo ve Arts hedef/iniş fonksiyonlarını
+kullanan adapter ON/OFF testleri: sınıf-group, öğrenilmemiş beceri, durum,
+yetersiz SP, HP maliyeti, yinelenen cooldown, NaN/sonsuz/geniş maliyet ve süre,
+boş/ölü/uzak/başka harita hedefi, sectree/terrain, addon Arts ve Kasırga kapatma.
+Gerçek Flicker adapter'ı kapalı zemin/başarısız Show'da şarj/hasarı da sınar.
+CTest 14/14 ve tam MSVC Release game/db geçti. Mock servisler gerçek combat
+kabulü değildir. TSkillUseInfo genel deadline wrap, relog şarj bypass,
+aktif pulse seti, genel Damage sınırları ve typed HUD/VFX halen açık.
+Linux CI ve Desktop dağıtım kanıtı bu adımın teslim manifest'inde kaydedilecektir.

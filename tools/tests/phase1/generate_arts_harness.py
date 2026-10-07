@@ -33,9 +33,15 @@ constexpr int JOB_SURA = 2, AFF_JUMAGAP = 1;
 constexpr int AFFECT_SHADOW_MOMENTUM=1, POINT_NONE=0, POINT_ATT_GRADE=1;
 constexpr int CHAT_TYPE_COMMAND=1, CHAT_TYPE_INFO=2, DAMAGE_TYPE_NORMAL=0;
 int number(int,int) { return 100; }
+struct SECTREE_MANAGER {
+    bool movable=true;
+    static SECTREE_MANAGER& instance() { static SECTREE_MANAGER self; return self; }
+    bool IsMovablePosition(int,int,int) { return movable; }
+};
 struct CHARACTER {
     uint32_t pid; bool pc = true;
     int attack=100, x=0, y=0, last_damage=0, removed_affects=0;
+    bool show_ok=true;
     std::string hud;
     uint32_t GetPlayerID() const { return pid; }
     bool IsPC() const { return pc; }
@@ -47,7 +53,7 @@ struct CHARACTER {
     float GetRotation() const { return 0; }
     uint32_t GetVID() const { return pid; }
     int GetPoint(int) const { return attack; }
-    void Show(int,int px,int py,int) { x=px; y=py; }
+    bool Show(int,int px,int py,int) { if(!show_ok)return false; x=px; y=py; return true; }
     void* GetDesc() { return this; }
     template<class... Args> void AddAffect(Args...) {}
     void RemoveAffect(int) { ++removed_affects; }
@@ -74,6 +80,7 @@ struct CAlternativeArtsManager {
     void OnAttackHit(LPCHARACTER,LPCHARACTER,int&);
     bool ConsumeFlickerCharge(LPCHARACTER);
     bool ProcessFlickerStrike(LPCHARACTER,LPCHARACTER);
+    bool GetFlickerLanding(LPCHARACTER,LPCHARACTER,int&,int&) const;
     void ProcessCyclonePulse(LPCHARACTER) {}
     void ProcessAbyssalNovaPulse(LPCHARACTER) {}
 };
@@ -157,6 +164,14 @@ int main() {
     clock_ms=10000;
     for(int i=0;i<5;++i) manager.AddShadowMomentum(&a);
     a.attack=100; momentum.flicker_charges=6;
+    SECTREE_MANAGER::instance().movable=false;
+    Require(!manager.ProcessFlickerStrike(&a,&victim));Require(momentum.flicker_charges==6&&victim.last_damage==0);
+    SECTREE_MANAGER::instance().movable=true;a.show_ok=false;
+    Require(!manager.ProcessFlickerStrike(&a,&victim));Require(momentum.flicker_charges==6&&victim.last_damage==0);
+    a.show_ok=true;
+    a.x=INT32_MAX;victim.x=INT32_MIN;
+    Require(!manager.ProcessFlickerStrike(&a,&victim));Require(momentum.flicker_charges==6);
+    a.x=0;victim.x=200;
     Require(manager.ProcessFlickerStrike(&a,&victim));
     Require(victim.last_damage==495); // 100 * 3 * 1.65, not * 1.65 twice
     a.attack=INT32_MAX;
@@ -178,7 +193,7 @@ int main() {
 '''
 signatures = [("void", n) for n in ('InitializeCharacter', 'RemoveCharacter', 'AddFlickerCharge', 'OnHeartbeatPulse',
                                   'SendHudUpdate', 'ResetShadowMomentum', 'AddShadowMomentum', 'OnAttackHit')]
-signatures += [('uint8_t','GetShadowMomentum'),('bool','ConsumeFlickerCharge'),('bool','ProcessFlickerStrike')]
+signatures += [('uint8_t','GetShadowMomentum'),('bool','ConsumeFlickerCharge'),('bool','ProcessFlickerStrike'),('bool','GetFlickerLanding')]
 methods = '\n'.join(block(source, kind+' CAlternativeArtsManager::'+name+'(') for kind,name in signatures)
 rules=(ROOT/'m2dev-server-src/src/common/arts_rules.h').as_posix()
 Path(sys.argv[1]).write_text('#include "'+rules+'"\n'+prefix + block(header, 'struct TAlternativeArtState') + ';\n' + manager + methods + suffix, encoding='utf-8')

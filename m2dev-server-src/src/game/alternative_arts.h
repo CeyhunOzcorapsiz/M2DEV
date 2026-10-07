@@ -46,6 +46,9 @@ public:
 	void RemoveCharacter(LPCHARACTER ch);
 
 	// Core Alternative Arts processing
+	bool IsArtSkill(LPCHARACTER ch, uint32_t skill) const;
+	bool ValidateSkillUse(LPCHARACTER ch, uint32_t skill, LPCHARACTER victim, uint32_t targetRange);
+	bool GetFlickerLanding(LPCHARACTER ch, LPCHARACTER victim, int& x, int& y) const;
 	bool OnSkillUse(LPCHARACTER ch, uint32_t dwSkillVnum, LPCHARACTER pkVictim);
 	void OnAttackHit(LPCHARACTER ch, LPCHARACTER pkVictim, int& iDamage);
 	void OnHeartbeatPulse(LPCHARACTER ch);

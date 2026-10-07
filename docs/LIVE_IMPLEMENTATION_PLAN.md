@@ -277,3 +277,10 @@ Linux game/db ve MariaDB baseline/migration/worker testlerini geçti. Sonraki
 commit'ler yalnız teslim belgeleridir; test edilen C++ 8c0c77fb'dir. Sıradaki
 Arts işi SP/cooldown/skill-group ve
 hareket/hedef doğrulama sırasıdır; diğer FAZ 1 ekonomi görevleri açık kalır.
+
+
+8 Ekim Arts kabul sırası: normal beceri/grup/seviye/SP/HP/cooldown kapıları,
+hedef/map/şarj/iniş kontrolü uygulandı. Cooldown reddi kaynak kesmez; geçersiz
+formüller reddedilir. CTest 14/14 (Arts ON/OFF adapter) + MSVC game/db geçti.
+Gerçek oyun kabulü, genel cooldown wrap/relog, aktif pulse ve typed HUD açık;
+FAZ 1 ve yeni mühür gameplay tamamlandı sayılmaz. Ayrıntı PHASE_1_PROGRESS.md.

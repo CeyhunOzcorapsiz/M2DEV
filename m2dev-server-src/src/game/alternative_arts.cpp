@@ -12,6 +12,7 @@ extern int test_server;
 #include "utils.h"
 #include "../common/arts_rules.h"
 #include <cmath>
+#include <limits>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -200,6 +201,54 @@ void CAlternativeArtsManager::SendHudUpdate(LPCHARACTER ch)
 		it->second.flicker_charges);
 }
 
+bool CAlternativeArtsManager::IsArtSkill(LPCHARACTER ch, uint32_t skill) const
+{
+	if (!ch || !ch->IsPC())
+		return false;
+	return (ch->GetJob() == JOB_ASSASSIN && (skill == 32 || skill == 33)) ||
+		(ch->GetJob() == JOB_WARRIOR && (skill == 2 || skill == 18)) ||
+		(ch->GetJob() == JOB_SURA && skill == 61) ||
+		(ch->GetJob() == JOB_SHAMAN && (skill == 93 || skill == 106));
+}
+
+bool CAlternativeArtsManager::ValidateSkillUse(LPCHARACTER ch, uint32_t skill, LPCHARACTER victim, uint32_t targetRange)
+{
+	if (!IsArtSkill(ch, skill))
+		return true;
+	if (m_player_states.find(ch->GetPlayerID()) == m_player_states.end())
+		return false;
+	if (skill == 2)
+		return true;
+	if (!victim || victim == ch || victim->GetMapIndex() != ch->GetMapIndex() ||
+		!ch->GetSectree() || !victim->GetSectree() || !battle_is_attackable(ch, victim))
+		return false;
+	const double distance = std::hypot(static_cast<double>(ch->GetX()) - victim->GetX(),
+		static_cast<double>(ch->GetY()) - victim->GetY());
+	if (skill == 32 || skill == 33)
+	{
+		if (GetFlickerCharges(ch) == 0 || distance > 2000.0)
+			return false;
+		int x, y;
+		return GetFlickerLanding(ch, victim, x, y);
+	}
+	return targetRange == 0 || distance < static_cast<double>(targetRange) + 50.0;
+}
+
+bool CAlternativeArtsManager::GetFlickerLanding(LPCHARACTER ch, LPCHARACTER victim, int& x, int& y) const
+{
+	const double rotation = victim->GetRotation() * M_PI / 180.0;
+	if (!std::isfinite(rotation))
+		return false;
+	const double landingX = static_cast<double>(victim->GetX()) - static_cast<int>(std::cos(rotation) * 120.0);
+	const double landingY = static_cast<double>(victim->GetY()) - static_cast<int>(std::sin(rotation) * 120.0);
+	if (landingX < (std::numeric_limits<int>::min)() || landingX > (std::numeric_limits<int>::max)() ||
+		landingY < (std::numeric_limits<int>::min)() || landingY > (std::numeric_limits<int>::max)())
+		return false;
+	x = static_cast<int>(landingX);
+	y = static_cast<int>(landingY);
+	return SECTREE_MANAGER::instance().IsMovablePosition(ch->GetMapIndex(), x, y);
+}
+
 bool CAlternativeArtsManager::OnSkillUse(LPCHARACTER ch, uint32_t dwSkillVnum, LPCHARACTER pkVictim)
 {
 	if (!ch || !ch->IsPC())
@@ -277,26 +326,29 @@ bool CAlternativeArtsManager::ProcessFlickerStrike(LPCHARACTER ch, LPCHARACTER p
 		return false;
 
 	// Check range (up to 2000 cm = 20 meters)
-	float distance = DISTANCE_SQRT(ch->GetX() - pkVictim->GetX(), ch->GetY() - pkVictim->GetY());
+	const double distance = std::hypot(static_cast<double>(ch->GetX()) - pkVictim->GetX(),
+		static_cast<double>(ch->GetY()) - pkVictim->GetY());
 	if (distance > 2000.0f)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Hedef çok uzakta (Flicker Menzili: 20m)!");
 		return false;
 	}
 
+	int targetX, targetY;
+	if (!GetFlickerLanding(ch, pkVictim, targetX, targetY))
+		return false;
 	if (!ConsumeFlickerCharge(ch))
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Yeterli Flicker Şarjı kalmadı!");
 		return false;
 	}
 
-	// Calculate landing position right behind victim
-	float rotAngle = static_cast<float>(pkVictim->GetRotation()) * static_cast<float>(M_PI) / 180.0f;
-	int targetX = pkVictim->GetX() - static_cast<int>(cos(rotAngle) * 120.0f);
-	int targetY = pkVictim->GetY() - static_cast<int>(sin(rotAngle) * 120.0f);
-
 	// Teleport / Reposition character
-	ch->Show(ch->GetMapIndex(), targetX, targetY, pkVictim->GetZ());
+	if (!ch->Show(ch->GetMapIndex(), targetX, targetY, pkVictim->GetZ()))
+	{
+		AddFlickerCharge(ch, 1);
+		return false;
+	}
 
 	// Attack impact
 	// CHARACTER::Damage applies Momentum through OnAttackHit exactly once.
