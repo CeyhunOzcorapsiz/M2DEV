@@ -177,6 +177,13 @@ bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
 
 ## Bekleyen FAZ 1 işleri (güncel)
 
+Migration 006 hazırlandı: InnoDB player/item, kalıcı operation/escrow/delivery ve
+revision alanları. Plan/görev numaraları bağımlılık sırasına göre 007–012'ye
+kaydırıldı; uygulanmış 001–005 aynıdır. Ad/byte-kopya kontrolü 6/6 geçti.
+[Migration bakım kapısı](OFFLINE_SHOP_V2_SCHEMA_DEPLOYMENT.md): offline yedekli
+uygulama gerekir; legacy ilan source ID'si tahmin edilmez. Canlı DB'ye uygulanmadı.
+Runtime cache/save fence ve idempotency resolver halen bekliyor.
+
 7 Ekim transaction altyapısı: DB'de bağımsız bağlantı/thread, bounded queue,
 64-bit etkilenen satır kontrolü ve commit belirsizliği sonuçları eklendi.
 `ENABLE_OFFLINE_SHOP_TRANSACTIONS` varsayılan kapalı; üretimde worker oluşturulmaz.

@@ -117,3 +117,14 @@ shutdown doğrulandı. Baseline + 5 migration ve mevcut arama/info SQL testleri 
 Bu CI'da worker flag açık Linux game+db derlemesi de geçti. Sonraki teslim
 commit'i yalnız doğrulama belgelerini günceller; test edilen kaynak aynıdır.
 Canlı oyun/cache/journal/crash/relog garantileri henüz test edilmedi.
+
+## Migration 006 — şema hazırlığı
+
+Plan/görev rezervasyonları güncellendikten sonra 006 eklendi: player/item InnoDB,
+economy/ownership/ledger revision'ları, nullable legacy source item kimliği,
+operation journal, escrow ve revision başına tek teslim. 001–005 değiştirilmedi.
+Önceki bölümlerdeki 006–011 rezervasyon notu bu adımda 007–012 olarak güncellendi.
+[Bakım ve etkinleştirme koşulları](OFFLINE_SHOP_V2_SCHEMA_DEPLOYMENT.md) zorunludur.
+Şema cache guard'ı aktif etmez; eski REPLACE/koşulsuz save yolları, journal ID/hash
+builder/resolver, revision paketleri ve mutation protokolü henüz uygulanmadı.
+Yerel migration kopya/ad kontrolü 6/6 geçti; gerçek uygulama CI'da doğrulanacak.

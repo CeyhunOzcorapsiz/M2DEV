@@ -73,6 +73,10 @@ def main():
         print(f"Imported baseline {name}", flush=True)
 
     for path in files:
+        if path.name == "006_offline_shop_transactions.sql":
+            sql("INSERT INTO player.player (id,name,gold) VALUES (2000000301,'ci_v2_preserve',123456); "
+                "INSERT INTO player.offline_shop_item (id,owner_id,pos,vnum,count,price) "
+                "VALUES (2000000301,2000000301,1,19,1,10);")
         if path.name == "005_starmap_sanitize.sql":
             sql("INSERT INTO player.player (id, name, mastery_level, starmap) VALUES "
                 "(2000000001, 'ci_legacy_blob', 0, UNHEX(REPEAT('FF', 160))), "
@@ -108,6 +112,8 @@ def main():
     check_search(sql)
     from check_offline_shop_info import check_info
     check_info(sql)
+    from check_offline_shop_transactions import check_transactions
+    check_transactions(sql)
     print("All migrations and historical schema/data assertions passed", flush=True)
 
 

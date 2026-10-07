@@ -1,7 +1,7 @@
 # FAZ 11 — Sefer ve Sigiller
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 9. Master plan kapsamı: §19–20; plan rezervasyonu 010.
+Bağımlılık: 9. Master plan kapsamı: §19–20; plan rezervasyonu 011.
 Branch: `codex/phase-11-sefer-sigil`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 11-SEFER Çevrimdışı zamanlayıcı

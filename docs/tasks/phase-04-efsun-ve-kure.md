@@ -1,12 +1,12 @@
 # FAZ 4 — Dokuz efsun ve zanaat
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 1. Master plan kapsamı: §11, §13; migration 007.
+Bağımlılık: 1. Master plan kapsamı: §11, §13; migration 008.
 Branch: `codex/phase-4-efsun-ve-kure`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 4-SLOT Dokuz efsun uçtan uca
 
-**İş:** ITEM_ATTRIBUTE_MAX_NUM=9; item/DB/TPlayerItem/paket/client/offline shop ve ticaret boyutlarını beraber güncelle; migration 007 ekle.
+**İş:** ITEM_ATTRIBUTE_MAX_NUM=9; item/DB/TPlayerItem/paket/client/offline shop ve ticaret boyutlarını beraber güncelle; migration 008 ekle.
 
 **Kabul kriterleri:**
 

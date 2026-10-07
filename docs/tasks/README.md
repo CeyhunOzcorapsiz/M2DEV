@@ -24,7 +24,7 @@ Her faz kendi PR'ında review edilir. Gerektiğinde aynı faz PR'ına küçük c
 ## Çözülecek plan kararları
 
 - Faz 2'de ışınlanma yüzüğünün F5 ataması mevcut switchbot F5 ile çakışıyor. Tuş haritası uygulanmadan karar verilip belgelenmeli.
-- Master plan 008 pet, 009 rün, 010 sefer, 011 portal numaralarını ayırıyor. Geliştirme bağımlılığı portalı seferden önce getiriyor; 010 olmadan 011 PR'ı açmak sıralı migration kuralına uymaz. Yeni migration'lar yazılmadan bu rezervasyonlar ve master plan birlikte güncellenmeli. 006–011 henüz mevcut migration dosyaları değildir.
+- Master plan 009 pet, 010 rün, 011 sefer, 012 portal numaralarını ayırıyor. Geliştirme bağımlılığı portalı seferden önce getiriyor; 011 olmadan 012 PR'ı açmak sıralı migration kuralına uymaz. Yeni migration'lar yazılmadan bu rezervasyonlar ve master plan birlikte güncellenmeli. 007–012 henüz mevcut migration dosyaları değildir.
 - Referanstaki Nalantir P1500 kapısı, P1000 tavanlı uyarlama için özgün P1000+ koşuluna çevrilmeli.
 - FAZ 0 PDF normal Git'e eklendi; Faz 1 LFS çalışması mevcut geçmişi yeniden yazmadan yapılır.
 
@@ -32,3 +32,8 @@ Her faz kendi PR'ında review edilir. Gerektiğinde aynı faz PR'ına küçük c
 
 CI yalnızca Ubuntu'da game/db ve sıralı MariaDB migration testidir. MSVC istemci, quest, gerçek sunucu açılışı ve elle senaryolar Claude yerel review'undadır. İlk PR bağlantısı kullanıcıya bildirilir; kullanıcı Claude'un yerel review kurulumunu başlatır.
 
+
+7 Ekim sıra güncellemesi: FAZ 1 transaction şeması bağımlılık nedeniyle 006
+numarasını alır. Eski 006–011 rezervasyonları 007–012 oldu. Uygulanmış 001–005
+dosyaları değiştirilmez. Portal/sefer sırası kendi migration adımından önce
+yeniden çözülmelidir; araya sahte migration eklenmez.

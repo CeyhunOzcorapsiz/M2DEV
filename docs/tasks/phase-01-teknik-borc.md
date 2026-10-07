@@ -8,6 +8,10 @@ Branch: `codex/phase-1-teknik-borc`. Bu faz ayrı PR olarak açılır; Codex mer
 
 ## 1-B Offline shop DB core
 
+Migration 006 bu fazın transaction/journal/revision altyapısına ayrıldı.
+Paragon 007, dokuz efsun 008, pet 009, rün 010, sefer 011, portal 012 olarak
+rezervasyonlar kaydırıldı; gelecekteki portal/sefer bağımlılık çakışması açık kalır.
+
 Ara durum: Vnum/aktif ilan araması DB core async ve CG/GC üzerinden çalışır;
 satın almada süre yeniden kontrol edilir. Kendi pazar bilgisi DB core tek sorgu ve
 CG/GC snapshot'a taşındı. Purchase/withdraw/deposit/close
@@ -25,6 +29,8 @@ Transaction worker temel sınıfı `ENABLE_OFFLINE_SHOP_TRANSACTIONS` altında e
 (varsayılan kapalı, canlı purchase/withdraw bağlantısı yok). Yerel native testler
 6/6, MSVC game/db flag açık/kapalı ve gerçek MariaDB worker fixture testi geçti;
 kalıcı journal/schema/cache fence ve gerçek mutasyon geçişi bekliyor.
+006 journal/escrow/delivery ve revision şeması eklendi; runtime kullanımı henüz
+yoktur. [Bakım ve etkinleştirme kapısı](../OFFLINE_SHOP_V2_SCHEMA_DEPLOYMENT.md).
 
 **İş:** Offline shop mutasyonlarını DB core/async'a taşı; vnum indeksi/arama ve süre dolumu akışlarını tamamla; CG/GC geçişini planla.
 

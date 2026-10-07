@@ -96,7 +96,7 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - Tavan 1000 (Nihor'da 2000). Prestige yok.
   - P1000'e ulaşıldığında exp, "Yıldız Tozu" ve kozmetik ödüllere dönüşür.
 - **Teknik:**
-  - Mevcut `mastery_level` / `mastery_exp` alanları **Paragon** olarak yeniden adlandırılır (migration 006).
+  - Mevcut `mastery_level` / `mastery_exp` alanları **Paragon** olarak yeniden adlandırılır (migration 007).
     - `TPlayerTable` içine `paragon_points[16]` (uint16) ve `paragon_builds[3][16]` eklenir.
     - Kayıt `starmap` blob'u gibi VARBINARY ile yapılır. Uzunluk kontrolü Faz A'da eklenen kalıpla yapılır.
   - `StarMap_GainExp` fonksiyonu `Paragon_GainExp` olur. Exp eğrisi 1000 seviyeye ve 2 milyarın altına kalibre edilir.
@@ -300,7 +300,7 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - **Kilit küresi:** Chaos atılırken 1 satır kilitlenebilir. Bu, Nihor'daki saf RNG'yi yumuşatır.
   - İlahi kademe görsel olarak altın renkte gösterilir.
 - **Teknik:**
-  - 7 normal attr slotu var (`ITEM_ATTRIBUTE_MAX_NUM = 7`). 8. ve 9. slot için `ITEM_ATTRIBUTE_MAX_NUM` 9'a çıkarılır. Bu değişiklik `item` tablosuna, `TPlayerItem`'a, paketlere, istemciye ve offline shop'a dokunur. Ayrı ve dikkatli bir migration gerekir (007).
+  - 7 normal attr slotu var (`ITEM_ATTRIBUTE_MAX_NUM = 7`). 8. ve 9. slot için `ITEM_ATTRIBUTE_MAX_NUM` 9'a çıkarılır. Bu değişiklik `item` tablosuna, `TPlayerItem`'a, paketlere, istemciye ve offline shop'a dokunur. Ayrı ve dikkatli bir migration gerekir (008).
   - Tier değeri attr değerinin içine kodlanır, ya da `attr_tier` sütunu eklenir.
   - Kürelerin kullanımı mevcut `USE_CHANGE_ATTRIBUTE` akışının (`char_item.cpp` ~4538) genişletilmesiyle yapılır. Switchbot için planlanan `TryChangeAttribute` refactor'ü burada ortak kullanılır.
   - `item_attr.txt` exalted havuzu ve tier tabloları için genişletilir: `item_attr_exalted.txt`.
@@ -462,12 +462,13 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
    - İstemcide `Packet.h` ve `PythonItem` bunlara göre güncellenir.
 3. **Yeni sistemlerde paket kuralı:** "chat command" yerine `CG/GC` paketleri kullanılır. Battle pass ve offline shop da sırayla buraya taşınır.
 4. **Migration'lar:**
-   - 006: Paragon
-   - 007: 9 efsun slotu
-   - 008: pet_data
-   - 009: skill_rune
-   - 010: expedition
-   - 011: portal / prophecy
+   - 006: FAZ 1 offline shop transaction/journal, teslim ve revision altyapısı
+   - 007: Paragon
+   - 008: 9 efsun slotu
+   - 009: pet_data
+   - 010: skill_rune
+   - 011: expedition
+   - 012: portal / prophecy
 5. **Performans:** pulse döngüleri sadece aktif oyuncu setleri üzerinde döner. Ağır SQL işlerinin oyun thread'inde çalışmaması için DB core / async kullanılır.
 6. **Git LFS:** `Metin2.exe`, `*.lib` ve PDF'ler LFS'e alınır. `.gitattributes` buna göre düzenlenir.
 
