@@ -18,6 +18,7 @@
 #include "ItemIDRangeManager.h"
 #include "Cache.h"
 #include "OfflineShopSearch.h"
+#include "common/item_destroy_guard.h"
 
 #include <memory>
 
@@ -1535,18 +1536,27 @@ void CClientManager::QUERY_ITEM_DESTROY(CPeer * pkPeer, const char * c_pData)
 
 	DWORD dwPID = *(DWORD *) c_pData;
 
-	if (!DeleteItemCache(dwID))
+	if (CItemCache* cache = GetItemCache(dwID))
 	{
-		char szQuery[64];
-		snprintf(szQuery, sizeof(szQuery), "DELETE FROM item%s WHERE id=%u", GetTablePostfix(), dwID);
+		if (!ItemDestroyGuard::CachedRequest(cache->Get()->owner, cache->Get()->window, dwPID))
+		{
+			sys_err("ITEM_DESTROY: rejected stale owner PID %u item %u cache owner %u", dwPID, dwID, cache->Get()->owner);
+			return; // Never fall through to SQL when a newer cached owner exists.
+		}
+		DeleteItemCache(dwID);
+	}
+	else
+	{
+		const auto query = ItemDestroyGuard::UncachedSQL(dwID, dwPID, GetTablePostfix());
+		if (query.empty()) return;
 
 		if (g_log)
 			sys_log(0, "GD::ITEM_DESTROY: PID %u ID %u", dwPID, dwID);
 
 		if (dwPID == 0) // 아무도 가진 사람이 없었다면, 비동기 쿼리
-			CDBManager::instance().AsyncQuery(szQuery);
+			CDBManager::instance().AsyncQuery(query.c_str());
 		else
-			CDBManager::instance().ReturnQuery(szQuery, QID_ITEM_DESTROY, pkPeer->GetHandle(), NULL);
+			CDBManager::instance().ReturnQuery(query.c_str(), QID_ITEM_DESTROY, pkPeer->GetHandle(), NULL);
 	}
 }
 

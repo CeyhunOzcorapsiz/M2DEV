@@ -145,3 +145,13 @@ da başarısızdır. `--headless` otomatik testte Windows console açmaz. Dört 
 çocuk süreç testi geçti (`tools/tests/check_server_startup.py`); gerçek core/DB
 açılmadı, login/port/syserr henüz test edilmedi. Değişiklik geliştirme PR'ındadır;
 hedef main checkout'unun startup dosyası/binary/DB'si değiştirilmedi.
+
+L1 ilk gerçek kod düzeltmesi: `QUERY_ITEM_DESTROY` cache'teki sahibin request PID
+ile eşleşmesini şart koşar; mismatch'te SQL fallback'e düşmez. Cache flush DELETE
+snapshot owner/window ile koşulludur. Cache'siz DELETE inventory/equipment/DS/belt
+için PID, safebox/mall için player.account_id doğrular; PID 0 yalnız owner 0 row'u
+silebilir. Bu mevcut üretim yoluna bağlı bir düzeltmedir, opt-in worker'ı gerektirmez.
+Üretim handler'ından üretilen native adapter testiyle toplam CTest 7/7 geçti.
+Tam 64-bit revision/session fence, aynı sahiplikte eski kayıt/reacquire, player gold
+save, REPLACE ve character-delete toplu yol henüz çözülmedi. Yerel kurulumda test
+edilmeden bu alt adım **yerelde doğrulandı** sayılmaz.

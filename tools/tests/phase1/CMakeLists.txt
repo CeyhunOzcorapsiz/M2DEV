@@ -26,3 +26,8 @@ foreach(mode IN ITEMS on off)
     endif()
     add_test(NAME offline_shop_transaction_${mode} COMMAND offline_shop_transaction_${mode})
 endforeach()
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_destroy_harness.py"
+    "${CMAKE_CURRENT_BINARY_DIR}/actual_item_destroy.cpp" COMMAND_ERROR_IS_FATAL ANY)
+add_executable(item_destroy_callbacks "${CMAKE_CURRENT_BINARY_DIR}/actual_item_destroy.cpp")
+target_compile_features(item_destroy_callbacks PRIVATE cxx_std_17)
+add_test(NAME item_destroy_callbacks COMMAND item_destroy_callbacks)
