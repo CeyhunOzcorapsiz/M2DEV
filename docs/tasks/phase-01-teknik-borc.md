@@ -186,3 +186,14 @@ ekranını doğruladı. Fazın tamamı kabul edilmiş değildir.
   relog/kanal turu ve syserr sonuçları. Başlangıç şarjıyla relog bypass ayrıca ele alınır.
 - [ ] Typed HUD/VFX, beceri doğrulaması, hasar/timer tavanları ve aktif Arts
   pulse seti. Bu alt düzeltme 1-E veya FAZ 1 tamamlandı anlamına gelmez.
+
+
+## 1-E Arts ikinci adım — hasar ve Momentum
+
+- [x] Arts katsayıları 64-bit ara hesap/int tavanı; Flicker Momentum bonusu tek
+  OnAttackHit yolunda. Gerçek fonksiyon adapter testleri ve MSVC game/db geçti.
+- [x] Saat taşması/deadline=0/tam bitiş ve HUD kalan süre aynı yedi saniye kuralında.
+- [ ] Gerçek Ninja skill/şarj/Momentum/hasar turu; yedi saniye sonra bonus ve affect
+  biter, HUD eşleşir; farklı HP/direnç/critical ve yüksek progression ölçülür.
+- [ ] UseSkill SP/cooldown/öğrenilmiş beceri/sınıf-group ve hareket/hedef doğrulama
+  sırası; genel Damage ara hesap sınırları, typed HUD/VFX ve aktif pulse seti.

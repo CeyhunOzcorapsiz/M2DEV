@@ -266,3 +266,12 @@ Kaynak `b4bbdfc7` için [CI 37694231419](https://github.com/CeyhunOzcorapsiz/M2D
 Linux game/db ve MariaDB baseline + migration/worker testlerini geçti. Sonraki
 commit'ler yalnız belgeleri değiştirir; test edilen C++ b4bbdfc7'dir. Yeni
 mühür/rün mekanikleri tasarım aşamasında.
+
+
+8 Ekim Arts hasar/süre runtime teslimi: yedi game EXE yedek + SHA256 ile
+Desktop'a aktarıldı, auth/CH1/CH99 normal shutdown sonrası YES ve açılış syserr'leri
+boş. DB/client/proto/pack/SQL korundu. Yeni mühür gameplay veya gerçek combat
+kabulü değildir. [Manifest](deployments/2026-10-08-phase-1-arts-bounds.json).
+C++ kaynak `8c0c77fb` için [CI 37695385816](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37695385816)
+çalışıyor; henüz başarılı sayılmaz. Sıradaki Arts işi SP/cooldown/skill-group ve
+hareket/hedef doğrulama sırasıdır; diğer FAZ 1 ekonomi görevleri açık kalır.

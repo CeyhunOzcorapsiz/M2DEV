@@ -1,0 +1,66 @@
+{
+  "source_git": "8c0c77fbaca9d444092df365ec14ee6844e81ca1",
+  "target": "C:\\Users\\Ceyhun\\Desktop\\M2DEV",
+  "files": [
+    {
+      "relative": "m2dev-server/share/bin/game.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    },
+    {
+      "relative": "m2dev-server/channels/auth/game_auth.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/channel1_core1.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/channel2_core1.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/channel3_core1.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/channel4_core1.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    },
+    {
+      "relative": "m2dev-server/channels/channel99/core1/channel99_core1.exe",
+      "before": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79",
+      "sha256": "44c3d7407b6778508c56bc9e7436c277b8f28e1d045f8e88ce7188a19b05a37d"
+    }
+  ],
+  "migration_applied": false,
+  "db_retained": true,
+  "readiness": {
+    "auth": "YES",
+    "channel1/core1": "YES",
+    "channel99/core1": "YES"
+  },
+  "syserr_bytes": {
+    "auth": 0,
+    "channel1/core1": 0,
+    "channel99/core1": 0
+  },
+  "verification": {
+    "native_ctest": "12/12; final HUD change also passed Arts test",
+    "msvc_game_db": "passed",
+    "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37695385816",
+    "ci_status": "pending",
+    "scope": "seven game EXEs; same DB/client/pack/proto/SQL; existing ENABLE_ALTERNATIVE_ARTS",
+    "manual_pending": [
+      "real Flicker/Momentum damage and HUD",
+      "real expiry/death/relog/channel",
+      "generic Damage HP/critical/resistance limits",
+      "skill/SP/cooldown/group/target validation"
+    ]
+  }
+}

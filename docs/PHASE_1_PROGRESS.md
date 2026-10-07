@@ -387,3 +387,38 @@ Kaynak `b4bbdfc7` için [CI 37694231419](https://github.com/CeyhunOzcorapsiz/M2D
 Linux game/db ve MariaDB baseline + migration/worker testlerini geçti. Sonraki
 commit'ler yalnız belgeleri değiştirir; test edilen C++ b4bbdfc7'dir. Yeni
 mühür/rün mekanikleri tasarım aşamasında.
+
+
+### 8 Ekim — Arts hasar sınırı ve Momentum süre düzeltmesi
+
+Kaynak `8c0c77fb`: Arts katsayıları float→int ve `ATT_GRADE * 3` yerine
+64-bit ara hesap, tam sayı yüzdesi ve int tavanıyla uygulanır. Negatif temel
+değerden hasar üretilmez. Momentum beş, Frenzy beş yükle sınırlı hesaplanır.
+Flicker'ın yerel Momentum çarpanı kaldırıldı; bonus gerçek Damage'in mevcut
+OnAttackHit hook'undan tek kez gelir. Örnek 100 saldırı/beş Momentum: 495 hasar,
+iki kez 1.65 çarpanı değil. Tam sayı bölmesi aşağı yuvarlar.
+
+Momentum deadline karşılaştırması yedi saniyelik unsigned kalan süreye taşındı;
+uint32 saat taşması ve deadline=0 geçerli sürede çalışır, tam bitişte affect/state
+silinir. HUD kalan süreyi aynı kuraldan alır, sıfır yükte kalan süre sıfırdır.
+Paket layout, DB ve istemci değişmedi; mevcut ENABLE_ALTERNATIVE_ARTS düzeltmesidir.
+
+Üretim fonksiyonlarıyla adapter: timer/HUD sınırları, sıfır deadline, lazy ve
+heartbeat expire, actual Flicker→mock Damage→actual OnAttackHit, tek bonus,
+int/uint uçları ve sınırlı Frenzy. CTest 12/12; son HUD koşulu ardından ilgili
+Arts testi tekrar geçti. Tam MSVC game/db geçti. Mock Damage engine'in bütün
+hasar/HP/critical/direnç yolunu çalıştırmaz; genel Damage pipeline'ı tamamen
+taşmasız veya canlı combat doğrulandı sayılmaz.
+
+Kızıl Tempo ve diğer yeni çekirdekler henüz uygulanmadı. Arts UseSkill girişinin
+normal beceri/SP/cooldown/skill-group doğrulama sırası, güvenli hareket/hedef,
+aktif pulse seti ve typed HUD/VFX halen 1-E kapsamındaki açık işlerdir.
+
+
+8 Ekim Arts hasar/süre runtime teslimi: yedi game EXE yedek + SHA256 ile
+Desktop'a aktarıldı, auth/CH1/CH99 normal shutdown sonrası YES ve açılış syserr'leri
+boş. DB/client/proto/pack/SQL korundu. Yeni mühür gameplay veya gerçek combat
+kabulü değildir. [Manifest](deployments/2026-10-08-phase-1-arts-bounds.json).
+C++ kaynak `8c0c77fb` için [CI 37695385816](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37695385816)
+çalışıyor; henüz başarılı sayılmaz. Sıradaki Arts işi SP/cooldown/skill-group ve
+hareket/hedef doğrulama sırasıdır; diğer FAZ 1 ekonomi görevleri açık kalır.
