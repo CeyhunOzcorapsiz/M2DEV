@@ -127,4 +127,7 @@ operation journal, escrow ve revision başına tek teslim. 001–005 değiştiri
 [Bakım ve etkinleştirme koşulları](OFFLINE_SHOP_V2_SCHEMA_DEPLOYMENT.md) zorunludur.
 Şema cache guard'ı aktif etmez; eski REPLACE/koşulsuz save yolları, journal ID/hash
 builder/resolver, revision paketleri ve mutation protokolü henüz uygulanmadı.
-Yerel migration kopya/ad kontrolü 6/6 geçti; gerçek uygulama CI'da doğrulanacak.
+Yerel migration kopya/ad kontrolü 6/6 geçti. `d2bbaa12` için
+[CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37658225776)
+MariaDB'de baseline + 001–006, journal/hash/teslim tekilliği, legacy koruma,
+revision guard/rollback ve gerçek worker regresyonlarını geçti.

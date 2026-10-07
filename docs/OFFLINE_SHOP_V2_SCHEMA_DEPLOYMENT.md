@@ -73,6 +73,10 @@ Mevcut `CItemCache::OnFlush` REPLACE yolu revision'ı sıfırlayabilir ve
 `CPlayerTableCache` koşulsuz gold yazabilir. Sadece yeni kolon eklemek onları
 korumaz. Runtime write paths, queued eski save'ler ve relog/load aşamaları
 revision guard/fence kullanmadan V2 açılamaz. Bu kod geçişi sonraki adımdır.
+Geçiş kapsamı yalnız cache flush değildir: `QUERY_PLAYER_SAVE`, `QUERY_ITEM_SAVE` /
+`PutItemCache`, `QUERY_ITEM_DESTROY` içindeki cache bulunmadığında yapılan ID-only
+DELETE ve character-delete toplu item yolu da revision/ownership sözleşmesine
+uymalıdır. Cache'i boşaltmak bu doğrudan SQL fallback'lerini tek başına korumaz.
 
 Commit cevabı kaybında worker `Unknown` döner. Journal'da anlık "satır yok"
 okuması da eski transaction'ın henüz bitmediği durumu dışlamaz. Aynı operation
@@ -81,8 +85,13 @@ operation ID, refund veya item teslimi yoktur. Bu resolver henüz uygulanmadı.
 
 ## Doğrulama
 
-Yerel migration ad/kopya kontrolü 6/6 geçti; gerçek MariaDB uygulaması CI'da
-doğrulanacak. 006 testleri legacy row korunması, InnoDB engine, geniş operation
-ID/revision/tarih, hash uzunluğu, duplicate journal/delivery, kaynak item tekilliği,
-stale revision UPDATE/DELETE ve rollback içerir. Bunlar SQL sözleşmesi testleridir;
+Yerel migration ad/kopya kontrolü 6/6 geçti. Kaynak `d2bbaa12` için
+[CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37658225776)
+MariaDB baseline + 001–006 uygulamasını geçti. 006 testleri legacy row korunması,
+InnoDB engine, geniş operation ID/revision/tarih, hash uzunluğu, duplicate
+journal/delivery, kaynak item tekilliği, stale revision UPDATE/DELETE ve rollback
+kontrollerini geçti. Gerçek worker yarış/rollback/kuyruk testleri de geçti.
+Linux game+db derlemesi de aynı CI'da geçti. Sonraki teslim commit'i yalnız
+doğrulama belgelerini günceller; test edilen kaynak `d2bbaa12` olarak kalır.
+Bunlar SQL sözleşmesi testleridir;
 üretim cache/protokol/journal replay veya canlı oyun testi sayılmaz.

@@ -28,9 +28,12 @@ Sonraki mutasyon geçişinin engine, item kimliği ve cache önkoşulları
 Transaction worker temel sınıfı `ENABLE_OFFLINE_SHOP_TRANSACTIONS` altında eklendi
 (varsayılan kapalı, canlı purchase/withdraw bağlantısı yok). Yerel native testler
 6/6, MSVC game/db flag açık/kapalı ve gerçek MariaDB worker fixture testi geçti;
-kalıcı journal/schema/cache fence ve gerçek mutasyon geçişi bekliyor.
+journal runtime/schema gate/cache fence ve gerçek mutasyon geçişi bekliyor.
 006 journal/escrow/delivery ve revision şeması eklendi; runtime kullanımı henüz
 yoktur. [Bakım ve etkinleştirme kapısı](../OFFLINE_SHOP_V2_SCHEMA_DEPLOYMENT.md).
+MariaDB baseline + 001–006, schema/revision/legacy/tekillik testleri ve gerçek
+worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37658225776)
+üzerinde geçti (`d2bbaa12`); Linux game+db derlemesi de geçti.
 
 **İş:** Offline shop mutasyonlarını DB core/async'a taşı; vnum indeksi/arama ve süre dolumu akışlarını tamamla; CG/GC geçişini planla.
 

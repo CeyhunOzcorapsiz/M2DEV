@@ -183,6 +183,12 @@ kaydırıldı; uygulanmış 001–005 aynıdır. Ad/byte-kopya kontrolü 6/6 ge�
 [Migration bakım kapısı](OFFLINE_SHOP_V2_SCHEMA_DEPLOYMENT.md): offline yedekli
 uygulama gerekir; legacy ilan source ID'si tahmin edilmez. Canlı DB'ye uygulanmadı.
 Runtime cache/save fence ve idempotency resolver halen bekliyor.
+`d2bbaa12` için [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37658225776)
+MariaDB baseline + 6 migration ve yeni schema probes'ı geçti; gerçek worker
+yarış/rollback/kuyruk testi de geçti. Yeni yerel C++/istemci derlemesi bu yalnız
+şema/belge adımında tekrarlanmadı; önceki native sonuçlar kendi revizyonları içindir.
+Linux game+db de aynı CI'da geçti. Sonraki teslim commit'i yalnız belgedir;
+test edilen kaynak `d2bbaa12` olarak kalır.
 
 7 Ekim transaction altyapısı: DB'de bağımsız bağlantı/thread, bounded queue,
 64-bit etkilenen satır kontrolü ve commit belirsizliği sonuçları eklendi.
