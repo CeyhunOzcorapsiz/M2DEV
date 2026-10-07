@@ -181,3 +181,13 @@ bekliyor. [İstemci manifest'i](deployments/2026-10-07-phase-1-client-invoker.js
 Log düzeltmesi sonrası gerçek GM girişi DB'de 7 Ekim 23:29:05 tarihli is_gm=1
 satırıyla doğrulandı; integer/Y hatası yok. Normal logout/playtime kabulü ve
 kalıcı item/Yang/relog/kanal/restart turu halen açık.
+
+
+## 8 Ekim — Nihor kaynak sınırı ve özgün davranış
+
+Nihor klasörünün 261 dosyalık uzantı envanterinde 50 jinteia/58 pak ve runtime
+bulundu; C++/Python/Lua/quest/SQL kaynak dosyası yok. Sunucu kodu incelenmiş veya
+birleştirilmiş sayılmaz. Karşılaştırma yerel wiki/rehber arşivine dayanır; güncel
+Nihor sistem yokluğu veya ekol popülerliği hakkında kesin sonuç çıkarılmaz.
+[Özgün PvE sözleşmesi](DESIGN_DIFFERENTIATION.md) davranış, bedel ve kabul ölçümlerini
+PR #10'un mevcut 24 mühür temeline bağlar. Yeni mühür/rün/boss combat henüz uygulanmadı.

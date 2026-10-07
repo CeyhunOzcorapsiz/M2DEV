@@ -140,8 +140,8 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
 
   | Alt sınıf | Ekol A | Ekol B |
   |---|---|---|
-  | Bedensel Savaşçı | Üç Yönlü Kesme / Frenzy | Kasırga (Cyclone) |
-  | Zihinsel Savaşçı | Yere Vurma tekrarları | Diken Öfkesi (Thorn Rage) |
+  | Bedensel Savaşçı | Kızıl Tempo: yük kur ve bitirişi seç | Rüzgâr Çemberi: alan baskısı / SP ve ısı |
+  | Zihinsel Savaşçı | Sismik Yankı: işaretli zeminde artçı darbe | Diken Nöbeti: PvE karşılık yükünü beceriyle harca |
   | Bıçakçı | Zehir Dartı ve patlama | Flicker şarjları |
   | Okçu | Ateşli Ok zinciri | Ok Yağmuru fırtınası |
   | Silahlı Sura | Ejderha Hortumu | Karanlık Lanet |
@@ -149,13 +149,13 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   | Ejderha Şaman | Totem / Yanık | Meteor Yağmuru |
   | İyileştirme Şaman | Gök Gürültüsü Ruhu | Pençe Kaskadı |
 
-- **Nihor'dan daha iyi olduğu 6 nokta:**
-  1. **Ekol Rezonansı:** aynı ekolden 3 mühür takılınca küçük bonus, 6 mühür takılınca büyük bonus (Nihor'da set bonusu yok). Karışık 3|3 ve 4|2 build'ler de bu sayede ödüllendirilir.
+- **Özgünlük ve kalite hedefleri (oyun ölçümüyle kabul edilir):**
+  1. **Ekol Rezonansı:** aynı ekolden 3 mühür takılınca küçük bonus, 6 mühür takılınca büyük bonus (referans arşivinde doğrulanmamış sistem yokluğu kesin iddia edilmez). Karışık 3|3 ve 4|2 build'ler de bu sayede ödüllendirilir.
   2. **Roll İnceltme:** Nihor'da roll'lar değişmez. Bizde "Mühür Özü" ile tek bir roll satırı yeniden atılabilir. Diğer satırlar kilitli kalır, maliyet her denemede artar. Böylece kötü roll'lu bir amblem çöp olmaz.
   3. **Mühür Seviyesi +0→+5:** Aynı mühürden ikinci bir kopya beslenerek roll aralığının tavanı %5'er yükselir. Kopya amblemler bu yolla değer kazanır.
-  4. **Stat ölçekleme Nihor'la aynı:** STR menzil, INT tick hızı, Mana zincir/meteor sayısı, Kritik zincir sayısı, DEX menzil/tick, Saldırı Değeri tick. Ek olarak tooltip'te Shift tuşuyla ölçekleme formülü gösterilir.
+  4. **Açık ve sınırlı stat ölçekleme:** kaynak statı, menzil/tick/zincir tavanı ve bedel M2DEV config'inde tanımlanır; referans katsayıları aynen taşınmaz. Shift tooltip formülü ve sınırı gösterir; sonuç gerçek combat/simülasyonla ölçülür.
   5. **Build Ön İzleme:** Oyun içi wiki'de "Mühür Simülatörü". Nihor'daki Chest Gamble benzeri bir sandık simülasyonu ve oran tablosu da olur.
-  6. **Atıl ekol yok.** Nihor'da Okçu Yağmuru ve Zihinsel Diken gibi oynanmayan build'ler var. Bizde her ekol kendi içeriğinde (portal, boss veya metin) en az bir alanda en iyisi olacak şekilde dengelenir.
+  6. **Her ekol için kullanım alanı:** tek hedef, alan, dayanıklılık ve kaynak etkinliği aynı gear ile ölçülür. Hiçbir ekol giriş şartı veya bütün içeriklerde zorunlu en iyi seçim olmaz. Nihor'daki oynanma oranı arşivden çıkarılamaz; üstünlük oyuncu testiyle doğrulanır.
 - **Kaynak:**
   - Mühür Sandığı: zanaat (F10), Mavi Ölüm ve Baykuş zindanı sandıkları, Ödül Sandıkları.
   - Sandıktan 96 mühürden biri rastgele çıkar. "Ekol Sandığı" ile kendi ekolünü hedeflemek mümkün, ama daha pahalı.

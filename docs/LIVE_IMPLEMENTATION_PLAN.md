@@ -256,3 +256,11 @@ bekliyor. [İstemci manifest'i](deployments/2026-10-07-phase-1-client-invoker.js
 Log düzeltmesi sonrası gerçek GM girişi DB'de 7 Ekim 23:29:05 tarihli is_gm=1
 satırıyla doğrulandı; integer/Y hatası yok. Normal logout/playtime kabulü ve
 kalıcı item/Yang/relog/kanal/restart turu halen açık.
+
+
+8 Ekim Arts runtime teslimi: yedi game EXE kopyası SHA256/yedek ile Desktop'a
+aktarıldı. Auth/CH1/CH99 normal shutdown sonrası yeniden YES; üç açılış syserr'i
+boş. DB core, istemci, proto ve SQL korundu; migration uygulanmadı. Gerçek iki
+Ninja combat/şarj testi bekliyor. [Manifest](deployments/2026-10-08-phase-1-arts.json).
+Kaynak `b4bbdfc7` için [CI 37694231419](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37694231419)
+başlatıldı; henüz başarılı sayılmaz. Yeni mühür/rün mekanikleri tasarım aşamasında.

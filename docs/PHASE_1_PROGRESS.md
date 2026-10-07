@@ -377,3 +377,11 @@ ile native adapter testi eklendi: farklı giriş saatleri, iki oyuncu, ters puls
 sırası, tam süre sınırı, tekrarlanan pulse, tam şarj, uzun gecikme, saat taşması ve
 relog temizliği. CTest 12/12, tam MSVC game/db geçti. Adapter gerçek çok oyunculu
 combat testi değildir; yerel runtime ve CI sonuçları ayrı kaydedilir.
+
+
+8 Ekim Arts runtime teslimi: yedi game EXE kopyası SHA256/yedek ile Desktop'a
+aktarıldı. Auth/CH1/CH99 normal shutdown sonrası yeniden YES; üç açılış syserr'i
+boş. DB core, istemci, proto ve SQL korundu; migration uygulanmadı. Gerçek iki
+Ninja combat/şarj testi bekliyor. [Manifest](deployments/2026-10-08-phase-1-arts.json).
+Kaynak `b4bbdfc7` için [CI 37694231419](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37694231419)
+başlatıldı; henüz başarılı sayılmaz. Yeni mühür/rün mekanikleri tasarım aşamasında.
