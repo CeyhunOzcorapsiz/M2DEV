@@ -311,7 +311,7 @@ class EmblemWindow(ui.Window):
 			lbl.SetParent(card)
 			lbl.SetPosition(12, 6)
 			lbl.SetPackedFontColor(col if isEquipped else 0xFF94A3B8)
-			lbl.SetText(name)
+			uimodern.SetBoundedLabel(lbl, name, 306)
 			lbl.Show()
 
 			subLbl = ui.TextLine()
@@ -325,7 +325,7 @@ class EmblemWindow(ui.Window):
 			effLbl.SetParent(card)
 			effLbl.SetPosition(12, 36)
 			effLbl.SetPackedFontColor(COLOR_GREEN if isEquipped else 0xFF64748B)
-			effLbl.SetText(effect)
+			uimodern.SetBoundedLabel(effLbl, effect, 306)
 			effLbl.Show()
 
 			# Equip toggle button
@@ -337,6 +337,8 @@ class EmblemWindow(ui.Window):
 			eqBtn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
 			uimodern.SetSystemDisabledVisual(eqBtn, "d:/ymir work/ui/public/small_button_03.sub")
 			eqBtn.SetText("Kuşanılı" if isEquipped else "Kuşan")
+			if uimodern.ENABLED:
+				eqBtn.SetToolTipText(name + "\n" + effect)
 			eqBtn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
 			eqBtn.Show()
 
@@ -377,21 +379,21 @@ class EmblemWindow(ui.Window):
 			rName.SetParent(card)
 			rName.SetPosition(52, 6)
 			rName.SetPackedFontColor(col)
-			rName.SetText(name)
+			uimodern.SetBoundedLabel(rName, name, 270)
 			rName.Show()
 
 			rTitle = ui.TextLine()
 			rTitle.SetParent(card)
 			rTitle.SetPosition(52, 22)
 			rTitle.SetPackedFontColor(COLOR_GOLD_LIGHT)
-			rTitle.SetText(title)
+			uimodern.SetBoundedLabel(rTitle, title, 270)
 			rTitle.Show()
 
 			rDesc = ui.TextLine()
 			rDesc.SetParent(card)
 			rDesc.SetPosition(52, 38)
 			rDesc.SetPackedFontColor(0xFF94A3B8)
-			rDesc.SetText(desc)
+			uimodern.SetBoundedLabel(rDesc, desc, 270)
 			rDesc.Show()
 
 			# Status text
@@ -411,6 +413,8 @@ class EmblemWindow(ui.Window):
 			btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
 			uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/small_button_03.sub")
 			btn.SetText("Çıkar" if isEquipped else "Soketle")
+			if uimodern.ENABLED:
+				btn.SetToolTipText(name + "\n" + title + "\n" + desc)
 			btn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
 			btn.Show()
 
@@ -442,21 +446,21 @@ class EmblemWindow(ui.Window):
 			lbl1.SetParent(card)
 			lbl1.SetPosition(14, 8)
 			lbl1.SetPackedFontColor(col)
-			lbl1.SetText(name)
+			uimodern.SetBoundedLabel(lbl1, name, 306)
 			lbl1.Show()
 
 			lbl2 = ui.TextLine()
 			lbl2.SetParent(card)
 			lbl2.SetPosition(14, 26)
 			lbl2.SetPackedFontColor(COLOR_GOLD_LIGHT)
-			lbl2.SetText(title)
+			uimodern.SetBoundedLabel(lbl2, title, 306)
 			lbl2.Show()
 
 			lbl3 = ui.TextLine()
 			lbl3.SetParent(card)
 			lbl3.SetPosition(14, 44)
 			lbl3.SetPackedFontColor(0xFF94A3B8)
-			lbl3.SetText(desc)
+			uimodern.SetBoundedLabel(lbl3, desc, 306)
 			lbl3.Show()
 
 			btn = ui.Button()
@@ -467,6 +471,8 @@ class EmblemWindow(ui.Window):
 			btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
 			uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/small_button_03.sub")
 			btn.SetText("Aktif" if isEquipped else "Aç")
+			if uimodern.ENABLED:
+				btn.SetToolTipText(name + "\n" + title + "\n" + desc)
 			btn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
 			btn.Show()
 
@@ -498,21 +504,21 @@ class EmblemWindow(ui.Window):
 			lbl1.SetParent(card)
 			lbl1.SetPosition(14, 8)
 			lbl1.SetPackedFontColor(col)
-			lbl1.SetText(name)
+			uimodern.SetBoundedLabel(lbl1, name, 306)
 			lbl1.Show()
 
 			lbl2 = ui.TextLine()
 			lbl2.SetParent(card)
 			lbl2.SetPosition(14, 26)
 			lbl2.SetPackedFontColor(COLOR_GOLD_LIGHT)
-			lbl2.SetText(title)
+			uimodern.SetBoundedLabel(lbl2, title, 306)
 			lbl2.Show()
 
 			lbl3 = ui.TextLine()
 			lbl3.SetParent(card)
 			lbl3.SetPosition(14, 44)
 			lbl3.SetPackedFontColor(0xFF94A3B8)
-			lbl3.SetText(desc)
+			uimodern.SetBoundedLabel(lbl3, desc, 306)
 			lbl3.Show()
 
 			btn = ui.Button()
@@ -523,6 +529,8 @@ class EmblemWindow(ui.Window):
 			btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
 			uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/small_button_03.sub")
 			btn.SetText("Aktif" if isEquipped else "Aç")
+			if uimodern.ENABLED:
+				btn.SetToolTipText(name + "\n" + title + "\n" + desc)
 			btn.SetEvent(lambda sIdx=i: self.ToggleEquipSlot(sIdx))
 			btn.Show()
 

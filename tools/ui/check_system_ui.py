@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 import types
+from PIL import ImageFont
+FONT = ImageFont.truetype("C:/Windows/Fonts/tahoma.ttf", 12)
 from check_modern_ui import ASSETS, ROOT, Window, load, windows
 
 # Windows imports can hide case mismatches; reject noncanonical module tokens.
@@ -14,6 +16,7 @@ for source in ASSETS.rglob('*.py'):
 
 sys.path.insert(0,str(ASSETS/'root'))
 class NativeStub(Window):
+    def GetTextSize(self): return (int(FONT.getlength(getattr(self,"text","")) + 0.5), 14)
     def GetWidth(self): return self.size[0]
     def GetHeight(self): return self.size[1]
     def GetLocalPosition(self): return self.position

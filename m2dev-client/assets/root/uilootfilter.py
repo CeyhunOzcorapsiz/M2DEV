@@ -116,13 +116,16 @@ class LootFilterWindow(LootFilterBoard):
             txt.SetParent(self.catBar)
             txt.SetPosition(x + 24, y + 2)
             txt.SetFontColor(0.85, 0.85, 0.85)
-            txt.SetText(label)
+            uimodern.SetBoundedLabel(txt, label, 128)
             txt.Show()
 
             btnClick = ui.Button()
             btnClick.SetParent(self.catBar)
             btnClick.SetPosition(x, y)
             btnClick.SetSize(140, 20)
+            if uimodern.ENABLED:
+                btnClick._modernTextButton = True
+                btnClick.SetToolTipText(label)
             btnClick.SetEvent(ui.__mem_func__(self.__MakeToggleCheckFunc(key)))
             btnClick.Show()
 

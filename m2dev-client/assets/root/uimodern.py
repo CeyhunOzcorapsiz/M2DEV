@@ -233,6 +233,11 @@ def SetSystemDisabledVisual(button, pressedPath):
     if ENABLED and image.startswith(ASSET_ROOT + "system_"):
         button.SetDisableVisual(image.replace("_pressed.tga", "_disabled.tga"))
 
+def SetBoundedLabel(label, text, width):
+    """Preserve the source for tooltip/disclosure; fit only the rendered label."""
+    label._fullText = text
+    label.SetText(FitText(text, width) if ENABLED else text)
+
 class ModernGauge(ui.Window):
     """Native bars with bounded fill; keeps the standard Gauge interface."""
     def __init__(self):

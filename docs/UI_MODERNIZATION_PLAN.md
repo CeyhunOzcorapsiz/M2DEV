@@ -126,3 +126,15 @@ panel/text-button görselleri ortak tasarıma taşındı; chat yüzeyleri aynı 
 MSVC artımlı hedef derlemesi geçti. Master gameplay fazları ve eski paket geçişleri
 tamamlanmış sayılmaz. Canlı oyun, uzun/dinamik metinler, ölçek/FPS ve review açık.
 Görev: `docs/tasks/ui-05-system-dialogs.md`; nihai görsel QA UI-06'dadır.
+
+## UI-06 kaynak QA teslimi
+
+Modern buton yazıları gerçek font ölçüsüne göre sığdırılır; tam metin ve özel
+açıklamalar korunur. Loot/amblem/rün/aura/spirit ve battle pass ödül etiketleri
+sınırlandırılır. Pasif düğmeler modern flag açıkken açıklama gösterir, click
+engeli korunur. 161 TGA boyut/format/hash manifesti doğrulandı; temel seviyeler
+toplamı yaklaşık 1,42 MiB, gerçek GPU residency/FPS ölçümü yapılmadı.
+İki Python flag modu, native hover/click CTest 2/2 ve MSVC istemci geçti.
+Canlı oyun, DPI, uzun popup ve ekrandan uzun item tooltip davranışı, tüm ekranların
+son QA'sı ve review açıktır. UI yenilemesinin bütünü tamamlandı sayılmaz.
+Görev: `docs/tasks/ui-06-visual-qa.md`; manifest: `docs/design/ui06-asset-audit.json`.

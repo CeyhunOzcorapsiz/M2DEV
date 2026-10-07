@@ -357,11 +357,15 @@ class BattlePassWindow(BattlePassBoard):
 
             item.SelectItem(tData["free"][0])
             fName = item.GetItemName()
-            freeTxt.SetText(f"{fName} x{tData['free'][1]}")
+            uimodern.SetBoundedLabel(freeTxt, f"{fName} x{tData['free'][1]}", 200)
+            if uimodern.ENABLED:
+                btnClaimFree.SetToolTipText(f"{fName} x{tData['free'][1]}")
 
             item.SelectItem(tData["prem"][0])
             pName = item.GetItemName()
-            premTxt.SetText(f"{pName} x{tData['prem'][1]}")
+            uimodern.SetBoundedLabel(premTxt, f"{pName} x{tData['prem'][1]}", 210)
+            if uimodern.ENABLED:
+                btnClaimPrem.SetToolTipText(f"{pName} x{tData['prem'][1]}")
 
             # Free Claim Button state
             isFreeClaimed = (self.maskFree & (1 << tierNum)) != 0
