@@ -31,3 +31,13 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/gen
 add_executable(item_destroy_callbacks "${CMAKE_CURRENT_BINARY_DIR}/actual_item_destroy.cpp")
 target_compile_features(item_destroy_callbacks PRIVATE cxx_std_17)
 add_test(NAME item_destroy_callbacks COMMAND item_destroy_callbacks)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_player_session_harness.py"
+    "${CMAKE_CURRENT_BINARY_DIR}/actual_player_session.cpp" COMMAND_ERROR_IS_FATAL ANY)
+foreach(mode IN ITEMS on off)
+    add_executable(player_save_session_${mode} "${CMAKE_CURRENT_BINARY_DIR}/actual_player_session.cpp")
+    target_compile_features(player_save_session_${mode} PRIVATE cxx_std_17)
+    if(mode STREQUAL "on")
+        target_compile_definitions(player_save_session_${mode} PRIVATE ENABLE_PLAYER_SAVE_SESSION_GUARD)
+    endif()
+    add_test(NAME player_save_session_${mode} COMMAND player_save_session_${mode})
+endforeach()

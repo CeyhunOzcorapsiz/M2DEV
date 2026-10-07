@@ -156,3 +156,15 @@ Linux game/db + MariaDB migration/gerçek builder SQL testleri geçti (`ed31d800
 Tam 64-bit revision/session fence, aynı sahiplikte eski kayıt/reacquire, player gold
 save, REPLACE ve character-delete toplu yol henüz çözülmedi. Yerel kurulumda test
 edilmeden bu alt adım **yerelde doğrulandı** sayılmaz.
+
+L1 ikinci üretim düzeltmesi: `ENABLE_PLAYER_SAVE_SESSION_GUARD` varsayılan açık.
+Başarılı cache/SQL karakter yüklemesi PID'yi game peer + descriptor handle'a bağlar;
+sonraki relog/kanal girişinden önceki bağlantının `PLAYER_SAVE` paketi cache'e
+yazılmadan reddedilir. Load, hesabın bağlı olduğu peer'i de doğrular. Peer kapanışı
+yalnız o peer'in güncel bağlarını temizler. Gerçek PLAYER_SAVE ve SQL load callback'i
+ile native CTest 9/9; MSVC game/db flag açık ve kapalı derlemeleri geçti.
+DB restart/reconnect SETUP paketi karakter/descriptor kimliği taşımadığından henüz
+bağı kurulmamış PID'lerde legacy save kabul edilir. Bu kalıcı revision/epoch veya
+item cache/flush fence değildir; L1'in kalan kapsamı sürüyor. Yeni migration/paket
+yok; istemci/quest derlemesi ve canlı login/relog testi bu adımda çalıştırılmadı.
+Hedef yerel kurulum değiştirilmedi; Claude review ertelenmiş ve PR taslak kalmıştır.

@@ -7,6 +7,7 @@
 
 #include "common/stl.h"
 #include "common/building.h"
+#include "common/player_save_session.h"
 
 #include "Peer.h"
 #include "DBManager.h"
@@ -29,6 +30,9 @@ size_t CreatePlayerSaveQuery(char * pszQuery, size_t querySize, TPlayerTable * p
 
 class CClientManager : public CNetBase, public singleton<CClientManager>
 {
+#ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
+    PlayerSaveSession::Registry m_playerSaveSessions;
+#endif
     public:
 	typedef std::list<CPeer *>			TPeerList;
 	typedef std::unordered_map<DWORD, CPlayerTableCache *> TPlayerTableCacheMap;

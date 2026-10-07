@@ -2448,6 +2448,9 @@ void CClientManager::AddPeer(socket_t fd)
 
 void CClientManager::RemovePeer(CPeer * pPeer)
 {
+#ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
+	m_playerSaveSessions.RemovePeer(pPeer->GetHandle());
+#endif
 	if (m_pkAuthPeer == pPeer)
 	{
 		m_pkAuthPeer = NULL;

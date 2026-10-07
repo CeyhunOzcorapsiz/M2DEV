@@ -125,3 +125,20 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 
 [Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
 
+## L1 ek kabul — PLAYER_SAVE oturum koruması
+
+- [x] Başarılı cache/SQL load sonrası eski peer/descriptor save'i cache'e yazılmaz;
+  mevcut hesap peer'i doğrulanır. ENABLE_PLAYER_SAVE_SESSION_GUARD açık/kapalı
+  native testleri ve MSVC game/db derlemeleri geçer (9/9 toplam CTest).
+- [ ] Kalıcı revision/epoch, DB reconnect session handshake ve item cache/flush
+  fence tamamlanır; bağı olmayan legacy save yolu kalıcı ekonomi güvencesi sayılmaz.
+
+**Elle test listesi:**
+
+- [ ] Aynı karakterde relog ve kanal geçişi; eski bağlantı save'i sonrasında Yang,
+  konum ve progression yeni oturumu korur; geçerli final logout save'i kaybolmaz.
+- [ ] DB restart/reconnect; çalışan oyuncuların meşru save'i korunur, yeni load
+  sonrası koruma yeniden kurulur; syserr'deki retler beklenen olaylarla eşleşir.
+- [ ] Game peer kapanışı/yeniden açılışı; farklı peer'de yeniden yüklenen karakterin
+  bağı eski peer kapanışıyla silinmez; flag kapalı davranış ayrıca denenir.
+

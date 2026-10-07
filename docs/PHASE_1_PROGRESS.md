@@ -240,3 +240,21 @@ veya canlı DB engine doğrulaması değildir.
 - 1-C: Battle pass v2 CG/GC, ilerleme hook'ları ve tekrar ödül koruması.
 - 1-E: Ortak reroll kuralları, aktif oyuncu pulse'ları, Alternative Arts ayarı.
 - FAZ 1 bütünleşik oyun testleri. Claude review, kullanıcının isteğiyle en sona ertelendi.
+
+### L1 PLAYER_SAVE oturum koruması — 7 Ekim
+
+`ENABLE_PLAYER_SAVE_SESSION_GUARD` varsayılan açık DB derleme seçeneği eklendi.
+Üretim cache ve SQL load yolları başarılı girişte `(game peer, descriptor handle)`
+bağlar; eski oturumun save'i `PutPlayerCache` öncesinde reddedilir. Load hesabın
+bağlı olduğu peer'den gelmeli; bu kontrol flag kapalıyken de geçerlidir. Eski peer
+silinmesi yeni peer'e taşınmış bağı kaldırmaz. DB reconnect SETUP oyuncu/descriptor
+kimliği taşımadığı için bağı olmayan PID'nin legacy save'i kabul edilir; kalıcı
+epoch/revision ve item save/flush koordinasyonu halen bekliyor.
+
+- Native CTest 9/9 geçti: gerçek PLAYER_SAVE/RESULT_PLAYER_LOAD adapter'ı, flag
+  açık/kapalı, aynı core relog, farklı core/eşit handle, eski save, peer temizliği,
+  invalid bind ve reconnect uyumu. Adapter dış bağımlılıkları taklit eder; gerçek
+  oyun relog/core testi değildir.
+- MSVC x64 Release game/db flag açık ve kapalı geçti; yerel build ayarı tekrar açıldı.
+- Yeni migration/paket yok. İstemci/quest ve gerçek startup/login/syserr bu adımda
+  çalıştırılmadı; Desktop hedefe binary/DB/pack dağıtımı yapılmadı.
