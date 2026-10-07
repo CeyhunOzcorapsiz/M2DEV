@@ -177,6 +177,15 @@ bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
 
 ## Bekleyen FAZ 1 işleri (güncel)
 
+Kullanıcı hedefi yerel gerçek oyun kurulumu olarak belirledi:
+`C:\Users\Ceyhun\Desktop\M2DEV`. Güncel sıra ve gerçek tamamlanma ölçütü
+[LIVE_IMPLEMENTATION_PLAN.md](LIVE_IMPLEMENTATION_PLAN.md). Hedef source checkout
+FAZ 0 main `1bd16519`; açık PR'lar deploy edilmiş sayılmaz. Startup helper'ında
+başarısız/erken kapanan core için hata sonucu, canlı PID filtreleme ve headless
+mod eklendi. Dört kontrollü süreç testi geçti; gerçek DB/core/login testi değildir.
+Bu yalnız launcher/belge adımında C++/istemci ve SQL değişmedi; native/CI derlemeleri
+tekrarlanmadı. Hedef binary/DB/pack veya main checkout değişikliği yapılmadı.
+
 Migration 006 hazırlandı: InnoDB player/item, kalıcı operation/escrow/delivery ve
 revision alanları. Plan/görev numaraları bağımlılık sırasına göre 007–012'ye
 kaydırıldı; uygulanmış 001–005 aynıdır. Ad/byte-kopya kontrolü 6/6 geçti.

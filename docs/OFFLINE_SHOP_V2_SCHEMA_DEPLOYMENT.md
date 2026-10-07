@@ -7,9 +7,9 @@ kapalıdır; açık derleme de worker oluşturmaz. Migration uygulamak V2'yi aç
 ## Sıra ve bakım
 
 FAZ 1, Paragon'dan önce transaction şemasına ihtiyaç duyduğundan 006 bu işe
-ayrıldı. Uygulanmış 001–005 değiştirilmedi; Paragon/dokuz efsun/pet/rün/sefer/portal
-rezervasyonları 007/008/009/010/011/012 oldu. Sefer/portal bağımlılık çakışması
-ilgili migration yazılmadan çözülmelidir; 007–012 henüz uygulanmış şema değildir.
+ayrıldı. Uygulanmış 001–005 değiştirilmedi; Paragon/dokuz efsun/pet/rün/portal/sefer
+rezervasyonları 007/008/009/010/011/012 oldu. Güncel canlı uygulama planı portal 011 / sefer 012 sırasını içerik bağımlılığına
+göre çözdü; 007–012 henüz uygulanmış şema değildir.
 
 006 normal oyun trafiği altında uygulanmaz. Tüm kanallar/game core'ları ve DB
 core durdurulup bekleyen save'ler tamamlanmalı; player DB'sinin geri yüklemesi

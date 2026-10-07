@@ -9,8 +9,8 @@ Branch: `codex/phase-1-teknik-borc`. Bu faz ayrı PR olarak açılır; Codex mer
 ## 1-B Offline shop DB core
 
 Migration 006 bu fazın transaction/journal/revision altyapısına ayrıldı.
-Paragon 007, dokuz efsun 008, pet 009, rün 010, sefer 011, portal 012 olarak
-rezervasyonlar kaydırıldı; gelecekteki portal/sefer bağımlılık çakışması açık kalır.
+Paragon 007, dokuz efsun 008, pet 009, rün 010, portal 011, sefer 012 olarak
+rezervasyonlar kaydırıldı; canlı uygulama planı portal/sefer sırasını çözdü.
 
 Ara durum: Vnum/aktif ilan araması DB core async ve CG/GC üzerinden çalışır;
 satın almada süre yeniden kontrol edilir. Kendi pazar bilgisi DB core tek sorgu ve

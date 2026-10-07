@@ -1,7 +1,7 @@
 # FAZ 6 — Göksel Yazıtlar
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 5. Master plan kapsamı: §5; migration 010.
+Bağımlılık: 5, 7 (009 pet şeması, 010 ründen önce). Master plan kapsamı: §5; migration 010.
 Branch: `codex/phase-6-goksel-yazit`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 6-VERİ Rün kataloğu ve kayıt

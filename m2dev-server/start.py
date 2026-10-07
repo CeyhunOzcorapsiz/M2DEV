@@ -7,9 +7,13 @@ import json
 import subprocess
 import traceback
 import channels
+import argparse
 
 GAMEDIR = os.getcwd()
 PIDS_FILE = os.path.join(GAMEDIR, "pids.json")
+HEADLESS = False
+STARTED = []
+FAILURES = []
 
 def print_green(text):
 	print("\033[1;32m" + text + "\033[0m")
@@ -20,13 +24,15 @@ def print_magenta_prompt():
 def start_process(exe):
 	if os.name == "nt":
 		exe += ".exe"
-		return subprocess.Popen([exe], creationflags=subprocess.CREATE_NEW_CONSOLE)
+		flags = subprocess.CREATE_NO_WINDOW if HEADLESS else subprocess.CREATE_NEW_CONSOLE
+		return subprocess.Popen([exe], creationflags=flags)
 	return subprocess.Popen([exe], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 def try_start(name, cd, exe, pids, key=None):
 	try:
 		os.chdir(cd)
 		proc = start_process(exe)
+		STARTED.append((name, proc))
 		entry = {"name": name, "pid": proc.pid}
 
 		if key:
@@ -36,12 +42,21 @@ def try_start(name, cd, exe, pids, key=None):
 
 		return True
 	except Exception as e:
+		FAILURES.append(name)
 		print(f"> Failed to start {name}: {e}")
 		traceback.print_exc()
 		return False
 
 def main():
-	if len(sys.argv) == 1:
+	global HEADLESS
+	STARTED.clear()
+	FAILURES.clear()
+	parser = argparse.ArgumentParser(description="Start M2DEV cores; process startup is not game readiness.")
+	parser.add_argument("channels", nargs="?", type=int)
+	parser.add_argument("--headless", action="store_true", help="Hide Windows core consoles for automated tests")
+	args = parser.parse_args()
+	HEADLESS = args.headless
+	if args.channels is None:
 		print_green("> How many channels to start?")
 		print_magenta_prompt()
 
@@ -51,13 +66,12 @@ def main():
 			print("> Invalid number.")
 			sys.exit(1)
 	else:
-		try:
-			user_input = int(sys.argv[1])
-		except ValueError:
-			print("> Invalid argument.")
-			sys.exit(1)
+		user_input = args.channels
+	if user_input < 0:
+		parser.error("channel count must be nonnegative")
 
 	pids = {}
+	result = 1
 
 	try:
 		print_green("> Starting database...")
@@ -119,7 +133,14 @@ def main():
 				time.sleep(1)
 			print()
 
-		print_green("> The server is running!")
+		for name, proc in STARTED:
+			if proc.poll() is not None:
+				FAILURES.append(name)
+		if FAILURES or not STARTED:
+			print("> Startup failed: " + ", ".join(FAILURES or ["no cores started"]))
+		else:
+			print_green("> Core processes started. Login/ports and syserr still require verification.")
+			result = 0
 
 	except Exception as e:
 		print(f"> Unexpected error: {e}")
@@ -127,6 +148,13 @@ def main():
 
 	finally:
 		os.chdir(GAMEDIR)
+		alive = {proc.pid for _, proc in STARTED if proc.poll() is None}
+		for key in list(pids):
+			entry = pids[key]
+			if isinstance(entry, list):
+				pids[key] = [item for item in entry if item["pid"] in alive]
+			elif entry["pid"] not in alive:
+				del pids[key]
 		try:
 			with open(PIDS_FILE, "w") as f:
 				json.dump(pids, f, indent=2)
@@ -135,6 +163,8 @@ def main():
 		except Exception as e:
 			print(f"> Failed to write PID file: {e}")
 			traceback.print_exc()
+			result = 1
+	return result
 
 if __name__ == "__main__":
-	main()
+	sys.exit(main())

@@ -467,8 +467,8 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
    - 008: 9 efsun slotu
    - 009: pet_data
    - 010: skill_rune
-   - 011: expedition
-   - 012: portal / prophecy
+   - 011: portal / prophecy
+   - 012: expedition
 5. **Performans:** pulse döngüleri sadece aktif oyuncu setleri üzerinde döner. Ağır SQL işlerinin oyun thread'inde çalışmaması için DB core / async kullanılır.
 6. **Git LFS:** `Metin2.exe`, `*.lib` ve PDF'ler LFS'e alınır. `.gitattributes` buna göre düzenlenir.
 
@@ -483,13 +483,17 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
 | **3** | Paragon (4 sayfa) ve Yıldız Haritası'nın Paragon'a bağlanması, içerik kapıları | 1 |
 | **4** | 9 efsun slotu, küreler, Yeşil/Mavi Gem, Ruh Taşları (Dragon Soul uyarlaması) | 1 |
 | **5** | **Mühür motoru** (Alternative Arts'tan): ilk 2 sınıfın 24 mühürü (Savaşçı) + aura + ruh. Sonra kalan 72 mühür sınıf sınıf eklenir. | 3, 4 |
-| **6** | Göksel Yazıtlar (rünler) | 5 |
+| **6** | Göksel Yazıtlar (rünler) | 5, 7 (migration sırası) |
 | **7** | Pet 1-500, Pet Mastery ağacı, artefaktlar, Yoldaş mühürleri | 3 |
 | **8** | Portallar (3 tip, kademe, infüzyon, modifikatör) ve Kehanetler | 5, 7 |
 | **9** | Zindan merdiveni (Taliko → Kahraman → Takım Seferi), Ödül Sandıkları | 8 |
 | **10** | Tılsımlar, Güçlendiriciler, Kutsama Yüzüğü, gear merdiveni tamamlanması | 4 |
 | **11** | Sefer sistemi, Sigiller | 9 |
 | **12** | Wiki ve simülatörler, ekonomi simülasyonu, denge turu | hepsi |
+
+Yerel oynanabilir teslim sırası ve güncel durum: [LIVE_IMPLEMENTATION_PLAN.md](LIVE_IMPLEMENTATION_PLAN.md).
+Pet FAZ 7, migration 009 bağımlılığı nedeniyle rün FAZ 6 (010) öncesinde uygulanır.
+Portal 011 ve sefer 012 rezervasyonları içerik bağımlılığıyla eşleşir.
 
 Her faz kendi branch'inde geliştirilir (`feature/<faz>`). Faz sonunda review yapılır, sonra merge.
 

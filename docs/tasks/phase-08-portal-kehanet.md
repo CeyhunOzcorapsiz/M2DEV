@@ -1,7 +1,7 @@
 # FAZ 8 — Kadim Geçitler ve Kehanetler
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 5, 7. Master plan kapsamı: §9–10; plan rezervasyonu 012.
+Bağımlılık: 5, 7. Master plan kapsamı: §9–10; plan rezervasyonu 011.
 Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 8-INSTANCE Portal yaşam döngüsü
@@ -40,7 +40,7 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 
 **Kabul kriterleri:**
 
-- [ ] Etki bir kez tüketilir; ödül ve materyal atomiktir. Plan 012'i bu faza, 011'u sonraki Faz 11'e ayırdığı için numara çakışması çözülmeden migration PR'ı tamamlanmaz; sahte/no-op migration eklenmez.
+- [ ] Etki bir kez tüketilir; ödül ve materyal atomiktir. Portal 011, sonraki sefer FAZ 11 için 012 ayrıldı; migration bağımlılığı bu sırayla doğrulanır.
 - [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
 - [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
 

@@ -29,7 +29,7 @@ Master plandaki eski `feature/<faz>` branch önerisi yerine aşağıdaki kuralla
   altında byte olarak aynı olmalı. Numaralar benzersiz ve sıralı olmalı.
 - Uygulanmış migration'ı yeniden yazma; sonraki numarayla yeni migration ekle.
 - Plan rezervasyonları: 006 offline shop transaction altyapısı; 007 Paragon, 008 dokuz efsun, 009 pet_data,
-  010 skill_rune, 011 expedition, 012 portal/prophecy. Bağımlılık sırası ile
+  010 skill_rune, 011 portal/prophecy, 012 expedition. Bağımlılık sırası ile
   numara sırası çelişirse yeni migration hazırlamadan plan ve görev dosyasını güncelle.
 - Item/yang transferinde transaction veya atomik koşullu yazma kullan;
   DB'de etkilenen satır sayısını doğrulamadan item/ödül verme.
