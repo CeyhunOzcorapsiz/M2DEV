@@ -82,8 +82,6 @@ int main()
     Query(sql, "CREATE TABLE item (id INT PRIMARY KEY,owner_id INT NOT NULL,window ENUM('INVENTORY','EQUIPMENT','SAFEBOX','MALL','DRAGON_SOUL_INVENTORY','BELT_INVENTORY')) ENGINE=InnoDB");
     Query(sql, "INSERT INTO player VALUES (1,100),(2,200)");
     Query(sql, "INSERT INTO item VALUES (10,2,'INVENTORY'),(11,100,'SAFEBOX'),(12,200,'MALL'),(13,1,'MALL'),(14,0,'INVENTORY')");
-    Query(sql, ItemDestroyGuard::CachedSQL(10,1,1,""));
-    Require(Scalar(sql, "SELECT COUNT(*) FROM item WHERE id=10") == 1);
     Query(sql, ItemDestroyGuard::UncachedSQL(10,1,""));
     Query(sql, ItemDestroyGuard::UncachedSQL(10,0,""));
     Require(Scalar(sql, "SELECT COUNT(*) FROM item WHERE id=10") == 1);
@@ -96,12 +94,7 @@ int main()
     Query(sql, ItemDestroyGuard::UncachedSQL(10,2,""));
     Query(sql, ItemDestroyGuard::UncachedSQL(14,0,""));
     Require(Scalar(sql, "SELECT COUNT(*) FROM item") == 1);
-    Query(sql, "INSERT INTO item VALUES (15,1,'EQUIPMENT')");
-    Query(sql, ItemDestroyGuard::CachedSQL(15,1,1,"")); // Old window cannot delete it.
-    Require(Scalar(sql, "SELECT COUNT(*) FROM item WHERE id=15") == 1);
-    Query(sql, ItemDestroyGuard::CachedSQL(15,1,2,""));
-    Require(Scalar(sql, "SELECT COUNT(*) FROM item WHERE id=15") == 0);
-    std::cout << "item destroy: stale owner/window, ownerless request, safebox/mall account ownership passed\n";
+    std::cout << "item destroy: stale owner, ownerless request, safebox/mall account ownership passed\n";
     Query(sql, "DROP DATABASE " + database);
     mysql_close(sql);
     mysql_library_end();

@@ -178,13 +178,13 @@ bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
 ## Bekleyen FAZ 1 işleri (güncel)
 
 L1 item destroy ilk düzeltmesi: eski PID yeni cache sahibini silemez, mismatch
-SQL fallback'e düşmez. Cache DELETE owner/window snapshot'ıyla koşulludur.
+SQL fallback'e düşmez. Cache flush DELETE revision geçişi henüz yapılmadı.
 Cache'siz inventory/equipment/DS/belt delete PID, safebox/mall delete hesap ID'si
 (player.account_id) kontrol eder. PID 0 yalnız owner 0'a dokunabilir. Yeni ortak
-query builder actual DB handler/flush yoluna bağlandı; paket boyutu değişmedi,
+query builder actual DB handler yoluna bağlandı; paket boyutu değişmedi,
 istemci/game protokol değişikliği veya yeni migration yoktur. Native CTest 7/7
 geçti; gerçek handler izole cache/SQL adapter'iyle çalıştırıldı. MariaDB CI probe'u
-gerçek builder SQL'lerini stale owner/window ve account/PID ayrımı için çalıştırır.
+gerçek builder SQL'lerini stale owner ve account/PID ayrımı için çalıştırır.
 Bu, tam revision/session fence veya player gold/REPLACE güvenliği değildir.
 
 Kullanıcı hedefi yerel gerçek oyun kurulumu olarak belirledi:

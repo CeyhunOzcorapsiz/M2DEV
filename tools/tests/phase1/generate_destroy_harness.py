@@ -70,8 +70,7 @@ int main() {
     auto size = CDBManager::instance().queries.size();
     manager.QUERY_ITEM_DESTROY(&peer,reinterpret_cast<const char*>(request));
     Require(CDBManager::instance().queries.size() == size);
-    Require(ItemDestroyGuard::CachedSQL(42,2,1,"_test").find("owner_id=2 AND window=1") != std::string::npos);
-    Require(ItemDestroyGuard::CachedSQL(42,2,0,"").empty());
+    Require(ItemDestroyGuard::UncachedSQL(42,2,"_test").find("item_test") != std::string::npos);
     Require(ItemDestroyGuard::UncachedSQL(42,2,";DROP").empty());
     std::cout << "actual destroy handler ownership/cache fallback passed\n";
 }

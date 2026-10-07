@@ -5,9 +5,6 @@
 #include "QID.h"
 #include "ClientManager.h"
 #include "Main.h"
-#include "common/item_destroy_guard.h"
-static_assert(INVENTORY == 1 && EQUIPMENT == 2 && SAFEBOX == 3 && MALL == 4 &&
-    DRAGON_SOUL_INVENTORY == 5 && BELT_INVENTORY == 6, "Update item destroy SQL window mapping");
 
 extern CPacketInfo g_item_info;
 extern int g_iPlayerCacheFlushSeconds;
@@ -59,16 +56,12 @@ void CItemCache::OnFlush()
 {
 	if (m_data.vnum == 0) // vnum이 0이면 삭제하라고 표시된 것이다.
 	{
-		const auto query = ItemDestroyGuard::CachedSQL(m_data.id, m_data.owner, m_data.window, GetTablePostfix());
-		if (query.empty())
-		{
-			sys_err("ItemCache: invalid destroy snapshot id %u", m_data.id);
-			return;
-		}
-		CDBManager::instance().ReturnQuery(query.c_str(), QID_ITEM_DESTROY, 0, NULL);
+		char szQuery[QUERY_MAX_LEN];
+		snprintf(szQuery, sizeof(szQuery), "DELETE FROM item%s WHERE id=%u", GetTablePostfix(), m_data.id);
+		CDBManager::instance().ReturnQuery(szQuery, QID_ITEM_DESTROY, 0, NULL);
 
 		if (g_test_server)
-			sys_log(0, "ItemCache::Flush : DELETE %u %s", m_data.id, query.c_str());
+			sys_log(0, "ItemCache::Flush : DELETE %u %s", m_data.id, szQuery);
 	}
 	else
 	{

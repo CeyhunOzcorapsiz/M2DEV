@@ -17,12 +17,6 @@ inline bool ValidPostfix(const std::string& postfix)
             return false;
     return true;
 }
-inline std::string CachedSQL(uint32_t id, uint32_t owner, uint8_t window, const std::string& postfix)
-{
-    if (!id || window < 1 || window > 6 || !ValidPostfix(postfix)) return {};
-    return "DELETE FROM item" + postfix + " WHERE id=" + std::to_string(id) +
-        " AND owner_id=" + std::to_string(owner) + " AND window=" + std::to_string(window);
-}
 inline std::string UncachedSQL(uint32_t id, uint32_t actor, const std::string& postfix)
 {
     if (!id || !ValidPostfix(postfix)) return {};

@@ -19,6 +19,8 @@
 #include "Cache.h"
 #include "OfflineShopSearch.h"
 #include "common/item_destroy_guard.h"
+static_assert(INVENTORY == 1 && EQUIPMENT == 2 && SAFEBOX == 3 && MALL == 4 &&
+    DRAGON_SOUL_INVENTORY == 5 && BELT_INVENTORY == 6, "Update item destroy SQL window mapping");
 
 #include <memory>
 
