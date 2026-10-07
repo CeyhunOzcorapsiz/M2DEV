@@ -186,6 +186,16 @@ istemci/game protokol değişikliği veya yeni migration yoktur. Native CTest 7/
 geçti; gerçek handler izole cache/SQL adapter'iyle çalıştırıldı. MariaDB CI probe'u
 gerçek builder SQL'lerini stale owner ve account/PID ayrımı için çalıştırır.
 Bu, tam revision/session fence veya player gold/REPLACE güvenliği değildir.
+Son kaynak `ed31d800` için MSVC game+db ve native CTest 7/7 geçti.
+[CI 37661489983](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37661489983)
+MariaDB baseline + 001–006 ve gerçek builder SQL probe'larını geçti: stale owner,
+PID 0, safebox/mall account eşlemesi ve aynı sayısal PID/account domain ayrımı.
+Linux game+db derlemesi de aynı CI'da geçti. Sonraki teslim commit'i yalnız
+doğrulama belgelerini değiştirir; test edilen kaynak `ed31d800` olarak kalır.
+Cache flush için yalnız current owner/window şartı uygulanmadı: cache'teki
+unflushed bir meşru taşıma DB snapshot'ından farklı olabileceğinden ghost item
+oluşturabilir. Flush/delete/REPLACE'in tam revision geçişi ve aynı PID'nin eski
+oturum istekleri halen açık. Hedef binary/DB/root ve canlı kurulum değiştirilmedi.
 
 Kullanıcı hedefi yerel gerçek oyun kurulumu olarak belirledi:
 `C:\Users\Ceyhun\Desktop\M2DEV`. Güncel sıra ve gerçek tamamlanma ölçütü

@@ -8,6 +8,13 @@ Branch: `codex/phase-1-teknik-borc`. Bu faz ayrı PR olarak açılır; Codex mer
 
 ## 1-B Offline shop DB core
 
+L1 ilk production guard: ITEM_DESTROY cache owner/PID eşleşmesini şart koşar,
+mismatch SQL fallback yapmaz; cache'siz SQL player/account sahiplik alanlarını
+ayırır ve PID 0 owned row'u silemez. MSVC game/db, native 7/7 ve gerçek MariaDB
+builder probe'ları geçti (`ed31d800`, CI 37661489983). Linux game/db de geçti.
+Tam revision/session fence, cache flush/REPLACE, player gold ve character-delete
+geçişi henüz tamamlanmadı.
+
 Migration 006 bu fazın transaction/journal/revision altyapısına ayrıldı.
 Paragon 007, dokuz efsun 008, pet 009, rün 010, portal 011, sefer 012 olarak
 rezervasyonlar kaydırıldı; canlı uygulama planı portal/sefer sırasını çözdü.

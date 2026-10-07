@@ -151,6 +151,8 @@ ile eşleşmesini şart koşar; mismatch'te SQL fallback'e düşmez. Cache flush
 için PID, safebox/mall için player.account_id doğrular; PID 0 yalnız owner 0 row'u
 silebilir. Bu mevcut üretim yoluna bağlı bir düzeltmedir, opt-in worker'ı gerektirmez.
 Üretim handler'ından üretilen native adapter testiyle toplam CTest 7/7 geçti.
+MSVC game/db ve [CI 37661489983](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37661489983)
+Linux game/db + MariaDB migration/gerçek builder SQL testleri geçti (`ed31d800`).
 Tam 64-bit revision/session fence, aynı sahiplikte eski kayıt/reacquire, player gold
 save, REPLACE ve character-delete toplu yol henüz çözülmedi. Yerel kurulumda test
 edilmeden bu alt adım **yerelde doğrulandı** sayılmaz.
