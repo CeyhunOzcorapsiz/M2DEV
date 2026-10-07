@@ -1,5 +1,6 @@
 # M2DEV — Modern Seasonal Battle Pass Window (Savas Bileti Sistemi)
 import ui
+import uiModern as uimodern
 import net
 import item
 import chat
@@ -38,9 +39,11 @@ BP_MISSION_DATA = {
     7: "Arastirmaci",
 }
 
-class BattlePassWindow(ui.BoardWithTitleBar):
+BattlePassBoard = uimodern.SystemBoardClass()
+
+class BattlePassWindow(BattlePassBoard):
     def __init__(self):
-        ui.BoardWithTitleBar.__init__(self)
+        BattlePassBoard.__init__(self)
         self.curTier = 0
         self.curExp = 0
         self.isPremium = 0
@@ -54,7 +57,7 @@ class BattlePassWindow(ui.BoardWithTitleBar):
         self.__BuildUI()
 
     def __del__(self):
-        ui.BoardWithTitleBar.__del__(self)
+        BattlePassBoard.__del__(self)
 
     def __BuildUI(self):
         self.SetSize(720, 540)
@@ -69,7 +72,7 @@ class BattlePassWindow(ui.BoardWithTitleBar):
         self.mainBox.SetParent(self)
         self.mainBox.SetPosition(12, 35)
         self.mainBox.SetSize(696, 492)
-        self.mainBox.SetColor(0xC0101520)
+        self.mainBox.SetColor(uimodern.PanelColor("panel", 0xC0101520))
         self.mainBox.Show()
 
         # Header Box
@@ -77,7 +80,7 @@ class BattlePassWindow(ui.BoardWithTitleBar):
         self.headerBox.SetParent(self.mainBox)
         self.headerBox.SetPosition(8, 8)
         self.headerBox.SetSize(680, 55)
-        self.headerBox.SetColor(0x801e293b)
+        self.headerBox.SetColor(uimodern.PanelColor("panel", 0x801e293b))
         self.headerBox.Show()
 
         self.titleLabel = ui.TextLine()
@@ -122,9 +125,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
         # Navigation Tabs
         self.btnTabMissions = ui.Button()
         self.btnTabMissions.SetParent(self.mainBox)
-        self.btnTabMissions.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-        self.btnTabMissions.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-        self.btnTabMissions.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+        self.btnTabMissions.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_01.sub"))
+        self.btnTabMissions.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_02.sub"))
+        self.btnTabMissions.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnTabMissions, "d:/ymir work/ui/public/middle_button_03.sub")
         self.btnTabMissions.SetPosition(12, 68)
         self.btnTabMissions.SetText("Gorevler")
         self.btnTabMissions.SetEvent(lambda: self.__SwitchTab(0))
@@ -132,9 +136,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
 
         self.btnTabRewards = ui.Button()
         self.btnTabRewards.SetParent(self.mainBox)
-        self.btnTabRewards.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-        self.btnTabRewards.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-        self.btnTabRewards.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+        self.btnTabRewards.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_01.sub"))
+        self.btnTabRewards.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_02.sub"))
+        self.btnTabRewards.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnTabRewards, "d:/ymir work/ui/public/middle_button_03.sub")
         self.btnTabRewards.SetPosition(135, 68)
         self.btnTabRewards.SetText("Odul Seridi")
         self.btnTabRewards.SetEvent(lambda: self.__SwitchTab(1))
@@ -155,7 +160,7 @@ class BattlePassWindow(ui.BoardWithTitleBar):
             card.SetParent(self.missionsContainer)
             card.SetPosition(0, yPos)
             card.SetSize(680, 44)
-            card.SetColor(0x801e293b)
+            card.SetColor(uimodern.PanelColor("panel", 0x801e293b))
             card.Show()
 
             mName = ui.TextLine()
@@ -214,7 +219,7 @@ class BattlePassWindow(ui.BoardWithTitleBar):
             row.SetParent(self.rewardsContainer)
             row.SetPosition(0, yPos)
             row.SetSize(680, 32)
-            row.SetColor(0x801e293b)
+            row.SetColor(uimodern.PanelColor("panel", 0x801e293b))
             row.Show()
 
             tNum = ui.TextLine()
@@ -231,9 +236,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
 
             btnClaimFree = ui.Button()
             btnClaimFree.SetParent(row)
-            btnClaimFree.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-            btnClaimFree.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-            btnClaimFree.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+            btnClaimFree.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+            btnClaimFree.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+            btnClaimFree.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+            uimodern.SetSystemDisabledVisual(btnClaimFree, "d:/ymir work/ui/public/small_button_03.sub")
             btnClaimFree.SetPosition(310, 6)
             btnClaimFree.SetText("Al")
             btnClaimFree.Show()
@@ -246,9 +252,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
 
             btnClaimPrem = ui.Button()
             btnClaimPrem.SetParent(row)
-            btnClaimPrem.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-            btnClaimPrem.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-            btnClaimPrem.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+            btnClaimPrem.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+            btnClaimPrem.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+            btnClaimPrem.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+            uimodern.SetSystemDisabledVisual(btnClaimPrem, "d:/ymir work/ui/public/small_button_03.sub")
             btnClaimPrem.SetPosition(610, 6)
             btnClaimPrem.SetText("VIP Al")
             btnClaimPrem.Show()
@@ -259,9 +266,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
         # Page Switch Buttons for Rewards
         self.btnPage1 = ui.Button()
         self.btnPage1.SetParent(self.rewardsContainer)
-        self.btnPage1.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-        self.btnPage1.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-        self.btnPage1.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+        self.btnPage1.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+        self.btnPage1.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+        self.btnPage1.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnPage1, "d:/ymir work/ui/public/small_button_03.sub")
         self.btnPage1.SetPosition(550, 315)
         self.btnPage1.SetText("1-10")
         self.btnPage1.SetEvent(lambda: self.__SwitchPage(0))
@@ -269,9 +277,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
 
         self.btnPage2 = ui.Button()
         self.btnPage2.SetParent(self.rewardsContainer)
-        self.btnPage2.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-        self.btnPage2.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-        self.btnPage2.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+        self.btnPage2.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+        self.btnPage2.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+        self.btnPage2.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnPage2, "d:/ymir work/ui/public/small_button_03.sub")
         self.btnPage2.SetPosition(610, 315)
         self.btnPage2.SetText("11-20")
         self.btnPage2.SetEvent(lambda: self.__SwitchPage(1))
@@ -280,9 +289,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
         # Bottom Action Bar
         self.btnClaimAll = ui.Button()
         self.btnClaimAll.SetParent(self.mainBox)
-        self.btnClaimAll.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnClaimAll.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnClaimAll.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+        self.btnClaimAll.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_01.sub"))
+        self.btnClaimAll.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_02.sub"))
+        self.btnClaimAll.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnClaimAll, "d:/ymir work/ui/public/large_button_03.sub")
         self.btnClaimAll.SetPosition(12, 452)
         self.btnClaimAll.SetText("Tum Odulleri Al")
         self.btnClaimAll.SetEvent(self.__OnClaimAll)
@@ -290,9 +300,10 @@ class BattlePassWindow(ui.BoardWithTitleBar):
 
         self.btnActivatePrem = ui.Button()
         self.btnActivatePrem.SetParent(self.mainBox)
-        self.btnActivatePrem.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnActivatePrem.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnActivatePrem.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+        self.btnActivatePrem.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_01.sub"))
+        self.btnActivatePrem.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_02.sub"))
+        self.btnActivatePrem.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnActivatePrem, "d:/ymir work/ui/public/large_button_03.sub")
         self.btnActivatePrem.SetPosition(150, 452)
         self.btnActivatePrem.SetText("Premium Bileti Aktif Et")
         self.btnActivatePrem.SetEvent(self.__OnActivatePrem)

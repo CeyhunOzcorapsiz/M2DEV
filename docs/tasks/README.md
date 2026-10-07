@@ -39,6 +39,7 @@ uygulanır. İlk bağımsız PR: [UI-00 ortak altyapı ve pazar pilotu](ui-00-mo
 Üçüncü bağımsız PR: [UI-02 HUD, hedef, minimap, parti ve görev](ui-02-hud-target-minimap.md).
 Dördüncü bağımsız PR: [UI-03 sunucu verili zindan/boss rehberi](ui-03-dungeon-journal.md).
 Beşinci bağımsız PR: [UI-04 grafik, ses ve yerel oyun ayarları](ui-04-settings.md).
+Altıncı bağımsız PR: [UI-05 sistem ekranları ve ortak diyaloglar](ui-05-system-dialogs.md).
 Envanter/eşya, HUD, zindan/boss, grafik ayarları ve diğer ekranların kabul/elle test
 kriterleri UI planında bulunur. Oyun fazları tamamlandı sayılmaz.
 

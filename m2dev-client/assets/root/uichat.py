@@ -1,4 +1,5 @@
 import ui
+import uiModern as uimodern
 import grp
 import chat
 import wndMgr
@@ -488,8 +489,8 @@ class ChatInputSet(ui.Window):
 class ChatWindow(ui.Window):
 
 	BOARD_START_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.0)
-	BOARD_END_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.8)
-	BOARD_MIDDLE_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.5)
+	BOARD_END_COLOR = (0xCC1A202B if uimodern.ENABLED else grp.GenerateColor(0.0, 0.0, 0.0, 0.8))
+	BOARD_MIDDLE_COLOR = (0x801A202B if uimodern.ENABLED else grp.GenerateColor(0.0, 0.0, 0.0, 0.5))
 	CHAT_OUTLINE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 1.0)
 
 	EDIT_LINE_HEIGHT = 25
@@ -1108,14 +1109,14 @@ class ChatLogWindow(ui.Window):
 		(x, y, width, height) = self.GetRect()
 
 		if app.IsRTL():
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBar(x+2, y+45, 13, height-45)
 
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBar(x, y, width, height)
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBox(x, y, width-2, height)
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBox(x+1, y+1, width-2, height)
 
 			grp.SetColor(0xff989898)
@@ -1123,14 +1124,14 @@ class ChatLogWindow(ui.Window):
 			grp.RenderLine(x+width-9, y+height-1, 7, -7)
 			grp.RenderLine(x+width-5, y+height-1, 3, -3)
 		else:
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBar(x+width-15, y+45, 13, height-45)
 
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBar(x, y, width, height)
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBox(x, y, width-2, height)
-			grp.SetColor(0x77000000)
+			grp.SetColor(0x771A202B if uimodern.ENABLED else 0x77000000)
 			grp.RenderBox(x+1, y+1, width-2, height)
 
 			grp.SetColor(0xff989898)

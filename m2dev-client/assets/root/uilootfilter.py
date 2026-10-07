@@ -4,6 +4,7 @@
 # Pure Python 3 & Native Client-Engine Filter (C++20 x64)
 # ============================================================================
 import ui
+import uiModern as uimodern
 import player
 import chat
 import app
@@ -14,9 +15,11 @@ import wndMgr
 
 CONFIG_PATH = "settings/lootfilter.json"
 
-class LootFilterWindow(ui.BoardWithTitleBar):
+LootFilterBoard = uimodern.SystemBoardClass()
+
+class LootFilterWindow(LootFilterBoard):
     def __init__(self):
-        ui.BoardWithTitleBar.__init__(self)
+        LootFilterBoard.__init__(self)
         self.SetTitleName("Eşya Toplama Filtresi (Loot Filter)")
         self.AddFlag("movable")
         self.AddFlag("float")
@@ -38,7 +41,7 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         self.LoadSettings()
 
     def __del__(self):
-        ui.BoardWithTitleBar.__del__(self)
+        LootFilterBoard.__del__(self)
 
     def __BuildUI(self):
         WIDTH = 380
@@ -51,14 +54,15 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         self.masterBar.SetParent(self)
         self.masterBar.SetPosition(18, 38)
         self.masterBar.SetSize(344, 40)
-        self.masterBar.SetColor(0xC0101C2C)
+        self.masterBar.SetColor(uimodern.PanelColor("panel", 0xC0101C2C))
         self.masterBar.Show()
 
         self.btnMaster = ui.Button()
         self.btnMaster.SetParent(self.masterBar)
-        self.btnMaster.SetUpVisual("d:/ymir work/ui/public/large_Button_01.sub")
-        self.btnMaster.SetOverVisual("d:/ymir work/ui/public/large_Button_02.sub")
-        self.btnMaster.SetDownVisual("d:/ymir work/ui/public/large_Button_03.sub")
+        self.btnMaster.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_Button_01.sub"))
+        self.btnMaster.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_Button_02.sub"))
+        self.btnMaster.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_Button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnMaster, "d:/ymir work/ui/public/large_Button_03.sub")
         self.btnMaster.SetPosition(10, 8)
         self.btnMaster.SetText("Filtre: KAPALI")
         self.btnMaster.SetEvent(ui.__mem_func__(self.__ToggleMaster))
@@ -76,7 +80,7 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         self.catBar.SetParent(self)
         self.catBar.SetPosition(18, 86)
         self.catBar.SetSize(344, 195)
-        self.catBar.SetColor(0x900E1622)
+        self.catBar.SetColor(uimodern.PanelColor("panel", 0x900E1622))
         self.catBar.Show()
 
         # Checkbox definitions: (key, label, x, y)
@@ -135,7 +139,7 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         self.refineBar.SetParent(self)
         self.refineBar.SetPosition(18, 288)
         self.refineBar.SetSize(344, 45)
-        self.refineBar.SetColor(0x900E1622)
+        self.refineBar.SetColor(uimodern.PanelColor("panel", 0x900E1622))
         self.refineBar.Show()
 
         lblRefine = ui.TextLine()
@@ -150,9 +154,10 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         for idx, (val, text) in enumerate(options):
             b = ui.Button()
             b.SetParent(self.refineBar)
-            b.SetUpVisual("d:/ymir work/ui/public/small_Button_01.sub")
-            b.SetOverVisual("d:/ymir work/ui/public/small_Button_02.sub")
-            b.SetDownVisual("d:/ymir work/ui/public/small_Button_03.sub")
+            b.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_Button_01.sub"))
+            b.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_Button_02.sub"))
+            b.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_Button_03.sub"))
+            uimodern.SetSystemDisabledVisual(b, "d:/ymir work/ui/public/small_Button_03.sub")
             b.SetPosition(135 + idx * 48, 10)
             b.SetText(text)
             b.SetEvent(ui.__mem_func__(self.__MakeSelectRefineFunc(val)))
@@ -162,9 +167,10 @@ class LootFilterWindow(ui.BoardWithTitleBar):
         # Save & Apply Button
         self.btnSave = ui.Button()
         self.btnSave.SetParent(self)
-        self.btnSave.SetUpVisual("d:/ymir work/ui/public/large_Button_01.sub")
-        self.btnSave.SetOverVisual("d:/ymir work/ui/public/large_Button_02.sub")
-        self.btnSave.SetDownVisual("d:/ymir work/ui/public/large_Button_03.sub")
+        self.btnSave.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_Button_01.sub"))
+        self.btnSave.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_Button_02.sub"))
+        self.btnSave.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_Button_03.sub"))
+        uimodern.SetSystemDisabledVisual(self.btnSave, "d:/ymir work/ui/public/large_Button_03.sub")
         self.btnSave.SetPosition(146, 342)
         self.btnSave.SetText("Kaydet & Uygula")
         self.btnSave.SetEvent(ui.__mem_func__(self.SaveSettings))

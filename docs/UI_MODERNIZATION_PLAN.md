@@ -116,3 +116,13 @@ yeniden giriş açıklanır; çözünürlük salt okunur. Eski sosyal izinler ek
 modernize edilir. MSVC istemci, Python ve native flag açık/kapalı kayıt testleri geçti;
 canlı oyun/FPS, tam native flag kapalı istemci derlemesi ve review bekliyor.
 Görev: `docs/tasks/ui-04-settings.md`; yerleşim referansı: `docs/design/previews/settings-ui04.png`.
+
+## UI-05 teslim durumu
+
+30 script layout'u ve procedural battle pass/loot/Yıldız Haritası/amblem ekranlarının
+panel/text-button görselleri ortak tasarıma taşındı; chat yüzeyleri aynı paleti kullanır.
+96 TGA, eski atlas crop boyutlarıyla eşleşir; slot, widget türü ve callback'ler korunur.
+İki Python flag modu, üç çözünürlük/LTR/RTL ve gerçek diyalog/sistem olayları ile
+MSVC artımlı hedef derlemesi geçti. Master gameplay fazları ve eski paket geçişleri
+tamamlanmış sayılmaz. Canlı oyun, uzun/dinamik metinler, ölçek/FPS ve review açık.
+Görev: `docs/tasks/ui-05-system-dialogs.md`; nihai görsel QA UI-06'dadır.

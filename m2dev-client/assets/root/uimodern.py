@@ -187,6 +187,52 @@ def ClampTooltipPosition(x, y, width, height, screenWidth, screenHeight):
     return (max(0, min(int(x), max(0, screenWidth - width))),
             max(0, min(int(y), max(0, screenHeight - height))))
 
+def SystemBoardClass():
+    return ModernBoardWithTitleBar if ENABLED else ui.BoardWithTitleBar
+
+def SystemImage(path, role="secondary"):
+    if not ENABLED or not path.lower().startswith("d:/ymir work/ui/public/"):
+        return path
+    from uiModernSystemData import BUTTON_IMAGES
+    record = BUTTON_IMAGES.get(path.rsplit("/", 1)[-1].lower())
+    if record is None:
+        return path  # Icon-only buttons keep their original glyphs.
+    width, height, state = record
+    return ASSET_ROOT + "system_%dx%d_%s_%s.tga" % (width, height, role, state)
+
+def ModernizeSystemLayout(window):
+    """Style existing widgets without changing IDs, positions, input types or data."""
+    if not ENABLED:
+        return
+    types = {"board": "modern_board", "thinboard": "modern_board",
+             "board_with_titlebar": "modern_board_with_titlebar", "titlebar": "modern_titlebar"}
+    def visit(node):
+        kind = node.get("type")
+        if kind in types:
+            node["type"] = types[kind]
+        if kind in ("slot", "grid_table"):
+            node["image"] = ASSET_ROOT + "slot_base.tga"
+        if kind in ("button", "radio_button", "toggle_button"):
+            name = node.get("name", "").lower()
+            role = "danger" if name in ("deletebutton", "resetbutton") else "secondary"
+            for prop in ("default_image", "over_image", "down_image"):
+                if prop in node:
+                    node[prop] = SystemImage(node[prop], role)
+            image = node.get("default_image", "")
+            if image.startswith(ASSET_ROOT + "system_"):
+                node["disable_image"] = image.replace("_default.tga", "_disabled.tga")
+                node.setdefault("text_color", COLORS["text"])
+        if kind == "text" and "color" not in node:
+            node["color"] = COLORS["text"]
+        for child in node.get("children", ()):
+            visit(child)
+    visit(window)
+
+def SetSystemDisabledVisual(button, pressedPath):
+    image = SystemImage(pressedPath)
+    if ENABLED and image.startswith(ASSET_ROOT + "system_"):
+        button.SetDisableVisual(image.replace("_pressed.tga", "_disabled.tga"))
+
 class ModernGauge(ui.Window):
     """Native bars with bounded fill; keeps the standard Gauge interface."""
     def __init__(self):
