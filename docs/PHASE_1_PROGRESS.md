@@ -332,7 +332,8 @@ normal shutdown ve yeniden açılış sonrası YES, üç açılış syserr'i bo�
 korundu. Sonraki kontrol gerçek GM girişini doğruladı; normal çıkış testi bekliyor.
 [Manifest](deployments/2026-10-07-phase-1-login-log.json).
 [CI 37681702119](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37681702119)
-MariaDB migration testini geçti; Linux derlemesi çalışıyor, henüz başarılı sayılmadı.
+MariaDB migration testini geçti; çalışma iptal edildi. Linux bağımlılık kurulumu
+bitmediğinden yeni C++ için Linux derleme sonucu yok; yerel MSVC sonucu geçerlidir.
 
 
 ### İstemci yetki gereksinimi ve güncel canlı kanıt

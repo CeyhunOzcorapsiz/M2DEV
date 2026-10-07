@@ -55,7 +55,7 @@
     "msvc_game": "passed",
     "mariadb_strict_temporary_table": "GM/non-GM insert + logout 90061 seconds passed; production SQL strings used",
     "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37681702119",
-    "ci_status": "pending Linux build; MariaDB migrations passed",
+    "ci_status": "cancelled; MariaDB migrations passed; Linux dependency installation did not finish, no Linux build result",
     "scope": "game executables only; prior compatible DB and client retained",
     "manual_relogin_pending": false,
     "live_gm_login": "confirmed: new row 2026-10-07 23:29:05 with is_gm=1; no integer conversion error",
