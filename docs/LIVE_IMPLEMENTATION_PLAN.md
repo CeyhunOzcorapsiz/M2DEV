@@ -168,3 +168,5 @@ bağı kurulmamış PID'lerde legacy save kabul edilir. Bu kalıcı revision/epo
 item cache/flush fence değildir; L1'in kalan kapsamı sürüyor. Yeni migration/paket
 yok; istemci/quest derlemesi ve canlı login/relog testi bu adımda çalıştırılmadı.
 Hedef yerel kurulum değiştirilmedi; Claude review ertelenmiş ve PR taslak kalmıştır.
+Kaynak `ecb094b7` için [CI 37665659498](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37665659498)
+Linux game/db ve MariaDB baseline + altı migration/worker regresyonu geçti.

@@ -258,3 +258,8 @@ epoch/revision ve item save/flush koordinasyonu halen bekliyor.
 - MSVC x64 Release game/db flag açık ve kapalı geçti; yerel build ayarı tekrar açıldı.
 - Yeni migration/paket yok. İstemci/quest ve gerçek startup/login/syserr bu adımda
   çalıştırılmadı; Desktop hedefe binary/DB/pack dağıtımı yapılmadı.
+
+Kaynak `ecb094b7` için [CI 37665659498](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37665659498)
+Linux game/db ve MariaDB baseline + 001–006 migration/worker regresyonlarını geçti.
+Sonraki teslim commit'i yalnız doğrulama belgeleridir; bu kaynak için istemci,
+quest ve gerçek oyun testleri çalıştırılmış sayılmaz.
