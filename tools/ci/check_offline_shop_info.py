@@ -19,8 +19,10 @@ def check_info(sql):
     def query(owner,now):
         return sql(f'SET timestamp={now};'+prefix+str(owner)+suffix+';')
     try:
-        parts=query(2000000201,4294967295).split('\t')
-        if parts[:3]!=['ci_name','1099511627776','30'] or parts[4:]!=['11299','2','2000000000']:
+        # MariaDB 10.11 clamps SET timestamp beyond signed-32-bit seconds.
+        # Exercise wide storage/arithmetic using a supported frozen DB clock.
+        parts=query(2000000201,2147483647).split('\t')
+        if parts[:3]!=['ci_name','1099511627776','2147483678'] or parts[4:]!=['11299','2','2000000000']:
             raise RuntimeError('Own-shop wide gold/date/item query regression: '+repr(parts))
         if query(2000000202,1029)!='ledger\t50\t1\tNULL\tNULL\tNULL\tNULL':
             raise RuntimeError('Own-shop ledger LEFT JOIN regression')
