@@ -210,3 +210,9 @@ ekranını doğruladı. Fazın tamamı kabul edilmiş değildir.
   ışınlanma retleri; Kasırga aç/kapa, bütün sınıfların hedefli Arts turu ve syserr.
 - [ ] Genel cooldown saat taşması, relog şarj bypass, aktif pulse seti,
   typed HUD/VFX ve genel Damage sınırları; Claude review. 1-E tamamlanmadı.
+
+
+Ek kabul koruması: Flicker/Kasırga replacement cast'in legacy hit bütçesi sıfır;
+CheckSkillHitCount ek normal saldırı paketini reddeder. Addon Arts normal hit
+bütçesini korur. Gerçek CheckSkillHitCount/HitOnce ON/OFF adapter testi dahil
+CTest 14/14 geçti; SP/cooldown kaydı ikinci normal hasara izin vermez.

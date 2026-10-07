@@ -2717,6 +2717,8 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (CAlternativeArtsManager::instance().OnSkillUse(this, dwVnum, pkVictim))
 	{
+		// Replacement Arts already resolved damage/server pulses; no legacy hit budget.
+		m_SkillUseInfo[dwVnum].iHitCount = 0;
 		m_dwLastSkillTime = get_dword_time();
 		return true;
 	}
@@ -3658,6 +3660,11 @@ bool CHARACTER::CanUseSkill(DWORD dwSkillVnum) const
 
 bool CHARACTER::CheckSkillHitCount(const BYTE SkillID, const VID TargetVID)
 {
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (CAlternativeArtsManager::instance().IsArtSkill(this, SkillID) &&
+		(SkillID == 2 || SkillID == 32 || SkillID == 33))
+		return false;
+#endif
 	std::map<int, TSkillUseInfo>::iterator iter = m_SkillUseInfo.find(SkillID);
 
 	if (iter == m_SkillUseInfo.end())

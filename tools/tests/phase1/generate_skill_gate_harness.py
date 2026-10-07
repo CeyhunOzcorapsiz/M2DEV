@@ -11,7 +11,8 @@ def block(src, marker):
         depth += (src[end]=='{')-(src[end]=='}'); end+=1
     return src[start:end]
 methods=[block(skill,'bool CHARACTER::UseSkill('),block(skill,'bool CHARACTER::CanUseSkill('),
-         block(skill,'bool TSkillUseInfo::UseSkill(')]
+         block(skill,'bool TSkillUseInfo::UseSkill('),block(skill,'bool TSkillUseInfo::HitOnce('),
+         block(skill,'bool CHARACTER::CheckSkillHitCount(')]
 art_methods=[block(arts,'bool CAlternativeArtsManager::'+n+'(') for n in ('IsArtSkill','ValidateSkillUse','GetFlickerLanding')]
 names=set(re.findall(r'\b(?:SKILL_[A-Z0-9_]+|AFF_[A-Z0-9_]+|AFFECT_[A-Z0-9_]+)\b','\n'.join(methods)))
 names.discard('SKILL_GRAND_MASTER')
@@ -26,7 +27,7 @@ prefix=r'''
 #include <map>
 #include <cstdlib>
 #include <iostream>
-using DWORD=uint32_t; using BYTE=uint8_t;
+using DWORD=uint32_t; using VID=uint32_t; using BYTE=uint8_t;
 #define IS_SET(v,f) ((v)&(f))
 #define LC_TEXT(v) (v)
 #define M_PI 3.14159265358979323846
@@ -54,7 +55,7 @@ struct TSkillUseInfo {
     bool isGrandMaster=false,bUsed=false; DWORD dwNextSkillUsableTime=0,dwVID=0;
     int iRange=0,iMaxHitCount=0,iHitCount=0,iSplashCount=0;
     std::map<int,int> TargetVIDMap;
-    bool UseSkill(bool,DWORD,DWORD,int,int,int=0);
+    bool UseSkill(bool,DWORD,DWORD,int,int,int=0); bool HitOnce(DWORD);
     void SetMainTargetVID(DWORD v){dwVID=v;}
 };
 struct Item { int type=0; int GetType(){return type;} };
@@ -63,8 +64,9 @@ struct CHARACTER {
     bool riding=false,observer=false,movable=true,poly=false,dead=false,attackable=true,sectree=true;
     bool m_bDisableCooltime=false; BYTE m_bComboIndex=0; void* m_pkTimedEvent=nullptr;
     DWORD m_dwLastSkillTime=0; Item weapon; bool has_weapon=false;
-    std::map<DWORD,TSkillUseInfo> m_SkillUseInfo;
+    std::map<int,TSkillUseInfo> m_SkillUseInfo;
     bool UseSkill(DWORD,CHARACTER*,bool=false); bool CanUseSkill(DWORD)const;
+    bool CheckSkillHitCount(BYTE,VID);
     bool IsPC()const{return true;} int GetJob()const{return job;} int GetSkillGroup()const{return group;}
     bool IsObserverMode(){return observer;} bool CanMove(){return movable&&!dead;}
     bool IsPolymorphed(){return poly;} bool CanUseHorseSkill(){return false;} bool IsRiding()const{return riding;}
@@ -134,17 +136,20 @@ int main(){
     skills.proto.dwFlag=SKILL_FLAG_ATTACK;
 #ifdef ENABLE_ALTERNATIVE_ARTS
     Require(manager.effects==3);
+    Require(!ch.CheckSkillHitCount(32,victim.GetVID()));Require(!ch.m_SkillUseInfo[32].HitOnce(32));
+    Require(!hpCaster.CheckSkillHitCount(32,99));
     for(auto entry : {std::pair<int,int>{0,18},{2,61},{3,93},{3,106}}) {
         CHARACTER caster;caster.job=entry.first;caster.group=(entry.second==18||entry.second==106)?2:1;
         victim.x=550;Require(!caster.UseSkill(entry.second,&victim));Require(caster.sp==100);
-        victim.x=300;Require(caster.UseSkill(entry.second,&victim));Require(caster.sp==90);
+        victim.x=300;Require(caster.UseSkill(entry.second,&victim));Require(caster.sp==90);Require(caster.m_SkillUseInfo[entry.second].iHitCount==1);
         Require(!caster.UseSkill(entry.second,&victim));Require(caster.sp==90);
     }
     CHARACTER warrior;warrior.job=0;
     Require(warrior.UseSkill(2,nullptr));Require(manager.cyclone&&warrior.sp==90);
+    Require(!warrior.CheckSkillHitCount(2,victim.GetVID()));
     warrior.sp=0;Require(warrior.UseSkill(2,nullptr));Require(!manager.cyclone&&warrior.sp==0);
 #else
-    Require(manager.effects==0);
+    Require(manager.effects==0);Require(ch.CheckSkillHitCount(32,victim.GetVID()));Require(ch.m_SkillUseInfo[32].HitOnce(32));
 #endif
     std::cout<<"actual UseSkill gates, SP/HP payment, cooldown, group and Arts preflight passed\n";
 }

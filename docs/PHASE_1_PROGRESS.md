@@ -451,3 +451,9 @@ CTest 14/14 ve tam MSVC Release game/db geçti. Mock servisler gerçek combat
 kabulü değildir. TSkillUseInfo genel deadline wrap, relog şarj bypass,
 aktif pulse seti, genel Damage sınırları ve typed HUD/VFX halen açık.
 Linux CI ve Desktop dağıtım kanıtı bu adımın teslim manifest'inde kaydedilecektir.
+
+
+Ek kabul koruması: Flicker/Kasırga replacement cast'in legacy hit bütçesi sıfır;
+CheckSkillHitCount ek normal saldırı paketini reddeder. Addon Arts normal hit
+bütçesini korur. Gerçek CheckSkillHitCount/HitOnce ON/OFF adapter testi dahil
+CTest 14/14 geçti; SP/cooldown kaydı ikinci normal hasara izin vermez.
