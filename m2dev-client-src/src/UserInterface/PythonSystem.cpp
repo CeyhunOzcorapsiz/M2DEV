@@ -449,6 +449,10 @@ bool CPythonSystem::LoadConfig()
 		// MR-14: Fog update by Alaric
 		else if (!stricmp(command, "FOG_LEVEL"))
 			m_Config.iFogLevel = atoi(value);
+#ifdef ENABLE_MODERN_UI
+        else if (!stricmp(command, "CAMERA_DISTANCE_INDEX"))
+            m_Config.cameraDistanceIndex = atoi(value) == 1 ? 1 : 0;
+#endif
 		// MR-14: -- END OF -- Fog update by Alaric
 		else if (!stricmp(command, "DECOMPRESSED_TEXTURE"))
 			m_Config.bDecompressDDS = atoi(value) == 1 ? true : false;
@@ -506,7 +510,14 @@ bool CPythonSystem::SaveConfig()
 {
 	FILE *fp;
 
-	if (NULL == (fp = fopen("config/metin2.cfg", "wt")))
+#ifdef ENABLE_MODERN_UI
+    char temporaryConfig[64];
+    snprintf(temporaryConfig, sizeof(temporaryConfig), "config/metin2.cfg.%lu.tmp",
+        static_cast<unsigned long>(GetCurrentProcessId()));
+    if (NULL == (fp = fopen(temporaryConfig, "wt")))
+#else
+    if (NULL == (fp = fopen("config/metin2.cfg", "wt")))
+#endif
 		return false;
 
 	fprintf(fp, "WIDTH						%d\n"
@@ -554,11 +565,26 @@ bool CPythonSystem::SaveConfig()
 	fprintf(fp, "SHADOW_LEVEL			%d\n", m_Config.iShadowLevel);
 	// MR-14: Fog update by Alaric
 	fprintf(fp, "FOG_LEVEL				%d\n", m_Config.iFogLevel);
+#ifdef ENABLE_MODERN_UI
+    fprintf(fp, "CAMERA_DISTANCE_INDEX\t%d\n", m_Config.cameraDistanceIndex);
+#endif
 	// MR-14: -- END OF -- Fog update by Alaric
 	fprintf(fp, "\n");
 
-	fclose(fp);
-	return true;
+#ifdef ENABLE_MODERN_UI
+    // Preserve the previous configuration on write, flush or replace failure.
+    const bool written = fflush(fp) == 0 && !ferror(fp);
+    const bool closed = fclose(fp) == 0;
+    if (!written || !closed || !MoveFileExA(temporaryConfig, "config/metin2.cfg",
+        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+    {
+        DeleteFileA(temporaryConfig);
+        return false;
+    }
+#else
+    fclose(fp);
+#endif
+    return true;
 }
 
 bool CPythonSystem::LoadInterfaceStatus()

@@ -101,6 +101,8 @@ class SystemDialog(ui.ScriptWindow):
 		
 	def __ClickSystemOptionButton(self):
 		self.Close()
+		if getattr(app, "ENABLE_MODERN_UI", False) and self.gameOptionDlg:
+			self.gameOptionDlg.Close()
 
 		if not self.systemOptionDlg:
 			self.systemOptionDlg = uiSystemOption.OptionDialog()
@@ -109,6 +111,8 @@ class SystemDialog(ui.ScriptWindow):
 
 	def __ClickGameOptionButton(self):
 		self.Close()
+		if getattr(app, "ENABLE_MODERN_UI", False) and self.systemOptionDlg:
+			self.systemOptionDlg.Close()
 
 		if not self.gameOptionDlg:
 			self.gameOptionDlg = uiGameOption.OptionDialog()

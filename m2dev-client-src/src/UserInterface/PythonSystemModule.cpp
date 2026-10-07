@@ -389,10 +389,43 @@ PyObject * systemSetFogLevel(PyObject * poSelf, PyObject * poArgs)
 }
 // MR-14: -- END OF -- Fog update by Alaric
 
+#ifdef ENABLE_MODERN_UI
+PyObject* systemGetSoftwareTilingSetting(PyObject*, PyObject*)
+{
+    return PyLong_FromLong(CPythonSystem::Instance().GetConfig()->bSoftwareTiling);
+}
+PyObject* systemSetSoftwareTilingSetting(PyObject*, PyObject* args)
+{
+    int mode;
+    if (!PyArg_ParseTuple(args, "i", &mode)) return nullptr;
+    if (mode < 0 || mode > 2) return PyErr_Format(PyExc_ValueError, "Tiling setting must be 0, 1 or 2");
+    CPythonSystem::Instance().GetConfig()->bSoftwareTiling = mode;
+    Py_RETURN_NONE;
+}
+PyObject* systemGetCameraDistanceIndex(PyObject*, PyObject*)
+{
+    return PyLong_FromLong(CPythonSystem::Instance().GetConfig()->cameraDistanceIndex);
+}
+PyObject* systemSetCameraDistanceIndex(PyObject*, PyObject* args)
+{
+    int index;
+    if (!PyArg_ParseTuple(args, "i", &index)) return nullptr;
+    if (index < 0 || index > 1) return PyErr_Format(PyExc_ValueError, "Camera index must be 0 or 1");
+    CPythonSystem::Instance().GetConfig()->cameraDistanceIndex = index;
+    Py_RETURN_NONE;
+}
+#endif
+
 void initsystem()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_MODERN_UI
+        { "GetSoftwareTilingSetting", systemGetSoftwareTilingSetting, METH_VARARGS },
+        { "SetSoftwareTilingSetting", systemSetSoftwareTilingSetting, METH_VARARGS },
+        { "GetCameraDistanceIndex", systemGetCameraDistanceIndex, METH_VARARGS },
+        { "SetCameraDistanceIndex", systemSetCameraDistanceIndex, METH_VARARGS },
+#endif
 		// MR-14: Fog update by Alaric
 		{ "GetFogLevel",				systemGetFogLevel,				METH_VARARGS },
 		{ "SetFogLevel",				systemSetFogLevel,				METH_VARARGS },
