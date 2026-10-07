@@ -138,8 +138,6 @@ Elle bekleyenler: iki kanal üzerinden vnum/ad/boş arama; UTF-8 adlar; aramadan
 süre dolan ilanı alma; dolan eşyayı geri alma; hızlı arama, DB kopması ve relog;
 _start_server.bat açılışı/syserr. Canlı binary'lere kopyalama yapılmadı.
 
-## Bekleyen FAZ 1 işleri
-
 ## 1-B ikinci adım — kendi pazar bilgisi, 7 Ekim
 
 `SendMyShopInfo` içindeki üç game-thread SQL okuması kaldırıldı. DB core
@@ -164,6 +162,12 @@ UI metotlarıyla native binding yokken güvenli davranış, tipli info, 64-bit k
 süre ve DB hata koruması geçti. İzole adapter testi gerçek MariaDB veya oyun turu
 değildir; MariaDB production SQL assertions hafif CI'a eklendi.
 
+Kaynak `832a307c` için [CI 37618421759](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37618421759)
+Linux game+db derlemesi ve MariaDB baseline + bütün migration testlerini geçti.
+Üretim info SQL'i geniş kasa/tarih, boş ledger, süre dolumu ve owner isolation
+senaryolarıyla doğrulandı. İlk CI'da SQL testinin sahte saat değeri MariaDB'nin
+desteklediği aralığı aştı; yalnız test saati düzeltildi, üretim sorgusu değişmedi.
+
 Yeni migration yok; mevcut 003/004 kullanılır. Game/db/istemci binary ve
 `game.py`/`uiofflineshop.py` eşleşen revizyonla birlikte dağıtılmalıdır. Karışık
 eski/yeni binary dağıtımı doğrulanmadı. Full flag kapalı native derleme, quest,
@@ -171,7 +175,12 @@ canlı `_start_server.bat`/syserr ve oyun testleri çalıştırılmadı; review 
 Satın alma/satıcı kasası transaction'ı ve diğer mutasyonlar henüz düzeltilmedi;
 bu bilgi akışı onların crash/dupe güvenliğini sağlamış sayılmaz.
 
-### Bekleyen işler (güncel)
+## Bekleyen FAZ 1 işleri (güncel)
+
+Mutasyon önkoşulları [transaction sözleşmesinde](OFFLINE_SHOP_TRANSACTION_CONTRACT.md)
+kaydedildi: kaynak player Aria/item InnoDB, asıl ilan item ID'si eksik ve DB
+cache/save sırası atomik sonuçla birlikte çözülmeli. Bu sözleşme aktif transaction
+veya canlı DB engine doğrulaması değildir.
 
 - 1-B: Arama/expiry ilk adımı uygulandı; mutasyonların DB core/async ve tipli
   paketlere taşınması, kalıcı işlem/cache koordinasyonu ve yarış/hata telafisi bekliyor.

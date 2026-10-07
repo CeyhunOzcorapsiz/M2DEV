@@ -16,8 +16,11 @@ mutasyon ve protokol geçişi tamamlanmadı; aşağıdaki kabul kriterleri açı
 7 Ekim bilgi akışı doğrulaması: MSVC game/db/istemci geçti; native CTest 4/4,
 gerçek UI metotları ve üretim DB parser/session gate testleri geçti. Snapshot
 satır sınırı 256; taşan/bozuk cevap eski ekranı koruyacak DB hata durumu döner.
-Yeni MariaDB SQL assertions CI'da çalıştırılacak; canlı oyun/flag kapalı tam
-derleme ve mutasyon crash güvenliği henüz doğrulanmadı.
+Kaynak `832a307c` için Linux game/db ve MariaDB migration + üretim info SQL
+assertions geçti: [CI 37618421759](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37618421759).
+Canlı oyun/flag kapalı tam derleme ve mutasyon crash güvenliği henüz doğrulanmadı.
+Sonraki mutasyon geçişinin engine, item kimliği ve cache önkoşulları
+[transaction sözleşmesinde](../OFFLINE_SHOP_TRANSACTION_CONTRACT.md) kayıtlıdır.
 
 **İş:** Offline shop mutasyonlarını DB core/async'a taşı; vnum indeksi/arama ve süre dolumu akışlarını tamamla; CG/GC geçişini planla.
 
