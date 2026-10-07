@@ -1,0 +1,65 @@
+{
+  "source_git": "c200a773f29f6cfefefdfa666ef9ded7c8dc8313",
+  "target": "C:\\Users\\Ceyhun\\Desktop\\M2DEV",
+  "files": [
+    {
+      "relative": "m2dev-server/share/bin/game.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    },
+    {
+      "relative": "m2dev-server/channels/auth/game_auth.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/channel1_core1.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/channel2_core1.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/channel3_core1.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/channel4_core1.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    },
+    {
+      "relative": "m2dev-server/channels/channel99/core1/channel99_core1.exe",
+      "before": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead",
+      "sha256": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a"
+    }
+  ],
+  "migration_applied": false,
+  "db_retained": true,
+  "readiness": {
+    "auth": "YES",
+    "channel1/core1": "YES",
+    "channel99/core1": "YES"
+  },
+  "syserr_bytes": {
+    "auth": 0,
+    "channel1/core1": 0,
+    "channel99/core1": 0
+  },
+  "manual_relogin_pending": false,
+  "verification": {
+    "msvc_game": "passed",
+    "mariadb_strict_temporary_table": "GM/non-GM insert + logout 90061 seconds passed; production SQL strings used",
+    "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37681702119",
+    "ci_status": "pending Linux build; MariaDB migrations passed",
+    "scope": "game executables only; prior compatible DB and client retained",
+    "manual_relogin_pending": false,
+    "live_gm_login": "confirmed: new row 2026-10-07 23:29:05 with is_gm=1; no integer conversion error",
+    "normal_logout_pending": true,
+    "later_syserr": "CH1 socket_read about to lose connection after deliberate client process restart; auth/CH99 empty; opening logs were empty"
+  }
+}

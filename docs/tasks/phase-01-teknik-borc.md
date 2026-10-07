@@ -156,3 +156,23 @@ ekranını doğruladı. Fazın tamamı kabul edilmiş değildir.
 - [ ] Sonrasında L1 kalıcı revision/reconnect/item cache fence ve L2 mutasyon
   bağlantısı sürer; ilk runtime teslimi bu işler bitene kadar ertelenmez.
 
+
+
+## L0 PvE teslim kanıtı — 7 Ekim
+
+- [x] ENABLE_PVE_ONLY server/client politikası ve UI guard; flag ON/OFF MSVC,
+  native CTest 11/11 ve üretim UI metodu 4/4 geçti; C++ CI e43cd743 başarılı.
+- [x] Desktop'a 18 dosya SHA/yedek ile dağıtıldı; normal kanal 1–4 config'lerinde
+  360/361 MAP_ALLOW; core yeniden açılışı ve boşta readiness 90/90 doğrulandı.
+- [x] Gerçek ekranda karakterin CH1 haritasına yüklenmesi görüldü.
+- [ ] Hareket/envanter/combat, PC→PC reddi ve PC→mob/parti becerileri gerçek oyunda.
+- [ ] Map 360/361 gerçek giriş/farm/clear ve yük altında lag nedeni doğrulaması.
+- [x] Log integer düzeltmesi sonrası gerçek GM login satırı is_gm=1 doğrulandı.
+- [ ] Normal logout/playtime ve oyunculu syserr kabul turu.
+- [ ] Item/Yang, relog/kanal/DB reconnect/restart persistence; prototype/GM UI
+  ve modern UI entegrasyonu ayrı kabul edilir; Claude review bekler.
+
+Önceki L0 birleşik kutuları bütün senaryolar bitene kadar açık kalır.
+
+- [x] İstemci asInvoker EXE derlendi, manifest/SHA/yedek ve yerel açılış doğrulandı.
+- [ ] Computer Use input hatası çözülür; screenshot okumak kontrol testi değildir.

@@ -289,7 +289,66 @@ veya DB migration yoktur. Eski admin parola loglaması da kaldırıldı/maskelen
 
 Mevcut map 360/361 yalnız MAP_ALLOW_NORMAL'a eklendi; map/drop/quest tasarımı
 değişmedi. Bu haritalarda giriş/farm/zindan clear kabul testi halen gereklidir.
-Native CTest 11/11 ve üç üretim UI metodu testi geçti. Adapter testinde gerçek
+Native CTest 11/11 ve dört üretim UI metodu testi geçti. Adapter testinde gerçek
 battle/PK/CanStartWar fonksiyonları; Damage/duel/war request'in hook öncesi prefix'i
-çalışır, tam combat/HP ve canlı oyuncu düellosu test edilmiş sayılmaz. MSVC flag açık
-game/db/istemci geçti; açık/kapalı final derleme ve yerel teslim sonuçları ayrıca kaydedilecek.
+çalışır, tam combat/HP ve canlı oyuncu düellosu test edilmiş sayılmaz. MSVC game/db ve
+istemci flag açık/kapalı derlemeleri geçti; yerel build ayarı tekrar açık. Kaynak
+`e43cd743` için [CI 37678261340](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37678261340)
+Linux game/db ve MariaDB baseline + 001–006/worker testleri geçti. `3a8e610d`
+yalnız lonca UI korumasını ekledi; dört UI testi bu revizyonu kapsar.
+
+
+### PvE hedef teslimi ve gerçek ekran kontrolü — 7 Ekim
+
+Desktop hedefe 18 runtime dosyası yedek + SHA256 doğrulamasıyla dağıtıldı.
+Auth/CH1/CH99 normal shutdown ile yeniden açıldı; uyumlu DB core korundu.
+Migration uygulanmadı. Normal kanal 1–4 config'lerinde 360/361 map izni var;
+gerçek harita giriş/farm/clear testi açık. Yaklaşık 60 saniyelik boşta kontrolde
+üç core'un toplam 90/90 IS_SERVER_UP cevabı YES; medyan 31.1–31.3 ms, en yüksek
+47.49 ms. Bu testte üç syserr boştu; önceki 32–39 saniye lag'in nedeni çözülmüş
+veya yük altında performans doğrulanmış sayılmaz.
+
+Kullanıcı giriş ekranından sonra karakteri haritaya yükledi. Computer Use gerçek
+CH1 haritasında karakteri ve yaratıkları gösterdi; tıklamalar `failed to activate
+captured window` hatasıyla başarısız. Otomatik yürüme/combat/envanter testi yapılmış
+sayılmaz. Karakter girişinde CH1 syserr'e loginlog2.is_gm için integer/Y uyumsuzluğu
+düştü; boşta syserr sonucu oyunculu testi kapsamaz. Modern UI PR #3–#9 hâlâ bu
+teslimde yoktur; görülen Alternative Arts/loot ekranı mevcut baseline'dır.
+
+[PvE teslim manifest'i](deployments/2026-10-07-phase-1-pve.json).
+
+
+### Gerçek login logu düzeltmesi — c200a773
+
+Karakter girişinde görülen `loginlog2.is_gm` integer/Y uyumsuzluğu düzeltildi:
+GM/normal oyuncu artık 1/0 yazılır. Integer `playtime` için TIMEDIFF yerine
+TIMESTAMPDIFF(SECOND) kullanılır; 25 saatlik oturum HHMMSS sayısına dönüşmez.
+Mevcut baseline şema korunur; migration yok. MSVC game derlemesi ve üretim
+sorgu metinleriyle strict MariaDB geçici tablo testi geçti (GM/normal insert,
+90061 saniye logout). Test kalıcı oyuncu/log tablolarına yazmadı.
+
+Yedi game EXE'si yedek + SHA kontrolüyle Desktop'a aktarıldı; auth/CH1/CH99
+normal shutdown ve yeniden açılış sonrası YES, üç açılış syserr'i boş. DB/istemci
+korundu. Sonraki kontrol gerçek GM girişini doğruladı; normal çıkış testi bekliyor.
+[Manifest](deployments/2026-10-07-phase-1-login-log.json).
+[CI 37681702119](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37681702119)
+MariaDB migration testini geçti; Linux derlemesi çalışıyor, henüz başarılı sayılmadı.
+
+
+### İstemci yetki gereksinimi ve güncel canlı kanıt
+
+`d5e6a601` istemci manifest'ini requireAdministrator yerine asInvoker yapar;
+Windows güvenlik ayarları değiştirilmedi. MSVC UserInterface geçti, EXE içindeki
+manifest doğrulandı. Desktop istemcisi eski EXE yedeği + SHA ile değiştirildi;
+doğru çalışma klasöründen açıldı ve sunucu seçim ekranı görüldü. Eski istemci
+process restart'ı sırasında CH1 socket_read bağlantı kaybı kaydı oluştu.
+
+Normal yetkili istemcide de Computer Use tıklama ve Return işlemleri `failed to
+activate captured window` hatasıyla başarısız. Dolayısıyla yönetici gereksinimini
+kaldırmak kontrol aracı sorununu çözmüş sayılmaz; yalnız ekran okuma çalışıyor.
+Oyun içi hareket/envanter/combat kullanıcı etkileşimi veya çalışan kontrol aracı
+bekliyor. [İstemci manifest'i](deployments/2026-10-07-phase-1-client-invoker.json).
+
+Log düzeltmesi sonrası gerçek GM girişi DB'de 7 Ekim 23:29:05 tarihli is_gm=1
+satırıyla doğrulandı; integer/Y hatası yok. Normal logout/playtime kabulü ve
+kalıcı item/Yang/relog/kanal/restart turu halen açık.

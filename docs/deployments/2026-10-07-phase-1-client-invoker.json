@@ -1,0 +1,17 @@
+{
+  "sha256": "33f54a5bd60755b70d2d8fd4e675a4e8b3cfe752cfcc3fbae9d8dd274ae5120c",
+  "manifest_level": "asInvoker",
+  "source_git": "d5e6a601ca4eb9cc9fcb72bb3f649a32a4ed3010",
+  "migration_applied": false,
+  "relative": "m2dev-client/Metin2_Release.exe",
+  "server_retained": true,
+  "before": "7cae2f59580761dd9d9f4e288d2b6804923b16ac8448e32e82f9db9f5c0f03f8",
+  "verification": {
+    "msvc_userinterface": "passed",
+    "embedded_exe_manifest": "asInvoker verified",
+    "visible_startup": "local server-selection screen observed",
+    "ui_input": "click and Return failed: failed to activate captured window",
+    "scope": "ordinary elevation requirement removed; input issue NOT resolved; no Windows security settings changed",
+    "rollback": "previous EXE backed up and SHA256 verified"
+  }
+}
