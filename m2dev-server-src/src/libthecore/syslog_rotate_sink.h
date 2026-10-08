@@ -26,6 +26,12 @@ public:
 protected:
     void sink_it_(const spdlog::details::log_msg& msg) override {
         auto time = msg.time;
+        if (!m_file.is_open()) {
+            if (time < m_reopen_tp)
+                throw spdlog::spdlog_ex("syslog.log reopen is backing off");
+            m_reopen_tp = time + std::chrono::minutes(1);
+            open_stream();
+        }
         if (time >= m_rotation_tp) {
             rotate(time);
         }
@@ -46,9 +52,9 @@ protected:
     }
 
 protected:
-    void open_stream() {
+    void open_stream(bool truncate = false) {
         m_file.clear();
-        m_file.open("syslog.log", std::ios::out | std::ios::app | std::ios::binary);
+        m_file.open("syslog.log", std::ios::out | (truncate ? std::ios::trunc : std::ios::app) | std::ios::binary);
         if (!m_file.is_open()) {
             throw spdlog::spdlog_ex("Cannot open syslog.log");
         }
@@ -61,10 +67,14 @@ protected:
         std::filesystem::create_directories("log", ec);
         if (ec) {
             m_rotation_tp = now_tp + std::chrono::minutes(1);
+            m_reopen_tp = m_rotation_tp;
             open_stream();
             throw spdlog::spdlog_ex("Cannot create log archive directory: " + ec.message());
         }
-        const auto archived = fmt::format("log/syslog_{}.log", m_current_day);
+        auto archived = fmt::format("log/syslog_{}.log", m_current_day);
+        // Preserve an earlier archive when several rotations share a day.
+        for (unsigned suffix = 1; std::filesystem::is_regular_file(archived, ec); ++suffix)
+            archived = fmt::format("log/syslog_{}_{}.log", m_current_day, suffix);
         std::filesystem::rename("syslog.log", archived, ec);
         if (ec) {
             std::filesystem::copy_file(
@@ -75,14 +85,16 @@ protected:
             );
             if (ec) {
                 m_rotation_tp = now_tp + std::chrono::minutes(1);
+                m_reopen_tp = m_rotation_tp;
                 open_stream();
                 throw spdlog::spdlog_ex("Cannot archive syslog.log: " + ec.message());
             }
             std::filesystem::remove("syslog.log", ec);
             if (ec) {
-                m_rotation_tp = now_tp + std::chrono::minutes(1);
-                open_stream();
-                throw spdlog::spdlog_ex("Cannot remove archived syslog.log: " + ec.message());
+                // A complete archive exists. Truncate the active log instead of
+                // appending its archived contents again on the next rotation.
+                m_reopen_tp = now_tp + std::chrono::minutes(1);
+                open_stream(true);
             }
         }
 
@@ -94,6 +106,7 @@ protected:
 
         m_current_day = day_string(now_tm(now_tp));
         m_rotation_tp = next_rotation_tp(now_tp);
+        m_reopen_tp = now_tp + std::chrono::minutes(1);
         open_stream();
     }
 
@@ -131,7 +144,8 @@ private:
             if (!entry.is_regular_file(ec)) continue;
 
             const auto name = entry.path().filename().string();
-            if (name.size() != std::strlen("syslog_YYYY-MM-DD.log")) continue;
+            if (name.size() < std::strlen("syslog_YYYY-MM-DD.log")) continue;
+            if (name.substr(name.size() - 4) != ".log") continue;
             if (name.rfind("syslog_", 0) != 0) continue;
 
             const std::string date_part = name.substr(7, 10);
@@ -145,4 +159,5 @@ private:
     std::ofstream m_file;
     std::string   m_current_day;
     spdlog::log_clock::time_point m_rotation_tp;
+    spdlog::log_clock::time_point m_reopen_tp{};
 };

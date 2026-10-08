@@ -327,6 +327,12 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		// Main Game Phase
 		bool SendC2CPacket(DWORD dwSize, void * pData);
+#ifdef ENABLE_OFFLINE_SHOP
+        bool SendOfflineShopInfo();
+        bool RecvOfflineShopInfo();
+        bool SendOfflineShopSearch(const char* keyword);
+        bool RecvOfflineShopSearch();
+#endif
 		bool SendChatPacket(const char * c_szChat, BYTE byType = CHAT_TYPE_TALKING);
 		bool SendWhisperPacket(const char * name, const char * c_szChat);
 		bool SendMessengerAddByVIDPacket(DWORD vid);

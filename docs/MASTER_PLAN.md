@@ -36,6 +36,17 @@ YouTube videolarının içeriği okunamadı, yalnızca başlıklara erişilebild
 ---
 
 ## OYUN VİZYONU
+- **8 Ekim özgünlük sözleşmesi:** Nihor referansı kopyalanacak uygulama değildir.
+  Kızıl Tempo/Rüzgâr Çemberi/Sismik Yankı/Diken Nöbeti, oyuncunun kaynak tüketimi
+  ve zamanlama seçimini değiştirir; yazıtlar kalıcı teklif ve açık bedeller sunar.
+  Gerçek kaynak sınırı, davranışlar ve faz kabulü
+  [farklılaşma sözleşmesinde](DESIGN_DIFFERENTIATION.md) ayrıntılıdır. Bu tasarım
+  henüz çalışan sistem veya ölçülmüş üstünlük sayılmaz.
+- **7 Ekim hedef netleştirmesi:** Nihor × Celestial × Origins güçlü yanlarının özgün,
+  modern ve kullanışlı bir PvE özel sunucuda birleşimi; büyük global oyuncu kitlesi
+  hedeflenir. Oyuncular arası savaş eklenmez. Kaynakların gerçek entegrasyon durumu
+  ve global kabul kapıları [kaynak audit'inde](SOURCE_AND_GLOBAL_AUDIT.md), çalışan
+  yerel teslim sırası [yerel uygulama planında](LIVE_IMPLEMENTATION_PLAN.md).
 - **Tür:** PvE, farm ve build odaklı ARPG-Metin2.
 - **1-300 seviye:** 60-90 dakikada biter (Nihor'daki gibi). Bu aşamada düz vuruş ve canavar efsunu yeterli.
 - **300 sonrası asıl oyun:** Paragon 0→1000, Yıldız Haritası, amblem build'leri, Portal kademeleri, zindan merdiveni, gear merdiveni ve ekonomi.
@@ -96,7 +107,7 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - Tavan 1000 (Nihor'da 2000). Prestige yok.
   - P1000'e ulaşıldığında exp, "Yıldız Tozu" ve kozmetik ödüllere dönüşür.
 - **Teknik:**
-  - Mevcut `mastery_level` / `mastery_exp` alanları **Paragon** olarak yeniden adlandırılır (migration 006).
+  - Mevcut `mastery_level` / `mastery_exp` alanları **Paragon** olarak yeniden adlandırılır (migration 007).
     - `TPlayerTable` içine `paragon_points[16]` (uint16) ve `paragon_builds[3][16]` eklenir.
     - Kayıt `starmap` blob'u gibi VARBINARY ile yapılır. Uzunluk kontrolü Faz A'da eklenen kalıpla yapılır.
   - `StarMap_GainExp` fonksiyonu `Paragon_GainExp` olur. Exp eğrisi 1000 seviyeye ve 2 milyarın altına kalibre edilir.
@@ -129,8 +140,8 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
 
   | Alt sınıf | Ekol A | Ekol B |
   |---|---|---|
-  | Bedensel Savaşçı | Üç Yönlü Kesme / Frenzy | Kasırga (Cyclone) |
-  | Zihinsel Savaşçı | Yere Vurma tekrarları | Diken Öfkesi (Thorn Rage) |
+  | Bedensel Savaşçı | Kızıl Tempo: yük kur ve bitirişi seç | Rüzgâr Çemberi: alan baskısı / SP ve ısı |
+  | Zihinsel Savaşçı | Sismik Yankı: işaretli zeminde artçı darbe | Diken Nöbeti: PvE karşılık yükünü beceriyle harca |
   | Bıçakçı | Zehir Dartı ve patlama | Flicker şarjları |
   | Okçu | Ateşli Ok zinciri | Ok Yağmuru fırtınası |
   | Silahlı Sura | Ejderha Hortumu | Karanlık Lanet |
@@ -138,13 +149,13 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   | Ejderha Şaman | Totem / Yanık | Meteor Yağmuru |
   | İyileştirme Şaman | Gök Gürültüsü Ruhu | Pençe Kaskadı |
 
-- **Nihor'dan daha iyi olduğu 6 nokta:**
-  1. **Ekol Rezonansı:** aynı ekolden 3 mühür takılınca küçük bonus, 6 mühür takılınca büyük bonus (Nihor'da set bonusu yok). Karışık 3|3 ve 4|2 build'ler de bu sayede ödüllendirilir.
+- **Özgünlük ve kalite hedefleri (oyun ölçümüyle kabul edilir):**
+  1. **Ekol Rezonansı:** aynı ekolden 3 mühür takılınca küçük bonus, 6 mühür takılınca büyük bonus (referans arşivinde doğrulanmamış sistem yokluğu kesin iddia edilmez). Karışık 3|3 ve 4|2 build'ler de bu sayede ödüllendirilir.
   2. **Roll İnceltme:** Nihor'da roll'lar değişmez. Bizde "Mühür Özü" ile tek bir roll satırı yeniden atılabilir. Diğer satırlar kilitli kalır, maliyet her denemede artar. Böylece kötü roll'lu bir amblem çöp olmaz.
   3. **Mühür Seviyesi +0→+5:** Aynı mühürden ikinci bir kopya beslenerek roll aralığının tavanı %5'er yükselir. Kopya amblemler bu yolla değer kazanır.
-  4. **Stat ölçekleme Nihor'la aynı:** STR menzil, INT tick hızı, Mana zincir/meteor sayısı, Kritik zincir sayısı, DEX menzil/tick, Saldırı Değeri tick. Ek olarak tooltip'te Shift tuşuyla ölçekleme formülü gösterilir.
+  4. **Açık ve sınırlı stat ölçekleme:** kaynak statı, menzil/tick/zincir tavanı ve bedel M2DEV config'inde tanımlanır; referans katsayıları aynen taşınmaz. Shift tooltip formülü ve sınırı gösterir; sonuç gerçek combat/simülasyonla ölçülür.
   5. **Build Ön İzleme:** Oyun içi wiki'de "Mühür Simülatörü". Nihor'daki Chest Gamble benzeri bir sandık simülasyonu ve oran tablosu da olur.
-  6. **Atıl ekol yok.** Nihor'da Okçu Yağmuru ve Zihinsel Diken gibi oynanmayan build'ler var. Bizde her ekol kendi içeriğinde (portal, boss veya metin) en az bir alanda en iyisi olacak şekilde dengelenir.
+  6. **Her ekol için kullanım alanı:** tek hedef, alan, dayanıklılık ve kaynak etkinliği aynı gear ile ölçülür. Hiçbir ekol giriş şartı veya bütün içeriklerde zorunlu en iyi seçim olmaz. Nihor'daki oynanma oranı arşivden çıkarılamaz; üstünlük oyuncu testiyle doğrulanır.
 - **Kaynak:**
   - Mühür Sandığı: zanaat (F10), Mavi Ölüm ve Baykuş zindanı sandıkları, Ödül Sandıkları.
   - Sandıktan 96 mühürden biri rastgele çıkar. "Ekol Sandığı" ile kendi ekolünü hedeflemek mümkün, ama daha pahalı.
@@ -300,7 +311,7 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - **Kilit küresi:** Chaos atılırken 1 satır kilitlenebilir. Bu, Nihor'daki saf RNG'yi yumuşatır.
   - İlahi kademe görsel olarak altın renkte gösterilir.
 - **Teknik:**
-  - 7 normal attr slotu var (`ITEM_ATTRIBUTE_MAX_NUM = 7`). 8. ve 9. slot için `ITEM_ATTRIBUTE_MAX_NUM` 9'a çıkarılır. Bu değişiklik `item` tablosuna, `TPlayerItem`'a, paketlere, istemciye ve offline shop'a dokunur. Ayrı ve dikkatli bir migration gerekir (007).
+  - 7 normal attr slotu var (`ITEM_ATTRIBUTE_MAX_NUM = 7`). 8. ve 9. slot için `ITEM_ATTRIBUTE_MAX_NUM` 9'a çıkarılır. Bu değişiklik `item` tablosuna, `TPlayerItem`'a, paketlere, istemciye ve offline shop'a dokunur. Ayrı ve dikkatli bir migration gerekir (008).
   - Tier değeri attr değerinin içine kodlanır, ya da `attr_tier` sütunu eklenir.
   - Kürelerin kullanımı mevcut `USE_CHANGE_ATTRIBUTE` akışının (`char_item.cpp` ~4538) genişletilmesiyle yapılır. Switchbot için planlanan `TryChangeAttribute` refactor'ü burada ortak kullanılır.
   - `item_attr.txt` exalted havuzu ve tier tabloları için genişletilir: `item_attr_exalted.txt`.
@@ -462,12 +473,13 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
    - İstemcide `Packet.h` ve `PythonItem` bunlara göre güncellenir.
 3. **Yeni sistemlerde paket kuralı:** "chat command" yerine `CG/GC` paketleri kullanılır. Battle pass ve offline shop da sırayla buraya taşınır.
 4. **Migration'lar:**
-   - 006: Paragon
-   - 007: 9 efsun slotu
-   - 008: pet_data
-   - 009: skill_rune
-   - 010: expedition
+   - 006: FAZ 1 offline shop transaction/journal, teslim ve revision altyapısı
+   - 007: Paragon
+   - 008: 9 efsun slotu
+   - 009: pet_data
+   - 010: skill_rune
    - 011: portal / prophecy
+   - 012: expedition
 5. **Performans:** pulse döngüleri sadece aktif oyuncu setleri üzerinde döner. Ağır SQL işlerinin oyun thread'inde çalışmaması için DB core / async kullanılır.
 6. **Git LFS:** `Metin2.exe`, `*.lib` ve PDF'ler LFS'e alınır. `.gitattributes` buna göre düzenlenir.
 
@@ -482,13 +494,17 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
 | **3** | Paragon (4 sayfa) ve Yıldız Haritası'nın Paragon'a bağlanması, içerik kapıları | 1 |
 | **4** | 9 efsun slotu, küreler, Yeşil/Mavi Gem, Ruh Taşları (Dragon Soul uyarlaması) | 1 |
 | **5** | **Mühür motoru** (Alternative Arts'tan): ilk 2 sınıfın 24 mühürü (Savaşçı) + aura + ruh. Sonra kalan 72 mühür sınıf sınıf eklenir. | 3, 4 |
-| **6** | Göksel Yazıtlar (rünler) | 5 |
+| **6** | Göksel Yazıtlar (rünler) | 5, 7 (migration sırası) |
 | **7** | Pet 1-500, Pet Mastery ağacı, artefaktlar, Yoldaş mühürleri | 3 |
 | **8** | Portallar (3 tip, kademe, infüzyon, modifikatör) ve Kehanetler | 5, 7 |
 | **9** | Zindan merdiveni (Taliko → Kahraman → Takım Seferi), Ödül Sandıkları | 8 |
 | **10** | Tılsımlar, Güçlendiriciler, Kutsama Yüzüğü, gear merdiveni tamamlanması | 4 |
 | **11** | Sefer sistemi, Sigiller | 9 |
 | **12** | Wiki ve simülatörler, ekonomi simülasyonu, denge turu | hepsi |
+
+Yerel oynanabilir teslim sırası ve güncel durum: [LIVE_IMPLEMENTATION_PLAN.md](LIVE_IMPLEMENTATION_PLAN.md).
+Pet FAZ 7, migration 009 bağımlılığı nedeniyle rün FAZ 6 (010) öncesinde uygulanır.
+Portal 011 ve sefer 012 rezervasyonları içerik bağımlılığıyla eşleşir.
 
 Her faz kendi branch'inde geliştirilir (`feature/<faz>`). Faz sonunda review yapılır, sonra merge.
 

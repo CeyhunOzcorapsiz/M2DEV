@@ -1,4 +1,5 @@
 #pragma once
+#include "GameLib/MobProtoFormat.h"
 
 /*
  *	NPC 데이터 프로토 타잎을 관리 한다.
@@ -46,73 +47,8 @@ class CPythonNonPlayer : public CSingleton<CPythonNonPlayer>
 		#define MOB_ATTRIBUTE_MAX_NUM	12
 		#define MOB_SKILL_MAX_NUM		5
 
-#pragma pack(push)
-#pragma pack(1)
-		typedef struct SMobSkillLevel
-		{
-			DWORD       dwVnum;
-			BYTE        bLevel;
-		} TMobSkillLevel;
-
-		typedef struct SMobTable
-		{
-			DWORD       dwVnum;
-			char        szName[CHARACTER_NAME_MAX_LEN + 1]; 
-			char        szLocaleName[CHARACTER_NAME_MAX_LEN + 1];
-
-			BYTE        bType;                  // Monster, NPC
-			BYTE        bRank;                  // PAWN, KNIGHT, KING
-			BYTE        bBattleType;            // MELEE, etc..
-			BYTE        bLevel;                 // Level
-			BYTE        bSize;
-
-			DWORD       dwGoldMin;
-			DWORD       dwGoldMax;
-			DWORD       dwExp;
-			DWORD       dwMaxHP;
-			BYTE        bRegenCycle;
-			BYTE        bRegenPercent;
-			WORD        wDef;
-
-			DWORD       dwAIFlag;
-			DWORD       dwRaceFlag;
-			DWORD       dwImmuneFlag;
-
-			BYTE        bStr, bDex, bCon, bInt;
-			DWORD       dwDamageRange[2];
-
-			short       sAttackSpeed;
-			short       sMovingSpeed;
-			BYTE        bAggresiveHPPct;
-			WORD        wAggressiveSight;
-			WORD        wAttackRange;
-
-			char        cEnchants[MOB_ENCHANTS_MAX_NUM];
-			char        cResists[MOB_RESISTS_MAX_NUM];
-
-			DWORD       dwResurrectionVnum;
-			DWORD       dwDropItemVnum;
-
-			BYTE        bMountCapacity;
-			BYTE        bOnClickType;
-
-			BYTE        bEmpire;
-			char        szFolder[64 + 1];
-			float       fDamMultiply;
-			DWORD       dwSummonVnum;
-			DWORD       dwDrainSP;
-			DWORD		dwMonsterColor;
-		    DWORD       dwPolymorphItemVnum;
-
-			TMobSkillLevel	Skills[MOB_SKILL_MAX_NUM];
-
-		    BYTE		bBerserkPoint;
-			BYTE		bStoneSkinPoint;
-			BYTE		bGodSpeedPoint;
-			BYTE		bDeathBlowPoint;
-			BYTE		bRevivePoint;
-		} TMobTable;
-#pragma pack(pop)
+		using TMobSkillLevel = mob_proto::SkillLevel;
+		using TMobTable = mob_proto::MobTable;
 
 		typedef std::list<TMobTable *> TMobTableList;
 		typedef std::map<DWORD, TMobTable *> TNonPlayerDataMap;

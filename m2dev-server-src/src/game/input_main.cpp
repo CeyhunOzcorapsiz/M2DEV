@@ -1,5 +1,8 @@
 #include "stdafx.h"
 #include "constants.h"
+#ifdef ENABLE_OFFLINE_SHOP
+#include "offline_shop.h"
+#endif
 #include "config.h"
 #include "utils.h"
 #include "desc_client.h"
@@ -3405,12 +3408,51 @@ int CInputMain::HandleSwitchbot(LPDESC d, const char* c_pData)
 // Handler registration tables
 // ---------------------------------------------------------------------------
 
+#ifdef ENABLE_OFFLINE_SHOP
+int CInputMain::HandleOfflineShopInfo(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(OfflineShopInfo::CGRequest))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    COfflineShopManager::instance().SendMyShopInfo(desc->GetCharacter());
+    return 0;
+}
+
+int CInputMain::HandleOfflineShopSearch(LPDESC desc, const char* data)
+{
+    // The framing layer supplies at least four bytes, but does not enforce fixed sizes.
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(OfflineShopSearch::CGRequest))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    const auto& request = *reinterpret_cast<const OfflineShopSearch::CGRequest*>(data);
+    if (request.keyword[OfflineShopSearch::KeywordBytes - 1] != '\0')
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    COfflineShopManager::instance().SearchShops(desc->GetCharacter(), request.keyword);
+    return 0;
+}
+#endif
+
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
 		m_handlers[h] = { fn, blockObs };
 	};
 
+#ifdef ENABLE_OFFLINE_SHOP
+    reg(OfflineShopInfo::CGHeader, &CInputMain::HandleOfflineShopInfo);
+    reg(OfflineShopSearch::CGHeader, &CInputMain::HandleOfflineShopSearch);
+#endif
 	// Pong
 	reg(CG::PONG,              &CInputMain::HandlePong);
 

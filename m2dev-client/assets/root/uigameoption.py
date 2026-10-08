@@ -134,6 +134,13 @@ class OptionDialog(ui.ScriptWindow):
 		self.__ClickRadioButton(self.nameColorModeButtonList, constInfo.GET_CHRNAME_COLOR_INDEX())
 		self.__ClickRadioButton(self.viewTargetBoardButtonList, constInfo.GET_VIEW_OTHER_EMPIRE_PLAYER_TARGET_BOARD())
 		self.__SetPeacePKMode()
+		self.__ApplyPvEPolicy()
+
+	def __ApplyPvEPolicy(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			for mode, button in self.pvpModeButtonDict.items():
+				if mode != player.PK_MODE_PEACE:
+					button.Disable()
 
 	def __ClickRadioButton(self, buttonList, buttonIndex):
 		try:
@@ -260,7 +267,8 @@ class OptionDialog(ui.ScriptWindow):
 		self.__SetPKMode(player.PK_MODE_PEACE)
 
 	def __RefreshPVPButtonList(self):
-		self.__SetPKMode(player.GetPKMode())
+		mode = player.PK_MODE_PEACE if getattr(app, "ENABLE_PVE_ONLY", False) else player.GetPKMode()
+		self.__SetPKMode(mode)
 
 	def __OnClickPvPModePeaceButton(self):
 		if self.__CheckPvPProtectedLevelPlayer():

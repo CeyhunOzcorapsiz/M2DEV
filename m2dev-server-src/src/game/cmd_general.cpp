@@ -767,6 +767,10 @@ ACMD(do_stat)
 
 ACMD(do_pvp)
 {
+#ifdef ENABLE_PVE_ONLY
+	ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Player combat is disabled on this PvE server."));
+	return;
+#endif
 	if (ch->GetArena() != NULL || CArenaManager::instance().IsArenaMap(ch->GetMapIndex()) == true)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("대련장에서 사용하실 수 없습니다."));
@@ -1027,6 +1031,10 @@ ACMD(do_set_run_mode)
 
 ACMD(do_war)
 {
+#ifdef ENABLE_PVE_ONLY
+	ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Player combat is disabled on this PvE server."));
+	return;
+#endif
 	//내 길드 정보를 얻어오고
 	CGuild * g = ch->GetGuild();
 

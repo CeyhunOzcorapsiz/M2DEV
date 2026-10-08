@@ -235,7 +235,8 @@ int CInputHandshake::HandleText(LPDESC d, const char * c_pData)
 	std::string stBuf;
 	stBuf.assign(c_pData, 0, c_pSep - c_pData);
 
-	sys_log(0, "SOCKET_CMD: FROM(%s) CMD(%s)", d->GetHostName(), stBuf.c_str());
+	sys_log(0, "SOCKET_CMD: FROM(%s) CMD(%s)", d->GetHostName(),
+		stBuf == g_stAdminPagePassword ? "[admin authentication]" : stBuf.c_str());
 
 	if (!stBuf.compare("IS_SERVER_UP"))
 	{
@@ -515,7 +516,8 @@ int CInputHandshake::HandleText(LPDESC d, const char * c_pData)
 		}
 	}
 
-	sys_log(1, "TEXT %s RESULT %s", stBuf.c_str(), stResult.c_str());
+	sys_log(1, "TEXT %s RESULT %s",
+		stBuf == g_stAdminPagePassword ? "[admin authentication]" : stBuf.c_str(), stResult.c_str());
 	stResult += "\n";
 	d->Packet(stResult.c_str(), stResult.length());
 	return (c_pSep - c_pData) + 1;

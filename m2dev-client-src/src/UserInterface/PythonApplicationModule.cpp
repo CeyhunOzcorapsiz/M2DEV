@@ -1508,4 +1508,10 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_LOOT_FILTER",	0);
 #endif
+
+#ifdef ENABLE_PVE_ONLY
+	PyModule_AddIntConstant(poModule, "ENABLE_PVE_ONLY", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_PVE_ONLY", 0);
+#endif
 }

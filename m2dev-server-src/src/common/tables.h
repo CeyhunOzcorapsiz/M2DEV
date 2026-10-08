@@ -206,7 +206,7 @@ typedef struct SMobTable : public SEntityTable
 	uint8_t	bType;			// Monster, NPC
 	uint8_t	bRank;			// PAWN, KNIGHT, KING
 	uint8_t	bBattleType;		// MELEE, etc..
-	uint8_t	bLevel;			// Level
+	uint16_t	bLevel;			// Level
 	uint8_t	bSize;
 
 	uint32_t	dwGoldMin;

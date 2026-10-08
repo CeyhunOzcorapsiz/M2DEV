@@ -142,6 +142,9 @@ DWORD CGuild::GetGuildWarMapIndex(DWORD dwOppGID)
 
 bool CGuild::CanStartWar(BYTE bGuildWarType) // 타입에 따라 다른 조건이 생길 수도 있음
 {
+#ifdef ENABLE_PVE_ONLY
+	return false;
+#endif
 	if (bGuildWarType >= GUILD_WAR_TYPE_MAX_NUM)
 		return false;
 
@@ -292,6 +295,9 @@ extern void map_allow_log();
 //
 void CGuild::RequestDeclareWar(DWORD dwOppGID, BYTE type)
 {
+#ifdef ENABLE_PVE_ONLY
+	return;
+#endif
 	if (dwOppGID == GetID())
 	{
 		sys_log(0, "GuildWar.DeclareWar.DECLARE_WAR_SELF id(%d -> %d), type(%d)", GetID(), dwOppGID, type);

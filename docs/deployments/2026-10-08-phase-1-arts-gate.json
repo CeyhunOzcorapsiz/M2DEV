@@ -1,0 +1,89 @@
+{
+  "source_git": "61d2b7fd15bbca04ee610b46b1e2c0ae747a7dcb",
+  "target": "C:\\Users\\Ceyhun\\Desktop\\M2DEV",
+  "files": [
+    {
+      "relative": "m2dev-server/share/bin/game.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    },
+    {
+      "relative": "m2dev-server/channels/auth/game_auth.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/channel1_core1.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/channel2_core1.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/channel3_core1.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/channel4_core1.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    },
+    {
+      "relative": "m2dev-server/channels/channel99/core1/channel99_core1.exe",
+      "before": "7265fd2398f1f3b2c50295a9e081608d4c23a977f5b9d24d5d70b0c9a4f09dfd",
+      "sha256": "e4a9efeb25f2cb01dcb01130ed545af80dfb30f33800116a1f7c8bfe1c674705"
+    }
+  ],
+  "migration_applied": false,
+  "db_retained": true,
+  "readiness": {
+    "auth": "YES",
+    "channel1/core1": "YES",
+    "channel99/core1": "YES"
+  },
+  "syserr_bytes": {
+    "auth": 0,
+    "channel1/core1": 0,
+    "channel99/core1": 130
+  },
+  "manual_relogin_pending": true,
+  "post_restart_readiness": [
+    {
+      "auth": "YES",
+      "channel1/core1": "YES",
+      "channel99/core1": "YES"
+    },
+    {
+      "auth": "YES",
+      "channel1/core1": "YES",
+      "channel99/core1": "YES"
+    },
+    {
+      "auth": "YES",
+      "channel1/core1": "YES",
+      "channel99/core1": "YES"
+    }
+  ],
+  "post_restart_syserr_bytes": {
+    "auth": 0,
+    "channel1/core1": 0,
+    "channel99/core1": 130
+  },
+  "syserr_notes": {
+    "channel99/core1": "One socket_read connection-loss line during startup; cause not confirmed. No added lines during follow-up readiness. Combat acceptance pending."
+  },
+  "verification": {
+    "native_ctest": "14/14 passed; production adapters with Arts ON/OFF",
+    "native_server": "MSVC x64 Release game + db passed",
+    "linux_ci": {
+      "url": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37699508881",
+      "status": "success",
+      "source_git": "61d2b7fd15bbca04ee610b46b1e2c0ae747a7dcb"
+    },
+    "manual_combat": "pending"
+  }
+}

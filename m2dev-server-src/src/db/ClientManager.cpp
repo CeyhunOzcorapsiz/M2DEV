@@ -17,6 +17,10 @@
 #include "Marriage.h"
 #include "ItemIDRangeManager.h"
 #include "Cache.h"
+#include "OfflineShopSearch.h"
+#include "common/item_destroy_guard.h"
+static_assert(INVENTORY == 1 && EQUIPMENT == 2 && SAFEBOX == 3 && MALL == 4 &&
+    DRAGON_SOUL_INVENTORY == 5 && BELT_INVENTORY == 6, "Update item destroy SQL window mapping");
 
 #include <memory>
 
@@ -1534,18 +1538,27 @@ void CClientManager::QUERY_ITEM_DESTROY(CPeer * pkPeer, const char * c_pData)
 
 	DWORD dwPID = *(DWORD *) c_pData;
 
-	if (!DeleteItemCache(dwID))
+	if (CItemCache* cache = GetItemCache(dwID))
 	{
-		char szQuery[64];
-		snprintf(szQuery, sizeof(szQuery), "DELETE FROM item%s WHERE id=%u", GetTablePostfix(), dwID);
+		if (!ItemDestroyGuard::CachedRequest(cache->Get()->owner, cache->Get()->window, dwPID))
+		{
+			sys_err("ITEM_DESTROY: rejected stale owner PID %u item %u cache owner %u", dwPID, dwID, cache->Get()->owner);
+			return; // Never fall through to SQL when a newer cached owner exists.
+		}
+		DeleteItemCache(dwID);
+	}
+	else
+	{
+		const auto query = ItemDestroyGuard::UncachedSQL(dwID, dwPID, GetTablePostfix());
+		if (query.empty()) return;
 
 		if (g_log)
 			sys_log(0, "GD::ITEM_DESTROY: PID %u ID %u", dwPID, dwID);
 
 		if (dwPID == 0) // 아무도 가진 사람이 없었다면, 비동기 쿼리
-			CDBManager::instance().AsyncQuery(szQuery);
+			CDBManager::instance().AsyncQuery(query.c_str());
 		else
-			CDBManager::instance().ReturnQuery(szQuery, QID_ITEM_DESTROY, pkPeer->GetHandle(), NULL);
+			CDBManager::instance().ReturnQuery(query.c_str(), QID_ITEM_DESTROY, pkPeer->GetHandle(), NULL);
 	}
 }
 
@@ -2087,6 +2100,20 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				QUERY_LOGOUT(peer, dwHandle, data);
 				break;
 
+#ifdef ENABLE_OFFLINE_SHOP
+            case OfflineShopInfo::GDHeader:
+                if (dwLength == sizeof(OfflineShopInfo::GDRequest))
+                    OfflineShopDB::MyInfo(peer, dwHandle, *reinterpret_cast<const OfflineShopInfo::GDRequest*>(data));
+                else
+                    sys_err("OFFLINE_SHOP: invalid info request size %u", dwLength);
+                break;
+            case OfflineShopSearch::GDHeader:
+                if (dwLength == sizeof(OfflineShopSearch::GDRequest))
+                    OfflineShopDB::Search(peer, dwHandle, *reinterpret_cast<const OfflineShopSearch::GDRequest*>(data));
+                else
+                    sys_err("OFFLINE_SHOP: invalid search request size %u", dwLength);
+                break;
+#endif
 			case GD::PLAYER_LOAD:
 				sys_log(1, "GD::PLAYER_LOAD (handle: %d length: %d)", dwHandle, dwLength);
 				QUERY_PLAYER_LOAD(peer, dwHandle, (TPlayerLoadPacket *) data);
@@ -2421,6 +2448,9 @@ void CClientManager::AddPeer(socket_t fd)
 
 void CClientManager::RemovePeer(CPeer * pPeer)
 {
+#ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
+	m_playerSaveSessions.RemovePeer(pPeer->GetHandle());
+#endif
 	if (m_pkAuthPeer == pPeer)
 	{
 		m_pkAuthPeer = NULL;
@@ -2492,6 +2522,16 @@ int CClientManager::AnalyzeQueryResult(SQLMsg * msg)
 #endif
 	switch (qi->iType)
 	{
+#ifdef ENABLE_OFFLINE_SHOP
+        case QID_OFFLINE_SHOP_INFO:
+            OfflineShopDB::InfoResult(peer, msg);
+            delete qi;
+            return true;
+        case QID_OFFLINE_SHOP_SEARCH:
+            OfflineShopDB::Result(peer, msg);
+            delete qi;
+            return true;
+#endif
 		case QID_ITEM_AWARD_LOAD:
 			ItemAwardManager::instance().Load(msg);
 			delete qi;

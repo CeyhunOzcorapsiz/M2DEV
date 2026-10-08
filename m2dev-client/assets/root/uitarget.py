@@ -329,6 +329,8 @@ class TargetBoard(ui.ThinBoard):
 		self.showingButtonList = []
 
 	def __ShowButton(self, name):
+		if getattr(app, "ENABLE_PVE_ONLY", False) and name in (self.BTN_FIGHT, self.BTN_ACCEPT_FIGHT, self.BTN_AVENGE):
+			return
 
 		if name not in self.buttonDict:
 			return
@@ -357,6 +359,8 @@ class TargetBoard(ui.ThinBoard):
 		net.SendExchangeStartPacket(self.vid)
 
 	def OnPVP(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			return
 		net.SendChatPacket("/pvp %d" % (self.vid))
 
 	def OnAppendToMessenger(self):

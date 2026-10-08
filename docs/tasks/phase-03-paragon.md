@@ -1,12 +1,12 @@
 # FAZ 3 — Paragon ve Yıldız Haritası
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 1. Master plan kapsamı: §2–3; migration 006.
+Bağımlılık: 1. Master plan kapsamı: §2–3; migration 007.
 Branch: `codex/phase-3-paragon`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 3-VERİ Paragon kalıcılığı
 
-**İş:** ENABLE_* altında migration 006, Paragon EXP/seviye/puan ve dört sayfalı build kayıtlarını oluştur; CG/GC aktarımını tamamla.
+**İş:** ENABLE_* altında migration 007, Paragon EXP/seviye/puan ve dört sayfalı build kayıtlarını oluştur; CG/GC aktarımını tamamla.
 
 **Kabul kriterleri:**
 

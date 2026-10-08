@@ -1,12 +1,12 @@
 # FAZ 7 — Pet ve Ustalık
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 3. Master plan kapsamı: §8; migration 008.
+Bağımlılık: 3. Master plan kapsamı: §8; migration 009.
 Branch: `codex/phase-7-pet-ustalik`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 7-PET Seviye ve kalıcılık
 
-**İş:** Mevcut __PET_SYSTEM__ temelinde 1–500, serum tavanı, 10 stat ve 3 bonus için pet_data migration 008 oluştur; güvenli blob ve CG/GC ekle.
+**İş:** Mevcut __PET_SYSTEM__ temelinde 1–500, serum tavanı, 10 stat ve 3 bonus için pet_data migration 009 oluştur; güvenli blob ve CG/GC ekle.
 
 **Kabul kriterleri:**
 

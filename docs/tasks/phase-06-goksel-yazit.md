@@ -1,16 +1,23 @@
 # FAZ 6 — Göksel Yazıtlar
 
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
-Bağımlılık: 5. Master plan kapsamı: §5; migration 009.
+Bağımlılık: 5, 7 (009 pet şeması, 010 ründen önce). Master plan kapsamı: §5; migration 010.
 Branch: `codex/phase-6-goksel-yazit`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
 ## 6-VERİ Rün kataloğu ve kayıt
 
-**İş:** §5'teki rün/pasif kataloğunu Türkçe config ile uygula; player_skill_rune migration 009 ve CG/GC pencere ekle. Beceri başına dört yuva mitik node'larla açılır; aynı pasif aynı beceride bir kez olabilir. Yazıt Kalemi silme, Mastery ve Focus kurallarını kur; kayıt GD/DG ile ayrı yüklenir.
+8 Ekim ek sözleşme: [özgün PvE](../DESIGN_DIFFERENTIATION.md).
+
+- [ ] İki seçenekli teklif kimliği/adayları/config sürümü ve maliyeti atomik
+  saklanır; relog/timeout/tekrar paket ücretsiz teklif veya ikinci sonuç üretmez.
+- [ ] Güçlü varyantların bedeli/tavanı tooltip ve server'da eşleşir; alan/tek
+  hedef, şarj/yenilenme, cooldown/kaynak ödünleşimleri gerçek combat'ta ölçülür.
+
+**İş:** §5'teki rün/pasif kataloğunu Türkçe config ile uygula; player_skill_rune migration 010 ve CG/GC pencere ekle. Beceri başına dört yuva mitik node'larla açılır; aynı pasif aynı beceride bir kez olabilir. Yazıt Kalemi silme, Mastery ve Focus kurallarını kur; kayıt GD/DG ile ayrı yüklenir.
 
 **Kabul kriterleri:**
 
-- [ ] Rün açma/takma/silme durumları kalıcıdır; maliyet, dört yuva tavanı ve eşik sunucudadır; önce 008 migration'ın uygulanabilirliği doğrulanır.
+- [ ] Rün açma/takma/silme durumları kalıcıdır; maliyet, dört yuva tavanı ve eşik sunucudadır; önce 009 migration'ın uygulanabilirliği doğrulanır.
 - [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
 - [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
 

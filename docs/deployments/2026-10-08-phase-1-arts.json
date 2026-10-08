@@ -1,0 +1,66 @@
+{
+  "source_git": "b4bbdfc76c74f7c47ee29179b118d9e6012e48f8",
+  "target": "C:\\Users\\Ceyhun\\Desktop\\M2DEV",
+  "files": [
+    {
+      "relative": "m2dev-server/share/bin/game.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    },
+    {
+      "relative": "m2dev-server/channels/auth/game_auth.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/channel1_core1.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/channel2_core1.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/channel3_core1.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/channel4_core1.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    },
+    {
+      "relative": "m2dev-server/channels/channel99/core1/channel99_core1.exe",
+      "before": "ed58ba39f5d4d86cf1d0d0eb50e37fcc682911b2d548e715c30dee612045432a",
+      "sha256": "1d48ecdec48f3417183e72e5e0dbc184db1606f59341d71e456ebd4aac676a79"
+    }
+  ],
+  "migration_applied": false,
+  "db_retained": true,
+  "readiness": {
+    "auth": "YES",
+    "channel1/core1": "YES",
+    "channel99/core1": "YES"
+  },
+  "syserr_bytes": {
+    "auth": 0,
+    "channel1/core1": 0,
+    "channel99/core1": 0
+  },
+  "verification": {
+    "msvc_game_db": "passed",
+    "native_ctest": "12/12; actual Arts initialization/state/heartbeat adapter",
+    "flags": "existing ENABLE_ALTERNATIVE_ARTS; PVE_ONLY ON; session guard ON; transaction worker OFF",
+    "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37694231419",
+    "ci_status": "success: Linux game/db and MariaDB baseline + migrations/worker; tested C++ source b4bbdfc7",
+    "manual_pending": [
+      "two real Ninjas charge regeneration",
+      "death/relog/channel and cooldown bypass",
+      "real combat and HUD state"
+    ],
+    "scope": "seven game executable copies only; existing DB/client/proto/SQL preserved"
+  }
+}

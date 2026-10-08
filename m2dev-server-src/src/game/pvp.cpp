@@ -172,6 +172,9 @@ CPVPManager::~CPVPManager()
 
 void CPVPManager::Insert(LPCHARACTER pkChr, LPCHARACTER pkVictim)
 {
+#ifdef ENABLE_PVE_ONLY
+	return;
+#endif
 	if (pkChr->IsDead() || pkVictim->IsDead())
 		return;
 
@@ -347,6 +350,10 @@ bool CPVPManager::Dead(LPCHARACTER pkChr, DWORD dwKillerPID)
 
 bool CPVPManager::CanAttack(LPCHARACTER pkChr, LPCHARACTER pkVictim)
 {
+#ifdef ENABLE_PVE_ONLY
+	if (pkChr->IsPC() && pkVictim->IsPC())
+		return false;
+#endif
 	switch (pkVictim->GetCharType())
 	{
 		case CHAR_TYPE_NPC:

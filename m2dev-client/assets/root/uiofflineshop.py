@@ -499,7 +499,8 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             self.__OnRefreshClick()
 
     def __RequestMyInfo(self):
-        net.SendChatPacket("/offline_shop info")
+        if hasattr(net, "SendOfflineShopInfo"):
+            net.SendOfflineShopInfo()
 
     def __OnWithdrawGold(self):
         net.SendChatPacket("/offline_shop withdraw")
@@ -509,10 +510,12 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
 
     def __OnSearchClick(self):
         kw = self.searchEdit.GetText().strip()
-        net.SendChatPacket(f"/offline_shop search {kw}")
+        if hasattr(net, "SendOfflineShopSearch"):
+            net.SendOfflineShopSearch(kw)
 
     def __OnRefreshClick(self):
-        net.SendChatPacket("/offline_shop search")
+        if hasattr(net, "SendOfflineShopSearch"):
+            net.SendOfflineShopSearch("")
 
     def __OnAddStagingItem(self):
         try:
@@ -571,7 +574,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.hasShop = bool(hasShop)
         self.earnedGold = earnedGold
         self.remainSec = remainSec
-        self.shopTitle = shopTitle.replace("_", " ")
+        self.shopTitle = shopTitle
 
         if self.hasShop:
             self.shopStatusText.SetText("Durum: AKTIF (Açık)")
@@ -582,6 +585,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             self.myItemsBox.Show()
             self.btnCloseShop.Show()
             self.myItems = []
+            self.__RefreshMyItemsTable()
         else:
             self.shopStatusText.SetText("Durum: KAPALI (Pazar Yok)")
             self.shopNameText.SetText("Pazar Adi: Yok")

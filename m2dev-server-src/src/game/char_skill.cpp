@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include <sstream>
+#include <limits>
+#include <cmath>
 
 #include "utils.h"
 #include "config.h"
@@ -2473,14 +2475,6 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 	if (!CanMove())
 		return false;
 
-#ifdef ENABLE_ALTERNATIVE_ARTS
-	if (CAlternativeArtsManager::instance().OnSkillUse(this, dwVnum, pkVictim))
-	{
-		return true;
-	}
-#endif
-
-
 	if (IsPolymorphed())
 		return false;
 
@@ -2531,6 +2525,19 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 	if (GetWear(WEAR_WEAPON) && (GetWear(WEAR_WEAPON)->GetType() == ITEM_ROD || GetWear(WEAR_WEAPON)->GetType() == ITEM_PICK))
 		return false;
 	// END_OF_MINING
+
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	const bool isArtSkill = CAlternativeArtsManager::instance().IsArtSkill(this, dwVnum);
+	if (!CAlternativeArtsManager::instance().ValidateSkillUse(this, dwVnum, pkVictim, pkSk->dwTargetRange))
+		return false;
+	// Like ordinary toggles, disabling an active mode costs no resource/cooldown.
+	if (isArtSkill && dwVnum == 2 && CAlternativeArtsManager::instance().IsCycloneActive(this))
+	{
+		CAlternativeArtsManager::instance().SetCycloneActive(this, false);
+		m_dwLastSkillTime = get_dword_time();
+		return true;
+	}
+#endif
 
 	m_SkillUseInfo[dwVnum].TargetVIDMap.clear();
 
@@ -2583,7 +2590,10 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 
 	// 쿨타임 체크
 	pkSk->kCooldownPoly.SetVar("k", k);
-	int iCooltime = (int) pkSk->kCooldownPoly.Eval();
+	const double cooldown = pkSk->kCooldownPoly.Eval();
+	if (!std::isfinite(cooldown) || cooldown < 0 || cooldown > (std::numeric_limits<int>::max)() / 1000)
+		return false;
+	const int iCooltime = static_cast<int>(cooldown);
 	int lMaxHit = pkSk->lMaxHit ? pkSk->lMaxHit : -1;
 
 	pkSk->SetSPCostVar("k", k);
@@ -2596,25 +2606,33 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		return false;
 	}
 
+	auto checkedCost = [](double cost, int& result) {
+		if (!std::isfinite(cost) || cost < 0 || cost > (std::numeric_limits<int>::max)())
+			return false;
+		result = static_cast<int>(cost);
+		return true;
+	};
 	int iNeededSP = 0;
+	const BYTE costPoint = IS_SET(pkSk->dwFlag, SKILL_FLAG_USE_HP_AS_COST) ? POINT_HP : POINT_SP;
 
 	if (IS_SET(pkSk->dwFlag, SKILL_FLAG_USE_HP_AS_COST))
 	{
 		pkSk->SetSPCostVar("maxhp", GetMaxHP());
 		pkSk->SetSPCostVar("v", GetHP());
-		iNeededSP = (int) pkSk->kSPCostPoly.Eval();
+		if (!checkedCost(pkSk->kSPCostPoly.Eval(), iNeededSP))
+			return false;
 
 		// ADD_GRANDMASTER_SKILL
 		if (GetSkillMasterType(dwVnum) >= SKILL_GRAND_MASTER && bUseGrandMaster)
 		{
-			iNeededSP = (int) pkSk->kGrandMasterAddSPCostPoly.Eval();
+			if (!checkedCost(pkSk->kGrandMasterAddSPCostPoly.Eval(), iNeededSP))
+				return false;
 		}
 		// END_OF_ADD_GRANDMASTER_SKILL	
 
 		if (GetHP() < iNeededSP)
 			return false;
 
-		PointChange(POINT_HP, -iNeededSP);
 	}
 	else
 	{
@@ -2623,11 +2641,13 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		pkSk->SetSPCostVar("maxv", GetMaxSP());
 		pkSk->SetSPCostVar("v", GetSP());
 
-		iNeededSP = (int) pkSk->kSPCostPoly.Eval();
+		if (!checkedCost(pkSk->kSPCostPoly.Eval(), iNeededSP))
+			return false;
 
 		if (GetSkillMasterType(dwVnum) >= SKILL_GRAND_MASTER && bUseGrandMaster)
 		{
-			iNeededSP = (int) pkSk->kGrandMasterAddSPCostPoly.Eval();
+			if (!checkedCost(pkSk->kGrandMasterAddSPCostPoly.Eval(), iNeededSP))
+				return false;
 		}
 		// END_OF_SKILL_FOMULA_REFACTORING
 
@@ -2637,7 +2657,6 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		if (test_server)
 			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("%s SP소모: %d"), pkSk->szName, iNeededSP);
 
-		PointChange(POINT_SP, -iNeededSP);
 	}
 
 	if (IS_SET(pkSk->dwFlag, SKILL_FLAG_SELFONLY))
@@ -2669,6 +2688,9 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 	}
 
 	// MR-3: Cancel logout on use skill
+	// Only an accepted cast pays. Cooldown rejects must not consume HP/SP.
+	PointChange(costPoint, -iNeededSP);
+
 	if (IsPC() && m_pkTimedEvent)
 	{
 		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("취소 되었습니다."));
@@ -2691,6 +2713,16 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		EnterCombat();
 	}
 	// tw1x1: end
+
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (CAlternativeArtsManager::instance().OnSkillUse(this, dwVnum, pkVictim))
+	{
+		// Replacement Arts already resolved damage/server pulses; no legacy hit budget.
+		m_SkillUseInfo[dwVnum].iHitCount = 0;
+		m_dwLastSkillTime = get_dword_time();
+		return true;
+	}
+#endif
 
 	if (IS_SET(pkSk->dwFlag, SKILL_FLAG_SELFONLY))
 		ComputeSkill(dwVnum, this);
@@ -3628,6 +3660,11 @@ bool CHARACTER::CanUseSkill(DWORD dwSkillVnum) const
 
 bool CHARACTER::CheckSkillHitCount(const BYTE SkillID, const VID TargetVID)
 {
+#ifdef ENABLE_ALTERNATIVE_ARTS
+	if (CAlternativeArtsManager::instance().IsArtSkill(this, SkillID) &&
+		(SkillID == 2 || SkillID == 32 || SkillID == 33))
+		return false;
+#endif
 	std::map<int, TSkillUseInfo>::iterator iter = m_SkillUseInfo.find(SkillID);
 
 	if (iter == m_SkillUseInfo.end())

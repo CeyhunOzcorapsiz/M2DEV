@@ -2,7 +2,7 @@ name: Claude Review
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'codex/**']
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
@@ -85,9 +85,13 @@ jobs:
             Do not modify code, push commits, approve or merge the PR.
             Only use the permitted shell commands below. Use Read/Glob/Grep for file inspection.
             Use gh run list/view for CI details. You may run the migration --check-only command, never import a database.
+            If Glob confirms tools/emblem/compile_catalog.py exists, its exact read-only python3 command is allowed.
+            Do not run --write, Python snippets, CMake or other test scripts; report these checks as unexecuted.
+            Use one permitted command per tool call, without shell pipelines or command chaining.
+            Use Read/Glob/Grep rather than unlisted shell utilities. Never attempt a denied command again.
           claude_args: >-
-            --max-turns 30
-            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run list:*),Bash(gh run view:*),Bash(git diff:*),Bash(git show:*),Bash(cmp:*),Bash(rg:*),Bash(python3 tools/ci/check_migrations.py --check-only)"
+            --max-turns 60
+            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run list:*),Bash(gh run view:*),Bash(git status:*),Bash(git log:*),Bash(git ls-files:*),Bash(git diff:*),Bash(git show:*),Bash(cmp:*),Bash(rg:*),Bash(python3 tools/ci/check_migrations.py --check-only),Bash(python3 tools/emblem/compile_catalog.py)"
       - name: Publish review result
         env:
           GH_TOKEN: ${{ github.token }}

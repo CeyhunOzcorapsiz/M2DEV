@@ -3303,7 +3303,7 @@ void CHARACTER::PointChange(BYTE type, int amount, bool bAmount, bool bBroadcast
 					case 1:
 					case 2:
 					case 3:
-						if (GetLevel() <= 125) PointChange(POINT_STAT, 1);
+						if (GetLevel() < level_rules::StatLevelCap) PointChange(POINT_STAT, 1);
 						break;
 
 					case 4:
@@ -6119,12 +6119,7 @@ void CHARACTER::ResetPoint(int iLv)
 	SetRandomHP((iLv - 1) * number(JobInitialPoints[GetJob()].hp_per_lv_begin, JobInitialPoints[GetJob()].hp_per_lv_end));
 	SetRandomSP((iLv - 1) * number(JobInitialPoints[GetJob()].sp_per_lv_begin, JobInitialPoints[GetJob()].sp_per_lv_end));
 
-	//PointChange(POINT_STAT, ((MINMAX(1, iLv, 90) - 1) * 3) + GetPoint(POINT_LEVEL_STEP) - GetPoint(POINT_STAT));
-
-	if(iLv <= 125)
-		PointChange(POINT_STAT, ((MINMAX(1, iLv, 125) - 1) * 3) + GetPoint(POINT_LEVEL_STEP) - GetPoint(POINT_STAT));
-	else
-		PointChange(POINT_STAT, 372 - GetPoint(POINT_STAT));
+	PointChange(POINT_STAT, level_rules::StatPoints(iLv, GetPoint(POINT_LEVEL_STEP)) - GetPoint(POINT_STAT));
 
 	ComputePoints();
 

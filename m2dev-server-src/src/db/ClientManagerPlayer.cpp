@@ -239,7 +239,7 @@ void CClientManager::QUERY_PLAYER_LOAD(CPeer * peer, DWORD dwHandle, TPlayerLoad
 	{
 		CLoginData * pkLD = GetLoginDataByAID(packet->account_id);
 
-		if (!pkLD || pkLD->IsPlay())
+		if (!pkLD || pkLD->IsPlay() || pkLD->GetConnectedPeerHandle() != peer->GetHandle())
 		{
 			sys_log(0, "PLAYER_LOAD_ERROR: LoginData %p IsPlay %d", pkLD, pkLD ? pkLD->IsPlay() : 0);
 			peer->EncodeHeader(DG::PLAYER_LOAD_FAILED, dwHandle, 0); 
@@ -247,6 +247,14 @@ void CClientManager::QUERY_PLAYER_LOAD(CPeer * peer, DWORD dwHandle, TPlayerLoad
 		}
 
 		pTab = c->Get();
+
+#ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
+		if (!m_playerSaveSessions.Bind(pTab->id, peer->GetHandle(), dwHandle))
+		{
+			peer->EncodeHeader(DG::PLAYER_LOAD_FAILED, dwHandle, 0);
+			return;
+		}
+#endif
 
 		pkLD->SetPlay(true);
 		thecore_memcpy(pTab->aiPremiumTimes, pkLD->GetPremiumPtr(), sizeof(pTab->aiPremiumTimes));
@@ -683,13 +691,20 @@ void CClientManager::RESULT_PLAYER_LOAD(CPeer * peer, MYSQL_RES * pRes, ClientHa
 
 	CLoginData * pkLD = GetLoginDataByAID(pkInfo->account_id);
 	
-	if (!pkLD || pkLD->IsPlay())
+	if (!pkLD || pkLD->IsPlay() || pkLD->GetConnectedPeerHandle() != peer->GetHandle())
 	{
 		sys_log(0, "PLAYER_LOAD_ERROR: LoginData %p IsPlay %d", pkLD, pkLD ? pkLD->IsPlay() : 0);
 		peer->EncodeHeader(DG::PLAYER_LOAD_FAILED, pkInfo->dwHandle, 0); 
 		return;
 	}
 
+#ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
+	if (!m_playerSaveSessions.Bind(tab.id, peer->GetHandle(), pkInfo->dwHandle))
+	{
+		peer->EncodeHeader(DG::PLAYER_LOAD_FAILED, pkInfo->dwHandle, 0);
+		return;
+	}
+#endif
 	pkLD->SetPlay(true);
 	thecore_memcpy(tab.aiPremiumTimes, pkLD->GetPremiumPtr(), sizeof(tab.aiPremiumTimes));
 
@@ -817,6 +832,13 @@ void CClientManager::RESULT_QUEST_LOAD(CPeer * peer, MYSQL_RES * pRes, DWORD dwH
  */
 void CClientManager::QUERY_PLAYER_SAVE(CPeer * peer, DWORD dwHandle, TPlayerTable * pkTab)
 {
+#ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
+	if (!peer || !pkTab || !m_playerSaveSessions.Accept(pkTab->id, peer->GetHandle(), dwHandle))
+	{
+		sys_err("PLAYER_SAVE: rejected stale session handle %u", dwHandle);
+		return;
+	}
+#endif
 	if (g_test_server)
 		sys_log(0, "PLAYER_SAVE: %s", pkTab->name);
 

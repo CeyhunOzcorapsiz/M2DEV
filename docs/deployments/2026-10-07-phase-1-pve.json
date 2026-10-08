@@ -1,0 +1,157 @@
+{
+  "source_git": "3a8e610dc86bceb05f101366448528b13bfb2d0b",
+  "validated_cpp_source": "e43cd743",
+  "target": "C:\\Users\\Ceyhun\\Desktop\\M2DEV",
+  "applied_utc": "2026-10-07T20:06:56.322516+00:00",
+  "flags": {
+    "ENABLE_PVE_ONLY": true,
+    "ENABLE_PLAYER_SAVE_SESSION_GUARD": true,
+    "ENABLE_OFFLINE_SHOP_TRANSACTIONS": false
+  },
+  "migration_applied": false,
+  "db_core": "prior compatible DB binary retained; game/DB packet layout unchanged",
+  "sql_backup_sha256": "081c19b07a5073347ee26fd5878df4c596ea375c2588edb7912905beda1dcb82",
+  "files": [
+    {
+      "relative": "m2dev-server/share/bin/game.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-client/Metin2_Release.exe",
+      "before": "242e2882d7345b0b8c1352f6336a6bfe0f3f75cd8ef61535fdf827f8652b19bf",
+      "sha256": "7cae2f59580761dd9d9f4e288d2b6804923b16ac8448e32e82f9db9f5c0f03f8"
+    },
+    {
+      "relative": "m2dev-server/channels.py",
+      "before": "781691d26925de95cbdc4943ce6388f9e613ccc2ce4440bae8adf37a94b70537",
+      "sha256": "e039bb55e383c40cc4f758c80b30f652620509deb68b4df1e045e59433f24ab9"
+    },
+    {
+      "relative": "m2dev-client/pack/root.pck",
+      "before": "f1202d336c2e72db6526ba657701d2bde43f91bf33c3a4472f77fa08a4fc934b",
+      "sha256": "f37a5d2f7e3b73c724d9cf6933c7edd86547001bc2960ec09c8a26c6c990a5be"
+    },
+    {
+      "relative": "m2dev-client/assets/root/constinfo.py",
+      "before": "410d3f0c8f749164f7548bc1dc9175ab5bbb3d7e0c59c9de8b31fade0827267a",
+      "sha256": "acefdafaeda4d66a3faff9459ddbc8a4fb1d6fa9c0c1b7aa100f9bf3ad448ffe"
+    },
+    {
+      "relative": "m2dev-client/assets/root/uigameoption.py",
+      "before": "88eaab3f89b0e9d710de10e1adcce3cafb0291cac3bc09a4b63bd45627a9de18",
+      "sha256": "6e39d1feb999166d24044d05a075c640a49b14739a815090d365e0b6a41932c3"
+    },
+    {
+      "relative": "m2dev-client/assets/root/uitarget.py",
+      "before": "6a4bf8278f759a66aa64652a6e22a7dded8a91ffb4874319290a55e68d9fd0f8",
+      "sha256": "3d31f4320508cf7154ea16445f227c9f30d1dd450bb2756ca522b7793a4d9098"
+    },
+    {
+      "relative": "m2dev-client/assets/root/uiguild.py",
+      "before": "f35d5711b0b23c0aefb01334da97e036f43e0dcf75c607bd7ba7c92c81bdcee4",
+      "sha256": "943129d3e9752636d572f4371aa903c6fe9b7d5a832beecb26fa8691bbd0c64a"
+    },
+    {
+      "relative": "m2dev-server/channels/auth/game_auth.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/channel1_core1.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/channel2_core1.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/channel3_core1.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/channel4_core1.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-server/channels/channel99/core1/channel99_core1.exe",
+      "before": "3e94cc8b99f95a39add2afd88bccee417b87ad88fc6f5e5d66ba8fcd4e299ad4",
+      "sha256": "e68dadfff29ef859cb961787a4d4b10aad1ea3f9b48423eefc89e2eb8d392ead"
+    },
+    {
+      "relative": "m2dev-server/channels/channel1/core1/CONFIG",
+      "before": "6a1c057e1ebce04290683bafe601189cd876b457e25d3491774f2fe6f87615f5",
+      "sha256": "39b5880a5fe46196dd9143ff1aad9f517c53daf9f8d111c10093b0b91bf0d0ec"
+    },
+    {
+      "relative": "m2dev-server/channels/channel2/core1/CONFIG",
+      "before": "12e22cf4868292dfb5b195da733151480993713cfc15e9821869b201dfbf14ce",
+      "sha256": "dac366ade5c3e09d49113d573757695e31f5707baa50e58b4bcb3e16c1ea5ea9"
+    },
+    {
+      "relative": "m2dev-server/channels/channel3/core1/CONFIG",
+      "before": "e036660679924ed84f3199b7d99a00c460008ed05a9e721db26346a2ccfb1ef5",
+      "sha256": "92d0f5745fcd59ff960c99c1aa4f38d8a463649f90fe983c4db0d2758ac6fa47"
+    },
+    {
+      "relative": "m2dev-server/channels/channel4/core1/CONFIG",
+      "before": "f47cb65945e2bd8567fd8de687c18dc4eb77ed59df4751a9a7517af45fed3e79",
+      "sha256": "12e47682b0f80b70738cde8d0ef9188ddc2cbbd4a72c1f33d5ab28277ea17653"
+    }
+  ],
+  "verification": {
+    "native_ctest": "11/11",
+    "production_ui_methods": "4/4",
+    "msvc_server_client_pve_on_off": "passed; ON restored",
+    "ci_cpp_source": "e43cd743",
+    "ci_run": "https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37678261340",
+    "idle_readiness": {
+      "11000": {
+        "samples": 30,
+        "ready": 30,
+        "max_rtt_ms": 47.49,
+        "median_rtt_ms": 31.075
+      },
+      "11011": {
+        "samples": 30,
+        "ready": 30,
+        "max_rtt_ms": 46.42,
+        "median_rtt_ms": 31.275
+      },
+      "11991": {
+        "samples": 30,
+        "ready": 30,
+        "max_rtt_ms": 46.12,
+        "median_rtt_ms": 31.12
+      }
+    },
+    "idle_syserr": {
+      "auth": {
+        "bytes": 0,
+        "lag_lines": 0
+      },
+      "channel1/core1": {
+        "bytes": 0,
+        "lag_lines": 0
+      },
+      "channel99/core1": {
+        "bytes": 0,
+        "lag_lines": 0
+      }
+    },
+    "idle_scope": "approximately 60 seconds idle readiness; no player/load or combat test",
+    "character_map_observed": "Computer Use screenshot: character on CH1; movement/input not verified",
+    "manual_pending": [
+      "PC-to-mob and PC-to-PC combat",
+      "movement/inventory",
+      "map 360/361 entry/farm/clear",
+      "relog/channel/restart persistence",
+      "DPI/FPS/load"
+    ],
+    "computer_use_input_error": "failed to activate captured window"
+  }
+}

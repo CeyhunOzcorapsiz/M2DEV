@@ -40,7 +40,7 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 
 **Kabul kriterleri:**
 
-- [ ] Etki bir kez tüketilir; ödül ve materyal atomiktir. Plan 011'i bu faza, 010'u sonraki Faz 11'e ayırdığı için numara çakışması çözülmeden migration PR'ı tamamlanmaz; sahte/no-op migration eklenmez.
+- [ ] Etki bir kez tüketilir; ödül ve materyal atomiktir. Portal 011, sonraki sefer FAZ 11 için 012 ayrıldı; migration bağımlılığı bu sırayla doğrulanır.
 - [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
 - [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
 

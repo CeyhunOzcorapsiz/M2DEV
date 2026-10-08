@@ -5,6 +5,7 @@ MYSQL_PWD is read by the MariaDB client; credentials are never passed on the com
 """
 
 import argparse
+import ipaddress
 import re
 import subprocess
 from pathlib import Path
@@ -52,6 +53,12 @@ def main():
     print(f"Validated {len(files)} numbered migration deployment copies", flush=True)
     if args.check_only:
         return
+    try:
+        loopback = ipaddress.ip_address(args.host).is_loopback
+    except ValueError:
+        loopback = args.host.lower() == "localhost"
+    if not loopback:
+        parser.error("Baseline import requires a loopback host and an empty disposable instance")
     command = [args.client, "--no-defaults", "--protocol=TCP", f"--host={args.host}",
                f"--port={args.port}", f"--user={args.user}", "--batch", "--skip-column-names",
                "--binary-mode", "--default-character-set=utf8mb4"]
@@ -73,6 +80,10 @@ def main():
         print(f"Imported baseline {name}", flush=True)
 
     for path in files:
+        if path.name == "006_offline_shop_transactions.sql":
+            sql("INSERT INTO player.player (id,name,gold) VALUES (2000000301,'ci_v2_preserve',123456); "
+                "INSERT INTO player.offline_shop_item (id,owner_id,pos,vnum,count,price) "
+                "VALUES (2000000301,2000000301,1,19,1,10);")
         if path.name == "005_starmap_sanitize.sql":
             sql("INSERT INTO player.player (id, name, mastery_level, starmap) VALUES "
                 "(2000000001, 'ci_legacy_blob', 0, UNHEX(REPEAT('FF', 160))), "
@@ -104,6 +115,12 @@ def main():
         actual = sql(query)
         if actual != expected:
             raise RuntimeError(f"Migration schema assertion failed: expected {expected}, got {actual}")
+    from check_offline_shop_search import check_search
+    check_search(sql)
+    from check_offline_shop_info import check_info
+    check_info(sql)
+    from check_offline_shop_transactions import check_transactions
+    check_transactions(sql)
     print("All migrations and historical schema/data assertions passed", flush=True)
 
 

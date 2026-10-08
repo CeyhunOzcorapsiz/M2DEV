@@ -10,7 +10,9 @@ extern int test_server;
 
 #include "packet_structs.h"
 #include "utils.h"
+#include "../common/arts_rules.h"
 #include <cmath>
+#include <limits>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -40,6 +42,7 @@ void CAlternativeArtsManager::InitializeCharacter(LPCHARACTER ch)
 	state.frenzy_charges = 0;
 	state.last_cyclone_pulse = 0;
 	state.last_abyssal_pulse = 0;
+	state.last_flicker_regen = get_dword_time();
 
 	m_player_states[pid] = state;
 	SendHudUpdate(ch);
@@ -110,14 +113,14 @@ uint8_t CAlternativeArtsManager::GetShadowMomentum(LPCHARACTER ch)
 	if (it == m_player_states.end())
 		return 0;
 
-	if (it->second.shadow_momentum_expire > 0 && get_dword_time() > it->second.shadow_momentum_expire)
+	if (it->second.shadow_momentum_stacks > 0 &&
+		arts_rules::MomentumRemaining(get_dword_time(), it->second.shadow_momentum_expire) == 0)
 	{
-		it->second.shadow_momentum_stacks = 0;
-		it->second.shadow_momentum_expire = 0;
+		ResetShadowMomentum(ch);
 		return 0;
 	}
 
-	return it->second.shadow_momentum_stacks;
+	return MIN(arts_rules::MomentumCap, it->second.shadow_momentum_stacks);
 }
 
 void CAlternativeArtsManager::AddShadowMomentum(LPCHARACTER ch)
@@ -129,7 +132,7 @@ void CAlternativeArtsManager::AddShadowMomentum(LPCHARACTER ch)
 		return;
 
 	it->second.shadow_momentum_stacks = MIN(5, it->second.shadow_momentum_stacks + 1);
-	it->second.shadow_momentum_expire = get_dword_time() + 7000; // 7 seconds duration
+	it->second.shadow_momentum_expire = get_dword_time() + arts_rules::MomentumDuration;
 
 	ch->AddAffect(AFFECT_SHADOW_MOMENTUM, POINT_NONE, it->second.shadow_momentum_stacks, 0, 7, 0, false);
 	SendHudUpdate(ch);
@@ -189,12 +192,61 @@ void CAlternativeArtsManager::SendHudUpdate(LPCHARACTER ch)
 		return;
 
 	uint32_t now = get_dword_time();
-	uint32_t timeLeft = (it->second.shadow_momentum_expire > now) ? (it->second.shadow_momentum_expire - now) : 0;
+	uint32_t timeLeft = it->second.shadow_momentum_stacks > 0 ?
+		arts_rules::MomentumRemaining(now, it->second.shadow_momentum_expire) : 0;
 
 	ch->ChatPacket(CHAT_TYPE_COMMAND, "art_hud momentum %u %u %u",
 		it->second.shadow_momentum_stacks,
 		timeLeft,
 		it->second.flicker_charges);
+}
+
+bool CAlternativeArtsManager::IsArtSkill(LPCHARACTER ch, uint32_t skill) const
+{
+	if (!ch || !ch->IsPC())
+		return false;
+	return (ch->GetJob() == JOB_ASSASSIN && (skill == 32 || skill == 33)) ||
+		(ch->GetJob() == JOB_WARRIOR && (skill == 2 || skill == 18)) ||
+		(ch->GetJob() == JOB_SURA && skill == 61) ||
+		(ch->GetJob() == JOB_SHAMAN && (skill == 93 || skill == 106));
+}
+
+bool CAlternativeArtsManager::ValidateSkillUse(LPCHARACTER ch, uint32_t skill, LPCHARACTER victim, uint32_t targetRange)
+{
+	if (!IsArtSkill(ch, skill))
+		return true;
+	if (m_player_states.find(ch->GetPlayerID()) == m_player_states.end())
+		return false;
+	if (skill == 2)
+		return true;
+	if (!victim || victim == ch || victim->GetMapIndex() != ch->GetMapIndex() ||
+		!ch->GetSectree() || !victim->GetSectree() || !battle_is_attackable(ch, victim))
+		return false;
+	const double distance = std::hypot(static_cast<double>(ch->GetX()) - victim->GetX(),
+		static_cast<double>(ch->GetY()) - victim->GetY());
+	if (skill == 32 || skill == 33)
+	{
+		if (GetFlickerCharges(ch) == 0 || distance > 2000.0)
+			return false;
+		int x, y;
+		return GetFlickerLanding(ch, victim, x, y);
+	}
+	return targetRange == 0 || distance < static_cast<double>(targetRange) + 50.0;
+}
+
+bool CAlternativeArtsManager::GetFlickerLanding(LPCHARACTER ch, LPCHARACTER victim, int& x, int& y) const
+{
+	const double rotation = victim->GetRotation() * M_PI / 180.0;
+	if (!std::isfinite(rotation))
+		return false;
+	const double landingX = static_cast<double>(victim->GetX()) - static_cast<int>(std::cos(rotation) * 120.0);
+	const double landingY = static_cast<double>(victim->GetY()) - static_cast<int>(std::sin(rotation) * 120.0);
+	if (landingX < (std::numeric_limits<int>::min)() || landingX > (std::numeric_limits<int>::max)() ||
+		landingY < (std::numeric_limits<int>::min)() || landingY > (std::numeric_limits<int>::max)())
+		return false;
+	x = static_cast<int>(landingX);
+	y = static_cast<int>(landingY);
+	return SECTREE_MANAGER::instance().IsMovablePosition(ch->GetMapIndex(), x, y);
 }
 
 bool CAlternativeArtsManager::OnSkillUse(LPCHARACTER ch, uint32_t dwSkillVnum, LPCHARACTER pkVictim)
@@ -256,16 +308,15 @@ void CAlternativeArtsManager::OnAttackHit(LPCHARACTER ch, LPCHARACTER pkVictim, 
 	uint8_t momentum = GetShadowMomentum(ch);
 	if (momentum > 0)
 	{
-		float bonus = 1.0f + (momentum * 0.13f);
-		iDamage = static_cast<int>(iDamage * bonus);
+		iDamage = arts_rules::ScaleDamage(iDamage, 100 + momentum * 13);
 	}
 
 	// Warrior Frenzy charges (+5% damage per stack)
 	auto it = m_player_states.find(ch->GetPlayerID());
 	if (it != m_player_states.end() && it->second.frenzy_charges > 0)
 	{
-		float frenzyBonus = 1.0f + (it->second.frenzy_charges * 0.05f);
-		iDamage = static_cast<int>(iDamage * frenzyBonus);
+		const uint8_t frenzy = MIN(5, it->second.frenzy_charges);
+		iDamage = arts_rules::ScaleDamage(iDamage, 100 + frenzy * 5);
 	}
 }
 
@@ -275,31 +326,33 @@ bool CAlternativeArtsManager::ProcessFlickerStrike(LPCHARACTER ch, LPCHARACTER p
 		return false;
 
 	// Check range (up to 2000 cm = 20 meters)
-	float distance = DISTANCE_SQRT(ch->GetX() - pkVictim->GetX(), ch->GetY() - pkVictim->GetY());
+	const double distance = std::hypot(static_cast<double>(ch->GetX()) - pkVictim->GetX(),
+		static_cast<double>(ch->GetY()) - pkVictim->GetY());
 	if (distance > 2000.0f)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Hedef çok uzakta (Flicker Menzili: 20m)!");
 		return false;
 	}
 
+	int targetX, targetY;
+	if (!GetFlickerLanding(ch, pkVictim, targetX, targetY))
+		return false;
 	if (!ConsumeFlickerCharge(ch))
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, "Yeterli Flicker Şarjı kalmadı!");
 		return false;
 	}
 
-	// Calculate landing position right behind victim
-	float rotAngle = static_cast<float>(pkVictim->GetRotation()) * static_cast<float>(M_PI) / 180.0f;
-	int targetX = pkVictim->GetX() - static_cast<int>(cos(rotAngle) * 120.0f);
-	int targetY = pkVictim->GetY() - static_cast<int>(sin(rotAngle) * 120.0f);
-
 	// Teleport / Reposition character
-	ch->Show(ch->GetMapIndex(), targetX, targetY, pkVictim->GetZ());
+	if (!ch->Show(ch->GetMapIndex(), targetX, targetY, pkVictim->GetZ()))
+	{
+		AddFlickerCharge(ch, 1);
+		return false;
+	}
 
 	// Attack impact
-	int baseDamage = ch->GetPoint(POINT_ATT_GRADE) * 3;
-	float momentumMultiplier = 1.0f + (GetShadowMomentum(ch) * 0.13f);
-	int totalDamage = static_cast<int>(baseDamage * momentumMultiplier);
+	// CHARACTER::Damage applies Momentum through OnAttackHit exactly once.
+	int totalDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_ATT_GRADE), 3, 1);
 
 	// Deliver direct critical damage
 	pkVictim->Damage(ch, totalDamage, DAMAGE_TYPE_NORMAL);
@@ -360,7 +413,7 @@ void CAlternativeArtsManager::ProcessCyclonePulse(LPCHARACTER ch)
 	if (!ch || ch->IsDead() || !ch->GetSectree())
 		return;
 
-	int pulseDamage = static_cast<int>(ch->GetPoint(POINT_ATT_GRADE) * 0.6f);
+	int pulseDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_ATT_GRADE), 60);
 	FVacuumAndDamage f(ch, pulseDamage);
 	ch->GetSectree()->ForEachAround(f);
 
@@ -378,7 +431,7 @@ void CAlternativeArtsManager::ProcessEarthshaker(LPCHARACTER ch, LPCHARACTER pkV
 	if (!ch || !pkVictim || !ch->GetSectree())
 		return;
 
-	int shockDamage = static_cast<int>(ch->GetPoint(POINT_ATT_GRADE) * 1.5f);
+	int shockDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_ATT_GRADE), 150);
 	FVacuumAndDamage f(ch, shockDamage);
 	ch->GetSectree()->ForEachAround(f);
 
@@ -391,7 +444,7 @@ void CAlternativeArtsManager::ProcessVoidBlade(LPCHARACTER ch, LPCHARACTER pkVic
 	if (!ch || !pkVictim)
 		return;
 
-	int echoDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 1.8f);
+	int echoDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 180);
 	pkVictim->Damage(ch, echoDamage, DAMAGE_TYPE_MAGIC);
 
 	ch->ChatPacket(CHAT_TYPE_COMMAND, "art_vfx voidblade %d %d", pkVictim->GetX(), pkVictim->GetY());
@@ -402,7 +455,7 @@ void CAlternativeArtsManager::ProcessAbyssalNovaPulse(LPCHARACTER ch)
 	if (!ch || !ch->GetSectree())
 		return;
 
-	int darkDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 0.5f);
+	int darkDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 50);
 	FVacuumAndDamage f(ch, darkDamage);
 	ch->GetSectree()->ForEachAround(f);
 }
@@ -412,7 +465,7 @@ void CAlternativeArtsManager::ProcessSolarFlare(LPCHARACTER ch, LPCHARACTER pkVi
 	if (!ch || !pkVictim || !ch->GetSectree())
 		return;
 
-	int meteorDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 2.2f);
+	int meteorDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 220);
 	FVacuumAndDamage f(ch, meteorDamage);
 	ch->GetSectree()->ForEachAround(f);
 
@@ -456,7 +509,7 @@ void CAlternativeArtsManager::ProcessChainLightning(LPCHARACTER ch, LPCHARACTER 
 	if (!ch || !pkVictim || !ch->GetSectree())
 		return;
 
-	int chainDamage = static_cast<int>(ch->GetPoint(POINT_MAGIC_ATT_GRADE) * 1.4f);
+	int chainDamage = arts_rules::ScaleDamage(ch->GetPoint(POINT_MAGIC_ATT_GRADE), 140);
 	pkVictim->Damage(ch, chainDamage, DAMAGE_TYPE_ELEC);
 
 	FChainLightning f(ch, pkVictim, chainDamage);
@@ -475,7 +528,8 @@ void CAlternativeArtsManager::OnHeartbeatPulse(LPCHARACTER ch)
 	uint32_t now = get_dword_time();
 
 	// Check Shadow Momentum expiration
-	if (it->second.shadow_momentum_stacks > 0 && it->second.shadow_momentum_expire > 0 && now >= it->second.shadow_momentum_expire)
+	if (it->second.shadow_momentum_stacks > 0 &&
+		arts_rules::MomentumRemaining(now, it->second.shadow_momentum_expire) == 0)
 	{
 		ResetShadowMomentum(ch);
 	}
@@ -501,10 +555,9 @@ void CAlternativeArtsManager::OnHeartbeatPulse(LPCHARACTER ch)
 	}
 
 	// Regenerate 1 Flicker charge every 4 seconds
-	static uint32_t s_lastChargeRegen = 0;
-	if (now - s_lastChargeRegen >= 4000)
+	if (now - it->second.last_flicker_regen >= 4000)
 	{
-		s_lastChargeRegen = now;
+		it->second.last_flicker_regen = now;
 		if (it->second.flicker_charges < it->second.flicker_max_charges)
 		{
 			AddFlickerCharge(ch, 1);

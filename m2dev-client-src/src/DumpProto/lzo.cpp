@@ -125,7 +125,7 @@ bool CLZObject::BeginDecompress(const void * pvIn)
 
 bool CLZObject::Decompress(DWORD * pdwKey)
 {
-	lzo_uint uiSize;
+	lzo_uint uiSize = m_pHeader->dwRealSize;
 	int r;
 
 	if (m_pHeader->dwEncryptSize)
@@ -135,11 +135,13 @@ bool CLZObject::Decompress(DWORD * pdwKey)
 		if (*(DWORD *) pbDecryptedBuffer != ms_dwFourCC)
 		{
 			fprintf(stderr, "LZObject: key incorrect");
+			delete [] pbDecryptedBuffer;
 			return false;
 		}
 
-		if (LZO_E_OK != (r = lzo1x_decompress(pbDecryptedBuffer + sizeof(DWORD), m_pHeader->dwCompressedSize, m_pbBuffer, &uiSize, NULL)))
+		if (LZO_E_OK != (r = lzo1x_decompress_safe(pbDecryptedBuffer + sizeof(DWORD), m_pHeader->dwCompressedSize, m_pbBuffer, &uiSize, NULL)))
 		{
+			delete [] pbDecryptedBuffer;
 			fprintf(stderr, "LZObject: Decompress failed(decrypt) ret %d\n", r);
 			return false;
 		}

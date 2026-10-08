@@ -1,5 +1,8 @@
 #include "stdafx.h" 
 #include "constants.h"
+#ifdef ENABLE_OFFLINE_SHOP
+#include "offline_shop.h"
+#endif
 #include "config.h"
 #include "utils.h"
 #include "desc.h"
@@ -2138,11 +2141,36 @@ bool CInputDB::Process(LPDESC d, const void * orig, int bytes, int & r_iBytesPro
 
 		sys_log(1, "DBCLIENT: header %u handle %u size %d bytes %d", wHeader, m_dwHandle, iSize, bytes);
 
+        if (iSize < 0)
+        {
+            sys_err("DBCLIENT: invalid payload size %d", iSize);
+            d->SetPhase(PHASE_CLOSE);
+            return true;
+        }
 		if (m_iBufferLeft - FRAME_SIZE < iSize)
 			return true;
 
 		const char * pRealData = (c_pData + FRAME_SIZE);
 
+#ifdef ENABLE_OFFLINE_SHOP
+        if (wHeader == OfflineShopInfo::DGHeader)
+        {
+            if (iSize == sizeof(OfflineShopInfo::DGResult))
+                COfflineShopManager::instance().ReceiveInfoResult(m_dwHandle,
+                    *reinterpret_cast<const OfflineShopInfo::DGResult*>(pRealData));
+            else
+                sys_err("OFFLINE_SHOP: invalid info result size %d", iSize);
+        }
+        else if (wHeader == OfflineShopSearch::DGHeader)
+        {
+            if (iSize == sizeof(OfflineShopSearch::DGResult))
+                COfflineShopManager::instance().ReceiveSearchResult(m_dwHandle,
+                    *reinterpret_cast<const OfflineShopSearch::DGResult*>(pRealData));
+            else
+                sys_err("OFFLINE_SHOP: invalid search result size %d", iSize);
+        }
+        else
+#endif
 		if (Analyze(d, wHeader, pRealData) < 0)
 		{
 			sys_err("in InputDB: UNKNOWN HEADER: %u, LAST HEADER: %u(%d), REMAIN BYTES: %d, DESC: %d",
