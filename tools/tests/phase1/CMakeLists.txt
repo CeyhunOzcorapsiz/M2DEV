@@ -66,3 +66,13 @@ foreach(mode IN ITEMS on off)
     endif()
     add_test(NAME pve_policy_${mode} COMMAND pve_policy_${mode})
 endforeach()
+
+add_executable(logger_rotation_regressions logger_rotation_regressions.cpp)
+target_compile_features(logger_rotation_regressions PRIVATE cxx_std_20)
+target_compile_options(logger_rotation_regressions PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+target_include_directories(logger_rotation_regressions PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src/libthecore"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/vendor/spdlog-1.15.3/include")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/logger-fixtures")
+add_test(NAME logger_rotation_regressions COMMAND logger_rotation_regressions)
+set_tests_properties(logger_rotation_regressions PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/logger-fixtures")

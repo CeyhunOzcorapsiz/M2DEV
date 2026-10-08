@@ -5,6 +5,7 @@ MYSQL_PWD is read by the MariaDB client; credentials are never passed on the com
 """
 
 import argparse
+import ipaddress
 import re
 import subprocess
 from pathlib import Path
@@ -52,6 +53,12 @@ def main():
     print(f"Validated {len(files)} numbered migration deployment copies", flush=True)
     if args.check_only:
         return
+    try:
+        loopback = ipaddress.ip_address(args.host).is_loopback
+    except ValueError:
+        loopback = args.host.lower() == "localhost"
+    if not loopback:
+        parser.error("Baseline import requires a loopback host and an empty disposable instance")
     command = [args.client, "--no-defaults", "--protocol=TCP", f"--host={args.host}",
                f"--port={args.port}", f"--user={args.user}", "--batch", "--skip-column-names",
                "--binary-mode", "--default-character-set=utf8mb4"]

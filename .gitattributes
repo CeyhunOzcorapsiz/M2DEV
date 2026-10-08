@@ -37,3 +37,6 @@ CMakeLists.txt text eol=lf
 *.lib filter=lfs diff=lfs merge=lfs -text
 *.pdf filter=lfs diff=lfs merge=lfs -text
 m2dev-client/Metin2.exe filter=lfs diff=lfs merge=lfs -text
+
+# MariaDB license is plain text, not a static library (Windows glob casing).
+m2dev-server-src/vendor/mariadb-connector-c-3.4.5/COPYING.LIB -filter -diff -merge text eol=lf

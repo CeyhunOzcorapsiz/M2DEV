@@ -1,10 +1,10 @@
 # FAZ 1 — ilerleme ve doğrulama
 
 Branch: `codex/phase-1-teknik-borc`; [taslak PR #2](https://github.com/CeyhunOzcorapsiz/M2DEV/pull/2).
-FAZ 0 iş birliği PR'ı henüz merge edilmediği
-için bu branch onun üstünden ilerler. PR taslak kalır; Codex merge etmez.
-Kullanıcının isteğiyle Claude review geçici olarak ertelendi ve GitHub workflow'u
-`disabled_manually` durumundadır. Bu kayıt FAZ 1'in tamamlandığı anlamına gelmez.
+FAZ 0 PR #1 kullanıcı tarafından merge edildi; PR #2 tabanı main oldu.
+Claude review 8 Ekim'de kullanıcı isteğiyle yeniden etkinleştirildi. Yerel review
+`61d2b7fd` için engelleyici bulgu bulmadı; sonraki kaynaklar ayrıca incelenmelidir.
+Bu kayıt FAZ 1'in tamamlandığı anlamına gelmez. Codex merge etmez.
 
 ## 1-D: 300 seviye teknik temeli
 

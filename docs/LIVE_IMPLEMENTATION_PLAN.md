@@ -15,7 +15,7 @@ flag arkasındaki kullanılmayan sınıf tek başına tamamlanma değildir. UI b
 gerçek sunucu sonucunu gösterir; placeholder ödül/boss/işlem başarıları kullanılmaz.
 İşler `planlandı → uygulandı → entegre edildi → yerelde doğrulandı` olarak izlenir.
 PR/review durumu ayrıca tutulur; Codex PR merge etmez, main'e push etmez.
-Claude review kullanıcının talebiyle son turdadır; geliştirme ve yerel test sürer.
+Claude review 8 Ekim kullanıcı isteğiyle yeniden aktif; güncel head üzerinden sürer.
 
 ## Yapılan işler ve mevcut fark
 
