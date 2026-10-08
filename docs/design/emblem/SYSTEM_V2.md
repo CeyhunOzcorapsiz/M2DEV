@@ -56,7 +56,7 @@ seviyesi 50 tavanıyla ve diğer seviye bonuslarıyla bir kez hesaplanması gere
 birini seçer. Bu seçim relog ile yeniden atılamaz: maliyet ve bekleyen teklif DB'de
 atomik oluşturulur, tüketim/sonuç tek kez işlenir. Yazıt Kalemi pasif silme akışını
 korur. Bu mekanik FAZ 6 teklif kaydı/CG-GC/GD-DG sözleşmesinde ayrıntılandırılacak;
-009 migration burada yazılmaz. İşlem tekrarları ve teklif zaman aşımı ayrı testtir.
+010 migration burada yazılmaz. İşlem tekrarları ve teklif zaman aşımı ayrı testtir.
 
 ## Modern atölye UI sözleşmesi
 
