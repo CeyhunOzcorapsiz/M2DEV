@@ -9,13 +9,14 @@ ile PR'a yorum olarak yazar. Merge kararı kullanıcıdadır; Codex PR merge etm
 1. Bu altyapı PR'ını Claude'a ilet; yerel review ortamını kurmasını iste.
 2. GitHub repository Actions secret adı `CLAUDE_CODE_OAUTH_TOKEN` olmalı.
    Action girdisi `claude_code_oauth_token` kullanır; API key gerekmez.
-3. Claude review workflow'u PR opened/synchronize/reopened/ready_for_review
-   olaylarında çalışır. Fork PR'larına OAuth secret verilmez.
-4. PR'ın CI ve review sonuçlarını incele; altyapı PR'ını kullanıcı merge ettikten
-   sonra Faz 1'e başla. Gerekirse otomatik review'u Actions → Claude Review →
-   Run workflow üzerinden PR numarasıyla tekrar çalıştır.
+3. Yerel Claude döngüsü 4 saatte bir derleme, migration ve satır satır review yapar.
+   GitHub Claude review yalnız elle `workflow_dispatch` ile tetiklenir; PR açılışı,
+   hazır hale gelmesi veya yeni push review başlatmaz. Fork PR'larına OAuth secret verilmez.
+4. PR'ın CI ve yerel review sonuçlarını incele. Gerekirse Actions → Claude Review →
+   Run workflow üzerinden `pr_number` girdisiyle elle GitHub review iste.
+   Linux sunucu ve MariaDB CI aynen sürer; GitHub review isteğe bağlıdır.
 
-Manuel ve otomatik çalışmada checkout doğrudan PR head SHA'sına yapılır. Claude'un
+Elle GitHub review çalışmasında checkout doğrudan PR head SHA'sına yapılır. Claude'un
 nihai raporu ayrı adımda PR'a yorum yazılır; boş/hatalı sonuç veya araç izin reddi
 varsa rapor "tamamlanamadı" diye yayınlanır ve job başarısız olur.
 

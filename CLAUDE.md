@@ -53,11 +53,14 @@ engelleyici review bulgusudur.
   kontroller, dosya:satır bulguları ve önem derecesiyle PR'a yorum olarak yaz.
 - Ortam yoksa kontrolü "çalıştırılmadı" yaz; CI yeşilini yerel açılış testi yerine kullanma.
 
-## Otomatik review
+## Yerel döngü ve elle GitHub review
 
-`.github/workflows/claude-review.yml` her PR açılışı, yeniden açılışı, hazır hale
-gelmesi ve yeni commit'te bu kriterlerle review ister. Hafif CI yalnızca Linux
-sunucu ve migration testidir; otomatik review yerel MSVC/açılış testini geçmiş sayamaz.
+Yerel Claude döngüsü 4 saatte bir derleme, migration ve satır satır review yapar.
+`.github/workflows/claude-review.yml` yalnız `workflow_dispatch` ile, `pr_number`
+girdisi verilerek elle tetiklenir. PR açılması veya yeni commit GitHub Claude
+review çalışması başlatmaz; yinelenen review ile abonelik kotası tüketilmez.
+Hafif CI Linux sunucu ve migration testleriyle devam eder. Elle GitHub review
+sonucu yerel MSVC/açılış testini geçmiş sayamaz.
 
 Repository Actions secret: **`CLAUDE_CODE_OAUTH_TOKEN`**.
 `anthropics/claude-code-action@v1` girdisi: **`claude_code_oauth_token`**.
