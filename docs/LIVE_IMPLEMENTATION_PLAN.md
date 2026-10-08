@@ -284,3 +284,15 @@ hedef/map/şarj/iniş kontrolü uygulandı. Cooldown reddi kaynak kesmez; geçer
 formüller reddedilir. CTest 14/14 (Arts ON/OFF adapter) + MSVC game/db geçti.
 Gerçek oyun kabulü, genel cooldown wrap/relog, aktif pulse ve typed HUD açık;
 FAZ 1 ve yeni mühür gameplay tamamlandı sayılmaz. Ayrıntı PHASE_1_PROGRESS.md.
+
+
+8 Ekim Arts kabul sırası son runtime teslimi: kaynak `61d2b7fd` (maliyet/hedef
+kapısı `8d60c3a3` ve ek legacy hit guard). Yedi game EXE SHA256/yedek ile Desktop'a
+aktarıldı; DB/client/proto/SQL korundu. Auth/CH1/CH99 normal shutdown sonrası
+YES; üç ardışık readiness turu 9/9. Auth/CH1 syserr boş; CH99'da açılış sırasında
+tek socket_read bağlantı kaybı satırı (130 byte) var, sebebi doğrulanmadı ve takip
+turunda artmadı. Bu yüzden bütün syserr'ler temiz sayılmaz. Gerçek combat testi
+bekliyor. [Manifest](deployments/2026-10-08-phase-1-arts-gate.json).
+Kaynak `61d2b7fd` için [CI 37699508881](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37699508881)
+Linux game/db ve MariaDB baseline/migration/worker testlerini geçti. Sonraki
+teslim commit’i yalnız belge/manifest değiştirir.

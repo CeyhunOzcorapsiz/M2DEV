@@ -457,3 +457,15 @@ Ek kabul koruması: Flicker/Kasırga replacement cast'in legacy hit bütçesi s�
 CheckSkillHitCount ek normal saldırı paketini reddeder. Addon Arts normal hit
 bütçesini korur. Gerçek CheckSkillHitCount/HitOnce ON/OFF adapter testi dahil
 CTest 14/14 geçti; SP/cooldown kaydı ikinci normal hasara izin vermez.
+
+
+8 Ekim Arts kabul sırası son runtime teslimi: kaynak `61d2b7fd` (maliyet/hedef
+kapısı `8d60c3a3` ve ek legacy hit guard). Yedi game EXE SHA256/yedek ile Desktop'a
+aktarıldı; DB/client/proto/SQL korundu. Auth/CH1/CH99 normal shutdown sonrası
+YES; üç ardışık readiness turu 9/9. Auth/CH1 syserr boş; CH99'da açılış sırasında
+tek socket_read bağlantı kaybı satırı (130 byte) var, sebebi doğrulanmadı ve takip
+turunda artmadı. Bu yüzden bütün syserr'ler temiz sayılmaz. Gerçek combat testi
+bekliyor. [Manifest](deployments/2026-10-08-phase-1-arts-gate.json).
+Kaynak `61d2b7fd` için [CI 37699508881](https://github.com/CeyhunOzcorapsiz/M2DEV/actions/runs/37699508881)
+Linux game/db ve MariaDB baseline/migration/worker testlerini geçti. Sonraki
+teslim commit’i yalnız belge/manifest değiştirir.
