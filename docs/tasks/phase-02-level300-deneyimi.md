@@ -59,3 +59,10 @@ Branch: `codex/phase-2-level300-deneyimi`. Bu faz ayrı PR olarak açılır; Cod
 
 [Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
 
+
+## Video kaynaklı ek kabul
+
+Bu fazda [DESIGN-01](design-01-nihor-video-modernization.md) içindeki **ROUTE-02 ve JOURNEY-09**
+işlerinin kabul kriterleri ve elle testleri de uygulanır. Rakip sayı/isimleri
+kaynak referansıdır; yeni uygulama ölçütü VISION.md ve özgün seçim/bedellerdir.
+Bu ek plan hiçbir görevin runtime kabulünü tamamlamaz.

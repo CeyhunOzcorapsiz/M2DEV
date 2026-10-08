@@ -53,3 +53,23 @@ Canlı oyun görsel/etkileşim kontrolü henüz yapılmadı; bu belge tam UI yen
 bitmiş anlamına gelmez. Sonraki fazların kutuları kanıt olmadan tamamlanmaz.
 MSVC Release flag açık derleme ve iki Python flag modu kontrolü geçti; ayrıntılar
 `docs/tasks/ui-00-modern-foundation.md` içindedir.
+
+## 8 Ekim video incelemesi sonrası ek tasarım kapsamı
+
+[Zaman damgalı analiz ve UI şartnamesi](design/NIHOR_VIDEO_ANALYSIS.md),
+[DESIGN-01 görevleri](tasks/design-01-nihor-video-modernization.md) ile tamamlanır.
+UI-00–06 kodları bütün bu kapsamın teslimi sayılmaz. İlk bağımsız NAV-01
+salt okunur sistem araması/favori/amaç gruplarıdır; mevcut ekran ve flag fallback
+korunur. Sonraki ekranlar ilgili gameplay fazının verisi ve review kapısıyla bağlanır.
+
+- UI-01: arama, katmanlı tooltip, kaynak yolu ve güvenli karşılaştırma.
+- UI-02: kaynak/telegraph önceliği, üç hedef sınırı ve sessiz Seans Özeti.
+- UI-03: hedef materyalden içerik/koşul/rota; gerçek sunucu verisi.
+- UI-04: ayar araması, değişim özeti, rollback, profil ve keybind çakışması.
+- UI-05: Build Atölyesi, Yoldaş Merkezi, Görünüm Arşivi ve Yolculuk Panosu.
+- UI-06: metin/hitbox ölçeği, TR/EN uzun metin, düşük efektte boss uyarısı,
+  aynı sahnede frame süresi/texture RAM ölçümü. Ölçek native destek testinden önce açılmaz.
+
+Tasarımdaki 28–32 px buton/14–16 px metin ve 100/125/150% ölçek prototip
+hedefidir; mevcut 24 px/Tahoma:12 runtime bu belgeyle değişmez. Yeni ekran
+durumları, dar ekran alternatifleri ve elle testler DESIGN-01 içinde yazılıdır.

@@ -59,3 +59,10 @@ Branch: `codex/phase-4-efsun-ve-kure`. Bu faz ayrı PR olarak açılır; Codex m
 
 [Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
 
+
+## Video kaynaklı ek kabul
+
+Bu fazda [DESIGN-01](design-01-nihor-video-modernization.md) içindeki **ITEM-02 ve CRAFT-04**
+işlerinin kabul kriterleri ve elle testleri de uygulanır. Rakip sayı/isimleri
+kaynak referansıdır; yeni uygulama ölçütü VISION.md ve özgün seçim/bedellerdir.
+Bu ek plan hiçbir görevin runtime kabulünü tamamlamaz.
