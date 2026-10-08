@@ -5,30 +5,35 @@ import sys
 import zlib
 ROOT = Path(__file__).resolve().parents[2]
 source = ROOT / 'docs/design/emblem/catalog-v1.json'
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
 data = json.loads(source.read_text(encoding='utf-8'))
-assert data['schema_version'] == 1 and data['status'] == 'foundation_only'
+require(data['schema_version'] == 1 and data['status'] == 'foundation_only', "Invalid catalogue constraint: data['schema_version'] == 1 and data['status'] == 'foundation_only'")
 seals = data['seals']
-assert 0 < len(seals) <= 96
+require(0 < len(seals) <= 96, 'Invalid catalogue constraint: 0 < len(seals) <= 96')
 ids = set(); schools = {}; owner_schools = {}
 behaviors = {'FRENZY_SEQUENCE', 'CYCLONE_TOGGLE', 'EARTHSHAKER_CASCADE', 'THORN_GUARD',
              'SUPPORT_ODAK', 'SUPPORT_AKIS', 'SUPPORT_UFUK', 'SUPPORT_IVME', 'SUPPORT_SIPER'}
 for seal in seals:
-    assert type(seal['id']) is int and 0 < seal['id'] <= 0xffffffff and seal['id'] not in ids
+    require(type(seal['id']) is int and 0 < seal['id'] <= 0xffffffff and seal['id'] not in ids, "Invalid catalogue constraint: type(seal['id']) is int and 0 < seal['id'] <= 0xffffffff and seal['id'] not in ids")
     ids.add(seal['id'])
-    assert type(seal['job']) is int and 0 <= seal['job'] <= 3
-    assert type(seal['skill_group']) is int and seal['skill_group'] in (1,2)
-    assert type(seal['school']) is int and 0 <= seal['school'] < 16
-    assert seal['role'] in ('core','support') and seal['behavior'] in behaviors
-    assert seal['behavior'].startswith('SUPPORT_') == (seal['role'] == 'support')
-    assert isinstance(seal['name'],str) and 0 < len(seal['name'].encode('utf-8')) <= 96
-    assert isinstance(seal['design_intent'],str) and seal['design_intent']
+    require(type(seal['job']) is int and 0 <= seal['job'] <= 3, "Invalid catalogue constraint: type(seal['job']) is int and 0 <= seal['job'] <= 3")
+    require(type(seal['skill_group']) is int and seal['skill_group'] in (1,2), "Invalid catalogue constraint: type(seal['skill_group']) is int and seal['skill_group'] in (1,2)")
+    require(type(seal['school']) is int and 0 <= seal['school'] < 16, "Invalid catalogue constraint: type(seal['school']) is int and 0 <= seal['school'] < 16")
+    require(seal['role'] in ('core','support') and seal['behavior'] in behaviors, "Invalid catalogue constraint: seal['role'] in ('core','support') and seal['behavior'] in behaviors")
+    require(seal['behavior'].startswith('SUPPORT_') == (seal['role'] == 'support'), "Invalid catalogue constraint: seal['behavior'].startswith('SUPPORT_') == (seal['role'] == 'support')")
+    require(isinstance(seal['name'],str) and 0 < len(seal['name'].encode('utf-8')) <= 96, "Invalid catalogue constraint: isinstance(seal['name'],str) and 0 < len(seal['name'].encode('utf-8')) <= 96")
+    require(isinstance(seal['design_intent'],str) and seal['design_intent'], "Invalid catalogue constraint: isinstance(seal['design_intent'],str) and seal['design_intent']")
     schools.setdefault(seal['school'],[]).append(seal)
 for school, entries in schools.items():
     owners = {(s['job'],s['skill_group']) for s in entries}
-    assert len(entries) == 6 and len(owners) == 1
-    assert sum(s['role']=='core' for s in entries) == 1
+    require(len(entries) == 6 and len(owners) == 1, 'Invalid catalogue constraint: len(entries) == 6 and len(owners) == 1')
+    require(sum(s['role']=='core' for s in entries) == 1, "Invalid catalogue constraint: sum(s['role']=='core' for s in entries) == 1")
     owner_schools.setdefault(next(iter(owners)),set()).add(school)
-assert all(len(schools)==2 for schools in owner_schools.values())
+require(all(len(schools)==2 for schools in owner_schools.values()), 'Invalid catalogue constraint: all(len(schools)==2 for schools in owner_schools.values())')
 canonical = (json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n').encode('utf-8')
 crc = zlib.crc32(canonical) & 0xffffffff
 rows = ',\n'.join('    Definition{%du, %d, %d, %d, Role::%s}' % (
@@ -54,5 +59,5 @@ for path, content in outputs.items():
     if '--write' in sys.argv:
         path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(content)
     else:
-        assert path.read_bytes() == content, 'Stale generated catalogue: '+str(path)
+        require(path.read_bytes() == content, 'Stale generated catalogue: '+str(path))
 print(f'{len(seals)} seals / {len(schools)} schools validated; native/client CRC32 {crc:08x}.')
