@@ -2,6 +2,11 @@
 
 Tasarım ölçütü: [M2DEV Vizyonu](design/VISION.md). Her faz bu vizyona göre değerlendirilir.
 
+2026-10-08 kullanıcı onayı: [Büyük Revizyon Planı](design/OVERHAUL_PLAN.md)
+bu belgenin eski uygulama sırasının ve çelişen mekaniklerinin yerini alır.
+Yeni sıra ve kabul kapıları [revizyon görevlerinde](tasks/overhaul/README.md).
+Eski faz belgeleri referans olarak kalır; tamamlandı kanıtı sayılmaz.
+
 ## Context
 Faz A (offline shop dupe + Yıldız Haritası düzeltmeleri) bitti ve `fix/phase-a-critical` branch'inde duruyor. Kullanıcı iki şey istiyor:
 1. Her şeyin GitHub'a gönderilmesi.

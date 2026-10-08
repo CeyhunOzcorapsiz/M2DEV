@@ -116,6 +116,12 @@ class OptionDialog(ui.ScriptWindow):
 		self.__ClickRadioButton(self.nameColorModeButtonList, constInfo.GET_CHRNAME_COLOR_INDEX())
 		self.__ClickRadioButton(self.viewTargetBoardButtonList, constInfo.GET_VIEW_OTHER_EMPIRE_PLAYER_TARGET_BOARD())
 		self.__SetPeacePKMode()
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			for button in self.pvpModeButtonDict.values():
+				button.Disable()
+				button.Hide()
+			if self.IsChild("pvp_mode"):
+				self.GetChild("pvp_mode").Hide()
 
 	def __ClickRadioButton(self, buttonList, buttonIndex):
 		try:
@@ -193,6 +199,8 @@ class OptionDialog(ui.ScriptWindow):
 		net.SendChatPacket("/setblockmode " + str(blockMode ^ player.BLOCK_FRIEND))
 
 	def __CheckPvPProtectedLevelPlayer(self):	
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			return 1
 		if player.GetStatus(player.LEVEL)<constInfo.PVPMODE_PROTECTED_LEVEL:
 			self.__SetPeacePKMode()
 			chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.OPTION_PVPMODE_PROTECT % (constInfo.PVPMODE_PROTECTED_LEVEL))

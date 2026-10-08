@@ -1,6 +1,9 @@
 # M2DEV Vizyonu — Esinlen, farklılaş, daha iyisini yap
 
 ## Kimlik
+8 Ekim büyük revizyon kararı: ücretli servis/asset/özellik eklenmez; mağaza
+güç satmaz. Aşağıdaki kozmetik/konfor mağazası referansı ücretli satış izni değildir.
+Güncel kapsam ve sıra: [Büyük Revizyon Planı](OVERHAUL_PLAN.md).
 PvE odaklı, build ve keşif temelli modern bir Metin2. Oyuncu "kim daha çok grind yaptı" ile değil, **"kim daha iyi build kurdu ve daha zor içeriği nasıl çözdü"** ile ilerler. PvP yok.
 
 ## Rakiplerin ortak sorunları → bizim cevabımız

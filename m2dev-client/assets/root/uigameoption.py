@@ -138,9 +138,11 @@ class OptionDialog(ui.ScriptWindow):
 
 	def __ApplyPvEPolicy(self):
 		if getattr(app, "ENABLE_PVE_ONLY", False):
-			for mode, button in self.pvpModeButtonDict.items():
-				if mode != player.PK_MODE_PEACE:
-					button.Disable()
+			for button in self.pvpModeButtonDict.values():
+				button.Disable()
+				button.Hide()
+			if self.IsChild("pvp_mode"):
+				self.GetChild("pvp_mode").Hide()
 
 	def __ClickRadioButton(self, buttonList, buttonIndex):
 		try:

@@ -13,9 +13,10 @@ def method(file, name, env):
     return env[name]
 
 class Button:
-    def __init__(self): self.disabled = False; self.shown = False
+    def __init__(self): self.disabled = False; self.shown = False; self.hidden = False
     def Disable(self): self.disabled = True
     def Show(self): self.shown = True
+    def Hide(self): self.hidden = True
 
 class PvEUI(unittest.TestCase):
     def test_actual_target_actions(self):
@@ -35,13 +36,25 @@ class PvEUI(unittest.TestCase):
         for enabled in (False, True):
             selected = []
             env = {"app": SimpleNamespace(ENABLE_PVE_ONLY=enabled), "player": SimpleNamespace(PK_MODE_PEACE=0, GetPKMode=lambda: 3)}
-            board = SimpleNamespace(pvpModeButtonDict={i: Button() for i in range(4)})
+            label = Button()
+            board = SimpleNamespace(pvpModeButtonDict={i: Button() for i in range(4)},
+                                    IsChild=lambda name: name == "pvp_mode", GetChild=lambda name: label)
             setattr(board, "__SetPKMode", selected.append)
             method("uigameoption.py", "__ApplyPvEPolicy", env)(board)
-            self.assertFalse(board.pvpModeButtonDict[0].disabled)
-            for i in (1, 2, 3): self.assertEqual(board.pvpModeButtonDict[i].disabled, enabled)
+            for button in board.pvpModeButtonDict.values():
+                self.assertEqual(button.disabled, enabled)
+                self.assertEqual(button.hidden, enabled)
+            self.assertEqual(label.hidden, enabled)
             method("uigameoption.py", "__RefreshPVPButtonList", env)(board)
             self.assertEqual(selected, [0 if enabled else 3])
+
+    def test_pve_shortcuts_and_alignment_cannot_open_pvp(self):
+        env = {"app": SimpleNamespace(ENABLE_PVE_ONLY=True)}
+        # Accessing player/net/interface would fail: the policy must return first.
+        for file, name in (("game.py", "ChangePKMode"), ("game.py", "OnChangePKMode"),
+                           ("uicharacter.py", "__ShowAlignmentToolTip")):
+            method(file, name, env)(SimpleNamespace())
+        self.assertEqual(method("uioption.py", "__CheckPvPProtectedLevelPlayer", env)(SimpleNamespace()), 1)
 
     def test_hotkey_policy_legacy_compatibility(self):
         tree = ast.parse((ROOT / "constinfo.py").read_text(encoding="utf-8"))

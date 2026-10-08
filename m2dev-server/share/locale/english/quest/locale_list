@@ -37,7 +37,6 @@ dragon_lair.quest
 ride_mount_change.quest
 ride.quest
 heavens_cave_escape.quest
-check_collect_reward.quest
 heavens_cave_keyquest.quest
 arena_manager.quest
 blacksmith.quest
@@ -53,16 +52,6 @@ collect_herb_lv20.quest
 collect_herb_lv25.quest
 collect_herb_lv4.quest
 collect_herb_lv7.quest
-collect_quest_lv30.quest
-collect_quest_lv40.quest
-collect_quest_lv50.quest
-collect_quest_lv60.quest
-collect_quest_lv70.quest
-collect_quest_lv80.quest
-collect_quest_lv85.quest
-collect_quest_lv90.quest
-collect_quest_lv92.quest
-collect_quest_lv94.quest
 couple_ring.quest
 cube.quest
 deviltower_zone.quest

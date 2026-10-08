@@ -152,9 +152,9 @@ class GameWindow(ui.ScriptWindow):
 		import event
 		event.SetLeftTimeString(localeInfo.UI_LEFT_TIME)
 
-		textTail.EnablePKTitle(constInfo.PVPMODE_ENABLE)
+		textTail.EnablePKTitle(constInfo.PVPMODE_ENABLE and not getattr(app, "ENABLE_PVE_ONLY", False))
 
-		if constInfo.PVPMODE_TEST_ENABLE:
+		if constInfo.PVPMODE_TEST_ENABLE and not getattr(app, "ENABLE_PVE_ONLY", False):
 			self.testPKMode = ui.TextLine()
 			self.testPKMode.SetFontName(localeInfo.UI_DEF_FONT)
 			self.testPKMode.SetPosition(0, 15)
@@ -397,18 +397,6 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_B]			= lambda: self.__PressBKey()
 		onPressKeyDict[app.DIK_F]			= lambda: self.__PressFKey()
 
-		# M2DEV Modern System Shortcuts
-		onPressKeyDict[app.DIK_U]			= lambda: self.interface.ToggleEmblemWindow()
-		onPressKeyDict[app.DIK_Y]			= lambda: self.interface.ToggleAlternativeArtsHUD()
-		onPressKeyDict[app.DIK_F12]			= lambda: self.interface.ToggleLiveLootWindow()
-		onPressKeyDict[app.DIK_F7]			= lambda: self.interface.ToggleStarMapWindow()
-		onPressKeyDict[app.DIK_F5]			= lambda: self.interface.ToggleSwitchbot()
-		onPressKeyDict[app.DIK_F6]			= lambda: self.interface.ToggleLootFilter()
-		onPressKeyDict[app.DIK_F8]			= lambda: self.interface.ToggleBiologistWindow()
-		onPressKeyDict[app.DIK_F9]			= lambda: self.interface.ToggleDungeonInfoWindow()
-		onPressKeyDict[app.DIK_F10]			= lambda: self.interface.ToggleBattlePassWindow()
-		onPressKeyDict[app.DIK_F11]			= lambda: self.interface.ToggleOfflineShopWindow()
-
 		self.onPressKeyDict = onPressKeyDict
 
 		onClickKeyDict = {}
@@ -617,6 +605,8 @@ class GameWindow(ui.ScriptWindow):
 		chat.AppendChat(chat.CHAT_TYPE_INFO, msg)
 
 	def ChangePKMode(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			return
 
 		if not app.IsPressed(app.DIK_LCONTROL):
 			return
@@ -647,6 +637,8 @@ class GameWindow(ui.ScriptWindow):
 		print(("/PKMode " + str(nextPKMode)))
 
 	def OnChangePKMode(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			return
 
 		self.interface.OnChangePKMode()
 

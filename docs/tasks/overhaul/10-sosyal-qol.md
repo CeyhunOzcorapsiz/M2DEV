@@ -1,0 +1,27 @@
+# Revizyon 10 — Sosyal ve QoL
+
+Kaynak: [Büyük Revizyon Planı](../../design/OVERHAUL_PLAN.md).
+Taban: güncel origin/main. Ön koşul: Revizyon 09 kabul/review ve merge; gereken eski fazlar ayrıca kontrol edilir.
+
+## Kapsam
+
+Pazar sohbeti/flood; grup bulucu/loot; build profilleri; yoldaş rolleri; görev hedefleri; pazar alarmı/geçmiş; gardırop; başarımlar ve ücretsiz sezon.
+
+## Kabul kriterleri
+
+- [ ] Plan §7–8 maddeleri ayrı alt checklist ile kapanır; gösterilmeyen sistem hazır etiketi almaz.
+- [ ] Sunucu kontrollü buff/profil/satış/auto-yang; atomik ekonomi ve istismar limitleri.
+- [ ] Kozmetik güç vermez; hedef/kilit nedeni ve kaynak TR/EN görünür.
+- [ ] ENABLE açık/kapalı davranışı ve tipli paket uyumu değerlendirildi.
+- [ ] Linux game/db + MariaDB CI ve yerel MSVC istemci/sunucu geçti.
+- [ ] Ekonomi/protokol/migration değişikliği [KRİTİK] PR ve Claude review aldı.
+
+## Elle test
+
+- [ ] Flood/spam, engelleme ve yanlış alıcı; profil değişiminde cooldown/harita sınırlaması.
+- [ ] Alarm/arama/birim fiyat, loot kuralı ve auto-yang yanlış filtre kurtarma.
+- [ ] Yeni/geri dönen oyuncu ve hesap geneli kozmetik/başarım tekrarları.
+
+## Teslim
+
+PR açıklamasında dosyalar, migration/deploy, çalıştırılan komut/sonuç ve açık canlı testler bulunur. Codex merge etmez. “Faz 10 tamam, Claude faz sonu review'ı bekliyor” yalnız uygulama tamamlandığında yazılır; review kabulü anlamına gelmez.
