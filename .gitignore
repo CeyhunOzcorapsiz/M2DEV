@@ -37,6 +37,7 @@ __pycache__/
 *.log
 *syserr*
 *syslog*
+!m2dev-server-src/src/libthecore/syslog_rotate_sink.h
 
 # Client runtime directories & generated pack archives
 /m2dev-client/pack/*.pck

@@ -1,0 +1,52 @@
+# M2DEV — geliştirme kuralları
+
+Yetkili kapsam: `docs/MASTER_PLAN.md`; uygulama sırası ve kabul kriterleri: `docs/tasks/`.
+Master plandaki eski `feature/<faz>` branch önerisi yerine aşağıdaki kurallar geçerlidir.
+
+## Branch ve PR
+
+- Branch biçimi: `codex/<faz>-<görev>` (örnek: `codex/phase-3-paragon`).
+- Her faz ayrı PR olmalı. Bir PR'a bağımsız fazların uygulamalarını ekleme.
+- `main` üzerinde geliştirme ve `main` dalına doğrudan push yasak.
+- Codex PR'ları kendisi merge etmez; Claude incelemesi ve kullanıcı kararı beklenir.
+- FAZ 0 için kullanıcının istediği ilk merge/push tamamlanmış tek seferlik istisnadır.
+- Kullanıcının mevcut değişikliklerini, çalışma kopyalarını ve branch'lerini koru.
+
+## Oyun ve protokol
+
+- PvE odaklıdır. PvP, Azphel PvP ağacı, turnuva ve arena geliştirme.
+- Yeni sistemleri `ENABLE_*` feature flag arkasına koy. Flag kapalı/açık derlemeyi,
+  veritabanı erişimini, paketleri, istemci UI'ını ve geriye uyumluluğu birlikte değerlendir.
+- Yeni sistemlerde chat command yerine tipli `CG/GC` paketleri kullan.
+  Paket header, boyut, alt komut, enum ve flag uyumu sunucu/istemcide eşleşmeli.
+- İstemciyi güvenilir kabul etme: sahiplik, maliyet, envanter, seviye/Paragon,
+  antiflag, cooldown ve durum kontrollerini sunucuda yap.
+- Eski chat command kullanan sistemlerin taşınmasını ilgili fazda tamamla.
+
+## Veritabanı ve performans
+
+- Migration yolu: `sql/migrations/NNN_*.sql`; aynı isimli kopya `m2dev-server/sql/`
+  altında byte olarak aynı olmalı. Numaralar benzersiz ve sıralı olmalı.
+- Uygulanmış migration'ı yeniden yazma; sonraki numarayla yeni migration ekle.
+- Plan rezervasyonları: 006 Paragon, 007 dokuz efsun, 008 pet_data,
+  009 skill_rune, 010 expedition, 011 portal/prophecy. Bağımlılık sırası ile
+  numara sırası çelişirse yeni migration hazırlamadan plan ve görev dosyasını güncelle.
+- Item/yang transferinde transaction veya atomik koşullu yazma kullan;
+  DB'de etkilenen satır sayısını doğrulamadan item/ödül verme.
+- Ana oyun thread'inde ağır veya bekleten SQL çalıştırma; DB core/async kullan.
+- Kalıcı veri ve paketlerde sabit genişlikli tip kullan. Windows x64'te `long` 32-bit'tir.
+- VARBINARY verisini uzunluğunu kontrol ederek oku; buffer'ı sıfırla ve sınırları doğrula.
+
+## Doğrulama ve teslim
+
+- PR özeti, dosyalar, migration/deploy, derleme ve elle test sonuçlarını
+  `.github/pull_request_template.md` biçiminde yaz. Çalıştırılmamış testi geçti sayma.
+- Hafif CI yalnızca `ubuntu-latest` üzerinde CMake `game` + `db` derlemesi ve
+  MariaDB migration testi yapar. MSVC istemci ve quest derlemesi CI kapsamına girmez.
+- Claude yerel review'da sunucu/istemci ve gerekli quest derlemesini, migration'ı,
+  `_start_server.bat` açılışını, syserr'i ve satır satır diff'i kontrol eder;
+  sonucu PR'a yorum olarak yazar. Ayrıntılar `CLAUDE.md` içinde.
+- İlk PR açıldığında kullanıcıya PR bağlantısını bildir; Claude'a yerel review
+  kurulumu için iletilebilir. Review olmadan sonraki fazı tamamlandı sayma.
+- Otomatik review secret adı `CLAUDE_CODE_OAUTH_TOKEN`; action girdisi
+  `claude_code_oauth_token` olmalı. Token değerlerini dosyalara veya loglara yazma.

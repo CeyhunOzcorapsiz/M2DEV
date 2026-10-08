@@ -1,0 +1,91 @@
+# FAZ 1 — Teknik borç
+
+Durum: Planlandı; uygulama ve review henüz yapılmadı.
+Bağımlılık: 0. Master plan kapsamı: §1, §21–22; teknik altyapı; eski Faz B–E.
+Branch: `codex/phase-1-teknik-borc`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
+
+## 1-B Offline shop DB core
+
+**İş:** Offline shop mutasyonlarını DB core/async'a taşı; vnum indeksi/arama ve süre dolumu akışlarını tamamla; CG/GC geçişini planla.
+
+**Kabul kriterleri:**
+
+- [ ] Ana game thread'inde ağır SQL yoktur; purchase/withdraw/expire tek kazananlıdır; etkilenen satır kontrolü ve failure compensation vardır; 7 efsun korunur.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] İki alıcıyla aynı item'i aynı anda satın al; satın alma ile süre dolumunu yarıştır; DB hatası, relog, kanal geçişi ve dolu envanter dene.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 1-C Battle pass v2
+
+**İş:** Battle pass görev/progress/ödül akışını v2'ye taşı; dungeon ve diğer TriggerProgress hook'larını tamamla; chat command yerine CG/GC kullan.
+
+**Kabul kriterleri:**
+
+- [ ] İlerleme doğru olayda bir kez artar; ödül tekrarlanamaz; geçersiz paket ve eski istemci güvenli reddedilir; kayıt yükleme korunur.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Mob/metin/boss/zindan görevlerini dene; aynı ödül paketini tekrar gönder; relog ve kanal değişimi sonrası sayaçları karşılaştır.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 1-D Level 300 tip ve stat düzeltmeleri
+
+**İş:** Mob level alanlarını uint16 yap; TMobTable/proto/paket/client uyumunu sağla; PERCENT_LVDELTA sınırını ve stat puan kuralını düzelt. Mob element alanını Faz 10 ihtiyacıyla birlikte değerlendir.
+
+**Kabul kriterleri:**
+
+- [ ] 255, 256 ve 300 seviyeleri doğru okunur; delta negatif veya kontrolsüz katsayı üretmez; stat puanları hedef kuraldadır; DB ve paket boyutları eşleşir.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] 255/256/300 mob ve karakterle EXP/hasar/stat dene; eski protoları yükle; max/min level farkını test et.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 1-E Switchbot ve Alternative Arts
+
+**İş:** Switchbot için ortak TryChangeAttribute kuralları, maliyet/antiflag kontrolleri ve sadece aktif oyuncu pulse seti kur; Alternative Arts ayarlarını sınırla.
+
+**Kabul kriterleri:**
+
+- [ ] Item başına tek geçerli reroll oluşur; maliyet her başarılı işlemde bir kez tüketilir; yasak item değişmez; flag kapalı davranış çalışır.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Mühür/kostüm/equipped/exchanging item ve sıfır sarf ile dene; hızlı aç/kapat, relog, kanal değişimi ve invalid slot paketi gönder.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+## 1-LFS Binary dağıtımı
+
+**İş:** Metin2.exe ve gerekli *.lib/PDF LFS politikasını belirle; .gitattributes güncelle; geçmişi yeniden yazma. FAZ 0 PDF'si normal Git olarak gönderildi.
+
+**Kabul kriterleri:**
+
+- [ ] GitHub boyut sınırı aşılmaz; LFS nesneleri remote'dadır; yeni clone client bağımlılıklarını alır; Linux CI LFS indirmeden game/db derler.
+- [ ] Yeni sistem ENABLE_* altında; CG/GC ve sunucu doğrulaması tamam; migration gerekiyorsa iki kopya aynı.
+- [ ] Derleme/migration kanıtı ve Claude yerel review sonucu PR'da; çalıştırılmayan testler açıkça yazıldı.
+
+**Elle test listesi:**
+
+- [ ] Temiz clone'da git lfs pull yap ve binary boyut/hash kontrolü yap; Linux server-only checkout ile build dene.
+- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+
+
+## Faz teslimi
+
+- [ ] Her görevin kriteri ve elle testi PR açıklamasında sonuç/kanıt ile karşılanır.
+- [ ] Ubuntu CI game+db ve MariaDB migration sonucu kaydedilir (FAZ 0 arşiv tesliminde henüz CI yoktu).
+- [ ] İstemci MSVC, gereken quest ve sunucu açılış testi Claude yerel review'da raporlanır.
+- [ ] Claude satır satır inceleme yapıp head SHA ile PR'a yorum yazar; merge kararı kullanıcıdadır.
+
+[Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
+
