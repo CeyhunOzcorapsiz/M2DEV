@@ -1,0 +1,116 @@
+# -*- coding: utf-8 -*-
+"""Read-only screen catalogue; favourites are client preferences, never authority."""
+import json
+import os
+import unicodedata
+import uuid
+
+GROUPS = (
+    ("build", "Karakter / Build", "Character / Build"),
+    ("explore", "Keşif / Görev", "Explore / Quests"),
+    ("craft", "Zanaat / Pazar", "Craft / Market"),
+    ("collection", "Koleksiyon / Pet", "Collection / Pet"),
+)
+
+def entry(key, group, tr, en, tr_info, en_info, action=None, args=(), aliases=""):
+    return dict(key=key, group=group, tr=tr, en=en, tr_info=tr_info,
+                en_info=en_info, action=action, args=args, aliases=aliases)
+
+ENTRIES = (
+    entry("character", "build", "Karakter", "Character", "Mevcut karakter ve stat ekranı.", "Existing character and stats screen.", "ToggleCharacterWindow", ("STATUS",), "stat durum"),
+    entry("skills", "build", "Beceriler", "Skills", "Mevcut beceri sayfası. Kısayol: V", "Existing skill page. Shortcut: V", "ToggleCharacterWindow", ("SKILL",), "skill yetenek"),
+    entry("inventory", "build", "Envanter", "Inventory", "Mevcut eşya çantası. Kısayol: I", "Existing item inventory. Shortcut: I", "ToggleInventoryWindow", aliases="bag item eşya canta çanta"),
+    entry("starmap", "build", "Yıldız Haritası", "Star Map", "Mevcut Yıldız Haritası. Kısayol: F7 / X", "Existing Star Map. Shortcut: F7 / X", "ToggleStarMapWindow", aliases="star yildiz progression"),
+    entry("buildstudio", "build", "Build Atölyesi", "Build Studio", "Planlı: çekirdek karşılaştırma ve güvenli set değişimi. FAZ 5–6 bekleniyor.", "Planned: core comparison and safe loadouts. Requires phases 5–6.", aliases="mühür muhur emblem rune rün run loadout"),
+    entry("quests", "explore", "Görevler", "Quests", "Mevcut görev sayfası. Kısayol: N", "Existing quest page. Shortcut: N", "ToggleCharacterWindow", ("QUEST",), "quest görev gorev"),
+    entry("dungeons", "explore", "Zindan Rehberi", "Dungeon Guide", "Mevcut zindan bilgi ekranı. Yeni boss günlüğü bu dilimde eklenmez. F9", "Existing dungeon information. The new boss journal is separate. F9", "ToggleDungeonInfoWindow", aliases="boss dungeon zindan"),
+    entry("biologist", "explore", "Biyolog", "Biologist", "Mevcut biyolog görevleri. Kısayol: F8", "Existing biologist quests. Shortcut: F8", "ToggleBiologistWindow", aliases="bio görev quest"),
+    entry("journey", "explore", "Yolculuk Panosu", "Journey Board", "Planlı: seçilebilir haftalık hedefler ve telafi. İlgili ödül fazı bekleniyor.", "Planned: selectable weekly goals and catch-up. Requires the reward phase.", aliases="daily weekly günlük haftalık rota route"),
+    entry("market", "craft", "Pazar Aynası", "Market", "Mevcut Ticaret Merkezi. Bu menü satın alma işlemi başlatmaz. F11", "Existing Trading Centre. This menu does not initiate purchases. F11", "ToggleOfflineShopWindow", aliases="shop trade ticaret pazar"),
+    entry("switchbot", "craft", "Efsun Botu", "Switchbot", "Mevcut efsun botu penceresi. Başlatma işlemi kendi ekranındadır. F5", "Existing switchbot window. Starting it is a separate action there. F5", "ToggleSwitchbot", aliases="enchant efsun crafting"),
+    entry("crafting", "craft", "Zanaat Rotası", "Crafting Route", "Planlı: hedef satır, bütçe ve malzeme kaynağı. FAZ 4 bekleniyor.", "Planned: target slot, budget and material sources. Requires phase 4.", aliases="craft recipe tarif zanaat budget bütçe"),
+    entry("loot", "collection", "Loot Analizi", "Loot Analysis", "Mevcut seans/yang analiz ekranı. Kısayol: F12", "Existing session and Yang analysis screen. Shortcut: F12", "ToggleLiveLootWindow", aliases="loot yang seans session drop"),
+    entry("lootfilter", "collection", "Toplama Filtresi", "Loot Filter", "Mevcut loot filtresi. Kısayol: F6", "Existing loot filter. Shortcut: F6", "ToggleLootFilter", aliases="pickup filter toplama"),
+    entry("companion", "collection", "Yoldaş Merkezi", "Companion Centre", "Planlı: pet rolleri, ekipman ve sefer. FAZ 7/11 bekleniyor.", "Planned: pet roles, equipment and expeditions. Requires phases 7/11.", aliases="pet mastery companion yoldaş yoldas sefer"),
+    entry("styles", "collection", "Görünüm Arşivi", "Style Archive", "Planlı: kozmetik koleksiyon ve kaynak önizlemesi. Kalıcı savaş gücü vermez.", "Planned: cosmetic collection and source previews. Grants no permanent combat power.", aliases="costume skin cosmetic kostüm kostum görünüm gorunum"),
+)
+BY_KEY = dict((item["key"], item) for item in ENTRIES)
+
+def normalise(text):
+    if isinstance(text, bytes):
+        try:
+            text = text.decode("utf-8")
+        except UnicodeDecodeError:
+            text = text.decode("cp1254", "replace")
+    text = str(text or "").replace("ı", "i").replace("İ", "I")
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                   if not unicodedata.combining(c))
+
+class Catalogue:
+    def __init__(self, favourites=()):
+        self.favourites = set(key for key in favourites if key in BY_KEY)
+
+    def search(self, query="", group=None, favourites_only=False):
+        words = normalise(query)[:96].split()
+        results = []
+        for item in ENTRIES:
+            if group and item["group"] != group:
+                continue
+            if favourites_only and item["key"] not in self.favourites:
+                continue
+            haystack = normalise(item["tr"] + " " + item["en"] + " " + item["aliases"])
+            if all(word in haystack for word in words):
+                results.append(item)
+        return results
+
+    def toggle_favourite(self, key):
+        if key not in BY_KEY:
+            return False
+        if key in self.favourites:
+            self.favourites.remove(key)
+        else:
+            self.favourites.add(key)
+        return True
+
+    def activate(self, key, interface):
+        item = BY_KEY.get(key)
+        if not item or not item["action"]:
+            return False
+        callback = getattr(interface, item["action"], None)
+        if not callable(callback):
+            return False
+        callback(*item["args"])
+        return True
+
+def load_favourites(path):
+    try:
+        with open(path, "rb") as stream:
+            data = stream.read(4097)
+        if len(data) > 4096:
+            return (), False
+        values = json.loads(data.decode("utf-8"))
+        if not isinstance(values, list) or any(not isinstance(v, str) for v in values):
+            return (), False
+        return tuple(v for v in values if v in BY_KEY), True
+    except IOError:
+        return (), not os.path.exists(path)
+    except (ValueError, UnicodeError):
+        return (), False
+
+def save_favourites(path, favourites):
+    temp_path = None
+    try:
+        temp_path = os.path.join(os.path.dirname(path) or ".", "m2dev-hub-" + uuid.uuid4().hex + ".tmp")
+        # Exclusive create fails promptly on read-only client directories (no retry loop).
+        with open(temp_path, "x", encoding="utf-8") as stream:
+            json.dump(sorted(key for key in favourites if key in BY_KEY), stream)
+        os.replace(temp_path, path)
+        return True
+    except (IOError, OSError):
+        return False
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            try:
+                os.remove(temp_path)
+            except OSError:
+                pass

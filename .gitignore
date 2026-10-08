@@ -54,6 +54,8 @@ m2dev-client-src/vendor/zstd-1.5.7/build/*
 /m2dev-client/ErrorLog.txt
 /m2dev-client/*.cfg
 /m2dev-client/*.inf
+m2dev_system_hub_favourites.json
+m2dev-hub-*.tmp
 
 # Backups
 *_BK

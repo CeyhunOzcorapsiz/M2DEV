@@ -262,6 +262,9 @@ class QuickSystemToolbar(ui.Bar):
 			("BIO", "Biyolog Görevleri (F8)", lambda: self.inventory.interface.ToggleBiologistWindow()),
 			("DUN", "Zindan Bilgisi (F9)", lambda: self.inventory.interface.ToggleDungeonInfoWindow()),
 		]
+		if getattr(app, "ENABLE_MODERN_UI", False):
+			btnConfigs.insert(0, ("MENU", "Sistem Merkezi / System Hub", lambda: self.inventory.interface.ToggleSystemHub()))
+			self.SetSize(44, 4 + len(btnConfigs) * 26 + 4)
 
 		for i, (text, tooltip, evt) in enumerate(btnConfigs):
 			btn = ui.Button()
