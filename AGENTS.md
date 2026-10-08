@@ -1,6 +1,7 @@
 # M2DEV — geliştirme kuralları
 
 Yetkili kapsam: `docs/MASTER_PLAN.md`; uygulama sırası ve kabul kriterleri: `docs/tasks/`.
+Yeni sistemler `docs/design/VISION.md` ilkelerine uymalıdır. Nihor2/Celestial World/Origins2'nin birebir kopyası (isim, sayı veya mekanik) engelleyici sayılır.
 Master plandaki eski `feature/<faz>` branch önerisi yerine aşağıdaki kurallar geçerlidir.
 
 ## Branch ve PR
