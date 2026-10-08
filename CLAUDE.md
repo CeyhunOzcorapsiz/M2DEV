@@ -5,6 +5,10 @@ dosyalarını oku. Codex geliştirir, Claude review yapar; PR otomatik merge edi
 Her incelemeyi güncel PR head SHA'sına bağla. Yeni commit geldiğinde önceki sonucu
 güncel kabul etme. Önerilerden önce tekrarlanabilir hata ve veri kaybını önceliklendir.
 
+Yeni sistemleri `docs/design/VISION.md` ilkelerine göre değerlendir.
+Nihor2/Celestial World/Origins2'nin birebir kopyası (isim, sayı veya mekanik)
+engelleyici review bulgusudur.
+
 ## Zorunlu inceleme kriterleri
 
 1. **Item dupe ve yarış durumları:** satın alma, geri alma, süre dolumu, ödül,
