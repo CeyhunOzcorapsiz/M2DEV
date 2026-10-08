@@ -8,6 +8,7 @@
 #include "char.h"
 #include "char_manager.h"
 #include "questmanager.h"
+#include "retired_quest_policy.h"
 #include "lzo_manager.h"
 #include "item.h"
 #include "config.h"
@@ -1574,6 +1575,11 @@ namespace quest
 
 	bool CQuestManager::ExecuteQuestScript(PC& pc, const string& quest_name, const int state, const char* code, const int code_size, vector<AArgScript*>* pChatScripts, bool bUseCache)
 	{
+		// The C++ biologist owns progression. Old compiled quests must not award
+		// a second set of rewards, even if a quest event flag is re-enabled.
+		if (IsRetiredBiologistQuest(quest_name))
+			return false;
+
 		// Check if quest is enabled via event flag
 		// Only blocks if flag is explicitly set to 0 (default is enabled)
 		string quest_flag = "quest_" + quest_name + "_enabled";

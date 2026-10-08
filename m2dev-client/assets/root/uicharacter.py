@@ -1134,6 +1134,8 @@ class CharacterWindow(ui.ScriptWindow):
 			subJob=0
 
 	def __ShowAlignmentToolTip(self):
+		if getattr(app, "ENABLE_PVE_ONLY", False):
+			return
 		self.toolTipAlignment.ShowToolTip()
 
 	def __HideAlignmentToolTip(self):

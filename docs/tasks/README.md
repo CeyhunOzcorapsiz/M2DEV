@@ -1,5 +1,13 @@
 # Faz görevleri ve PR sırası
 
+## Güncel sıra — 8 Ekim büyük revizyon
+
+Kullanıcının onayladığı [Büyük Revizyon Planı](../design/OVERHAUL_PLAN.md)
+uygulanır: [Temizlik-1 → Live-ops görevleri](overhaul/README.md).
+Aşağıdaki eski faz listesi tarihsel referanstır. Açık #4–#10 PR'lar korunur;
+bağımlılık merge edilmeden sonraki halka main'e taşınmaz. Yeni revizyon
+PR'ları doğrudan güncel main tabanından açılır.
+
 Master plan tasarım kaynağıdır; yürütme kuralları için [AGENTS.md](../../AGENTS.md), review için [CLAUDE.md](../../CLAUDE.md) geçerlidir.
 Yerel kurulum hedefi, gerçek tamamlanma kuralı ve günlük uygulama sırası:
 [canlı uygulama planı](../LIVE_IMPLEMENTATION_PLAN.md).
