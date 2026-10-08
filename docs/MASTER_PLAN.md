@@ -13,7 +13,7 @@ Plan dört kaynağın tamamına dayanıyor:
 - `REHBER_DATA_YEDEK.md` ve `index_YEDEK.html` (1-300 rotası, envanter yanı 12 sistem, HUD, ayarlar)
 - YouTube başlıkları: Dragon Shaman totem/burn showcase, "Great Portal(20)" showcase, server showcase
 
-YouTube videolarının içeriği okunamadı, yalnızca başlıklara erişilebildi. Videolardaki sistemler zaten PDF'de ve sitede var.
+Önceki YouTube referanslarında yalnız başlıklar incelenmişti. 8 Ekim 2026'da kullanıcı tarafından verilen 179,6 saniyelik yerel Nihor kaydı görsel olarak incelendi. [Zaman damgalı analiz](design/NIHOR_VIDEO_ANALYSIS.md) ve [faz görevleri](tasks/design-01-nihor-video-modernization.md) bu planı tamamlar. Kayıt şehirde sistem ekranlarını gösterir; bütün oyun mekaniklerini, boss savaşını veya backend davranışını kanıtlamaz.
 
 **Kullanıcı kararları:**
 - **İlerleme:** Yıldız Haritası kalır ve Paragon eklenir. Nihor'daki içerik kapıları Paragon seviyelerine bağlanır.
@@ -38,6 +38,7 @@ YouTube videolarının içeriği okunamadı, yalnızca başlıklara erişilebild
 ---
 
 ## OYUN VİZYONU
+- **8 Ekim video tasarım güncellemesi:** hedef ağı, Build Atölyesi, Zanaat Rotası, Rota Sözleşmeleri, Yoldaş Merkezi, Görünüm Arşivi ve Yolculuk Panosu [video analizinde](design/NIHOR_VIDEO_ANALYSIS.md) tanımlıdır. Önceki rakip sayı/isim listeleri referanstır; yeni uygulama hedefi değildir. Kozmetik güç vermez, pet node sayısı kopyalanmaz, kör otomatik kehanet roll yerine kalıcı iki teklif kullanılır. Fazlarda [DESIGN-01 kabul kriterleri](tasks/design-01-nihor-video-modernization.md) uygulanır; nihai protokol/ekonomi kararları kritik review bekler.
 - **8 Ekim özgünlük sözleşmesi:** Nihor referansı kopyalanacak uygulama değildir.
   Kızıl Tempo/Rüzgâr Çemberi/Sismik Yankı/Diken Nöbeti, oyuncunun kaynak tüketimi
   ve zamanlama seçimini değiştirir; yazıtlar kalıcı teklif ve açık bedeller sunar.
@@ -239,7 +240,7 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - **Pet Artefaktları:** yaklaşık 12 tür, sadece portal drop'u. Her türden yalnızca biri takılabilir.
   - **Yuvalar:** başta 3, Bel Çantası (Elit Portal Süper-Elit drop'u) ile 5'e çıkar.
   - **Otomatik toplama:** Yoldaş Okuması.
-- **Pet Mastery ağacı** (nihor2.com'dan tam liste alındı, 66 düğüm):
+- **Pet Mastery referansı** (arşivde 66 düğüm; bu sayı uygulama hedefi değildir). M2DEV rol/bedel yolları ve node sayısı özgün prototip/ölçümle belirlenir; aşağıdaki liste kaynak karşılaştırmasıdır:
   - Bağlar: Soul Link, Vitality/Dex/Int/Str, Ultimate, Divine
   - Element dalları: Ateş, Yıldırım, Zehir, Lanet, Büyü
   - Kritik dalı: Deadly Precision → Ruthless → Predator's Eye, Killing Instinct (%75 kritik hasar)
@@ -288,18 +289,18 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
     - Plan Seçenek A'yı kullanır. Hasar sayıları istemcide "k / kk / kkk" kısaltmasıyla gösterilir.
   - Portal kademesi ve infüzyon durumu quest flag'lerinde (`portal.<tip>.tier`) tutulur.
 
-### 10. Kehanetler (Prophecy)
-- 1 Lapis → 1 rastgele kehanet (Ctrl+P). Kehanet tamamlanınca Kehanet EXP gelir ve kehanet seviyesi yeni kehanetleri açar.
-- **Faydalı kehanetler** (Nihor'daki 12 kehanetten uyarlandı):
-  - Sonraki Mavi Ölüm sandığından garanti amblem sandığı çıkar
-  - Ödül sandığı ×2
-  - Sonraki Nemere / Razador kesiminde Ebedi Buz / Ateş düşer
-  - Kalıcı efsun ≥150 Ortalama veya ≥100 Beceri
-  - Demirci: materyalsiz, garanti başarılı ya da +2 atlamalı yükseltme
-  - Garanti Süper-Elit
-  - Daha iyi Divine sonucu
-  - "Kadim Sözler": 9. efsun
-- **Teknik:** `prophecy` quest + C++ yardımcıları. Etkiler tek kullanımlık flag olarak tutulur ve ilgili hook'ta tüketilir: refine (`DoRefine`), boss drop ve sandık açma.
+### 10. Kehanetler — Rota Sözleşmeleri
+- Oyuncu içerik/ödül hedefini seçer; sunucunun kalıcı iki teklifinden birini alır.
+  Teklif maliyeti, koşulu, varsa bedeli ve ödülü seçimden önce görünür.
+- Relog, timeout ve tekrarlı paket aynı teklifi döndürür; ücretsiz yeni RNG veya
+  kör otomatik roll yok. İptal, süre bitimi ve ilerleme/ödül tüketimi ayrı tanımlanır.
+- Ödül türleri kaynak yönlendirme, craft ilerlemesi veya sınırlı içerik ödülü
+  olabilir; rakibin garanti item/efsun değerleri doğrudan kullanılmaz. Ekonomik
+  tavanlar FAZ 8 ve 12 simülasyonu ile belirlenir; bu liste henüz denge config'i değildir.
+- Teknik: ENABLE flag + CG/GC; offer/operation/config kimlikleri DB'de kalıcıdır.
+  Boss/refine/sandık hook'u ödülü atomik olarak bir kez tüketir/verir; DB satır
+  sonucu doğrulanır, ana thread ağır SQL beklemez. Migration kendi fazındadır.
+- [Video farkları ve kabul](tasks/design-01-nihor-video-modernization.md#route-02--contract-08--journey-09--hedefe-yönelik-içerik).
 
 ### 11. Efsun Katmanları ve Zanaat Küreleri
 - **Efsun slot yapısı:**
@@ -433,33 +434,27 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
 - **Denge aracı:** `tools/economy_sim.py` saatlik yang ve drop beklentisini her içerik için simüle eder. Hedef bir "saatlik kazanç bandı" tablosu tutulur.
 
 ### 22. Arayüz ve QoL
-- **Envanter yanındaki 12 buton:**
-  1. Kostüm
-  2. Yükseltme Deposu (10 sayfa)
-  3. Zanaat Tezgahı (küreler)
-  4. Pazar Aynası
-  5. Pet Ekipmanı
-  6. Mühürler
-  7. Beceri Kostümleri
-  8. Gardırop (set bonusu)
-  9. Wiki
-  10. Sıralamalar (PvE)
-  11. Prop
-  12. Zanaat (F10)
-  - Mevcut `QuickSystemToolbar` (main'deki son commit) bu butonların yerleşimi için kullanılır.
-- **HUD (10 buton):** Işınlanma Yüzüğü, Günlük Görev (D), Pet, Ödül Sıralaması, Loot Tracker (mevcut `uiLiveLoot.py`), Karakter, Envanter, Mesaj, Arkadaşlar, Ayarlar.
-- **Ayarlar:**
-  - Kat ışınlanma gecikmesi
-  - Ölüm analizi penceresi
-  - Metin ve Boss boyutu
-  - Görüş mesafesi
-  - Drop penceresi ve log dosyası
-  - Zindan duyurularını gizle
-  - Tuş ve fare makrosu
-- **Oyun içi Wiki:**
-  - Mob drop tabloları, zindan gereksinimleri, artı basma oranları, mühür ve rün veritabanı, Mühür Simülatörü.
-  - Veriler `tools/gen_wiki_data.py` ile protolardan ve config dosyalarından üretilir.
-- **Mevcut sistemler** (Faz B-E düzeltmeleriyle birlikte kalır): switchbot (F5), loot filter, biyolog, battle pass.
+- Mevcut QuickSystemToolbar ve hotkey'ler legacy fallback olarak korunur.
+  Yeni gezinme sabit 12/10 simge sayısına bağlı değildir: Karakter & Build,
+  Keşif & Görevler, Zanaat & Pazar, Koleksiyon & Yoldaş grupları; arama/favoriler.
+- Hedef ağı: item/tarif → eksik malzeme → içerik kaynağı → giriş şartı → rota.
+  İlk NAV-01 dilimi mevcut ekranlarla salt okunurdur; sahte hazır sistem göstermez.
+- Envanter araması, güvenli kilit, kaynak/formül tooltip'i, önce/sonra karşılaştırma;
+  isimli loadout ve gerçek çekirdek kaynağı HUD'u. Tahmin ile ölçüm ayrı etiketlidir.
+- Beceri kozmetikleri/kostüm/binek Görünüm Arşivi'nde kaynak ve önizlemeyle bulunur.
+  Gardırop ve kozmetik setler kalıcı güç bonusu vermez.
+- Yolculuk Panosu günlük/haftalık seçim, telafi, reset açıklaması ve en çok üç HUD
+  hedefi içerir. Seans Özeti net kazanç ve kişisel içerik rekorunu oyun içinde gösterir.
+- Ayarlar aranabilir; yalnız desteklenen motor seçenekleri, Uygula/İptal/Varsayılan,
+  değişim/restart açıklaması, geri alma, efekt profili ve çakışmasız tuş eşleme.
+  UI ölçeği engine hitbox/font/clip testinden sonra açılır; boss uyarıları gizlenmez.
+- Wiki/config, proto ve yetkili server catalog'undan üretilir; stale/eksik veri açıklanır.
+  Mevcut switchbot/loot filter/biyolog/battlepass korunur; zanaat otomasyonu limitli,
+  sunucu doğrulamalı ve açık maliyetlidir. Yeni oyun oynama makrosu bu UI işi değildir.
+- Ekran ölçüleri, durumlar, erişilebilirlik, locale ve FPS kabulü
+  [UI şartnamesi](design/NIHOR_VIDEO_ANALYSIS.md#ui-tasarım-şartnamesi) ve
+  [DESIGN-01 görevlerinde](tasks/design-01-nihor-video-modernization.md) tanımlıdır.
+  Her uygulama kendi faz PR'ında yapılır; bu plan güncellemesi runtime teslim değildir.
 
 ---
 

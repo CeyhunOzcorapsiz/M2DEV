@@ -36,7 +36,7 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 
 ## 8-KEHANET Tek kullanımlık ödüller
 
-**İş:** Lapis→kehanet, kehanet EXP ve refine/drop/sandık hook'larını kur. Portal/prophecy kayıt migration'ı için plan numarasını geliştirme sırasına göre güncelle.
+**İş:** İçerik hedefinden kalıcı iki teklif, açık maliyet/bedel, ilerleme ve refine/drop/sandık hook'larını kur; kör otomatik roll ekleme. Portal/prophecy kayıt migration'ı için plan numarasını geliştirme sırasına göre güncelle.
 
 **Kabul kriterleri:**
 
@@ -59,3 +59,10 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 
 [Master plan](../MASTER_PLAN.md) · [Görev dizini](README.md)
 
+
+## Video kaynaklı ek kabul
+
+Bu fazda [DESIGN-01](design-01-nihor-video-modernization.md) içindeki **CONTRACT-08**
+işlerinin kabul kriterleri ve elle testleri de uygulanır. Rakip sayı/isimleri
+kaynak referansıdır; yeni uygulama ölçütü VISION.md ve özgün seçim/bedellerdir.
+Bu ek plan hiçbir görevin runtime kabulünü tamamlamaz.

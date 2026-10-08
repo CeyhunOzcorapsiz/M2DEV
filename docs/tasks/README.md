@@ -46,3 +46,9 @@ CI yalnızca Ubuntu'da game/db ve sıralı MariaDB migration testidir. MSVC iste
 numarasını alır. Eski 006–011 rezervasyonları 007–012 oldu. Uygulanmış 001–005
 dosyaları değiştirilmez. Son canlı uygulama planında portal/sefer sırası 011 portal / 012 sefer olarak
 çözüldü; araya sahte migration eklenmez.
+
+## Video kaynaklı tasarım görevleri
+
+[DESIGN-01](design-01-nihor-video-modernization.md): 8 Ekim yerel Nihor kayıt analizi,
+NAV-01 ilk dilimi ve faz başına özgün UI/sistem kabul kriterleri. Mevcut faz
+bağımlılıkları ve PR merge sırası korunur; bu bir tamamlanmış oyun sistemi değildir.
