@@ -94,7 +94,7 @@ def load_favourites(path):
         return tuple(v for v in values if v in BY_KEY), True
     except IOError:
         return (), not os.path.exists(path)
-    except (ValueError, UnicodeError):
+    except (ValueError, UnicodeError, RecursionError):
         return (), False
 
 def save_favourites(path, favourites):

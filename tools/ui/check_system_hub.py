@@ -55,7 +55,7 @@ class ModelTests(unittest.TestCase):
             self.assertTrue(model.save_favourites(path, {"market", "unknown"}))
             self.assertEqual(model.load_favourites(path), (("market",), True))
             self.assertEqual(len(list(Path(folder).glob("*.tmp"))), 0)
-            for payload in (b"{bad", b"[123]", b"{}", b" " * 4097):
+            for payload in (b"{bad", b"[123]", b"{}", b"[" * 1500 + b"]" * 1500, b" " * 4097):
                 Path(path).write_bytes(payload)
                 self.assertEqual(model.load_favourites(path), ((), False))
             self.assertFalse(model.save_favourites(os.path.join(folder, "missing", "x.json"), {"market"}))
