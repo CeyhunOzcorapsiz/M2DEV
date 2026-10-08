@@ -63,6 +63,7 @@ class Interface(object):
 		self.wndAlternativeArtsHUD = None
 		self.wndLiveLoot = None
 		self.wndEmblem = None
+		self.wndSystemHub = None
 		self.windowOpenPosition = 0
 		self.dlgWhisperWithoutTarget = None
 		self.inputDialog = None
@@ -361,6 +362,9 @@ class Interface(object):
 	################################
 
 	def Close(self):
+		if self.wndSystemHub:
+			self.wndSystemHub.Destroy()
+			self.wndSystemHub = None
 		if self.dlgWhisperWithoutTarget:
 			self.dlgWhisperWithoutTarget.Destroy()
 			del self.dlgWhisperWithoutTarget
@@ -873,6 +877,8 @@ class Interface(object):
 			self.wndExpandedTaskBar.SetTop()
 
 	def HideAllWindows(self):
+		if self.wndSystemHub:
+			self.wndSystemHub.Close()
 		if self.wndTaskBar:
 			self.wndTaskBar.Hide()
 		
@@ -1738,6 +1744,21 @@ class Interface(object):
 	def UseDSSButtonEffect(self, enable):
 		if self.wndInventory:
 			self.wndInventory.UseDSSButtonEffect(enable)
+
+	def ToggleSystemHub(self):
+		if not getattr(app, "ENABLE_MODERN_UI", False):
+			return
+		if not self.wndSystemHub:
+			try:
+				import uisystemhub
+				self.wndSystemHub = uisystemhub.SystemHub(self)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[System Hub Error] " + str(e))
+				return
+		if self.wndSystemHub.IsShow():
+			self.wndSystemHub.Close()
+		else:
+			self.wndSystemHub.Open()
 
 	def ToggleSwitchbot(self):
 		if not self.wndSwitchbot:

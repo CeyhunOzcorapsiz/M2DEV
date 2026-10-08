@@ -47,6 +47,10 @@ kriterleri UI planında bulunur. Oyun fazları tamamlandı sayılmaz.
 
 ## Hafif CI ve yerel review
 
+UI-00 sonrası bağımsız gezinme dilimi: [NAV-01 Sistem Merkezi](ui-nav-01-system-hub.md).
+Mevcut ekranlarla arama/favori sağlar; gameplay fazlarını veya UI-01–06
+merge sırasını atlamaz. Planlı özellikler hazır olarak açılmaz.
+
 CI yalnızca Ubuntu'da game/db ve sıralı MariaDB migration testidir. MSVC istemci, quest, gerçek sunucu açılışı ve elle senaryolar Claude yerel review'undadır. İlk PR bağlantısı kullanıcıya bildirilir; kullanıcı Claude'un yerel review kurulumunu başlatır.
 
 

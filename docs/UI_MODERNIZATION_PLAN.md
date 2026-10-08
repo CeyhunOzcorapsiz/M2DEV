@@ -33,6 +33,12 @@ sistemlerinin sunucu doğrulamaları ve faz bağımlılıkları korunur.
 
 ## Araçların rolü
 
+UI-00 main'e alındıktan sonraki bağımsız NAV-01:
+[Sistem Merkezi görevi](tasks/ui-nav-01-system-hub.md). Arama, dört amaç grubu,
+favoriler ve mevcut/planlı ekran ayrımı; mevcut envanter toolbar'ındaki MENU
+düğmesinden açılır. Yeni gameplay/protokol değildir; UI-01–06 zinciri merge
+sırasıyla ilerlemeye devam eder. Canlı render/pack kabulü henüz yapılmadı.
+
 Figma: ortak renkler, bileşenler, durumlar ve ekran düzenleri.
 Adobe: kavram çizimleri, düzenleme ve üretime uygun görsel hazırlığı.
 Higgsfield: hesap planı izin verirse ikon/illüstrasyon ve tanıtım varyantları.
