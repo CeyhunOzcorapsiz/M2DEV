@@ -51,3 +51,28 @@ Master plandaki eski `feature/<faz>` branch önerisi yerine aşağıdaki kuralla
   kurulumu için iletilebilir. Review olmadan sonraki fazı tamamlandı sayma.
 - Otomatik review secret adı `CLAUDE_CODE_OAUTH_TOKEN`; action girdisi
   `claude_code_oauth_token` olmalı. Token değerlerini dosyalara veya loglara yazma.
+
+## Otomatik döngü — denetçi modeli
+
+- Ana geliştirici Codex'tir; `docs/tasks/` sırasına göre fazları ilerletir.
+  Her görev güncel `origin/main` tabanlı, zincirsiz `codex/<faz>-<görev>`
+  branch'inde uygulanır ve doğrudan main'e Ready for review PR açılır.
+- `codex-task` issue'ları ve `@codex` issue/PR yorumları uygulanır.
+  Issue PR açıklamasında `Closes #N` ile bağlanır; mevcut PR varsa yeni PR açılmaz.
+  Review düzeltmeleri aynı branch'e push edilir. Draft PR bırakılmaz.
+- Bağımlı görev önceki PR merge edilene kadar bekler; ardından güncel main
+  üzerine kurulur. Mevcut #3–#10 zinciri Claude'un belirttiği sırayla taşınır;
+  önceki PR merge edilmeden bir sonraki PR main'e taşınmaz.
+- Her PR'da Codex'in gerekli testleri ve GitHub CI (Linux game/db derlemesi
+  ve MariaDB migration testi) yeşil olmalıdır. Çalıştırılmamış test geçti sayılmaz.
+- Düşük riskli UI, doküman ve araç PR'larını CI yeşilse kullanıcı merge eder.
+- Migration, `m2dev-server-src/src/db/`, item/yang/pazar/takas/ödül kodu veya
+  CG/GC/GD/DG paket protokolü değiştiren PR'lar başlıkta `[KRİTİK]` taşır
+  ve kullanıcının tetiklediği Claude review'ını bekler.
+- Claude denetçidir; tam otomatik Claude review/merge döngüsü kapalıdır.
+  Review'daki mimari talimatları bağlayıcıdır; teknik itiraz gerekçesiyle
+  ilgili PR/issue yorumunda belirtilir.
+- Her faz sonunda PR açıklamasına "Faz N tamam, Claude faz sonu review'ı bekliyor"
+  yazılır; sonraki faza geçmeden faz sonu review beklenir.
+- Codex PR merge etmez, main'e doğrudan push etmez. Kullanıcının değişiklikleri,
+  branch'leri ve çalışma kopyaları korunur. `docs/design/VISION.md` ilkeleri bağlayıcıdır.
