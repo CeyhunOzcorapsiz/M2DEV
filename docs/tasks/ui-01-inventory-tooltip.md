@@ -1,6 +1,6 @@
 # UI-01 — Envanter, ekipman ve tooltip
 
-Branch: `codex/ui-01-inventory-tooltip`. Bağımlılık: UI-00 PR #3.
+Branch: `codex/ui-01-inventory-tooltip`. Taban: güncel main; UI-00 PR #3 birleşti.
 Kapsam: envanter/ekipman/kostüm panelleri, kemer slot dokusu ve ortak tooltip.
 `ENABLE_MODERN_UI` kapalıyken eski panel sınıfları ve dokular kullanılır.
 
@@ -10,7 +10,7 @@ Kapsam: envanter/ekipman/kostüm panelleri, kemer slot dokusu ve ortak tooltip.
 - [x] Beş gerçek UI sözlüğünde slot ID, geometri, çocuk adı ve diğer veriler korunuyor.
 - [x] UI yükleyicisi modern panel/başlık tiplerini destekliyor; iki flag modu kontrol edildi.
 - [x] Kapatma olayları ve sağdan sola başlık konumu otomatik kontrolden geçti.
-- [x] Uzun tooltip sözcükleri native font ölçüsüyle bölünüyor; ekran konumu negatif olmuyor.
+- [x] Uzun açıklama sözcükleri native font ölçüsüyle bölünüyor; ekran konumu negatif olmuyor.
 - [x] Figma doku geometrisi tablosu mevcut tokenlara bağlı; görsel kontrol yapıldı.
 - [x] Yerel MSVC Release artımlı derleme başarılı.
 - [ ] Canlı oyunda adet, kilit, efsun, soket ve antiflag renkleri görünür.
@@ -45,3 +45,26 @@ korundu; kemer penceresinde yalnız slot dokusu değişti. Ekrandan yüksek tool
 negatif konuma gitmez, ancak kaydırma eklenmediği için bütün içeriğin görünmesi
 garanti edilmez; aşırı uzun içerik UI-06 kontrolünde ayrıca ele alınır.
 Claude review kullanıcı talebiyle beklemede; bu faz review edilmiş sayılmaz.
+
+## Main'e geçiş ve review düzeltmeleri — 2026-10-08
+
+- UI-00 #3 merge doğrulandı; yalnız UI-01 commit'i `origin/main` üzerine taşındı.
+  #5–#10 branch'leri değiştirilmedi. Eski uç yerel
+  `refs/codex-backups/ui01-main-20261008` referansında korundu.
+- `AppendTextLine` tek satır ve tek nesne döndürme sözleşmesini koruyor;
+  renk/link etiketleri, boşluklar ve geri sayım güncellemeleri bölünmüyor.
+  Otomatik satır bölme yalnız açıklama API'sinde uygulanıyor. Aşırı uzun
+  başlık veya etiketli satırlar ekrana sığmayabilir; bu canlı kabul maddesi açık.
+- Modern açıklama ölçüm nesnesi tooltip başına yeniden kullanılıyor;
+  font değişince tekrar ayarlanıyor. Sözcük önce bütün ölçülüyor, gerekirse
+  en uzun sığan parça ikili aramayla bulunuyor. Tek karakterli geniş glif
+  sınırı aşabilir; döngü yine ilerler.
+- `check_inventory_ui.py` ve `check_modern_ui.py`: yeni tabanda iki flag modu geçti.
+  Beş sözlüğün geometri/ID kontrolü; gerçek loader; LTR/RTL başlık; açıklama
+  bölme; renk/link/boşluk koruma; satır nesnesini güncelleme; ölçüm nesnesini
+  tekrar kullanma; ekran kenarı ve pazar kontrolleri geçti. Native stub testi
+  gerçek istemci render/drag-drop/kanal değişimi testi sayılmaz.
+- Migration, paket ve C++ değişikliği yok. Yeni head'in CI ve MSVC sonuçları
+  PR açıklamasında ayrıca kaydedilir. Pack/deploy ve canlı elle test yapılmadı.
+- Faz UI-01 kod teslimi hazır; Claude faz sonu review'ı bekliyor. Canlı kabul
+  ve faz sonu review tamamlanmadan oyun davranışı tamamlandı sayılmaz.

@@ -6,7 +6,7 @@ import sys
 import struct
 import types
 from PIL import ImageFont
-from check_modern_ui import Window, load, ASSETS, ROOT
+from check_modern_ui import Window, load, ASSETS, ROOT, windows
 
 FONT = ImageFont.truetype("C:/Windows/Fonts/tahoma.ttf", 12)
 asset_sizes = {"slot_base": (32, 32), "equipment_base": (155, 187)}
@@ -125,7 +125,29 @@ for flag in (False, True):
         assert panel.titleBar.btnClose.position[0] + 18 <= panel.titleBar.GetWidth()
         assert all("not_pick" in edge.flags for edge in panel._edges)
     tooltip = namespace["ToolTip"]()
-    tooltip.AppendTextLine(word)
+    # The public single-line API must retain tags and the object updated by timers.
+    for text in (word, "|cff00ff00|Hitem:1|h" + word + "|h|r", "  " + word + "  "):
+        tooltip.ClearToolTip()
+        before = len(windows)
+        line = tooltip.AppendTextLine(text)
+        assert len(tooltip.childrenList) == 1 and line is tooltip.childrenList[0]
+        assert line.text == text
+        if not flag:
+            assert tooltip._descriptionMeasure is None
+        # Modern ResizeToolTip may create decorations, but must never add a measurer.
+        assert sum(type(w) is NativeStub for w in windows[before:]) == 1
+        line.SetText("Güncel kalan süre")
+        assert tooltip.childrenList[0].text == "Güncel kalan süre"
+    tooltip.ClearToolTip()
+    tooltip.toolTipWidth = 190
+    tooltip.AppendDescription(word)
+    cached_measure = tooltip._descriptionMeasure
+    tooltip.ClearToolTip()
+    tooltip.AppendDescription(word)
+    assert tooltip._descriptionMeasure is cached_measure
+    tooltip.SetDefaultFontName("Tahoma:14")
+    tooltip.AppendDescription("Kısa açıklama")
+    tooltip.SetDefaultFontName("Tahoma:12")
     tooltip.OnUpdate()
     if flag:
         assert len(tooltip.childrenList) > 1

@@ -27,7 +27,7 @@ DESC_MAX_WIDTH = 280
 def chop(n):
 	return round(n - 0.5, 1)
 
-def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName, breakLongWords=False):
+def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName, breakLongWords=False, measure=None):
 	"""
 	Splits description into lines that fit in maxWidthPx, measured in pixels.
 	Respects forced breaks: '\n' and '|'.
@@ -38,7 +38,8 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName, breakLongWords=Fals
 	# Normalize breaks
 	desc = desc.replace("\r\n", "\n").replace("\r", "\n").replace("|", "\n")
 
-	measure = ui.TextLine()
+	if measure is None:
+		measure = ui.TextLine()
 	measure.SetFontName(fontName)
 
 	out = []
@@ -51,16 +52,22 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName, breakLongWords=Fals
 		if breakLongWords:
 			pieces = []
 			for token in tokens:
-				part = ""
-				for char in token:
-					measure.SetText(part + char)
-					if part and measure.GetTextSize()[0] > maxWidthPx:
-						pieces.append(part)
-						part = char
-					else:
-						part += char
-				if part:
-					pieces.append(part)
+				while token:
+					measure.SetText(token)
+					if measure.GetTextSize()[0] <= maxWidthPx:
+						pieces.append(token)
+						break
+					# Find the longest fitting prefix without measuring every character.
+					low, high = 1, len(token)
+					while low < high:
+						mid = (low + high + 1) // 2
+						measure.SetText(token[:mid])
+						if measure.GetTextSize()[0] <= maxWidthPx:
+							low = mid
+						else:
+							high = mid - 1
+					pieces.append(token[:low])
+					token = token[low:]
 			tokens = pieces
 		cur = ""
 
@@ -142,6 +149,7 @@ class ToolTip(ToolTipBoard):
 		self.timeInfoList = []
 
 		self.defFontName = localeInfo.UI_DEF_FONT
+		self._descriptionMeasure = None
 		self.ClearToolTip()
 
 	def __del__(self):
@@ -238,16 +246,8 @@ class ToolTip(ToolTipBoard):
 		return textLine
 
 	def AppendTextLine(self, text, color=FONT_COLOR, centerAlign=True, show=True):
-		if uimodern.ENABLED:
-			measure = ui.TextLine()
-			measure.SetFontName(self.defFontName)
-			measure.SetText(text)
-			available = max(50, min(360, wndMgr.GetScreenWidth() - 40))
-			if measure.GetTextSize()[0] > available:
-				last = None
-				for line in SplitDescriptionByPixelWidth(text, available, self.defFontName, True):
-					last = ToolTip.AppendTextLine(self, line, color, centerAlign, show)
-				return last
+		# Callers retain this single line for countdowns/colour updates. Wrapping
+		# belongs to AppendDescription; splitting here also damages inline tags.
 		textLine = ui.TextLine()
 		textLine.SetParent(self)
 		textLine.SetFontName(self.defFontName)
@@ -295,7 +295,13 @@ class ToolTip(ToolTipBoard):
 		padding = 20  # left+right safe padding inside tooltip
 		maxWidthPx = max(50, self.toolTipWidth - padding)
 
-		lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName, uimodern.ENABLED)
+		if uimodern.ENABLED:
+			maxWidthPx = min(maxWidthPx, max(50, min(360, wndMgr.GetScreenWidth() - 40)))
+			if self._descriptionMeasure is None:
+				self._descriptionMeasure = ui.TextLine()
+			lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName, True, self._descriptionMeasure)
+		else:
+			lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName)
 		if not lines:
 			return
 
