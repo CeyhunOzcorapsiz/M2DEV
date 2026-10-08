@@ -1,0 +1,764 @@
+{
+  "schema_version": 2,
+  "status": "design_only",
+  "runtime_enabled": false,
+  "source_issue": "https://github.com/CeyhunOzcorapsiz/M2DEV/issues/19",
+  "id_kind": "design_keys_not_item_vnums",
+  "required_runtime_flag": "ENABLE_EMBLEM_V2",
+  "balance_status": "initial_values_pending_emblem_sim",
+  "units": {
+    "basis_points": "100 = 1 percent",
+    "milliseconds": "1000 = 1 second",
+    "points": "flat stat points",
+    "world_units": "native world units",
+    "count": "integer count"
+  },
+  "aura_slots": 4,
+  "max_equipped_mystic_auras": 2,
+  "auras": [
+    {
+      "key": "usta_eli",
+      "name_tr": "Usta Eli",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "skill_damage_bonus",
+          "min": 500,
+          "max": 3000,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "skill_sp_cost_bonus_bps": 2500
+      },
+      "source_roll": "Beceri hasarı +%5–30",
+      "source_constraint": "Beceri SP maliyeti +%25 (sabit)"
+    },
+    {
+      "key": "vahsi_kol",
+      "name_tr": "Vahşi Kol",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "normal_attack_damage_bonus",
+          "min": 500,
+          "max": 2500,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "hp_cost_per_normal_hit_max_hp_bps": 100,
+        "hp_cost_applies_at_or_above_current_hp_bps": 2500
+      },
+      "source_roll": "Ortalama hasar +%5–25",
+      "source_constraint": "Normal vuruş başına max HP %1 (HP %25 altında alınmaz)"
+    },
+    {
+      "key": "zihin_derinligi",
+      "name_tr": "Zihin Derinliği",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "max_hp",
+          "min": 1000,
+          "max": 6000,
+          "unit": "points"
+        },
+        {
+          "stat": "max_sp",
+          "min": 1000,
+          "max": 6000,
+          "unit": "points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Max HP +1.000–6.000, Max SP +1.000–6.000",
+      "source_constraint": "—"
+    },
+    {
+      "key": "ejder_lutfu",
+      "name_tr": "Ejder Lütfu",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "critical_chance",
+          "min": 100,
+          "max": 1000,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "normal_damage_resistance",
+          "min": 100,
+          "max": 1000,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Kritik +%1–10, normal hasar direnci +%1–10",
+      "source_constraint": "—"
+    },
+    {
+      "key": "orman_lutfu",
+      "name_tr": "Orman Lütfu",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "attack_value",
+          "min": 30,
+          "max": 120,
+          "unit": "points"
+        },
+        {
+          "stat": "movement_speed",
+          "min": 10,
+          "max": 40,
+          "unit": "points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Saldırı Değeri +30–120, hareket hızı +10–40",
+      "source_constraint": "—"
+    },
+    {
+      "key": "curume",
+      "name_tr": "Çürüme",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "hp_regen_suppression_duration",
+          "min": 3000,
+          "max": 6000,
+          "unit": "milliseconds"
+        }
+      ],
+      "limits": {
+        "requires_target_poison_or_curse": true,
+        "boss_duration_multiplier_bps": 5000
+      },
+      "source_roll": "Zehir/lanet etkisindeki hedefin HP yenilemesi 3–6 sn durur",
+      "source_constraint": "Boss'ta süre yarıya"
+    },
+    {
+      "key": "cesaret_pelerini",
+      "name_tr": "Cesaret Pelerini",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "cape_range",
+          "min": 50,
+          "max": 300,
+          "unit": "world_units"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Pelerin menzili +50–300 birim",
+      "source_constraint": "—"
+    },
+    {
+      "key": "akis_tasarrufu",
+      "name_tr": "Akış Tasarrufu",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "all_skill_sp_cost_reduction",
+          "min": 500,
+          "max": 2000,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Tüm beceri SP maliyeti −%5–20",
+      "source_constraint": "—"
+    },
+    {
+      "key": "sersemletici_darbe",
+      "name_tr": "Sersemletici Darbe",
+      "pool": "normal",
+      "rolls": [
+        {
+          "stat": "normal_hit_stun_chance",
+          "min": 100,
+          "max": 500,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "stun_duration",
+          "min": 1000,
+          "max": 2000,
+          "unit": "milliseconds"
+        }
+      ],
+      "limits": {
+        "boss_excluded": true,
+        "respects_stun_immunity": true,
+        "per_target_internal_cooldown_ms": 10000
+      },
+      "source_roll": "Normal vuruşta %1–5 şansla 1–2 sn sersemletme",
+      "source_constraint": "Bağışıklığa uyar, boss hariç, hedef başı 10 sn iç CD"
+    },
+    {
+      "key": "sp_perdesi",
+      "name_tr": "SP Perdesi",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "damage_redirect_to_sp",
+          "min": 300,
+          "max": 1200,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "disabled_below_current_sp_bps": 1000
+      },
+      "source_roll": "Alınan hasarın %3–12'si önce SP'den düşer",
+      "source_constraint": "SP %10 altında devre dışı"
+    },
+    {
+      "key": "tam_can",
+      "name_tr": "Tam Can",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "damage_bonus",
+          "min": 300,
+          "max": 1200,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "requires_current_hp_at_least_bps": 9500
+      },
+      "source_roll": "HP %95+ iken hasar +%3–12",
+      "source_constraint": "—"
+    },
+    {
+      "key": "kalkan_cekirdegi",
+      "name_tr": "Kalkan Çekirdeği",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "shield_flat",
+          "min": 5000,
+          "max": 25000,
+          "unit": "points"
+        },
+        {
+          "stat": "shield_max_hp",
+          "min": 100,
+          "max": 800,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "shield_regen_per_second",
+          "min": 300,
+          "max": 600,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "shield_damage_taken_bonus_bps": 1500,
+        "regen_requires_damage_free_ms": 5000
+      },
+      "source_roll": "Kalkan 5.000–25.000 + max HP %1–8",
+      "source_constraint": "Kalkan %15 fazla hasar alır; 5 sn hasarsız kalınca sn'de %3–6 dolar"
+    },
+    {
+      "key": "hayalet_yuruyus",
+      "name_tr": "Hayalet Yürüyüş",
+      "pool": "mystic",
+      "rolls": [],
+      "limits": {
+        "pass_through_normal_mobs": true,
+        "boss_excluded": true,
+        "metin_excluded": true
+      },
+      "source_roll": "Normal mobların içinden geçme",
+      "source_constraint": "Roll yok; boss/metin hariç"
+    },
+    {
+      "key": "demir_deri",
+      "name_tr": "Demir Deri",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "flat_damage_reduction_per_hit",
+          "min": 300,
+          "max": 2000,
+          "unit": "points"
+        }
+      ],
+      "limits": {
+        "maximum_hit_reduction_bps": 5000
+      },
+      "source_roll": "Vuruş başına −300–2.000 düz azaltma",
+      "source_constraint": "Azaltma vuruşun en fazla %50'si"
+    },
+    {
+      "key": "infazci",
+      "name_tr": "İnfazcı",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "target_hp_below_threshold",
+          "min": 1000,
+          "max": 2500,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "damage_bonus",
+          "min": 800,
+          "max": 2000,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "HP %10–25 altındaki hedefe +%8–20",
+      "source_constraint": "—"
+    },
+    {
+      "key": "kan_emici",
+      "name_tr": "Kan Emici",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "damage_to_hp",
+          "min": 50,
+          "max": 200,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "max_healing_per_hit_max_hp_bps": 200
+      },
+      "source_roll": "Verilen hasarın %0,5–2'si HP",
+      "source_constraint": "Vuruş başına max HP %2 tavan"
+    },
+    {
+      "key": "son_direnis",
+      "name_tr": "Son Direniş",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "self_hp_below_threshold",
+          "min": 1000,
+          "max": 2500,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "damage_taken_reduction",
+          "min": 800,
+          "max": 2000,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "HP %10–25 altında alınan hasar −%8–20",
+      "source_constraint": "—"
+    },
+    {
+      "key": "yogun_buyu",
+      "name_tr": "Yoğun Büyü",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "skill_damage_bonus",
+          "min": 1000,
+          "max": 2200,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "skill_sp_cost_bonus",
+          "min": 1000,
+          "max": 3000,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Beceri hasarı +%10–22",
+      "source_constraint": "Beceri SP maliyeti +%10–30"
+    },
+    {
+      "key": "amansiz",
+      "name_tr": "Amansız",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "damage_bonus_per_normal_hit_stack",
+          "min": 200,
+          "max": 400,
+          "unit": "basis_points"
+        },
+        {
+          "stat": "stack_cap",
+          "min": 3,
+          "max": 6,
+          "unit": "count"
+        }
+      ],
+      "limits": {
+        "reset_on_target_change": true
+      },
+      "source_roll": "Aynı hedefe ardışık normal vuruş başına +%2–4",
+      "source_constraint": "3–6 yığın, hedef değişince sıfırlanır"
+    },
+    {
+      "key": "vahsi_yuk",
+      "name_tr": "Vahşi Yük",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "normal_hit_damage_bonus",
+          "min": 800,
+          "max": 1800,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Normal vuruş hasarı +%8–18",
+      "source_constraint": "—"
+    },
+    {
+      "key": "kiyim",
+      "name_tr": "Kıyım",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "on_mob_kill_duration",
+          "min": 4000,
+          "max": 6000,
+          "unit": "milliseconds"
+        },
+        {
+          "stat": "pve_damage_bonus",
+          "min": 400,
+          "max": 800,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "refreshes": true,
+        "stacks": false
+      },
+      "source_roll": "Mob öldürünce 4–6 sn PvE hasar +%4–8",
+      "source_constraint": "Yenilenir, yığılmaz"
+    },
+    {
+      "key": "yuk_hayvani",
+      "name_tr": "Yük Hayvanı",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "on_kill_max_hp_sp_restore",
+          "min": 100,
+          "max": 400,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {},
+      "source_roll": "Öldürmede max HP/SP'nin %1–4'ü",
+      "source_constraint": "—"
+    },
+    {
+      "key": "suru_kirici",
+      "name_tr": "Sürü Kırıcı",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "damage_bonus",
+          "min": 800,
+          "max": 1600,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "requires_nearby_mobs_at_least": 3
+      },
+      "source_roll": "3+ yakın mob varken hasar +%8–16",
+      "source_constraint": "—"
+    },
+    {
+      "key": "direnc_kirici",
+      "name_tr": "Direnç Kırıcı",
+      "pool": "mystic",
+      "rolls": [
+        {
+          "stat": "selected_resistance_ignore",
+          "min": 100,
+          "max": 500,
+          "unit": "basis_points"
+        }
+      ],
+      "limits": {
+        "resistance_type_count": 12,
+        "selected_types_per_item": 1,
+        "type_chosen_at_drop": true
+      },
+      "source_roll": "Seçili 1 direnç tipinin %1–5'ini yok say",
+      "source_constraint": "12 tip; tip drop'ta belirlenir"
+    }
+  ],
+  "mastery_inscription": {
+    "key": "ustalik_yaziti",
+    "name_tr": "Ustalık Yazıtı",
+    "random_roll": false,
+    "skill_level_bonus": 2,
+    "effective_skill_level_cap": 50,
+    "target": "all_skills_of_subclass",
+    "aggregation": "apply_once_with_other_level_bonuses_then_cap",
+    "drop_source_tr": "Kahraman zindanı"
+  },
+  "resonance_safety": {
+    "pve_only": true,
+    "target_caps_required": true,
+    "pull_excludes": [
+      "boss",
+      "metin"
+    ],
+    "respect_stun_immunity": true
+  },
+  "schools": [
+    {
+      "school": 0,
+      "name_tr": "Kızıl Tempo",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "5 Tempo harcamasında 4. dalga (%60)",
+        "parameters": {
+          "required_tempo_spent": 5,
+          "additional_wave_index": 4,
+          "wave_damage_bps": 6000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 1,
+      "name_tr": "Rüzgâr Çemberi",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Isı 100'de kapanmak yerine Fırtına Patlaması (%150, 8 hedef), ısı sıfırlanır; 20 sn iç CD",
+        "parameters": {
+          "heat_trigger": 100,
+          "explosion_damage_bps": 15000,
+          "target_cap": 8,
+          "heat_after_trigger": 0,
+          "internal_cooldown_ms": 20000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 2,
+      "name_tr": "Sismik Yankı",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Son artçı 2 sn çatlak bırakır; içindekiler +%10 hasar alır",
+        "parameters": {
+          "last_aftershock_vulnerability_duration_ms": 2000,
+          "damage_taken_bonus_bps": 1000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 3,
+      "name_tr": "Diken Nöbeti",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "10 yükle boşaltılan dalga 1 sn sersemletir",
+        "parameters": {
+          "required_stacks_spent": 10,
+          "stun_duration_ms": 1000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 4,
+      "name_tr": "Gölge İzi",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "İz zinciri 3 → 5; her geçişte 1 sn görünmezlik",
+        "parameters": {
+          "mark_chain_limit": 5,
+          "invisibility_after_transfer_ms": 1000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 5,
+      "name_tr": "Toksin Simyası",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Patlamada yayılan yığın %50 → %100",
+        "parameters": {
+          "spread_stack_fraction_bps": 10000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 6,
+      "name_tr": "Avcı Gözü",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "6 Odak'lı atış %40 ile bir kez yankılanır",
+        "parameters": {
+          "required_focus": 6,
+          "echo_damage_bps": 4000,
+          "echo_count": 1
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 7,
+      "name_tr": "Tuzakçı",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Patlayan tuzak bir kez küçük tuzak bırakır",
+        "parameters": {
+          "child_trap_generation_limit": 1
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 8,
+      "name_tr": "Hayalet Kılıç",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Kopyalar Ejderha Dönüşü'nü de %30 ile tekrarlar",
+        "parameters": {
+          "echo_skill_vnum": 62,
+          "echo_damage_bps": 3000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 9,
+      "name_tr": "Borç Mührü",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Geri ödeme patlaması en fazla 3 mühürsüz hedefe yeni mühür basar",
+        "parameters": {
+          "new_unmarked_target_cap": 3
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 10,
+      "name_tr": "Kor Halkası",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Halka patlayınca yarı boyutta yeni halka bırakır (1 kez)",
+        "parameters": {
+          "child_field_size_bps": 5000,
+          "child_field_generation_limit": 1
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 11,
+      "name_tr": "Ruh Kafesi",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Ruh sayısı +1; güçlenmiş ruh vuruşları 1 hedefe sıçrar",
+        "parameters": {
+          "extra_spirits": 1,
+          "empowered_hit_splash_target_cap": 1
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 12,
+      "name_tr": "Ejderha Nefesi",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Koni sonunda tüketilmeyen Kor yığınları yakın 3 hedefe yayılır",
+        "parameters": {
+          "unconsumed_ember_spread_target_cap": 3
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 13,
+      "name_tr": "Muska Ağı",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "4 muska kare alan kurar; alan hasarı ×1,5",
+        "parameters": {
+          "required_marks": 4,
+          "field_geometry": "square",
+          "field_damage_multiplier_bps": 15000
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 14,
+      "name_tr": "Fırtına Yükü",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Aşırı yük patlaması sıradaki yüklü hedefi tetikler (en fazla 3 zincir)",
+        "parameters": {
+          "overload_chain_limit": 3,
+          "requires_charged_target": true
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    },
+    {
+      "school": 15,
+      "name_tr": "Yaşam Akımı",
+      "three_piece": {
+        "main_resource_capacity_bonus": 1
+      },
+      "six_piece": {
+        "source_effect": "Bağlı müttefik başına +%3 yük; kalkan seçilince tüm bağlılara uygulanır",
+        "parameters": {
+          "charge_bonus_per_linked_ally_bps": 300,
+          "shield_targets": "all_linked_allies"
+        }
+      },
+      "resonance_stacking": "six_piece_supersedes_three_piece"
+    }
+  ]
+}
