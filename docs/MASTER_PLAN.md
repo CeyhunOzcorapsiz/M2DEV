@@ -526,5 +526,12 @@ Her faz kendi branch'inde geliştirilir (`feature/<faz>`). Faz sonunda review ya
   - **Ekonomi:** `tools/economy_sim.py` çıktısı hedef bantta.
 - **Denge:** `tools/emblem_sim.py` ile 16 ekolün DPS ve temizleme puanları PDF'deki sınıf puan tablosu formatında raporlanır. Hedef: hiçbir ekolün oynanmaz durumda kalmaması.
 
+## Kullanıcının ek kapsamı: modern oyun arayüzü
+
+2026-10-06 talebiyle tüm UI, eşya deneyimi, zindan/boss ekranları ve grafik
+ayarları modernize edilir. Uygulama sırası, kabul kriterleri ve elle testler
+[UI_MODERNIZATION_PLAN.md](UI_MODERNIZATION_PLAN.md) içindedir. UI fazları ayrı
+PR'larda yürür; mevcut oyun fazları ve sunucu doğrulaması kuralları korunur.
+
 ## Kapsam dışı
 PvP (Azphel PvP ağacı, turnuva, arena), Lycan, Prestige, ağ şifrelemesi.

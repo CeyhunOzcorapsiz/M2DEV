@@ -1,5 +1,6 @@
 # M2DEV — Modern Cross-Channel Offline Shop Window (Cevrimdisi Pazar & Piyasa)
 import ui
+import uimodern
 import net
 import item
 import chat
@@ -51,7 +52,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.SetCenterPosition()
         self.AddFlag("movable")
         self.AddFlag("float")
-        self.SetTitleName("Cevrimdisi Pazar & Merkezi Piyasa (F11)")
+        self.SetTitleName("Ticaret Merkezi (F11)" if uimodern.ENABLED else "Cevrimdisi Pazar & Merkezi Piyasa (F11)")
         self.SetCloseEvent(self.Close)
 
         # Tab Buttons Container
@@ -59,25 +60,19 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.tabBox.SetParent(self)
         self.tabBox.SetPosition(12, 34)
         self.tabBox.SetSize(696, 32)
-        self.tabBox.SetColor(0xC0101520)
+        self.tabBox.SetColor(uimodern.PanelColor("canvas", 0xC0101520))
         self.tabBox.Show()
 
-        self.tabBtnMyShop = ui.Button()
+        self.tabBtnMyShop = uimodern.CreateButton("secondary", "tab")
         self.tabBtnMyShop.SetParent(self.tabBox)
-        self.tabBtnMyShop.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.tabBtnMyShop.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.tabBtnMyShop.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
         self.tabBtnMyShop.SetPosition(8, 5)
         self.tabBtnMyShop.SetText("Pazar Yonetimi")
         self.tabBtnMyShop.SetEvent(lambda: self.__SwitchTab(0))
         self.tabBtnMyShop.Show()
 
-        self.tabBtnMarket = ui.Button()
+        self.tabBtnMarket = uimodern.CreateButton("secondary", "tab")
         self.tabBtnMarket.SetParent(self.tabBox)
-        self.tabBtnMarket.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.tabBtnMarket.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.tabBtnMarket.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.tabBtnMarket.SetPosition(106, 5)
+        self.tabBtnMarket.SetPosition(176 if uimodern.ENABLED else 106, 5)
         self.tabBtnMarket.SetText("Piyasa / Eşya Ara")
         self.tabBtnMarket.SetEvent(lambda: self.__SwitchTab(1))
         self.tabBtnMarket.Show()
@@ -87,7 +82,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.contentBox.SetParent(self)
         self.contentBox.SetPosition(12, 70)
         self.contentBox.SetSize(696, 456)
-        self.contentBox.SetColor(0xC00d1117)
+        self.contentBox.SetColor(uimodern.PanelColor("canvas", 0xC00d1117))
         self.contentBox.Show()
 
         self.__BuildMyShopTab()
@@ -109,7 +104,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.statusCard.SetParent(self.myShopContainer)
         self.statusCard.SetPosition(10, 10)
         self.statusCard.SetSize(676, 75)
-        self.statusCard.SetColor(0x801e293b)
+        self.statusCard.SetColor(uimodern.PanelColor("panel", 0x801e293b))
         self.statusCard.Show()
 
         self.shopStatusText = ui.TextLine()
@@ -135,7 +130,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.goldBox.SetParent(self.statusCard)
         self.goldBox.SetPosition(340, 8)
         self.goldBox.SetSize(325, 59)
-        self.goldBox.SetColor(0x800f172a)
+        self.goldBox.SetColor(uimodern.PanelColor("input", 0x800f172a))
         self.goldBox.Show()
 
         self.goldLabel = ui.TextLine()
@@ -150,23 +145,17 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.goldValText.SetText("0 Yang")
         self.goldValText.Show()
 
-        self.btnWithdraw = ui.Button()
+        self.btnWithdraw = uimodern.CreateButton("primary", "middle")
         self.btnWithdraw.SetParent(self.goldBox)
-        self.btnWithdraw.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-        self.btnWithdraw.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-        self.btnWithdraw.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
         self.btnWithdraw.SetPosition(220, 16)
         self.btnWithdraw.SetText("Yang Cek")
         self.btnWithdraw.SetEvent(self.__OnWithdrawGold)
         self.btnWithdraw.Show()
 
         # Action Buttons for My Shop
-        self.btnCloseShop = ui.Button()
+        self.btnCloseShop = uimodern.CreateButton("danger", "large")
         self.btnCloseShop.SetParent(self.myShopContainer)
-        self.btnCloseShop.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnCloseShop.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnCloseShop.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.btnCloseShop.SetPosition(586, 92)
+        self.btnCloseShop.SetPosition(562 if uimodern.ENABLED else 586, 92)
         self.btnCloseShop.SetText("Pazari Kapat")
         self.btnCloseShop.SetEvent(self.__OnCloseShop)
         self.btnCloseShop.Show()
@@ -176,7 +165,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.myItemsBox.SetParent(self.myShopContainer)
         self.myItemsBox.SetPosition(10, 125)
         self.myItemsBox.SetSize(676, 320)
-        self.myItemsBox.SetColor(0x80161e2e)
+        self.myItemsBox.SetColor(uimodern.PanelColor("panel", 0x80161e2e))
         self.myItemsBox.Show()
 
         self.myItemsListTitle = ui.TextLine()
@@ -191,7 +180,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             rowBar.SetParent(self.myItemsBox)
             rowBar.SetPosition(10, 32 + i * 46)
             rowBar.SetSize(656, 42)
-            rowBar.SetColor(0x600f172a)
+            rowBar.SetColor(uimodern.PanelColor("input", 0x600f172a))
             rowBar.Show()
 
             nameLabel = ui.TextLine()
@@ -219,7 +208,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.createShopBox.SetParent(self.myShopContainer)
         self.createShopBox.SetPosition(10, 95)
         self.createShopBox.SetSize(676, 350)
-        self.createShopBox.SetColor(0xD0111827)
+        self.createShopBox.SetColor(uimodern.PanelColor("panel", 0xD0111827))
         self.createShopBox.Hide()
 
         self.createTitleLbl = ui.TextLine()
@@ -239,7 +228,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.inputNameBar.SetParent(self.createShopBox)
         self.inputNameBar.SetPosition(15, 65)
         self.inputNameBar.SetSize(280, 26)
-        self.inputNameBar.SetColor(0x80334155)
+        self.inputNameBar.SetColor(uimodern.PanelColor("raised", 0x80334155))
         self.inputNameBar.Show()
 
         self.inputName = ui.EditLine()
@@ -262,7 +251,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.inputSlotBar.SetParent(self.createShopBox)
         self.inputSlotBar.SetPosition(15, 130)
         self.inputSlotBar.SetSize(80, 26)
-        self.inputSlotBar.SetColor(0x80334155)
+        self.inputSlotBar.SetColor(uimodern.PanelColor("raised", 0x80334155))
         self.inputSlotBar.Show()
 
         self.inputSlot = ui.EditLine()
@@ -278,7 +267,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.inputPriceBar.SetParent(self.createShopBox)
         self.inputPriceBar.SetPosition(105, 130)
         self.inputPriceBar.SetSize(190, 26)
-        self.inputPriceBar.SetColor(0x80334155)
+        self.inputPriceBar.SetColor(uimodern.PanelColor("raised", 0x80334155))
         self.inputPriceBar.Show()
 
         self.inputPrice = ui.EditLine()
@@ -289,11 +278,8 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.inputPrice.SetText("1000000")
         self.inputPrice.Show()
 
-        self.btnAddStaging = ui.Button()
+        self.btnAddStaging = uimodern.CreateButton("secondary", "middle")
         self.btnAddStaging.SetParent(self.createShopBox)
-        self.btnAddStaging.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-        self.btnAddStaging.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-        self.btnAddStaging.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
         self.btnAddStaging.SetPosition(305, 130)
         self.btnAddStaging.SetText("Listeye Ekle")
         self.btnAddStaging.SetEvent(self.__OnAddStagingItem)
@@ -304,7 +290,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.stagingBox.SetParent(self.createShopBox)
         self.stagingBox.SetPosition(15, 168)
         self.stagingBox.SetSize(646, 128)
-        self.stagingBox.SetColor(0x600f172a)
+        self.stagingBox.SetColor(uimodern.PanelColor("input", 0x600f172a))
         self.stagingBox.Show()
 
         self.stagingInfoText = ui.TextLine()
@@ -320,11 +306,8 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.stagingItemsLabel.Show()
 
         # Open Shop Button
-        self.btnOpenShop = ui.Button()
+        self.btnOpenShop = uimodern.CreateButton("primary", "large")
         self.btnOpenShop.SetParent(self.createShopBox)
-        self.btnOpenShop.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnOpenShop.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnOpenShop.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
         self.btnOpenShop.SetPosition(260, 306)
         self.btnOpenShop.SetText("Pazari Kur")
         self.btnOpenShop.SetEvent(self.__OnSubmitOpenShop)
@@ -345,14 +328,14 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.searchBar.SetParent(self.marketContainer)
         self.searchBar.SetPosition(10, 10)
         self.searchBar.SetSize(676, 40)
-        self.searchBar.SetColor(0x801e293b)
+        self.searchBar.SetColor(uimodern.PanelColor("panel", 0x801e293b))
         self.searchBar.Show()
 
         self.searchEditBar = ui.Bar()
         self.searchEditBar.SetParent(self.searchBar)
         self.searchEditBar.SetPosition(12, 8)
         self.searchEditBar.SetSize(280, 24)
-        self.searchEditBar.SetColor(0x80334155)
+        self.searchEditBar.SetColor(uimodern.PanelColor("raised", 0x80334155))
         self.searchEditBar.Show()
 
         self.searchEdit = ui.EditLine()
@@ -361,24 +344,19 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.searchEdit.SetSize(268, 16)
         self.searchEdit.SetMax(32)
         self.searchEdit.SetText("")
+        self.searchEdit.SetReturnEvent(self.__OnSearchClick)
         self.searchEdit.Show()
 
-        self.btnSearch = ui.Button()
+        self.btnSearch = uimodern.CreateButton("primary", "middle")
         self.btnSearch.SetParent(self.searchBar)
-        self.btnSearch.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-        self.btnSearch.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-        self.btnSearch.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
         self.btnSearch.SetPosition(302, 8)
         self.btnSearch.SetText("Esya Ara")
         self.btnSearch.SetEvent(self.__OnSearchClick)
         self.btnSearch.Show()
 
-        self.btnRefresh = ui.Button()
+        self.btnRefresh = uimodern.CreateButton("secondary", "large")
         self.btnRefresh.SetParent(self.searchBar)
-        self.btnRefresh.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnRefresh.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnRefresh.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.btnRefresh.SetPosition(570, 8)
+        self.btnRefresh.SetPosition(550 if uimodern.ENABLED else 570, 8)
         self.btnRefresh.SetText("Tumunu Listele")
         self.btnRefresh.SetEvent(self.__OnRefreshClick)
         self.btnRefresh.Show()
@@ -388,7 +366,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.resultsBox.SetParent(self.marketContainer)
         self.resultsBox.SetPosition(10, 58)
         self.resultsBox.SetSize(676, 388)
-        self.resultsBox.SetColor(0x80161e2e)
+        self.resultsBox.SetColor(uimodern.PanelColor("panel", 0x80161e2e))
         self.resultsBox.Show()
 
         # Table Header
@@ -396,7 +374,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.headerBar.SetParent(self.resultsBox)
         self.headerBar.SetPosition(6, 6)
         self.headerBar.SetSize(664, 25)
-        self.headerBar.SetColor(0x900f172a)
+        self.headerBar.SetColor(uimodern.PanelColor("input", 0x900f172a))
         self.headerBar.Show()
 
         col1 = ui.TextLine()
@@ -438,7 +416,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             rBar.SetParent(self.resultsBox)
             rBar.SetPosition(6, 36 + i * 48)
             rBar.SetSize(664, 44)
-            rBar.SetColor(0x600f172a)
+            rBar.SetColor(uimodern.PanelColor("input", 0x600f172a))
             rBar.Show()
 
             itemLbl = ui.TextLine()
@@ -465,11 +443,8 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             priceLbl.SetText("")
             priceLbl.Show()
 
-            btnBuy = ui.Button()
+            btnBuy = uimodern.CreateButton("primary", "compact")
             btnBuy.SetParent(rBar)
-            btnBuy.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-            btnBuy.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-            btnBuy.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
             btnBuy.SetPosition(585, 10)
             btnBuy.SetText("Satin Al")
             btnBuy.Hide()
@@ -489,6 +464,11 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
     # -------------------------------------------------------------
     def __SwitchTab(self, tabIdx):
         self.activeTab = tabIdx
+        if uimodern.ENABLED:
+            active = self.tabBtnMyShop if tabIdx == 0 else self.tabBtnMarket
+            inactive = self.tabBtnMarket if tabIdx == 0 else self.tabBtnMyShop
+            active.SetSelected(True)
+            inactive.SetSelected(False)
         if tabIdx == 0:
             self.myShopContainer.Show()
             self.marketContainer.Hide()

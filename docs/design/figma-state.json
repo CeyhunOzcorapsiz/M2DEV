@@ -1,0 +1,681 @@
+{
+  "fileKey": "XLMblh1xwk7IUgPO9gUxTm",
+  "url": "https://www.figma.com/design/XLMblh1xwk7IUgPO9gUxTm",
+  "foundation": {
+    "createdVariableIds": [
+      "VariableID:3:65",
+      "VariableID:3:66",
+      "VariableID:3:67",
+      "VariableID:3:68",
+      "VariableID:3:69",
+      "VariableID:3:70",
+      "VariableID:3:71",
+      "VariableID:3:72",
+      "VariableID:3:73",
+      "VariableID:3:74",
+      "VariableID:3:75",
+      "VariableID:3:76",
+      "VariableID:3:77",
+      "VariableID:3:78",
+      "VariableID:3:79",
+      "VariableID:3:80",
+      "VariableID:3:81",
+      "VariableID:3:82",
+      "VariableID:3:83",
+      "VariableID:3:84",
+      "VariableID:3:85",
+      "VariableID:3:86",
+      "VariableID:3:87",
+      "VariableID:3:88",
+      "VariableID:3:89",
+      "VariableID:3:90",
+      "VariableID:3:91",
+      "VariableID:3:92",
+      "VariableID:3:93",
+      "VariableID:3:94",
+      "VariableID:3:95",
+      "VariableID:3:96",
+      "VariableID:3:97",
+      "VariableID:3:98",
+      "VariableID:3:99",
+      "VariableID:3:100",
+      "VariableID:3:101",
+      "VariableID:3:102",
+      "VariableID:3:103",
+      "VariableID:3:104",
+      "VariableID:3:105",
+      "VariableID:3:106",
+      "VariableID:3:107",
+      "VariableID:3:108",
+      "VariableID:3:109",
+      "VariableID:3:110",
+      "VariableID:3:111",
+      "VariableID:3:112",
+      "VariableID:3:113",
+      "VariableID:3:114",
+      "VariableID:3:115",
+      "VariableID:3:116",
+      "VariableID:3:117",
+      "VariableID:3:118",
+      "VariableID:3:119",
+      "VariableID:3:120",
+      "VariableID:3:121",
+      "VariableID:3:122",
+      "VariableID:3:123",
+      "VariableID:3:124",
+      "VariableID:3:125",
+      "VariableID:3:126",
+      "VariableID:3:127",
+      "VariableID:3:128",
+      "VariableID:3:129",
+      "VariableID:3:130",
+      "VariableID:3:131"
+    ],
+    "collectionIds": [
+      "VariableCollectionId:3:63",
+      "VariableCollectionId:3:64"
+    ],
+    "variables": {
+      "surface/canvas": "VariableID:3:66",
+      "surface/panel": "VariableID:3:68",
+      "surface/raised": "VariableID:3:70",
+      "surface/input": "VariableID:3:72",
+      "text/normal": "VariableID:3:74",
+      "text/muted": "VariableID:3:76",
+      "text/disabled": "VariableID:3:78",
+      "button/primary/default/fill": "VariableID:3:80",
+      "button/primary/default/border": "VariableID:3:82",
+      "button/primary/hover/fill": "VariableID:3:84",
+      "button/primary/hover/border": "VariableID:3:86",
+      "button/primary/pressed/fill": "VariableID:3:88",
+      "button/primary/pressed/border": "VariableID:3:89",
+      "button/primary/disabled/fill": "VariableID:3:91",
+      "button/primary/disabled/border": "VariableID:3:93",
+      "button/secondary/default/fill": "VariableID:3:94",
+      "button/secondary/default/border": "VariableID:3:96",
+      "button/secondary/hover/fill": "VariableID:3:98",
+      "button/secondary/hover/border": "VariableID:3:100",
+      "button/secondary/pressed/fill": "VariableID:3:102",
+      "button/secondary/pressed/border": "VariableID:3:104",
+      "button/secondary/disabled/fill": "VariableID:3:105",
+      "button/secondary/disabled/border": "VariableID:3:106",
+      "button/danger/default/fill": "VariableID:3:108",
+      "button/danger/default/border": "VariableID:3:110",
+      "button/danger/hover/fill": "VariableID:3:112",
+      "button/danger/hover/border": "VariableID:3:114",
+      "button/danger/pressed/fill": "VariableID:3:116",
+      "button/danger/pressed/border": "VariableID:3:117",
+      "button/danger/disabled/fill": "VariableID:3:118",
+      "button/danger/disabled/border": "VariableID:3:119",
+      "radius/button": "VariableID:3:121",
+      "size/button-height": "VariableID:3:123",
+      "size/button-large": "VariableID:3:125",
+      "size/button-middle": "VariableID:3:127",
+      "size/button-compact": "VariableID:3:129",
+      "size/button-tab": "VariableID:3:131"
+    },
+    "semanticCount": 37,
+    "primitiveCount": 30
+  },
+  "components": {
+    "createdNodeIds": [
+      "0:1",
+      "4:14",
+      "4:2",
+      "4:3",
+      "4:4",
+      "4:5",
+      "4:6",
+      "4:7",
+      "4:8",
+      "4:9",
+      "4:10",
+      "4:11",
+      "4:12",
+      "4:13",
+      "4:16",
+      "4:17",
+      "4:18",
+      "4:19",
+      "4:20",
+      "4:21",
+      "4:22",
+      "4:23",
+      "4:24",
+      "4:25",
+      "4:26",
+      "4:27",
+      "4:28",
+      "4:29",
+      "4:30",
+      "4:31",
+      "4:32",
+      "4:33",
+      "4:34",
+      "4:35",
+      "4:36",
+      "4:37",
+      "4:38",
+      "4:39",
+      "4:40",
+      "4:41",
+      "4:42"
+    ],
+    "componentSetId": "4:14",
+    "reviewNodeId": "4:16",
+    "textStyleIds": [
+      "S:73c6e0fc30a15e3725257e40c6b12647460d5e9c,"
+    ],
+    "variantCount": 12,
+    "bounds": {
+      "width": 660,
+      "height": 268
+    },
+    "variants": [
+      {
+        "id": "4:2",
+        "name": "Role=primary, State=default",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:80"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:82"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:3",
+        "name": "Role=primary, State=hover",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:84"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:86"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:4",
+        "name": "Role=primary, State=pressed",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:88"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:89"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:5",
+        "name": "Role=primary, State=disabled",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:91"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:93"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:6",
+        "name": "Role=secondary, State=default",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:94"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:96"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:7",
+        "name": "Role=secondary, State=hover",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:98"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:100"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:8",
+        "name": "Role=secondary, State=pressed",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:102"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:104"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:9",
+        "name": "Role=secondary, State=disabled",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:105"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:106"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:10",
+        "name": "Role=danger, State=default",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:108"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:110"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:11",
+        "name": "Role=danger, State=hover",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:112"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:114"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:12",
+        "name": "Role=danger, State=pressed",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:116"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:117"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4:13",
+        "name": "Role=danger, State=disabled",
+        "boundVariables": {
+          "width": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:125"
+          },
+          "height": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:123"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:3:121"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:118"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:3:119"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

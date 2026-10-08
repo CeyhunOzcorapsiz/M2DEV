@@ -1,0 +1,27 @@
+{
+  "surface": {"canvas": "#10141C", "panel": "#1A202B", "raised": "#242D3B", "input": "#111722"},
+  "text": {"normal": "#F2EDE3", "muted": "#B6BCC7", "disabled": "#89929F"},
+  "radius": 5,
+  "height": 24,
+  "widths": {"large": 112, "middle": 96, "compact": 72, "tab": 160},
+  "buttons": {
+    "primary": {
+      "default": {"fill": "#63512D", "border": "#C4A666"},
+      "hover": {"fill": "#7B6536", "border": "#E5C587"},
+      "pressed": {"fill": "#483A21", "border": "#C4A666"},
+      "disabled": {"fill": "#252B34", "border": "#46505F"}
+    },
+    "secondary": {
+      "default": {"fill": "#242D3B", "border": "#657286"},
+      "hover": {"fill": "#354255", "border": "#A0AEC2"},
+      "pressed": {"fill": "#192231", "border": "#8292A8"},
+      "disabled": {"fill": "#252B34", "border": "#46505F"}
+    },
+    "danger": {
+      "default": {"fill": "#542A30", "border": "#C87983"},
+      "hover": {"fill": "#6C343D", "border": "#E49AA3"},
+      "pressed": {"fill": "#3C1E24", "border": "#C87983"},
+      "disabled": {"fill": "#252B34", "border": "#46505F"}
+    }
+  }
+}
