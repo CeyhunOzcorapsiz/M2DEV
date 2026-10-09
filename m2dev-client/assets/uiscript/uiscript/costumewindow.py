@@ -83,3 +83,6 @@ window = {
 		},
 	),
 }
+
+import uimodern
+uimodern.ModernizeInventoryLayout(window)

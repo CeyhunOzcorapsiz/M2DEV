@@ -15,6 +15,7 @@ import nonplayer
 import chr
 
 import ui
+import uimodern
 import mouseModule
 import constInfo
 
@@ -26,7 +27,7 @@ DESC_MAX_WIDTH = 280
 def chop(n):
 	return round(n - 0.5, 1)
 
-def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
+def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName, breakLongWords=False, measure=None):
 	"""
 	Splits description into lines that fit in maxWidthPx, measured in pixels.
 	Respects forced breaks: '\n' and '|'.
@@ -37,7 +38,8 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
 	# Normalize breaks
 	desc = desc.replace("\r\n", "\n").replace("\r", "\n").replace("|", "\n")
 
-	measure = ui.TextLine()
+	if measure is None:
+		measure = ui.TextLine()
 	measure.SetFontName(fontName)
 
 	out = []
@@ -47,6 +49,26 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
 			continue
 
 		tokens = raw.split()
+		if breakLongWords:
+			pieces = []
+			for token in tokens:
+				while token:
+					measure.SetText(token)
+					if measure.GetTextSize()[0] <= maxWidthPx:
+						pieces.append(token)
+						break
+					# Find the longest fitting prefix without measuring every character.
+					low, high = 1, len(token)
+					while low < high:
+						mid = (low + high + 1) // 2
+						measure.SetText(token[:mid])
+						if measure.GetTextSize()[0] <= maxWidthPx:
+							low = mid
+						else:
+							high = mid - 1
+					pieces.append(token[:low])
+					token = token[low:]
+			tokens = pieces
 		cur = ""
 
 		for token in tokens:
@@ -76,7 +98,9 @@ def SplitDescriptionByPixelWidth(desc, maxWidthPx, fontName):
 ##   NOTE: Currently Item and Skill are specialized through inheritance
 ##         However, this doesn't seem very meaningful
 ##
-class ToolTip(ui.ThinBoard):
+ToolTipBoard = uimodern.ModernPanel if uimodern.ENABLED else ui.ThinBoard
+
+class ToolTip(ToolTipBoard):
 
 	TOOL_TIP_WIDTH = 190
 	TOOL_TIP_HEIGHT = 10
@@ -107,7 +131,7 @@ class ToolTip(ui.ThinBoard):
 	NEED_SKILL_POINT_COLOR = 0xff9A9CDB
 
 	def __init__(self, width = TOOL_TIP_WIDTH, isPickable=False):
-		ui.ThinBoard.__init__(self, "TOP_MOST")
+		ToolTipBoard.__init__(self, "TOP_MOST")
 
 		if isPickable:
 			pass
@@ -125,10 +149,11 @@ class ToolTip(ui.ThinBoard):
 		self.timeInfoList = []
 
 		self.defFontName = localeInfo.UI_DEF_FONT
+		self._descriptionMeasure = None
 		self.ClearToolTip()
 
 	def __del__(self):
-		ui.ThinBoard.__del__(self)
+		ToolTipBoard.__del__(self)
 
 	def ClearToolTip(self):
 		self.toolTipHeight = 12
@@ -221,6 +246,8 @@ class ToolTip(ui.ThinBoard):
 		return textLine
 
 	def AppendTextLine(self, text, color=FONT_COLOR, centerAlign=True, show=True):
+		# Callers retain this single line for countdowns/colour updates. Wrapping
+		# belongs to AppendDescription; splitting here also damages inline tags.
 		textLine = ui.TextLine()
 		textLine.SetParent(self)
 		textLine.SetFontName(self.defFontName)
@@ -268,7 +295,13 @@ class ToolTip(ui.ThinBoard):
 		padding = 20  # left+right safe padding inside tooltip
 		maxWidthPx = max(50, self.toolTipWidth - padding)
 
-		lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName)
+		if uimodern.ENABLED:
+			maxWidthPx = min(maxWidthPx, max(50, min(360, wndMgr.GetScreenWidth() - 40)))
+			if self._descriptionMeasure is None:
+				self._descriptionMeasure = ui.TextLine()
+			lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName, True, self._descriptionMeasure)
+		else:
+			lines = SplitDescriptionByPixelWidth(desc, maxWidthPx, self.defFontName)
 		if not lines:
 			return
 
@@ -349,6 +382,9 @@ class ToolTip(ui.ThinBoard):
 		y = max(y, 0)
 		x = min(x + width // 2, wndMgr.GetScreenWidth() - width // 2) - width // 2
 		y = min(y + self.GetHeight(), wndMgr.GetScreenHeight()) - self.GetHeight()
+		if uimodern.ENABLED:
+			x, y = uimodern.ClampTooltipPosition(x, y, width, self.GetHeight(),
+				wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight())
 
 		parentWindow = self.GetParentProxy()
 		if parentWindow:

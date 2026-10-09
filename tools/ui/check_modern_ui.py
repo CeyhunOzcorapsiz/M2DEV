@@ -102,6 +102,7 @@ def run(flag):
         assert button.enabled and button.textColor == modern.COLORS["text"]
     assert modern.PanelColor("canvas", 123) == (modern.COLORS["canvas"] if flag else 123)
 
-for value in (False, True):
-    run(value)
-print("Both flag modes: texture loading, 15 control bounds, Enter/search/tab routes and disabled text passed.")
+if __name__ == "__main__":
+    for value in (False, True):
+        run(value)
+    print("Both flag modes: texture loading, 15 control bounds, Enter/search/tab routes and disabled text passed.")

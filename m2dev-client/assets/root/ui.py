@@ -3005,6 +3005,20 @@ class PythonScriptLoader(object):
 				parent.Children[Index].SetParent(parent)
 				self.LoadElementEditLine(parent.Children[Index], ElementValue, parent)
 
+			elif Type in ("modern_board", "modern_board_with_titlebar", "modern_titlebar"):
+				import uimodern
+				if Type == "modern_board":
+					parent.Children[Index] = uimodern.ModernPanel() if uimodern.ENABLED else Board()
+					loader = self.LoadElementBoard
+				elif Type == "modern_board_with_titlebar":
+					parent.Children[Index] = uimodern.ModernBoardWithTitleBar() if uimodern.ENABLED else BoardWithTitleBar()
+					loader = self.LoadElementBoardWithTitleBar
+				else:
+					parent.Children[Index] = uimodern.ModernTitleBar() if uimodern.ENABLED else TitleBar()
+					loader = self.LoadElementTitleBar
+				parent.Children[Index].SetParent(parent)
+				loader(parent.Children[Index], ElementValue, parent)
+
 			elif Type == "titlebar":
 				parent.Children[Index] = TitleBar()
 				parent.Children[Index].SetParent(parent)

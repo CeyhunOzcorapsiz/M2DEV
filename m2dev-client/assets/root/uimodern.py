@@ -61,3 +61,116 @@ def CreateButton(role="secondary", size="large"):
 
 def PanelColor(name, legacyColor):
     return COLORS[name] if ENABLED else legacyColor
+
+class ModernPanel(ui.Window):
+    """Resizable native panel; background children never intercept slot input."""
+    def __init__(self, layer="UI"):
+        ui.Window.__init__(self, layer)
+        self._surface = ui.Bar()
+        self._surface.SetParent(self)
+        self._surface.AddFlag("not_pick")
+        self._surface.SetColor(COLORS["canvas"])
+        self._surface.Show()
+        self._edges = []
+        for _ in range(4):
+            edge = ui.Bar()
+            edge.SetParent(self)
+            edge.AddFlag("not_pick")
+            edge.SetColor(0xFF657286)
+            edge.Show()
+            self._edges.append(edge)
+
+    def SetSize(self, width, height):
+        width, height = max(2, int(width)), max(2, int(height))
+        ui.Window.SetSize(self, width, height)
+        self._surface.SetSize(width, height)
+        for edge, rect in zip(self._edges, ((0, 0, width, 1),
+                (0, height - 1, width, 1), (0, 0, 1, height),
+                (width - 1, 0, 1, height))):
+            edge.SetPosition(rect[0], rect[1])
+            edge.SetSize(rect[2], rect[3])
+
+class ModernTitleBar(ui.Window):
+    def __init__(self):
+        ui.Window.__init__(self)
+        self._surface = ui.Bar()
+        self._surface.SetParent(self)
+        self._surface.AddFlag("not_pick")
+        self._surface.SetColor(COLORS["raised"])
+        self._surface.Show()
+        self.btnClose = ui.Button()
+        self.btnClose.SetParent(self)
+        self.btnClose.SetUpVisual(ASSET_ROOT + "close_default.tga")
+        self.btnClose.SetOverVisual(ASSET_ROOT + "close_hover.tga")
+        self.btnClose.SetDownVisual(ASSET_ROOT + "close_pressed.tga")
+        self.btnClose.Show()
+
+    def MakeTitleBar(self, width, color):
+        self.SetWidth(width)
+
+    def SetWidth(self, width):
+        width = max(64, int(width))
+        self.SetSize(width, 23)
+        self._surface.SetSize(width, 23)
+        self.btnClose.SetPosition(3 if app.IsRTL() else width - 21, 2)
+
+    def SetCloseEvent(self, event):
+        self.btnClose.SetEvent(event)
+
+class ModernBoardWithTitleBar(ModernPanel):
+    def __init__(self):
+        ModernPanel.__init__(self)
+        self.titleBar = ModernTitleBar()
+        self.titleBar.SetParent(self)
+        self.titleBar.SetPosition(8, 7)
+        self.titleBar.Show()
+        self.titleName = ui.TextLine()
+        self.titleName.SetParent(self.titleBar)
+        self.titleName.SetPosition(0, 4)
+        self.titleName.SetWindowHorizontalAlignCenter()
+        self.titleName.SetHorizontalAlignCenter()
+        self.titleName.SetPackedFontColor(COLORS["text"])
+        self.titleName.Show()
+        self.SetCloseEvent(self.Hide)
+
+    def SetSize(self, width, height):
+        ModernPanel.SetSize(self, width, height)
+        self.titleBar.SetWidth(width - 15)
+        self.titleName.UpdateRect()
+
+    def SetTitleName(self, name):
+        self.titleName.SetText(name)
+
+    def SetTitleColor(self, color):
+        self.titleName.SetPackedFontColor(color)
+
+    def SetCloseEvent(self, event):
+        self.titleBar.SetCloseEvent(event)
+
+def ModernizeInventoryLayout(window):
+    """Change visuals only. Slot geometry, names and native widget types stay."""
+    if not ENABLED:
+        return
+    types = {"board": "modern_board", "board_with_titlebar": "modern_board_with_titlebar",
+             "titlebar": "modern_titlebar"}
+    def visit(node):
+        kind = node.get("type")
+        if kind in types:
+            node["type"] = types[kind]
+        if node.get("name") in ("Equipment_Base", "EquipmentBaseImage"):
+            node["image"] = ASSET_ROOT + "equipment_base.tga"
+        if kind in ("slot", "grid_table"):
+            node["image"] = ASSET_ROOT + "slot_base.tga"
+        name = node.get("name", "")
+        if name.startswith(("Inventory_Tab_", "Equipment_Tab_")) and kind == "radio_button":
+            size = "inventory" if name.startswith("Inventory_") else "equipment"
+            for prop, state in (("default_image", "default"), ("over_image", "hover"), ("down_image", "pressed")):
+                node[prop] = ASSET_ROOT + size + "_tab_" + state + ".tga"
+        for child in node.get("children", ()):
+            visit(child)
+    visit(window)
+
+def ClampTooltipPosition(x, y, width, height, screenWidth, screenHeight):
+    # Oversized content is anchored at zero rather than a negative coordinate.
+    return (max(0, min(int(x), max(0, screenWidth - width))),
+            max(0, min(int(y), max(0, screenHeight - height))))

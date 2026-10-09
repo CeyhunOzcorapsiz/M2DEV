@@ -35,6 +35,7 @@ Her faz kendi PR'ında review edilir. Gerektiğinde aynı faz PR'ına küçük c
 
 Kullanıcının 2026-10-06 talebi için [UI modernizasyon planı](../UI_MODERNIZATION_PLAN.md)
 uygulanır. İlk bağımsız PR: [UI-00 ortak altyapı ve pazar pilotu](ui-00-modern-foundation.md).
+İkinci bağımsız PR: [UI-01 envanter, ekipman ve tooltip](ui-01-inventory-tooltip.md).
 Envanter/eşya, HUD, zindan/boss, grafik ayarları ve diğer ekranların kabul/elle test
 kriterleri UI planında bulunur. Oyun fazları tamamlandı sayılmaz.
 
