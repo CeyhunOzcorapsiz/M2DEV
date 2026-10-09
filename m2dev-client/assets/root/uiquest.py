@@ -193,6 +193,8 @@ class EventCurtain(ui.Bar):
 
 		self.SetAlpha(self.curAlpha)
 
+import uimodern
+
 class BarButton(ui.Button):
 	ColorUp = 0x40999999
 	ColorDown = 0x40aaaacc
@@ -209,6 +211,8 @@ class BarButton(ui.Button):
 		ui.Button.__init__(self,layer)
 		self.state = self.UP
 		self.colortable = aColorUp, aColorDown, aColorOver
+		if uimodern.ENABLED:
+			self.colortable = (uimodern.COLORS["panel"], 0xFF192231, 0xFF354255)
 
 	def OnRender(self):
 		x,y = self.GetGlobalPosition()

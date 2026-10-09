@@ -23,5 +23,6 @@
       "pressed": {"fill": "#3C1E24", "border": "#C87983"},
       "disabled": {"fill": "#252B34", "border": "#46505F"}
     }
-  }
+  },
+  "gauges": {"hp": "#D45F6B", "sp": "#649FD9", "st": "#D2B46E"}
 }

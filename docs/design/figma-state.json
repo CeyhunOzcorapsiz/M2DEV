@@ -722,5 +722,46 @@
     },
     "checkedAt": "2026-10-07",
     "scope": "Native texture geometry reference; not a live game screenshot"
+  },
+  "hudReview": {
+    "createdNodeIds": [
+      "7:8",
+      "7:9",
+      "7:10",
+      "7:11",
+      "7:12",
+      "7:13",
+      "7:14",
+      "7:15",
+      "7:16",
+      "7:17",
+      "7:18",
+      "7:19",
+      "7:20",
+      "7:21",
+      "7:22",
+      "7:23"
+    ],
+    "createdVariableIds": [
+      "VariableID:7:2",
+      "VariableID:7:3",
+      "VariableID:7:4",
+      "VariableID:7:5",
+      "VariableID:7:6",
+      "VariableID:7:7"
+    ],
+    "variables": {
+      "gauge/hp": "VariableID:7:3",
+      "gauge/sp": "VariableID:7:5",
+      "gauge/st": "VariableID:7:7"
+    },
+    "reviewNodeId": "7:8",
+    "pageId": "0:1",
+    "bounds": {
+      "width": 660,
+      "height": 295
+    },
+    "scope": "Native HUD texture reference; not a live game screenshot",
+    "checkedAt": "2026-10-07"
   }
 }

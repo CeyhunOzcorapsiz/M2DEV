@@ -87,3 +87,12 @@ Envanter/ekipman/kostüm paneli, slot ve sekme dokuları ile ortak tooltip düze
 koruma, UI yükleyicisi, RTL kapatma konumu ve tooltip kontrolleri iki Python flag
 modunda geçti; MSVC Release artımlı derleme başarılı. Canlı oyun testleri ve review
 bekliyor. Ayrıntılar `docs/tasks/ui-01-inventory-tooltip.md` içindedir.
+
+## UI-02 teslim durumu
+
+HUD HP/SP/ST dokuları, quickslot/atlas/görev panelleri, minimap çerçevesi ve parti
+can çubuğu ortak görsel yöne geçirildi. Hedef can yüzdesi ayrı satırda gösterilir;
+uzun hedef/parti isimlerinin tam verisi korunur. Altı yeni TGA ve Figma HUD renk
+referansı eklendi. İki Python flag modu, çözünürlük/LTR/RTL ve olay kontrolleri ile
+MSVC Release artımlı derleme geçti. Canlı oyun testleri ve review bekliyor.
+Ayrıntılar `docs/tasks/ui-02-hud-target-minimap.md` içindedir.

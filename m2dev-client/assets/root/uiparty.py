@@ -7,14 +7,15 @@ import localeInfo
 import uiScriptLocale
 import constInfo
 import mouseModule
+import uimodern
 
 class PartyMemberInfoBoard(ui.ScriptWindow):
 	BOARD_WIDTH = 106
 	BOARD_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.5)
 	GAUGE_OUT_LINE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 0.3)
 
-	LINK_COLOR = grp.GenerateColor(0.7607, 0.7607, 0.7607, 1.0)
-	UNLINK_COLOR = grp.GenerateColor(0.5, 0.5, 0.5, 1.0)
+	LINK_COLOR = uimodern.PanelColor("text", grp.GenerateColor(0.7607, 0.7607, 0.7607, 1.0))
+	UNLINK_COLOR = uimodern.PanelColor("disabled", grp.GenerateColor(0.5, 0.5, 0.5, 1.0))
 	#UNLINK_COLOR = grp.GenerateColor(0.9, 0.4745, 0.4627, 1.0)
 
 	PARTY_AFFECT_EXPERIENCE			= 0
@@ -75,6 +76,7 @@ class PartyMemberInfoBoard(ui.ScriptWindow):
 		ui.ScriptWindow.__init__(self)
 
 		self.pid = None
+		self.characterName = ""
 		self.vid = None
 		self.partyAffectImageList = []
 		self.stateButtonDict = {}
@@ -257,10 +259,11 @@ class PartyMemberInfoBoard(ui.ScriptWindow):
 		return -1
 
 	def SetCharacterName(self, name):
-		self.nameTextLine.SetText(name)
+		self.characterName = name
+		self.nameTextLine.SetText(uimodern.FitText(name, 78) if uimodern.ENABLED else name)
 
 	def GetCharacterName(self):
-		return self.nameTextLine.GetText()
+		return self.characterName if uimodern.ENABLED else self.nameTextLine.GetText()
 
 	def SetCharacterPID(self, pid):
 		self.pid = pid
