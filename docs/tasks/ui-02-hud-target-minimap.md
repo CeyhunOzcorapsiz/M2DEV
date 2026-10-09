@@ -1,7 +1,7 @@
 # UI-02 — HUD, hedef canı, minimap, parti ve görev
 
-Branch: `codex/ui-02-hud-target-minimap`. Bağımlılık: UI-01 PR #4.
-Modern görseller `ENABLE_MODERN_UI` arkasındadır. Ayrı taslak PR; merge edilmez.
+Branch: `codex/ui-02-hud-target-minimap`. UI-01 PR #4 merge edildi; taban doğrudan main.
+Modern görseller `ENABLE_MODERN_UI` arkasındadır. PR #5 Ready for review; Codex merge etmez.
 
 ## Kabul kriterleri
 
@@ -47,4 +47,11 @@ MariaDB ve native C++ flag kapalı derleme bu aşamada çalıştırılmadı. Dep
 Mevcut target paketi yalnız yüzde verir; mutlak boss canı veya yeni boss mekaniği
 eklenmez. HP/SP/ST animasyonları aynı frame sayısında sabit modern dokuyu gösterir.
 EXP, mevcut action/affect ikonları ve bildirim davranışı korunur; bu faz bütün oyunun
-UI'ının bittiği anlamına gelmez. Claude review kullanıcı talebiyle beklemede.
+UI'ının bittiği anlamına gelmez. Güncel head için Claude review ve canlı kabul beklenir.
+
+## 9 Ekim main geçişi
+
+- #4 merge sonrası güncel main `e0c61f9a` üzerine yalnız UI-02 commit'i taşındı.
+- Rebase range-diff kod değişikliği olmadığını doğruladı.
+- HUD, envanter, modern temel ve sistem merkezi Python kontrolleri yeniden geçti.
+- Canlı oyun, pack/deploy, relog ve kanal değişimi kontrolleri açık kalır.
