@@ -10,7 +10,7 @@ Taban: güncel origin/main. Ön koşul: Revizyon 02 kabul/review ve merge; gerek
 ## Kabul kriterleri
 
 - [ ] Paket ve slot aralıkları iki uçta uyumlu; negatif/taşan/başkasına ait slot reddedilir.
-- [ ] Migration numaraları mevcut 007–012 rezervasyonlarıyla önce uzlaştırılır.
+- [ ] Migration numarası PR açılırken sıradaki boş numaradır; [K1](../../design/OVERHAUL_DECISIONS.md) uygulanır, rezervasyon yoktur.
 - [ ] Atomik taşıma ve DB etkilenen satır kontrolü; item kaybı/dupe yok.
 - [ ] ENABLE açık/kapalı davranışı ve tipli paket uyumu değerlendirildi.
 - [ ] Linux game/db + MariaDB CI ve yerel MSVC istemci/sunucu geçti.
