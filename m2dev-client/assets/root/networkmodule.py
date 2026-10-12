@@ -338,6 +338,8 @@ class MainStream(object):
 			if net.GetAccountCharacterSlotDataInteger(self.slot, net.ACCOUNT_CHARACTER_SLOT_ID) != self.reconnector.pid:
 				self.reconnector.Failed(fatal=True)
 				return
+			# Authentication has finished. Asset/map loading is not an auth timeout.
+			self.reconnector.state.deadline = app.GetTime() + 45
 			self.SetLoadingPhase(verified=True)
 
 	################################

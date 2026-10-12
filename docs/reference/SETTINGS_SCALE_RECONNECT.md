@@ -25,7 +25,9 @@ Taban: #26 merge, `933c1435`. Aynı fazın üçüncü dilimi; Envanter içermez.
 
 ## Yeniden bağlantının güvenlik sınırı
 
-1. En çok üç deneme; 2/4/8 saniye bekleme, her denemede 10 saniye sınır.
+1. En çok üç deneme; 2/4/8 saniye bekleme, her auth denemesinde 10 saniye sınır.
+   Game çekirdeğinin güncel PID tablosu onaylanınca harita/asset yüklemeye 45 saniye
+   verilir; başarılı auth, yavaş harita yüklemesi yüzünden 10 saniyede kesilmez.
    Başarısız denemede iki bağlantı ve eski login key temizlenir. Geç yanıtlar
    kapatılan transport'tan işlenmez. Mevcut stream'in bellekteki kimlik bilgileriyle
    auth çekirdeğinden **yeni** anahtar alınır; diske şifre/token eklenmez.

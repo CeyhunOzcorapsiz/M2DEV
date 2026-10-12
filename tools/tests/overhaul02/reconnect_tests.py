@@ -22,7 +22,7 @@ stream_class = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.na
 selected = {"ReconnectActive", "OnAccountCharacterTable", "SetSelectCharacterPhase", "SetLoadingPhase"}
 stream_class.body = [n for n in stream_class.body if isinstance(n, ast.FunctionDef) and n.name in selected]
 module = ast.Module(body=[stream_class], type_ignores=[])
-scope = {"net": net}
+scope = {"net": net, "app": app}
 exec(compile(ast.fix_missing_locations(module), "production_stream", "exec"), scope)
 Stream = scope["MainStream"]
 
@@ -83,12 +83,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.failures, [{"fatal": True}])
 
     def test_second_valid_table_enters_once(self):
+        app.GetTime = lambda: 20
         stream = self.setup_stream([72, 0, 0, 0])
         stream.SetLoadingPhase()
         loading = []
         stream.SetLoadingPhase = lambda **kwargs: loading.append(kwargs)
         stream.OnAccountCharacterTable(); stream.OnAccountCharacterTable()
         self.assertEqual(loading, [{"verified": True}])
+        self.assertEqual(stream.reconnector.state.deadline, 65)
 
     def test_overlay_timeout_clears_transport_and_key(self):
         overlay = Overlay.__new__(Overlay)
