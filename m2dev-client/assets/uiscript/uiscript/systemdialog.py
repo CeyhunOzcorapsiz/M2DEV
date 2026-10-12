@@ -137,5 +137,5 @@ window = {
 	),
 }
 
-import uiModern as uimodern
+import uimodern as uimodern
 uimodern.ModernizeSystemLayout(window)

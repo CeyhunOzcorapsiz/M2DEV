@@ -1,5 +1,5 @@
 import ui
-import uiModern as uimodern
+import uimodern as uimodern
 import grp
 import chat
 import wndMgr

@@ -4,7 +4,7 @@
 # Pure Python 3 & Native Client-Engine Filter (C++20 x64)
 # ============================================================================
 import ui
-import uiModern as uimodern
+import uimodern as uimodern
 import player
 import chat
 import app

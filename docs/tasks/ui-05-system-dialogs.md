@@ -1,6 +1,6 @@
 # UI-05 — Sistem ekranları ve ortak diyaloglar
 
-Branch: `codex/ui-05-system-dialogs`; bağımlılık: UI-04 PR #7.
+Branch: `codex/ui-05-system-dialogs`; UI-04 PR #7 merge edildi; PR #8 doğrudan main tabanlı ve Ready for review.
 Flag: mevcut `ENABLE_MODERN_UI`. Bu PR sunum katmanını değiştirir; oyun sistemleri
 ve onların master-plan fazları tamamlandı sayılmaz. Claude review beklemede.
 
@@ -68,3 +68,11 @@ Root/UI script/locale/ETC paketlerini birlikte güncelle; yeni
 `uimodernsystemdata.py`, `uimodern.py` ve 96 TGA birlikte bulunmalı.
 SQL migration yok. Geri dönüşte eşleşen önceki UI paketleri kullanılır.
 Metin ve dinamik içeriklerin tamamına ait taşma/ölçek kontrolü UI-06 kapsamında açık kalır.
+
+## 12 Ekim main geçişi ve review takibi
+
+- Güncel main 9ec13f5d üzerine yalnız UI-05 taşındı.
+- uiModern/uiModernSystemData import'ları gerçek dosya adıyla aynı uimodern/uimodernsystemdata biçimine getirildi.
+- Testte büyük harfli modül takma adları kaldırıldı; asset Python kaynaklarında eski yazımı reddeden kontrol eklendi. Böylece Windows dosya sistemi import hatasını maskeleyemez.
+- NativeStub kontrolleri gerçek istemci render/etkileşim kanıtı değildir. Canlı pencere açma ve karışık hover/pressed görsellerin kabulü açık kalır.
+- Faz UI-05 kod teslimi hazır, Claude faz sonu review'ı bekliyor. Codex merge etmez.

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import ui
-import uiModern as uimodern
+import uimodern as uimodern
 import app
 import chat
 import player

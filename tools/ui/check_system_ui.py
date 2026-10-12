@@ -8,6 +8,10 @@ import sys
 import types
 from check_modern_ui import ASSETS, ROOT, Window, load, windows
 
+# Windows imports can hide case mismatches; reject noncanonical module tokens.
+for source in ASSETS.rglob('*.py'):
+    assert not re.search(rb'\b(?:uiModern|uiModernSystemData)\b', source.read_bytes()), source
+
 sys.path.insert(0,str(ASSETS/'root'))
 class NativeStub(Window):
     def GetWidth(self): return self.size[0]
@@ -75,8 +79,8 @@ for flag in (False,True):
     sys.modules['item'].SelectItem=lambda vnum:None
     sys.modules['item'].GetIconImageFileName=lambda:'d:/icon/item/test.tga'
     sys.modules['item'].GetItemName=lambda:'Gerçek eşya'
-    sys.modules['uiModernSystemData']=load('uimodernsystemdata',ASSETS/'root/uimodernsystemdata.py')
-    modern=load('uimodern',ASSETS/'root/uimodern.py'); sys.modules['uiModern']=modern
+    load('uimodernsystemdata',ASSETS/'root/uimodernsystemdata.py')
+    modern=load('uimodern',ASSETS/'root/uimodern.py')
     for resolution in ((1024,768),(1280,720),(1920,1080)):
         for rtl in (False,True):
             app.IsRTL=lambda rtl=rtl:rtl

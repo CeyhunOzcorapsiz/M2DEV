@@ -193,7 +193,7 @@ def SystemBoardClass():
 def SystemImage(path, role="secondary"):
     if not ENABLED or not path.lower().startswith("d:/ymir work/ui/public/"):
         return path
-    from uiModernSystemData import BUTTON_IMAGES
+    from uimodernsystemdata import BUTTON_IMAGES
     record = BUTTON_IMAGES.get(path.rsplit("/", 1)[-1].lower())
     if record is None:
         return path  # Icon-only buttons keep their original glyphs.

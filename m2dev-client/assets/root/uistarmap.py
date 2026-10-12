@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import ui
-import uiModern as uimodern
+import uimodern as uimodern
 import net
 import app
 import chat

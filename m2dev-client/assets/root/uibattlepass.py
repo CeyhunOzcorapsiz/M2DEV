@@ -1,6 +1,6 @@
 # M2DEV — Modern Seasonal Battle Pass Window (Savas Bileti Sistemi)
 import ui
-import uiModern as uimodern
+import uimodern as uimodern
 import net
 import item
 import chat
