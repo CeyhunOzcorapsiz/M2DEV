@@ -361,6 +361,8 @@ class LoginWindow(ui.ScriptWindow):
 		self.OnConnectFailure()
 
 	def OnConnectFailure(self):
+		if self.stream.ReconnectFailure():
+			return
 
 		if self.isNowCountDown:
 			return
@@ -379,15 +381,21 @@ class LoginWindow(ui.ScriptWindow):
 			self.PopupNotifyMessage(localeInfo.LOGIN_CONNECT_FAILURE, self.SetPasswordEditLineFocus)
 
 	def OnHandShake(self):
+		if self.stream.ReconnectActive():
+			return
 		if not IsLoginDelay():
 			snd.PlaySound("sound/ui/loginok.wav")
 			self.PopupDisplayMessage(localeInfo.LOGIN_CONNECT_SUCCESS)
 
 	def OnLoginStart(self):
+		if self.stream.ReconnectActive():
+			return
 		if not IsLoginDelay():
 			self.PopupDisplayMessage(localeInfo.LOGIN_PROCESSING)
 
 	def OnLoginFailure(self, error):
+		if self.stream.ReconnectFailure(fatal=True):
+			return
 		if self.connectingDialog:
 			self.connectingDialog.Close()
 		self.connectingDialog = None

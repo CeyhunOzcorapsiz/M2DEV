@@ -72,7 +72,13 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			int				isSaveID;
 			char			SaveID[20];
 
-			bool			bWindowed;
+			bool bWindowed;
+#ifdef ENABLE_UI_SCALE
+            int uiScalePercent;
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+            bool autoReconnect;
+#endif
 #ifdef ENABLE_WINDOW_RESIZE
             int displayMode; // 0 window, 1 borderless, 2 legacy fullscreen (restart)
             char displayMonitor[32];

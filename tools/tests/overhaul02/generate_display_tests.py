@@ -6,9 +6,10 @@ source=source[source.index('bool CPythonApplication::RestoreDisplay()'):].rsplit
 prefix=r"""
 #include <windows.h>
 #include <cstdlib>
+#include <cstdio>
 #include "UserInterface/WindowDisplay.h"
 #include "EterLib/WindowResize.h"
-#define CHECK(v) do { if (!(v)) std::abort(); } while(false)
+#define CHECK(v) do { if (!(v)) { fprintf(stderr,"CHECK failed at %d: %s\n",__LINE__,#v); std::abort(); } } while(false)
 ULONGLONG now=100;
 ULONGLONG TestTime() { return now; }
 #define GetTickCount64 TestTime
@@ -147,7 +148,7 @@ config=r"""
 #include <algorithm>
 #include <fstream>
 #include <string>
-#define CHECK(v) do { if (!(v)) std::abort(); } while(false)
+#define CHECK(v) do { if (!(v)) { fprintf(stderr,"CHECK failed at %d: %s\n",__LINE__,#v); std::abort(); } } while(false)
 #define DEFAULT_VALUE_ALWAYS_SHOW_NAME 0
 int g_iLoadingDelayTime=0;
 struct CPythonSystem {
@@ -169,20 +170,23 @@ int main() {
  strcpy_s(s.m_Config.displayMonitor,"\\\\.\\DISPLAY2");
  s.m_Config.displayX=-1200; s.m_Config.displayY=400; s.m_Config.displayCentered=false;
  s.m_Config.width=1280; s.m_Config.height=720;
+ s.m_Config.uiScalePercent=125; s.m_Config.autoReconnect=true;
  CHECK(s.SaveConfig()); const auto original=contents();
  CPythonSystem loaded; loaded.SetDefaultConfig(); CHECK(loaded.LoadConfig());
  CHECK(loaded.m_Config.displayMode==1 && loaded.m_Config.bWindowed);
  CHECK(!strcmp(loaded.m_Config.displayMonitor,s.m_Config.displayMonitor));
  CHECK(loaded.m_Config.width==1280 && loaded.m_Config.displayX==-1200);
+ CHECK(loaded.m_Config.uiScalePercent==125 && loaded.m_Config.autoReconnect);
  CHECK(loaded.m_Config.displayY==400 && !loaded.m_Config.displayCentered);
  CHECK(SetFileAttributesA("config/metin2.cfg",FILE_ATTRIBUTE_READONLY));
  s.m_Config.width=1600; CHECK(!s.SaveConfig()); CHECK(contents()==original);
  CHECK(SetFileAttributesA("config/metin2.cfg",FILE_ATTRIBUTE_NORMAL));
- { std::ofstream out("config/metin2.cfg"); out << "WINDOWED 1\n\nWIDTH 1\nHEIGHT 999999\nDISPLAY_MODE 999\nDISPLAY_X\n"; }
+ { std::ofstream out("config/metin2.cfg"); out << "WINDOWED 1\n\nWIDTH 1\nHEIGHT 999999\nDISPLAY_MODE 999\nDISPLAY_X\nUI_SCALE 999999999999999999999\nAUTO_RECONNECT 2\n"; }
  CHECK(loaded.LoadConfig());
  CHECK(loaded.m_Config.displayMode==0 && loaded.m_Config.bWindowed);
  CHECK(loaded.m_Config.width==800 && loaded.m_Config.height==16384);
  CHECK(loaded.m_Config.displayX==-1200); // incomplete line must not reuse previous value
+ CHECK(loaded.m_Config.uiScalePercent==100 && !loaded.m_Config.autoReconnect);
  CHECK(DeleteFileA("config/metin2.cfg")); CHECK(RemoveDirectoryA("config"));
  CHECK(SetCurrentDirectoryA(prior)); CHECK(RemoveDirectoryA(folder));
 }

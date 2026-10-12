@@ -212,6 +212,17 @@ void CDungeon::IncMember(LPCHARACTER ch)
 	event_cancel(&deadEvent);
 }
 
+#ifdef ENABLE_AUTO_RECONNECT
+void CDungeon::HoldForReconnect(int seconds)
+{
+    if (!m_set_pkCharacter.empty()) return;
+    auto info = AllocEventInfo<dungeon_id_info>();
+    info->dungeon_id = m_id;
+    event_cancel(&deadEvent);
+    deadEvent = event_create(dungeon_dead_event, info, PASSES_PER_SEC(seconds));
+}
+#endif
+
 void CDungeon::DecMember(LPCHARACTER ch)
 {
 	itertype(m_set_pkCharacter) it = m_set_pkCharacter.find(ch);
@@ -228,7 +239,11 @@ void CDungeon::DecMember(LPCHARACTER ch)
 		info->dungeon_id = m_id;
 
 		event_cancel(&deadEvent);
-		deadEvent = event_create(dungeon_dead_event, info, PASSES_PER_SEC(10));
+        int grace = 10;
+#ifdef ENABLE_AUTO_RECONNECT
+        grace = std::max(grace, CDungeonManager::instance().ReconnectRemaining(m_id));
+#endif
+		deadEvent = event_create(dungeon_dead_event, info, PASSES_PER_SEC(grace));
 	}
 }
 
@@ -393,6 +408,9 @@ void CDungeon::SetPartyNull()
 
 void CDungeonManager::Destroy(CDungeon::IdType dungeon_id)
 {
+#ifdef ENABLE_AUTO_RECONNECT
+    m_reconnect.Destroy(dungeon_id);
+#endif
 	sys_log(0, "DUNGEON destroy : map index %u", dungeon_id);
 	LPDUNGEON pDungeon = Find(dungeon_id);
 	if (pDungeon == NULL) {
@@ -409,6 +427,51 @@ void CDungeonManager::Destroy(CDungeon::IdType dungeon_id)
 	SECTREE_MANAGER::instance().DestroyPrivateMap(lMapIndex);
 	M2_DELETE(pDungeon);
 }
+
+#ifdef ENABLE_AUTO_RECONNECT
+void CDungeonManager::RememberReconnect(LPCHARACTER ch)
+{
+    const auto desc = ch->GetDesc();
+    if (ch->IsReconnectSuppressed()) {
+        m_reconnect.Consume(ch->GetPlayerID());
+        return;
+    }
+    if (!desc || !desc->WasTransportLoss()) return;
+    const auto dungeon = ch->GetDungeon();
+    if (!dungeon || !desc || !ch->IsPC() || ch->GetMapIndex() != dungeon->GetMapIndex()) return;
+    m_reconnect.Remember({desc->GetAccountTable().id, ch->GetPlayerID(), dungeon->GetId(),
+        int32_t(ch->GetMapIndex()), int32_t(ch->GetX()), int32_t(ch->GetY()), 0}, get_global_time());
+}
+
+bool CDungeonManager::RestoreReconnect(uint32_t account, uint32_t pid, int32_t& map, int32_t& x, int32_t& y)
+{
+    const auto found = m_reconnect.Find(account, pid, get_global_time());
+    if (!found) return false;
+    const auto record = *found;
+    const auto dungeon = FindByMapIndex(record.map);
+    if (!dungeon || dungeon->GetId() != record.instance) {
+        m_reconnect.Consume(pid);
+        return false;
+    }
+    // Admission is bounded by the original 90s TTL. An authenticated loader gets
+    // at most 45s beyond admission to finish before the empty instance is removed.
+    dungeon->HoldForReconnect(std::max(45, m_reconnect.Remaining(record.instance, get_global_time())));
+    map = record.map;
+    x = record.x;
+    y = record.y;
+    return true;
+}
+
+void CDungeonManager::FinishReconnect(uint32_t account, uint32_t pid)
+{
+    if (m_reconnect.Find(account, pid, get_global_time())) m_reconnect.Consume(pid);
+}
+
+int CDungeonManager::ReconnectRemaining(CDungeon::IdType instance) const
+{
+    return m_reconnect.Remaining(instance, get_global_time());
+}
+#endif
 
 LPDUNGEON CDungeonManager::Find(CDungeon::IdType dungeon_id)
 {

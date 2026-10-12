@@ -1547,6 +1547,9 @@ class GameWindow(ui.ScriptWindow):
 			chr.RenderCollision()
 
 		(x, y) = app.GetCursorPosition()
+		if hasattr(wndMgr, "LogicalToPhysical"):
+			x, y = wndMgr.LogicalToPhysical(x, y)
+			x, y = int(x), int(y)
 
 		########################
 		# Picking

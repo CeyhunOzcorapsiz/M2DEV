@@ -313,6 +313,31 @@ PyObject* netConnectTCP(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_AUTO_RECONNECT
+PyObject* netGetGameConnectionAddress(PyObject*, PyObject*) {
+    auto address = CPythonNetworkStream::Instance().GetConnectionAddress();
+    char ip[16]{};
+    address.GetIP(ip, sizeof(ip));
+    return Py_BuildValue("(si)", ip, address.GetPort());
+}
+PyObject* netConnectReconnectGameServer(PyObject*, PyObject* args) {
+    unsigned int slot, pid;
+    const char* address;
+    int port;
+    if (!PyArg_ParseTuple(args, "IIsi", &slot, &pid, &address, &port)) return nullptr;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().ConnectReconnectGameServer(slot, pid, address, port));
+}
+PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
+    auto& stream = CPythonNetworkStream::Instance();
+    stream.Disconnect();
+    CAccountConnector::Instance().Disconnect();
+    stream.SetOffLinePhase(); // also clears direct-enter slot state
+    stream.SetLoginKey(0);
+    stream.ClearLoginInfo();
+    CAccountConnector::Instance().ClearLoginInfo();
+    Py_RETURN_NONE;
+}
+#endif
 PyObject* netConnectToAccountServer(PyObject* poSelf, PyObject* poArgs)
 {
 	char* addr;
@@ -1808,6 +1833,11 @@ void initnet()
 		{ "ExitGame",							netExitGame,							METH_VARARGS },
 		{ "ExitApplication",					netExitApplication,						METH_VARARGS },
 		{ "ConnectTCP",							netConnectTCP,							METH_VARARGS },
+#ifdef ENABLE_AUTO_RECONNECT
+        {"CancelReconnectLogin", netCancelReconnectLogin, METH_VARARGS},
+        {"ConnectReconnectGameServer", netConnectReconnectGameServer, METH_VARARGS},
+        {"GetGameConnectionAddress", netGetGameConnectionAddress, METH_VARARGS},
+#endif
 		{ "ConnectToAccountServer",				netConnectToAccountServer,				METH_VARARGS },
 
 		{ "SendLoginPacket",					netSendLoginPacket,						METH_VARARGS },

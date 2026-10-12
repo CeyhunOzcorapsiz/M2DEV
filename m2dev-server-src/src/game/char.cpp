@@ -1295,6 +1295,11 @@ void CHARACTER::FlushDelayedSaveItem()
 
 void CHARACTER::Disconnect(const char * c_pszReason)
 {
+#ifdef ENABLE_AUTO_RECONNECT
+    // Snapshot before party unlink/save changes the character's private-map state.
+    if (GetDesc())
+        CDungeonManager::instance().RememberReconnect(this);
+#endif
 	assert(GetDesc() != NULL);
 
 	sys_log(0, "DISCONNECT: %s (%s)", GetName(), c_pszReason ? c_pszReason : "unset" );
@@ -5316,6 +5321,10 @@ bool CHARACTER::WarpSet(long x, long y, long lPrivateMapIndex)
 		lMapIndex = lPrivateMapIndex;
 	}
 
+#ifdef ENABLE_AUTO_RECONNECT
+    // Only a validated transfer suppresses recovery; failed WarpSet keeps it eligible.
+    SuppressReconnect();
+#endif
 	Stop();
 	Save();
 
@@ -5381,7 +5390,15 @@ void CHARACTER::WarpEnd()
 
 	sys_log(0, "WarpEnd %s %d %u %u", GetName(), m_lWarpMapIndex, m_posWarp.x, m_posWarp.y);
 
+#ifdef ENABLE_AUTO_RECONNECT
+    if (!Show(m_lWarpMapIndex, m_posWarp.x, m_posWarp.y, 0)) {
+        GetDesc()->SetPhase(PHASE_CLOSE);
+        return;
+    }
+    m_bReconnectSuppressed = false;
+#else
 	Show(m_lWarpMapIndex, m_posWarp.x, m_posWarp.y, 0);
+#endif
 	Stop();
 
 	m_lWarpMapIndex = 0;

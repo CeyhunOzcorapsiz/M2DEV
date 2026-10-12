@@ -97,6 +97,9 @@ class CreateCharacterWindow(ui.Window):
 			grp.SetPerspective(10.0, newScreenWidth/newScreenHeight, 1000.0, 3000.0)
 
 			(x, y) = app.GetCursorPosition()
+			if hasattr(wndMgr, "LogicalToPhysical"):
+				x, y = wndMgr.LogicalToPhysical(x, y)
+				x, y = int(x), int(y)
 			grp.SetCursorPosition(x, y)
 
 			chr.Deform()

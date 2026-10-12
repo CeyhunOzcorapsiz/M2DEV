@@ -10,6 +10,7 @@ import localeInfo
 import chat
 import item
 import systemSetting
+import wndMgr
 import player
 
 g_isBuildingPrivateShop = False
@@ -102,6 +103,8 @@ class PrivateShopAdvertisementBoard(ui.ThinBoard):
 		if systemSetting.IsShowSalesText():
 			self.Show()
 			x, y = chr.GetProjectPosition(self.vid, 220)
+			if hasattr(wndMgr, "PhysicalToLogical"):
+				x, y = wndMgr.PhysicalToLogical(x, y)
 			self.SetPosition(x - self.GetWidth()/2, y - self.GetHeight()/2)
 		
 		else:
@@ -109,6 +112,8 @@ class PrivateShopAdvertisementBoard(ui.ThinBoard):
 				if  player.GetMainCharacterIndex() == key:  # When the private shop is visible and closed, the player's own shop ID changes.
 					g_privateShopAdvertisementBoardDict[key].Show() 	
 					x, y = chr.GetProjectPosition(player.GetMainCharacterIndex(), 220)
+					if hasattr(wndMgr, "PhysicalToLogical"):
+						x, y = wndMgr.PhysicalToLogical(x, y)
 					g_privateShopAdvertisementBoardDict[key].SetPosition(x - self.GetWidth()/2, y - self.GetHeight()/2)
 				else:
 					g_privateShopAdvertisementBoardDict[key].Hide()

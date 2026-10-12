@@ -21,6 +21,9 @@ namespace UI
 			float		GetAspect();
 			void		SetScreenSize(long lWidth, long lHeight);
 			void		SetResolution(int hres, int vres);
+            void SetUIScale(int percent);
+            RECT PhysicalClip(RECT rect) const;
+            bool IsScaledUIRender() const { return m_scaledUIRender; }
 
 			void		GetResolution(long & rx, long & ry)
 			{
@@ -147,6 +150,9 @@ namespace UI
 		private:
 			long								m_lWidth;
 			long								m_lHeight;
+            // Unconditional layout: headers are shared with flag-OFF libraries.
+            int m_uiScale = 100;
+            bool m_scaledUIRender = false;
 
 			int									m_iVres;
 			int									m_iHres;

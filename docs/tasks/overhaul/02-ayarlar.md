@@ -80,3 +80,38 @@ exclusive fullscreen/adapter değiştirme veya tüm üç modda canlı geçiş te
 
 Ayarlar fazı tamamlanmadı. Ölçek, arama/varsayılan, kısayol/gamepad ve güvenli
 reconnect/kanal değişimi açık. Ardından Envanter → Mühür Kasası → Mühür motoru.
+
+## Üçüncü dilim — ölçek, arama ve yeniden bağlantı
+
+#26 merge sonrası güncel main tabanlı `codex/overhaul-02-settings-completion`.
+İstenen üç başlık aynı Ayarlar fazında uygulanır. Ölçek yeniden başlatmada;
+arama/sonuçtan sekmeye geçiş ve varsayılan görünüm mevcut modern menüde.
+Reconnect yeni auth, iki güncel PID kontrolü ve aynı game çekirdeğine dönüş
+kullanır. Sunucuda 90 saniye hesap/PID/instance kaydı vardır; reward replay yoktur.
+Kaynak ayrıntıları: [SETTINGS_SCALE_RECONNECT.md](../../reference/SETTINGS_SCALE_RECONNECT.md).
+
+- [x] Üretim koordinat/fare/scissor ve GAME/UI çizim ayrımı, ON/OFF native test.
+- [x] Config round-trip; kayıt hatasında ölçek/reconnect tercihi geri alma.
+- [x] Türkçe arama ve kapalı özellikleri sonuçlardan çıkarma.
+- [x] Retry sınırı, yinelenen failure, eski/eksik/çift PID ve ikinci tablo yarışı.
+- [x] Sunucu TTL, hesap sahipliği, kayıt tüketimi, map tekrar kullanımı, kayıt sınırı.
+- [x] Native üretim yolları: town warp, ExitToSavedLocation, çapraz map/forced kat
+  geçişi, aynı-map Show, köyde dirilme (recall/fallback), karakter seçimi/logout/quit.
+  Gerçek kopuş kayıt oluşturur; bu kasıtlı çıkışlar oluşturmaz. Başarısız warp,
+  tamamlanmamış çıkış sayacı ve yükleme tekrarında özgün TTL ayrıca kontrol edilir.
+- [ ] Gerçek oyun: zindan → köy ve ExitToSavedLocation sonrası hedefte kal;
+  d.jump_all/d.new_jump_all ile kat değiştir; ölünce köyde diril; karakter seçimine
+  dön. Bu yolların hiçbirinde eski zindana geri çekilme/90 sn yeni tutma olmasın.
+- [ ] Gerçek oyunda %100/125/150: tüm HUD, envanter drag/drop, tooltip,
+  metin ve düğme hit-test, kırpılan kaydırma listeleri; küçük pencereye dönüş.
+- [ ] Kopma/İptal/auth reddi/başka yerde giriş; hiçbir geç callback oyuna sokamaz.
+- [ ] Solo ve parti zindanında 90 sn içinde dön; aşama/üye/cooldown tutarlı olsun.
+- [ ] 90 sn aşımı, instance destroy/reuse ve restart güvenli çıkışa dönsün.
+- [ ] Boss bitişi/ödül anında kop; item/yang/ödül tam bir kez, syserr temiz olsun.
+- [ ] Boss ölü/instance tamamlandı/çıkış sayacı sürüyor: tekrar bağlanınca sandık,
+  d.give ve completion flag ödülü yeniden verilmesin; mevcut sayaç/aşama korunsun.
+- [ ] Claude kritik review ve yerel `_start_server.bat` açılış testi.
+
+`ENABLE_UI_SCALE` ve `ENABLE_AUTO_RECONNECT` varsayılan OFF kalır. Canlı kabul
+çalıştırılmış sayılmaz. Faz 2 tamamlanmadı: çözünürlük listesi, kısayol/gamepad,
+kanal değişimi ve faz sonu kabul/review kapanmadan Envanter'e geçilmez.

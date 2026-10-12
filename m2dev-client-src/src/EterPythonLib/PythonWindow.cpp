@@ -227,7 +227,10 @@ namespace UI
 				scissorRect.bottom = std::min<int32_t>(scissorRect.bottom, parentScissorRect.bottom);
 			}
 
-			ScopedScissorRect scopedScissorRect(scissorRect, true);
+			if (scissorRect.right <= scissorRect.left || scissorRect.bottom <= scissorRect.top)
+                return;
+            scissorRect = CWindowManager::Instance().PhysicalClip(scissorRect);
+            ScopedScissorRect scopedScissorRect(scissorRect, true);
 
 			OnRender();
 

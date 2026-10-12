@@ -125,7 +125,7 @@ void CInputLogin::LoginByKey(LPDESC d, const char * data)
 		}
 	}
 
-	sys_log(0, "LOGIN_BY_KEY: %s key %u", login, pinfo->dwLoginKey);
+	sys_log(0, "LOGIN_BY_KEY: %s", login);
 
 	d->SetLoginKey(pinfo->dwLoginKey);
 
@@ -507,8 +507,11 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 
 	if (!SECTREE_MANAGER::instance().GetMovablePosition(ch->GetMapIndex(), pos.x, pos.y, pos))
 	{
-		PIXEL_POSITION pos2;
-		SECTREE_MANAGER::instance().GetRecallPositionByEmpire(ch->GetMapIndex(), ch->GetEmpire(), pos2);
+		PIXEL_POSITION pos2{};
+        if (!SECTREE_MANAGER::instance().GetRecallPositionByEmpire(ch->GetMapIndex(), ch->GetEmpire(), pos2)) {
+            d->SetPhase(PHASE_CLOSE);
+            return;
+        }
 
 		sys_err("!GetMovablePosition (name %s %dx%d map %d changed to %dx%d)", 
 				ch->GetName(),
@@ -521,7 +524,16 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	CGuildManager::instance().LoginMember(ch);
 
 	// 캐릭터를 맵에 추가 
+#ifdef ENABLE_AUTO_RECONNECT
+    if (!ch->Show(ch->GetMapIndex(), pos.x, pos.y, pos.z)) {
+        d->SetPhase(PHASE_CLOSE);
+        return;
+    }
+    // Keep the admission during failed loading; consume only a real world entry.
+    CDungeonManager::instance().FinishReconnect(d->GetAccountTable().id, ch->GetPlayerID());
+#else
 	ch->Show(ch->GetMapIndex(), pos.x, pos.y, pos.z);
+#endif
 
 	SECTREE_MANAGER::instance().SendNPCPosition(ch);
 

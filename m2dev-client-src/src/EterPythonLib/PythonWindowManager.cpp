@@ -3,6 +3,8 @@
 #include "PythonSlotWindow.h"
 #include "PythonGridSlotWindow.h"
 #include "PythonWindowManager.h"
+#include "PythonGraphic.h"
+#include "UIScale.h"
 
 //#define __WINDOW_LEAK_CHECK__
 
@@ -699,7 +701,12 @@ namespace UI
 	}
 
 	void CWindowManager::SetScreenSize(long lWidth, long lHeight)
-	{
+    {
+#ifdef ENABLE_UI_SCALE
+        const int percent = ui_scale::Effective(m_uiScale, lWidth, lHeight);
+        lWidth = ui_scale::Logical(lWidth, percent);
+        lHeight = ui_scale::Logical(lHeight, percent);
+#endif
 		m_lWidth	= lWidth;
 		m_lHeight	= lHeight;
 
@@ -712,7 +719,21 @@ namespace UI
 		}
 	}
 
-	void CWindowManager::__ClearReserveDeleteWindowList()
+	void CWindowManager::SetUIScale(int percent)
+    {
+#ifdef ENABLE_UI_SCALE
+        m_uiScale = ui_scale::Valid(percent) ? percent : 100;
+#endif
+    }
+    RECT CWindowManager::PhysicalClip(RECT rect) const
+    {
+        if (!m_scaledUIRender) return rect;
+        return {ui_scale::Edge(rect.left, m_lWidth, m_iHres, false),
+                ui_scale::Edge(rect.top, m_lHeight, m_iVres, false),
+                ui_scale::Edge(rect.right, m_lWidth, m_iHres, true),
+                ui_scale::Edge(rect.bottom, m_lHeight, m_iVres, true)};
+    }
+    void CWindowManager::__ClearReserveDeleteWindowList()
 	{
 		if (m_ReserveDeleteWindowList.empty())
 			return;
@@ -739,7 +760,19 @@ namespace UI
 
 	void CWindowManager::Render()
 	{
-		m_pRootWindow->Render();
+		#ifdef ENABLE_UI_SCALE
+        // World/text tails stay in device pixels. UI and cursor use logical pixels.
+        for (CWindow* layer : m_LayerWindowList) {
+            m_scaledUIRender = strcmp(layer->GetName(), "GAME") != 0;
+            auto& graphic = CPythonGraphic::Instance();
+            graphic.SetInterfaceRenderState();
+            if (m_scaledUIRender)
+                graphic.SetOrtho2D(m_lWidth, m_lHeight, graphic.GetOrthoDepth());
+            layer->Render();
+        }
+#else
+        m_pRootWindow->Render();
+#endif
 	}
 
 	CWindow * CWindowManager::__PickWindow(long x, long y)
@@ -777,8 +810,8 @@ namespace UI
 		if (m_iVres==0)
 			return;
 
-		m_lMouseX = m_lWidth * x / m_iHres;
-		m_lMouseY = m_lHeight * y / m_iVres;
+		m_lMouseX = ui_scale::Map(x, m_iHres, m_lWidth);
+        m_lMouseY = ui_scale::Map(y, m_iVres, m_lHeight);
 	}
 
 	void CWindowManager::GetMousePosition(long & rx, long & ry)
@@ -791,10 +824,10 @@ namespace UI
 	{
 		if (IsAttaching())
 		{
-			if (x > m_lWidth)
-				x = m_lWidth;
-			if (y > m_lHeight)
-				y = m_lHeight;
+			if (x > m_iHres)
+                x = m_iHres;
+            if (y > m_iVres)
+                y = m_iVres;
 		}
 
 		SetMousePosition(x, y);

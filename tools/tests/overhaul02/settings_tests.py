@@ -79,4 +79,47 @@ class Tests(unittest.TestCase):
         self.d.SavePosition(); self.assertTrue(self.d.DisplayChanged())
         self.d.Apply(); self.d.Apply()
         self.assertFalse(self.d.pending['_displayDirty'])
+    def test_search_handles_turkish_and_hides_unavailable_features(self):
+        search=ns['SearchSettings']
+        self.assertTrue(search('GOLGE'))
+        self.assertTrue(search('sis mesafesi'))
+        self.assertFalse(search('nonexistent-setting'))
+        self.assertFalse(search('reconnect')) # feature API not present in this build
+        self.assertFalse(search('ui ölçeği'))
+        self.assertFalse(search('  '))
+        self.assertEqual(search('GÖLGE'),search('go\u0308lge'))
+        self.assertTrue(search('SİS MESAFESİ'))
+    def test_search_imports_without_unavailable_embedded_extension(self):
+        marker=object(); previous=sys.modules.get('unicodedata',marker)
+        sys.modules['unicodedata']=None
+        try:
+            fresh=runpy.run_path(str(root/'m2dev-client/assets/root/uimodernsettings.py'))
+            self.assertTrue(fresh['SearchSettings']('GÖLGE'))
+        finally:
+            if previous is marker: del sys.modules['unicodedata']
+            else: sys.modules['unicodedata']=previous
+    def test_preferences_do_not_save_on_preview_and_restore_on_save_failure(self):
+        globals_['SCALE']=True; globals_['RECONNECT']=True
+        native={ 'scale':100, 'reconnect':0 }
+        system.SetUIScale=lambda value: native.update(scale=value)
+        system.SetAutoReconnect=lambda value: native.update(reconnect=value)
+        self.d.saved.update(uiScale=0,reconnect=0)
+        self.d.pending.update(uiScale=2,reconnect=1)
+        try:
+            self.d.Preview()
+            self.assertEqual(native,{'scale':100,'reconnect':0})
+            app.ConfirmDisplay=lambda: False
+            self.d.Apply()
+            self.assertEqual(native,{'scale':100,'reconnect':0})
+        finally:
+            globals_['SCALE']=False; globals_['RECONNECT']=False
+    def test_scale_requires_restart_after_successful_save(self):
+        globals_['SCALE']=True
+        self.d.saved.update(uiScale=0); self.d.pending=dict(self.d.saved,uiScale=1)
+        system.SetUIScale=lambda value: None
+        try:
+            self.d.Apply()
+            self.assertIn('UI ölçeği için oyunu yeniden başlat', self.d.status.text)
+        finally:
+            globals_['SCALE']=False
 if __name__=='__main__': unittest.main()
