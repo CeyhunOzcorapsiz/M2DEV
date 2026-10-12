@@ -858,6 +858,8 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         bool IsChannelChangePending() const { return m_bChannelChangePending; }
+        uint32_t GetChannelDamageTime() const { return m_channelDamageTime; }
+        void NoteChannelDamage(uint32_t now) { m_channelDamageTime=now; }
         void BeginChannelChange() { m_bChannelChangePending=true; SuppressReconnect(); }
         bool AllowChannelRequest(int64_t now) {
             if (now<m_nextChannelRequest) return false;
@@ -897,6 +899,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         bool m_bChannelChangePending=false;
+        uint32_t m_channelDamageTime=0;
         int64_t m_nextChannelRequest=0;
 #endif
 		long			m_lWarpMapIndex;

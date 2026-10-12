@@ -3445,7 +3445,8 @@ int CInputMain::HandleChannelTransfer(LPDESC desc,const char* data) {
     else if (ch->IsDead() || ch->IsStun() || ch->IsObserverMode() || !ch->CanWarp() || !ch->CanHandleItem() ||
              quest::CQuestManager::instance().GetPCForce(ch->GetPlayerID())->IsRunning() ||
              ch->m_pkTimedEvent || ch->IsChannelChangePending()) result.status=channel_transfer::Busy;
-    else if (ch->GetLastAttackTime() && uint32_t(get_dword_time()-ch->GetLastAttackTime())<10000)
+    else if ((ch->GetLastAttackTime() && uint32_t(get_dword_time()-ch->GetLastAttackTime())<10000) ||
+             (ch->GetChannelDamageTime() && uint32_t(get_dword_time()-ch->GetChannelDamageTime())<10000))
         result.status=channel_transfer::Combat;
     else if (!P2P_MANAGER::instance().HasChannel(request.channel)) result.status=channel_transfer::Offline;
     else if (!desc->DelayedDisconnect(1)) result.status=channel_transfer::Busy;

@@ -22,6 +22,7 @@ prefix=r'''
 #include <cstdlib>
 #include <cstdio>
 #define ENABLE_CHANNEL_CHANGE
+#define ENABLE_PVE_ONLY
 #define CHECK(v) do { if (!(v)) { fprintf(stderr,"line %d: %s\n",__LINE__,#v); std::abort(); } } while(false)
 #define sys_err(...) ((void)0)
 int64_t now=100;
@@ -39,16 +40,19 @@ struct CQuestManager {
 struct Character {
 bool pc=true,dead=false,stun=false,observer=false,canWarp=true,suppressed=false,canHandle=true;
  bool m_bChannelChangePending=false; int64_t m_nextChannelRequest=0;
- bool dungeon=false,party=false; long map=1; void* m_pkTimedEvent=nullptr; uint32_t attack=0; int stops=0;
+ bool dungeon=false,party=false; long map=1; void* m_pkTimedEvent=nullptr; uint32_t attack=0,m_channelDamageTime=0; int stops=0;
  bool IsPC() { return pc; } bool IsDead() { return dead; } bool IsStun() { return stun; }
  bool IsObserverMode() { return observer; } bool CanWarp() { return canWarp; }
  bool CanHandleItem() { return canHandle; } uint32_t GetPlayerID() { return 72; }
  long GetMapIndex() { return map; } bool GetDungeon() { return dungeon; } bool GetParty() { return party; }
  uint32_t GetLastAttackTime() { return attack; } const char* GetName() { return "test"; }
  void Stop() { ++stops; } void SuppressReconnect() { suppressed=true; }
+ bool Damage(Character* pAttacker,int dam,int type);
  PENDING_METHOD
  BEGIN_METHOD
  RATE_METHOD
+ DAMAGE_GET_METHOD
+ DAMAGE_SET_METHOD
 };
 using LPCHARACTER=Character*;
 struct Desc {
@@ -75,9 +79,15 @@ struct CInputMain {
 };
 '''
 for marker,signature in [('PENDING_METHOD','bool IsChannelChangePending()'),
-                         ('BEGIN_METHOD','void BeginChannelChange()'),('RATE_METHOD','bool AllowChannelRequest(')]:
+                         ('BEGIN_METHOD','void BeginChannelChange()'),('RATE_METHOD','bool AllowChannelRequest('),
+                         ('DAMAGE_GET_METHOD','uint32_t GetChannelDamageTime()'),
+                         ('DAMAGE_SET_METHOD','void NoteChannelDamage(')]:
     prefix=prefix.replace(marker,scope(header,signature))
 functions=scope(source,'int CInputMain::HandleChannelTransfer(')+'\n'+scope(source,'int CInputMain::Analyze(')
+damage_source=(root/'m2dev-server-src/src/game/char_battle.cpp').read_text(encoding='utf-8')
+damage_head=damage_source[damage_source.index('bool CHARACTER::Damage('):]
+damage_head=damage_head[:damage_head.index('#ifdef ENABLE_ALTERNATIVE_ARTS')]
+functions+='\n'+damage_head.replace('CHARACTER::Damage','Character::Damage').replace('EDamageType type','int type')+'return false;\n}\n'
 tests=r'''
 int main() {
  CInputMain input;
@@ -111,6 +121,12 @@ int main() {
  ch={}; ch.m_pkTimedEvent=&ch; run(ch,channel_transfer::Busy);
  ch={}; ch.attack=99001; run(ch,channel_transfer::Combat);
  ch={}; ch.attack=90000; run(ch,channel_transfer::Accepted); // exact ten-second boundary
+ ch={}; ch.NoteChannelDamage(99001); run(ch,channel_transfer::Combat); // passive player attacked by a monster
+ ch={}; ch.NoteChannelDamage(90000); run(ch,channel_transfer::Accepted);
+ ch={}; Character mob; mob.pc=false; ch.Damage(&mob,1,0);
+ CHECK(ch.GetChannelDamageTime()==get_dword_time()); run(ch,channel_transfer::Combat);
+ ch={}; ch.Damage(&ch,1,0); CHECK(ch.GetChannelDamageTime()==0); // environmental self damage is not a hostile hit
+ ch={}; Character otherPlayer; ch.Damage(&otherPlayer,1,0); CHECK(ch.GetChannelDamageTime()==0); // PvE prohibition remains first
  run(Character{},channel_transfer::Offline,false);
  run(Character{},channel_transfer::Busy,true,false); // existing disconnect timer
  ch={}; Desc d{&ch}; channel_transfer::Request p; p.id=1; p.channel=1;

@@ -1684,6 +1684,11 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 		return false;
 #endif
 
+#ifdef ENABLE_CHANNEL_CHANGE
+    // Being attacked (including a miss/immune hit) is combat, not just attacking.
+    if (IsPC() && pAttacker!=this) NoteChannelDamage(uint32_t(get_dword_time()));
+#endif
+
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (pAttacker->IsPC())
 	{

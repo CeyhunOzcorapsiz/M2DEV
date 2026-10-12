@@ -59,7 +59,7 @@ static_assert kontrollüdür. Flag OFF iken handler kaydı/API yoktur.
 Kanal 1–32, sıfır olmayan istek kimliği ve tam uzunluk zorunludur.
 Sunucu gerçek GAME/PC, saniyede en çok bir istek, farklı kanal, bağlı P2P hedefi
 kontrol eder. Zindan/private map, parti, ölü/stun/observer, açık işlem/quest,
-warp/refine/dragon soul, logout sayacı ve son saldırıdan 10 saniye içinde geçiş
+warp/refine/dragon soul, logout sayacı ve son saldırı/düşman darbesinden 10 saniye içinde geçiş
 reddedilir. CanWarp mevcut takas/pazar/depo/cube ve portal cooldown kontrollerini
 korur. Hedef IP/port sunucuya istemci tarafından gönderilmez.
 
