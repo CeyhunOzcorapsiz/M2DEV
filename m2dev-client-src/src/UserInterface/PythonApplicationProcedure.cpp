@@ -199,6 +199,33 @@ LRESULT CPythonApplication::WindowProcedure(HWND hWnd, UINT uiMsg, WPARAM wParam
 			}
 			break;
 
+#ifdef ENABLE_WINDOW_RESIZE
+		case WM_GETMINMAXINFO:
+			if (m_isWindowed)
+			{
+				RECT minimum{0, 0, 800, 600};
+				if (AdjustWindowRectEx(&minimum, GetWindowLongW(hWnd, GWL_STYLE),
+					GetMenu(hWnd) != nullptr, GetWindowLongW(hWnd, GWL_EXSTYLE)))
+				{
+					auto* limits = reinterpret_cast<MINMAXINFO*>(lParam);
+					limits->ptMinTrackSize.x = minimum.right - minimum.left;
+					limits->ptMinTrackSize.y = minimum.bottom - minimum.top;
+					return 0;
+				}
+			}
+			break;
+		case WM_ENTERSIZEMOVE:
+			m_inSizeMove = true;
+			break;
+		case WM_SIZE:
+			m_isMinimizedWnd = wParam == SIZE_MINIMIZED;
+			QueueClientResize();
+			break;
+		case WM_EXITSIZEMOVE:
+			m_inSizeMove = false;
+			QueueClientResize(); // lParam carries no dimensions for this message.
+			break;
+#else
 		case WM_SIZE:
 			switch (wParam)
 			{
@@ -235,11 +262,15 @@ LRESULT CPythonApplication::WindowProcedure(HWND hWnd, UINT uiMsg, WPARAM wParam
 				OnSizeChange(short(LOWORD(lParam)), short(HIWORD(lParam)));
 			}
 			break; 
+#endif
 		case WM_NCLBUTTONDOWN:
 			{
 				switch (wParam)
 				{
 				case HTMAXBUTTON:
+#ifdef ENABLE_WINDOW_RESIZE
+					break; // Let DefWindowProc perform maximize/restore.
+#endif
 				case HTSYSMENU:
 					return 0;
 				case HTMINBUTTON:

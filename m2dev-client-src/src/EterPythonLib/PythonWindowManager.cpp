@@ -706,6 +706,9 @@ namespace UI
 		for (TLayerContainer::iterator itor = m_LayerWindowMap.begin(); itor != m_LayerWindowMap.end(); ++itor)
 		{
 			itor->second->SetSize(lWidth, lHeight);
+#ifdef ENABLE_WINDOW_RESIZE
+			itor->second->UpdateRect();
+#endif
 		}
 	}
 

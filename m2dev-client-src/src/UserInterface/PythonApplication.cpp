@@ -258,6 +258,11 @@ void CPythonApplication::UpdateGame()
 
 bool CPythonApplication::Process()
 {
+#ifdef ENABLE_WINDOW_RESIZE
+	// Before network callbacks, resource updates or rendering can touch D3D.
+	if (!ApplyPendingClientResize())
+		return false;
+#endif
 	ELTimer_SetFrameMSec();
 
 	// 	m_Profiler.Clear();
@@ -776,7 +781,11 @@ bool LoadLocaleData(const char* localePath)
 unsigned __GetWindowMode(bool windowed)
 {
 	if (windowed)
+#ifdef ENABLE_WINDOW_RESIZE
+		return WS_OVERLAPPEDWINDOW;
+#else
 		return WS_OVERLAPPED | WS_CAPTION |   WS_SYSMENU | WS_MINIMIZEBOX;
+#endif
 
 	return WS_POPUP;
 }

@@ -2,6 +2,9 @@
 
 #include "GrpBase.h"
 #include "StateManager.h"
+#ifdef ENABLE_WINDOW_RESIZE
+#include "WindowResize.h"
+#endif
 
 #include <map>
 
@@ -47,6 +50,9 @@ public:
 	void			MoveWebBrowserRect(const RECT& c_rcWebPage);
 
 	bool			ResizeBackBuffer(UINT uWidth, UINT uHeight);
+#ifdef ENABLE_WINDOW_RESIZE
+	window_resize::Result ResizeWindowBackBuffer(window_resize::Size size);
+#endif
 	void			RegisterWarningString(UINT uiMsg, const char * c_szString);
 
 protected:
