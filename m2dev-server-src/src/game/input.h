@@ -143,6 +143,9 @@ class CInputMain : public CInputProcessor
 		int SimpleHandlerV(LPDESC d, const char* p);
 
 		int HandlePong(LPDESC d, const char* p);
+#ifdef ENABLE_DUNGEON_INFO
+        int HandleDungeonJournal(LPDESC d, const char* p);
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
         int HandleOfflineShopInfo(LPDESC d, const char* p);
         int HandleOfflineShopSearch(LPDESC d, const char* p);

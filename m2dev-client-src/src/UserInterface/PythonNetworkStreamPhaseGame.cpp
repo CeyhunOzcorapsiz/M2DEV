@@ -4600,3 +4600,45 @@ bool CPythonNetworkStream::RecvOfflineShopSearch()
     return true;
 }
 #endif
+
+#ifdef ENABLE_DUNGEON_INFO
+bool CPythonNetworkStream::SendDungeonJournal(uint8_t operation, uint8_t index, uint32_t sequence)
+{
+    DungeonJournal::CGRequest request{DungeonJournal::CGHeader, sizeof(DungeonJournal::CGRequest), operation, index, sequence};
+    return DungeonJournal::Valid(request) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvDungeonJournal()
+{
+    uint16_t frame[2]{};
+    if (!Peek(sizeof(frame), frame)) return false;
+    if (frame[0] != DungeonJournal::GCHeader || frame[1] != sizeof(DungeonJournal::GCResult))
+    {
+        TraceError("Dungeon journal: invalid frame length %u", frame[1]);
+        ClearRecvBuffer();
+        return false;
+    }
+    DungeonJournal::GCResult result{};
+    if (!Recv(sizeof(result), &result) || !DungeonJournal::Valid(result)) return false;
+    PyObject* rows = PyList_New(result.count);
+    if (!rows) return false;
+    for (unsigned i = 0; i < result.count; ++i)
+    {
+        const auto& row = result.rows[i];
+        auto* name = PyUnicode_DecodeUTF8(row.name, strlen(row.name), "replace");
+        if (!name) { Py_DECREF(rows); return false; }
+        auto* tuple = Py_BuildValue("(IOIIIIIIIII)", static_cast<unsigned int>(row.index), name,
+            static_cast<unsigned int>(row.minimum), static_cast<unsigned int>(row.maximum),
+            static_cast<unsigned int>(row.partyType), row.ticket, static_cast<unsigned int>(row.ticketCount),
+            row.cooldown, row.remaining, row.boss, static_cast<unsigned int>(row.state));
+        Py_DECREF(name);
+        if (!tuple) { Py_DECREF(rows); return false; }
+        PyList_SET_ITEM(rows, i, tuple);
+    }
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_DungeonJournal",
+        Py_BuildValue("(IIIO)", static_cast<unsigned int>(result.operation), result.sequence,
+            static_cast<unsigned int>(result.status), rows));
+    Py_DECREF(rows);
+    return true;
+}
+#endif

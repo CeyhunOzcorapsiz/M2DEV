@@ -793,6 +793,11 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			m_bPolyMaintainStat;
 		DWORD			m_dwLoginPlayTime;
 		DWORD			m_dwPlayerID;
+#ifdef ENABLE_DUNGEON_INFO
+        friend class CDungeonInfoManager;
+        bool m_dungeonJournalSeen[2]{};
+        uint32_t m_dungeonJournalTime[2]{};
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
         friend class COfflineShopManager;
         uint32_t m_offlineSearchSequence = 0;

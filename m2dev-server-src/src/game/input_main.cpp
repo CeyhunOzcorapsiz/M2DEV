@@ -1,5 +1,8 @@
 #include "stdafx.h"
 #include "constants.h"
+#ifdef ENABLE_DUNGEON_INFO
+#include "dungeon_info.h"
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
@@ -3443,11 +3446,36 @@ int CInputMain::HandleOfflineShopSearch(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_DUNGEON_INFO
+int CInputMain::HandleDungeonJournal(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(DungeonJournal::CGRequest))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    DungeonJournal::CGRequest request{};
+    memcpy(&request, data, sizeof(request));
+    if (!DungeonJournal::Valid(request))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    CDungeonInfoManager::instance().HandleJournal(desc->GetCharacter(), request);
+    return 0;
+}
+#endif
+
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
 		m_handlers[h] = { fn, blockObs };
 	};
+#ifdef ENABLE_DUNGEON_INFO
+    reg(DungeonJournal::CGHeader, &CInputMain::HandleDungeonJournal);
+#endif
 
 #ifdef ENABLE_OFFLINE_SHOP
     reg(OfflineShopInfo::CGHeader, &CInputMain::HandleOfflineShopInfo);

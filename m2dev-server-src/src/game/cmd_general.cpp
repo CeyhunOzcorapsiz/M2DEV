@@ -2124,7 +2124,9 @@ ACMD(do_dungeon_info)
 	{
 		int dungeonIndex = 0;
 		str_to_number(dungeonIndex, arg2);
-		CDungeonInfoManager::instance().WarpToDungeon(ch, (BYTE)dungeonIndex);
+		if (dungeonIndex <= 0 || dungeonIndex > 255 ||
+			CDungeonInfoManager::instance().WarpToDungeon(ch, (BYTE)dungeonIndex) != DungeonJournal::Ready)
+			ch->ChatPacket(CHAT_TYPE_INFO, "Zindan giris kosullari karsilanmiyor veya harita kullanilamiyor.");
 	}
 }
 #endif
