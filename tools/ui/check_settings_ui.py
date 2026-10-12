@@ -14,6 +14,8 @@ class NativeStub(Window):
     def GetText(self): return getattr(self, 'text', '')
     def SetFocus(self): self.focused=True
     def KillFocus(self): self.focused=False
+    def Lock(self): self.locked=True
+    def Unlock(self): self.locked=False
     def SetEscapeEvent(self, event): self.escapeEvent=event
     def Show(self): self.visible = True
     def Hide(self): self.visible = False
@@ -30,6 +32,7 @@ clock = [100.0]
 rtl = [False]
 app = types.SimpleNamespace(ENABLE_MODERN_UI=True, IsRTL=lambda:rtl[0], GetTime=lambda:clock[0])
 sys.modules['app'] = app
+sys.modules['net'] = types.SimpleNamespace()
 sys.modules['ui'] = types.SimpleNamespace(**{n: NativeStub for n in ('Window','Bar','Button','TextLine','EditLine','SliderBar','ScriptWindow')})
 values = {'shadow':3,'fog':0,'camera':0,'music':.6,'sound':.7,'tiling':2,
           'chat':True,'names':False,'damage':True,'sales':True}
@@ -58,6 +61,10 @@ if '--features-on' in sys.argv:
     setting.SetAutoReconnect=lambda v:values.update(reconnect=v)
     app.GetDisplaySettings=lambda:(0,0,1)
     app.GetDisplayMonitors=lambda:[('display',1920,1080,1)]
+    app.GetDisplayResolutions=lambda mode,monitor: [(1920,1080)] if mode==1 else [(800,600),(1024,768),(1280,720)]
+    app.GetGamepadState=lambda:None
+    app.GetGamepadConnected=lambda:True
+    sys.modules['net'].SendChannelTransfer=lambda *args:True
     app.PreviewDisplay=lambda *args:1
     app.CancelDisplay=lambda:True
     app.DisplayPreviewActive=lambda:True
@@ -122,6 +129,37 @@ for isRTL in (False,True):
     # Restore test baseline before next locale run.
     values.update(original)
 
+if '--features-on' in sys.argv:
+    dialog=module.SettingsDialog(); dialog.Show()
+    baseline=dict(values); calls=[]
+    app.PreviewDisplay=lambda *args:(calls.append(args) or 1)
+    dialog.CycleResolution(1)
+    assert dialog.pending['displayWidth']==1280 and dialog.pending['_resolutionDirty']
+    dialog.Apply(); assert calls[-1][-2:]==(1280,720) and values==baseline
+    dialog.OnPressEscapeKey(); assert values==baseline
+    dialog.Show(); dialog.CycleResolution(1); dialog.Change('displayMode',1)
+    assert not dialog.pending['_resolutionDirty']
+    dialog.CycleResolution(1); assert not dialog.pending['_resolutionDirty']
+    dialog.Close()
+    controls=load('controlsettings',ASSETS/'root/controlsettings.py')
+    panelModule=load('uicontrolsettings',ASSETS/'root/uicontrolsettings.py')
+    for isRTL in (False,True):
+        rtl[0]=isRTL; windows.clear()
+        panel=panelModule.ControlsDialog(); panel.Show(); panel.OnUpdate()
+        assert panel.locked and panel.device.text=='Gamepad bağlı'
+        old=list(controls.store.value['keys'])
+        panel.Cycle(0,1); assert panel.conflict and panel.pending['keys']==old
+        panel.Swap(); assert panel.pending['keys'][:2]==old[1::-1]
+        panel.TogglePad(); panel.OnPressEscapeKey()
+        assert not panel.locked and not panel.focused and panel.pending['keys']==old
+        assert controls.store.value['gamepad'] is False
+        for w in windows:
+            if w.parent is None: continue
+            x,y=w.position; width,height=w.size; pw,ph=w.parent.size
+            if w.visuals: assert 0<=x and 0<=y and x+width<=pw and y+height<=ph
+            if hasattr(w,'text') and not w.visuals and w.text and pw:
+                assert x+FONT.getlength(w.text)<=pw,(w.text,x,pw)
+
 # Real modern music persistence: failed replace leaves previous selection intact.
 sys.modules['uiSelectMusic']=types.SimpleNamespace(DEFAULT_THEMA='Tema')
 cwd=Path.cwd()
@@ -182,7 +220,7 @@ if '--preview' in sys.argv:
         preview.SelectTab(tab)
         origin=(8+608*tab,30)
         draw=ImageDraw.Draw(canvas)
-        draw.text((origin[0],8),('Grafik','Ses','Oyun','Ekran')[tab]+' — native yerleşim referansı',font=FONT,fill='#F2EDE3')
+        draw.text((origin[0],8),('Grafik','Ses','Oyun','Ekran','Bağlantı')[tab]+' — native yerleşim referansı',font=FONT,fill='#F2EDE3')
         for w in windows:
             if not getattr(w,'visible',False): continue
             parents=[]; p=w.parent; hidden=False

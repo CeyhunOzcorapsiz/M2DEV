@@ -108,6 +108,8 @@ class SystemDialog(ui.ScriptWindow):
 			self.systemOptionDlg = uiSystemOption.OptionDialog()
 
 		self.systemOptionDlg.Show()
+		if hasattr(self.systemOptionDlg,"BindChannelStream"):
+			self.systemOptionDlg.BindChannelStream(getattr(self,"channelStream",None))
 
 	def __ClickGameOptionButton(self):
 		self.Close()

@@ -3425,11 +3425,48 @@ int CInputMain::HandleDungeonJournal(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_CHANNEL_CHANGE
+int CInputMain::HandleChannelTransfer(LPDESC desc,const char* data) {
+    uint16_t length=0;
+    memcpy(&length,data+2,sizeof(length));
+    if (length!=sizeof(channel_transfer::Request)) { desc->SetPhase(PHASE_CLOSE); return 0; }
+    channel_transfer::Request request{};
+    memcpy(&request,data,sizeof(request));
+    if (!channel_transfer::Valid(request)) { desc->SetPhase(PHASE_CLOSE); return 0; }
+    const auto ch=desc->GetCharacter();
+    if (!ch || !ch->IsPC() || !desc->IsPhase(PHASE_GAME)) return 0;
+    if (!ch->AllowChannelRequest(get_global_time())) return 0;
+    channel_transfer::Result result{};
+    result.id=request.id;
+    result.channel=request.channel;
+    if (request.channel==g_bChannel) result.status=channel_transfer::CurrentChannel;
+    else if (ch->GetMapIndex()>=10000 || ch->GetDungeon()) result.status=channel_transfer::PrivateMap;
+    else if (ch->GetParty()) result.status=channel_transfer::Party;
+    else if (ch->IsDead() || ch->IsStun() || ch->IsObserverMode() || !ch->CanWarp() || !ch->CanHandleItem() ||
+             quest::CQuestManager::instance().GetPCForce(ch->GetPlayerID())->IsRunning() ||
+             ch->m_pkTimedEvent || ch->IsChannelChangePending()) result.status=channel_transfer::Busy;
+    else if (ch->GetLastAttackTime() && uint32_t(get_dword_time()-ch->GetLastAttackTime())<10000)
+        result.status=channel_transfer::Combat;
+    else if (!P2P_MANAGER::instance().HasChannel(request.channel)) result.status=channel_transfer::Offline;
+    else if (!desc->DelayedDisconnect(1)) result.status=channel_transfer::Busy;
+    else {
+        result.status=channel_transfer::Accepted;
+        ch->BeginChannelChange();
+        ch->Stop();
+    }
+    desc->Packet(&result,sizeof(result));
+    return 0;
+}
+#endif
+
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
 		m_handlers[h] = { fn, blockObs };
 	};
+#ifdef ENABLE_CHANNEL_CHANGE
+    reg(channel_transfer::CGHeader,&CInputMain::HandleChannelTransfer);
+#endif
 #ifdef ENABLE_DUNGEON_INFO
     reg(DungeonJournal::CGHeader, &CInputMain::HandleDungeonJournal);
 #endif
@@ -3519,6 +3556,10 @@ int CInputMain::Analyze(LPDESC d, uint16_t wHeader, const char * c_pData)
 		return 0;
 	}
 
+#ifdef ENABLE_CHANNEL_CHANGE
+    // Approved transfer freezes all subsequent gameplay/economy requests until logout.
+    if (ch->IsChannelChangePending() && wHeader!=CG::PONG) return 0;
+#endif
 	auto it = m_handlers.find(wHeader);
 	if (it == m_handlers.end())
 	{

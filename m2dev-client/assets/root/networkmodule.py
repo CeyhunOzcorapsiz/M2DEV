@@ -120,6 +120,11 @@ class MainStream(object):
 		self.gameAddress = ""
 		self.gamePort = 0
 		self.reconnectTableStage = None
+		self.channelRealm = None
+		self.channelID = 0
+		self.channelPending = None
+		self.channelSequence = 0
+		self.channelMessage = ""
 
 		self.curtain = 0
 		self.curPhaseWindow = 0
@@ -193,6 +198,7 @@ class MainStream(object):
 	## SelectPhase
 	##########################################################################################	
 	def SetLoginPhase(self, recovering=False):
+		self.channelPending = None
 		if self.reconnector and not recovering:
 			if self.ReconnectActive():
 				net.CancelReconnectLogin()
@@ -203,6 +209,7 @@ class MainStream(object):
 		self.SetPhaseWindow(introLogin.LoginWindow(self))
 
 	def OnNetworkDisconnect(self, wasGame):
+		self.channelPending = None
 		if self.ReconnectActive():
 			self.reconnector.Failed()
 			return
@@ -219,6 +226,48 @@ class MainStream(object):
 	def ReconnectActive(self):
 		return self.reconnector is not None and self.reconnector.state.active
 
+	def ChannelTargets(self):
+		import channelsettings, serverInfo
+		return channelsettings.Targets(self,serverInfo)
+
+	def RequestChannelChange(self, channel):
+		if not hasattr(net,"SendChannelTransfer") or self.ReconnectActive() or not self.gamePID or not self.id or not self.pwd:
+			return False
+		if not self.account_addr or not self.account_port or self.channelPending:
+			return False
+		targets=[row for row in self.ChannelTargets() if row[0]==channel]
+		if len(targets)!=1: return False
+		self.channelSequence=self.channelSequence%0xffffffff+1
+		self.channelPending=(self.channelSequence,targets[0],app.GetTime()+3)
+		if not net.SendChannelTransfer(channel,self.channelSequence):
+			self.channelPending=None
+			return False
+		self.channelMessage="Sunucu onayı bekleniyor…"
+		return True
+
+	def CheckChannelTimeout(self):
+		if self.channelPending and app.GetTime()>=self.channelPending[2]:
+			self.channelPending=None
+			self.channelMessage="Kanal onayı alınamadı. Bağlantını kontrol et."
+
+	def OnChannelTransfer(self, sequence, channel, status):
+		self.CheckChannelTimeout()
+		pending=self.channelPending
+		if not pending or (sequence,channel)!=(pending[0],pending[1][0]): return
+		self.channelPending=None
+		import channelsettings
+		if not 0<=status<len(channelsettings.MESSAGES): return
+		self.channelMessage=channelsettings.MESSAGES[status]
+		if status!=0: return
+		pid=self.gamePID
+		self.addr,self.port=pending[1][2:4]
+		import uireconnect
+		self.SetLoginPhase(recovering=True)
+		self.reconnector=uireconnect.ReconnectOverlay(self,pid)
+		self.reconnector.channelTransfer=True
+		self.reconnector.targetChannel=channel
+		self.reconnector.SetTitleName("Kanal değiştiriliyor")
+
 	def ReconnectFailure(self, fatal=False):
 		if self.ReconnectActive():
 			self.reconnector.Failed(fatal)
@@ -230,6 +279,7 @@ class MainStream(object):
 			self.SetLoginPhase()
 
 	def SameLogin_SetLoginPhase(self):
+		self.channelPending = None
 		if self.reconnector:
 			if self.ReconnectActive():
 				net.CancelReconnectLogin()
@@ -309,6 +359,15 @@ class MainStream(object):
 		if hasattr(net, "GetGameConnectionAddress"):
 			self.gameAddress, self.gamePort = net.GetGameConnectionAddress()
 		if self.reconnector:
+			if self.ReconnectActive() and getattr(self.reconnector,"channelTransfer",False):
+				self.channelID=self.reconnector.targetChannel
+				import serverInfo
+				try:
+					region,server=self.channelRealm
+					net.SetServerInfo("%s, %s" % (serverInfo.REGION_DICT[region][server]["name"],
+						next(row[1] for row in self.ChannelTargets() if row[0]==self.channelID)))
+				except (KeyError,TypeError,StopIteration):
+					pass # A changed local catalog must not abort an authenticated game entry.
 			self.reconnector.Finish()
 		try:
 			import game
@@ -331,7 +390,14 @@ class MainStream(object):
 				self.reconnector.Failed(fatal=True)
 				return
 			self.slot = matches[0]
-			# Return to the original core; the DB save may already point to an exit map.
+			if getattr(self.reconnector,"channelTransfer",False):
+				# Route from this target channel's fresh table, including multi-core maps.
+				self.gameAddress=net.GetAccountCharacterSlotDataString(self.slot,net.ACCOUNT_CHARACTER_SLOT_ADDR)
+				self.gamePort=net.GetAccountCharacterSlotDataInteger(self.slot,net.ACCOUNT_CHARACTER_SLOT_PORT)
+				if not self.gameAddress or not 1<=self.gamePort<=65535:
+					self.reconnector.Failed(fatal=True)
+					return
+			# Disconnect recovery retains its original core; channel transfer uses the fresh target table.
 			if not net.ConnectReconnectGameServer(self.slot, self.reconnector.pid, self.gameAddress, self.gamePort):
 				self.reconnector.Failed()
 		elif stage == "loading":

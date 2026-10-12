@@ -95,6 +95,9 @@ void CPacketInfo::Log(const char * c_pszFileName)
 
 CPacketInfoCG::CPacketInfoCG()
 {
+#ifdef ENABLE_CHANNEL_CHANGE
+    Set(channel_transfer::CGHeader,sizeof(channel_transfer::Request),"ChannelTransfer");
+#endif
 	Set(CG::TEXT, sizeof(TPacketCGText), "Text");
 	Set(CG::MARK_LOGIN, sizeof(TPacketCGMarkLogin), "MarkLogin");
 	Set(CG::MARK_IDXLIST, sizeof(TPacketCGMarkIDXList), "MarkIdxList");

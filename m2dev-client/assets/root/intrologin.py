@@ -1151,6 +1151,9 @@ class LoginWindow(ui.ScriptWindow):
 			exception.Abort("LoginWindow.__OnClickSelectServerButton - mark information missing")
 			
 		self.stream.SetConnectInfo(ip, tcp_port, account_ip, account_port)
+		if hasattr(net,"SendChannelTransfer"):
+			self.stream.channelRealm=(regionID,serverID)
+			self.stream.channelID=channelID
 		self.__OpenLoginBoard()
 
 	def __OnClickSelectConnectButton(self):

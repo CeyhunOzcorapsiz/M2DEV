@@ -115,3 +115,39 @@ Kaynak ayrıntıları: [SETTINGS_SCALE_RECONNECT.md](../../reference/SETTINGS_SC
 `ENABLE_UI_SCALE` ve `ENABLE_AUTO_RECONNECT` varsayılan OFF kalır. Canlı kabul
 çalıştırılmış sayılmaz. Faz 2 tamamlanmadı: çözünürlük listesi, kısayol/gamepad,
 kanal değişimi ve faz sonu kabul/review kapanmadan Envanter'e geçilmez.
+
+## Dördüncü dilim — çözünürlük, kontroller ve kanal
+
+#27 merge sonrası güncel main üzerinde `codex/overhaul-02-input-channels`.
+Kaynak: [SETTINGS_INPUT_CHANNELS.md](../../reference/SETTINGS_INPUT_CHANNELS.md).
+Yeni `ENABLE_INPUT_CUSTOMIZATION` ve `ENABLE_CHANNEL_CHANGE` varsayılan OFF;
+kanal ON için iki uçta reconnect ON gerekir. Migration yok.
+
+- [x] Monitör/moda bağlı boyut listesi, native boyut doğrulaması ve mevcut 15 sn
+  onay/geri alma; kenarlıksız doğal boyut, tam ekran yeniden başlatma.
+- [x] Altı mevcut UI kısayolu, ayrılmış tuşlar, açık çakışma takası, atomik kayıt.
+- [x] Opt-in XInput hareket/saldırı/toplama/hızlı yuva/menu; focus/modal/unplug
+  bırakma ve nötr bekleme. Sağ kol, titreşim ve tüm UI navigasyonu kapsam dışı.
+- [x] Tipli kanal isteği/cevabı, sunucu izinleri, açık quest/işlem/warp retleri,
+  P2P hedef, input freeze; taze auth + aynı PID + hedef map-core.
+- [x] 18 CTest grubu: üretim native/Python testleri; controller/network taşıması
+  stub'dır. Bu işaret gerçek oyun testi veya faz sonu review kabulü değildir.
+- [ ] Tam MSVC istemci/sunucu ON/OFF ve Linux/MariaDB CI sonucu PR'da.
+- [ ] Gerçek istemci: her monitörde pencereli çözünürlük seç, onayla/iptal et,
+  monitörü çıkar; eski serbest boyut/konum geri gelsin. Fullscreen restart test et.
+- [ ] Gerçek UI: kısayol değiştir/takas et/kaydet/restart; ESC eski ayarı korusun;
+  IME/chat ve mevcut hareket/kamera/hızlı yuva tuşları çalışsın.
+- [ ] Gerçek XInput cihazı: nötr başlat, 60 FPS tek basış tek menü; klavye ile
+  birlikte tut/bırak; alt-tab, modal quest, ayarlar ve cihaz çıkarma takılı eylem
+  bırakmasın. Cihaz tekrar takılınca nötr olmadan hareket/saldırı başlamasın.
+- [ ] Gerçek iki kanal/auth/DB: kabul/ret/offline, güncel karakter slotu/map-core,
+  timeout/iptal/başka yerde login; kanal adı başarılı girişte değişsin.
+- [ ] Zindan/parti/savaş/takas/pazar/depo/quest/cube/refine/warp sırasında ret;
+  onay beklerken spam item/yang paketleri işlenmesin. DB gecikmesi/peer kaybı ve
+  kanal düşmesi güvenli sonuçlansın; item/yang/ödül sayısı değişmesin.
+- [ ] `_start_server.bat`, syserr ve #27'den kalan bitmiş zindan/sandık/d.give
+  ödül testi; ardından Claude kritik faz sonu review'ı ve merge.
+
+Kod dilimleri hazır olduğunda teslim “Faz 2 tamam, Claude faz sonu review'ı
+bekliyor” diye belirtilir; yukarıdaki canlı kabul ve review kapanmadan flagler
+açılmaz. Sonraki sıra Envanter → Mühür Kasası → Mühür motoru.

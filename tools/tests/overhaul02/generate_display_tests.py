@@ -21,7 +21,7 @@ struct CPythonSystem {
  struct TConfig {
   int displayMode=0; bool bWindowed=true;
   char displayMonitor[32]{}; bool displayCentered=true;
-  int displayX=0,displayY=0; DWORD width=1024,height=768;
+  int displayX=0,displayY=0; DWORD width=1024,height=768,frequency=60;
   int scene=0;
  } config;
  bool saveOK=true; int saves=0;
@@ -47,7 +47,7 @@ struct CPythonApplication {
  void OnSizeChange(int w,int h) { m_dwWidth=w; m_dwHeight=h; }
  bool ApplyPendingClientResize() { return true; }
  bool RestoreDisplay(); bool CancelDisplay(); bool CheckDisplayTimeout();
- int PreviewDisplay(int,int,bool); bool ConfirmDisplay(); bool InitializeDisplay();
+ int PreviewDisplay(int,int,bool,int=0,int=0); bool ConfirmDisplay(); bool InitializeDisplay();
 };
 """
 tests=r"""
@@ -80,6 +80,18 @@ int main() {
  GetWindowRect(app.m_hWnd,&before);
  CHECK(before.left>=monitors[0].rcWork.left && before.right<=monitors[0].rcWork.right);
  CHECK(before.top>=monitors[0].rcWork.top && before.bottom<=monitors[0].rcWork.bottom);
+ CHECK(app.PreviewDisplay(0,0,true,-1,600)==0);
+ CHECK(app.PreviewDisplay(0,0,true,800,0)==0);
+ CHECK(app.PreviewDisplay(0,0,true,99999,99999)==0);
+ const auto sizes=window_display::Resolutions(monitors[0],0);
+ if (!sizes.empty()) {
+  const auto size=sizes.front();
+  CHECK(app.PreviewDisplay(0,0,true,size.width,size.height)==1);
+  CHECK(app.m_dwWidth==size.width && app.m_dwHeight==size.height);
+  CHECK(app.CancelDisplay() && app.m_dwWidth==1024 && app.m_dwHeight==768);
+ }
+ CHECK(window_display::Resolutions(monitors[0],1).size()==1);
+ CHECK(window_display::Resolutions(monitors[0],-1).empty());
  CHECK(app.PreviewDisplay(-1,0,true)==0);
  CHECK(app.PreviewDisplay(1,9999,true)==0);
  app.m_isMinimizedWnd=true; CHECK(app.PreviewDisplay(1,0,true)==0); app.m_isMinimizedWnd=false;

@@ -468,6 +468,27 @@ bool CPythonNetworkStream::RecvObserverMovePacket()
 }
 
 
+#ifdef ENABLE_CHANNEL_CHANGE
+bool CPythonNetworkStream::SendChannelTransfer(uint8_t channel,uint32_t id) {
+    channel_transfer::Request request{};
+    request.id=id; request.channel=channel;
+    if (m_strPhase!="Game" || !channel_transfer::Valid(request)) return false;
+    return Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvChannelTransfer() {
+    uint16_t frame[2]{};
+    if (!Peek(sizeof(frame),frame)) return false;
+    if (frame[0]!=channel_transfer::GCHeader || frame[1]!=sizeof(channel_transfer::Result)) {
+        ClearRecvBuffer(); return false;
+    }
+    channel_transfer::Result result{};
+    if (!Recv(sizeof(result),&result) || !channel_transfer::Valid(result)) return false;
+    PyCallClassMemberFunc(m_poHandler,"OnChannelTransfer",Py_BuildValue("(Iii)",result.id,
+        int(result.channel),int(result.status)));
+    return true;
+}
+#endif
+
 bool CPythonNetworkStream::RecvWarpPacket()
 {
 	TPacketGCWarp kWarpPacket;

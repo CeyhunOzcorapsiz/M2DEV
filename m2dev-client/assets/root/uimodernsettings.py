@@ -1,6 +1,7 @@
 """Staged local settings with explicit save and reversible scene preview."""
 import math
 import app
+import net
 import ui
 import snd
 import systemSetting
@@ -10,6 +11,9 @@ import uimodern
 
 PROFILES = {"Düşük": (0, 0, 0), "Orta": (3, 1, 0), "Yüksek": (4, 2, 1)}
 DISPLAY = hasattr(app, "PreviewDisplay")
+RESOLUTIONS = DISPLAY and hasattr(app, "GetDisplayResolutions")
+CONTROLS = hasattr(app, "GetGamepadState")
+CHANNEL = hasattr(net, "SendChannelTransfer")
 SCALE = hasattr(systemSetting, "GetUIScale")
 RECONNECT = hasattr(systemSetting, "GetAutoReconnect")
 SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge shadow", 0),
@@ -28,10 +32,16 @@ def SearchSettings(query):
     if SCALE:
         catalog.append(("UI ölçeği arayüz 100 125 150", 2))
     if RECONNECT:
-        catalog.append(("Otomatik yeniden bağlanma bağlantı reconnect", 2))
+        catalog.append(("Otomatik yeniden bağlanma bağlantı reconnect", 4 if CHANNEL and DISPLAY else 2))
+    if CHANNEL and DISPLAY:
+        catalog.append(("Kanal değişimi bağlantı channel",4))
     if DISPLAY:
         catalog.extend((("Pencere modu kenarlıksız tam ekran", 3), ("Monitör ekran seçimi", 3),
                         ("Pencere konumu ortala kaydet", 3)))
+    if RESOLUTIONS:
+        catalog.append(("Çözünürlük ekran boyutu piksel", 3))
+    if CONTROLS:
+        catalog.append(("Kısayol tuş çakışması gamepad kontroller", 2))
     return [(name, tab) for name, tab in catalog if all(word in fold(name) for word in words)] if words else []
 FLAGS = (("chat", "Sohbet", "IsViewChat", "SetViewChatFlag"),
          ("names", "Oyuncu adları", "IsAlwaysShowName", "SetAlwaysShowNameFlag"),
@@ -63,6 +73,9 @@ def ReadSettings():
     if DISPLAY:
         mode, monitor, centered = app.GetDisplaySettings()
         values.update(displayMode=mode, displayMonitor=monitor, displayCentered=centered, _displayDirty=False)
+    if RESOLUTIONS:
+        width, height = systemSetting.GetCurrentResolution()[:2]
+        values.update(displayWidth=width, displayHeight=height, _resolutionDirty=False)
     return values
 
 def SetSettings(values, includeTiling=False):
@@ -106,11 +119,16 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.pending = dict(self.saved)
         self.deadline = None
         self.musicListDlg = None
+        self.controlsDlg = None
+        self.channelStream = None
+        self.channelIndex = 0
         self.choices = {}
         self.tabs = []
         self.panels = []
-        for index, name in enumerate(("Grafik", "Ses", "Oyun", "Ekran") if DISPLAY else ("Grafik", "Ses", "Oyun")):
-            self.tabs.append(self.Button(self, 16 + index * (140 if DISPLAY else 174), 36, name,
+        names = ("Grafik", "Ses", "Oyun", "Ekran", "Bağlantı") if CHANNEL and DISPLAY else (
+            ("Grafik", "Ses", "Oyun", "Ekran") if DISPLAY else ("Grafik", "Ses", "Oyun"))
+        for index, name in enumerate(names):
+            self.tabs.append(self.Button(self, 16 + index * (114 if len(names)==5 else 140 if DISPLAY else 174), 36, name,
                 lambda index=index: self.SelectTab(index), size="middle" if DISPLAY else "tab"))
             panel = uimodern.ModernPanel()
             panel.SetParent(self)
@@ -126,10 +144,13 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
             self.Button(screen, 140, 145, "Önceki ekran", lambda: self.CycleMonitor(-1))
             self.Button(screen, 260, 145, "Sonraki ekran", lambda: self.CycleMonitor(1))
             self.Button(screen, 380, 145, "Konumu kaydet", self.SavePosition)
-            self.Text(screen, 12, 200, "Pencereli / kenarlıksız: 15 saniye dene, sonra Uygula ile onayla.")
-            self.Text(screen, 12, 228, "* Tam ekran ve tam ekrandan çıkış yeniden başlatma gerektirir.")
-            self.Text(screen, 12, 256, "Eski tam ekran yalnız birincil monitörde kullanılabilir.")
-            self.Text(screen, 12, 284, "Mevcut konum seçimi pencerenin konumunu kaydeder.")
+            if RESOLUTIONS:
+                self.Text(screen, 12, 188, "Çözünürlük")
+                self.resolutionLabel = self.Text(screen, 140, 188, "")
+                self.Button(screen, 140, 214, "Önceki boyut", lambda: self.CycleResolution(-1))
+                self.Button(screen, 260, 214, "Sonraki boyut", lambda: self.CycleResolution(1))
+            self.Text(screen, 12, 256, "15 saniye dene; Uygula onaylar. İptal önceki ekranı geri getirir.")
+            self.Text(screen, 12, 284, "* Tam ekran: yalnız birincil monitör; yeniden başlatma gerekir.")
         self.Text(graphic, 12, 17, "Kalite profili")
         self.profileButtons = []
         for index, name in enumerate(PROFILES):
@@ -164,7 +185,18 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
             self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 232)
             self.Text(game, 12, 266, "* Yeniden başlatılır. Küçük pencerelerde güvenli %100 kullanılır.")
         if RECONNECT:
-            self.Choice(game, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 286)
+            connection = self.panels[4] if CHANNEL and DISPLAY else game
+            self.Choice(connection, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 20 if CHANNEL and DISPLAY else 286)
+        if CHANNEL and DISPLAY:
+            connection=self.panels[4]
+            self.channelLabel=self.Text(connection,12,80,"")
+            self.Button(connection,12,116,"Önceki kanal",lambda:self.CycleChannel(-1))
+            self.Button(connection,140,116,"Sonraki kanal",lambda:self.CycleChannel(1))
+            self.Button(connection,268,116,"Kanala geç",self.ChangeChannel)
+            self.channelStatus=self.Text(connection,12,162,"")
+            self.Text(connection,12,206,"Zindanda veya partide geçiş yapılamaz; açık işlemleri kapat.")
+            self.Text(connection,12,234,"Geçiş için sunucu onayı ve yeni giriş doğrulaması gerekir.")
+            self.Text(connection,12,262,"Kanal düğmesi ayrı işlemdir; kaydedilmemiş ayarları kaydetmez.")
         self.searchFrame = uimodern.ModernPanel()
         self.searchFrame.SetParent(self)
         self.searchFrame.SetPosition(146, 74)
@@ -200,6 +232,8 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Button(self, 136, 476, "Önizle", self.Preview)
         self.Button(self, 256, 476, "Geri al", self.Revert)
         self.Button(self, 376, 476, "Varsayılan", self.Defaults)
+        if CONTROLS:
+            self.Button(self, 500, 476, "Kontroller", self.OpenControls, size="compact")
         self.Text(self, 16, 518, "Önizleme: 15 saniye. ESC/kapatma kaydedilmemiş ayarları geri alır.")
         self.SelectTab(0)
         self.Render()
@@ -215,6 +249,44 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         label.SetText(text)
         label.Show()
         return label
+
+    def OpenControls(self):
+        if self.controlsDlg is None:
+            from uicontrolsettings import ControlsDialog
+            self.controlsDlg = ControlsDialog()
+        self.controlsDlg.Show()
+        self.controlsDlg.SetTop()
+
+    def BindChannelStream(self, stream):
+        self.channelStream=stream
+        self.RenderChannel()
+
+    def ChannelTargets(self):
+        return self.channelStream.ChannelTargets() if self.channelStream is not None else []
+
+    def RenderChannel(self):
+        if not (CHANNEL and DISPLAY): return
+        targets=self.ChannelTargets()
+        if not targets:
+            self.channelLabel.SetText("Kanal listesi için sunucu listesinden giriş yap.")
+            return
+        self.channelIndex %= len(targets)
+        channel,name,ip,port=targets[self.channelIndex]
+        current=self.channelStream.channelID
+        self.channelLabel.SetText("Mevcut: CH%d — Hedef: %s%s" % (current,name," (mevcut)" if current==channel else ""))
+
+    def CycleChannel(self, delta):
+        targets=self.ChannelTargets()
+        if targets:
+            self.channelIndex=(self.channelIndex+delta)%len(targets)
+            self.RenderChannel()
+
+    def ChangeChannel(self):
+        targets=self.ChannelTargets()
+        if not targets: return
+        self.StopPreview()
+        if not self.channelStream.RequestChannelChange(targets[self.channelIndex%len(targets)][0]):
+            self.channelStatus.SetText("Geçiş başlatılamadı; giriş bilgisi ve açık isteği kontrol et.")
 
     def Button(self, parent, x, y, text, event, size="middle", role="secondary"):
         button = uimodern.CreateButton(role, size)
@@ -308,8 +380,26 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Change("displayCentered", 0)
 
     def DisplayChanged(self):
-        return DISPLAY and (self.pending.get("_displayDirty", False) or any(self.pending[key] != self.saved[key]
+        return DISPLAY and (self.pending.get("_resolutionDirty", False) or self.pending.get("_displayDirty", False) or any(self.pending[key] != self.saved[key]
             for key in ("displayMode", "displayMonitor", "displayCentered")))
+
+    def ResolutionList(self):
+        try:
+            return app.GetDisplayResolutions(self.pending["displayMode"], self.pending["displayMonitor"])
+        except ValueError:
+            return [] # monitor disappeared; native Preview also rejects stale topology
+
+    def CycleResolution(self, delta):
+        sizes = self.ResolutionList()
+        if not sizes or self.pending["displayMode"] == 1:
+            self.status.SetText("Kenarlıksız mod monitörün doğal boyutunu kullanır." if sizes else "Monitör için boyut bulunamadı.")
+            return
+        self.StopPreview()
+        current = (self.pending["displayWidth"], self.pending["displayHeight"])
+        index = sizes.index(current) if current in sizes else (-1 if delta > 0 else 0)
+        width, height = sizes[(index + delta) % len(sizes)]
+        self.pending.update(displayWidth=width, displayHeight=height, _resolutionDirty=True)
+        self.Render()
 
     def StopPreview(self):
         if DISPLAY and self.displayPreview:
@@ -323,6 +413,11 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
     def Change(self, key, value):
         self.StopPreview()
         self.pending[key] = value
+        if RESOLUTIONS and key in ("displayMode", "displayMonitor"):
+            # Size choices belong to the selected monitor/mode; do not carry a stale mode.
+            self.pending["_resolutionDirty"] = False
+            self.pending["displayWidth"] = self.saved["displayWidth"]
+            self.pending["displayHeight"] = self.saved["displayHeight"]
         if key == "tiling":
             self.pending["_tilingRaw"] = self.saved["_tilingRaw"] if value == self.saved["tiling"] else value + 1
         self.Render()
@@ -334,6 +429,11 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Render()
 
     def Render(self):
+        if RESOLUTIONS:
+            sizes = self.ResolutionList()
+            size = sizes[0] if sizes and self.pending["displayMode"] == 1 else (
+                self.pending["displayWidth"], self.pending["displayHeight"])
+            self.resolutionLabel.SetText("%d × %d%s" % (*size, " (doğal)" if self.pending["displayMode"] == 1 else ""))
         if DISPLAY:
             monitors = app.GetDisplayMonitors()
             index = self.pending["displayMonitor"]
@@ -356,8 +456,10 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
     def Preview(self):
         self.StopPreview()
         if self.DisplayChanged():
-            result = app.PreviewDisplay(self.pending["displayMode"], self.pending["displayMonitor"],
-                                        self.pending["displayCentered"])
+            args = (self.pending["displayMode"], self.pending["displayMonitor"], self.pending["displayCentered"])
+            if RESOLUTIONS and self.pending["_resolutionDirty"]:
+                args += (self.pending["displayWidth"], self.pending["displayHeight"])
+            result = app.PreviewDisplay(*args)
             if not result:
                 self.status.SetText("Ekran değiştirilemedi; tam ekran için birincil monitörü seç.")
                 return
@@ -396,6 +498,10 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
             return
         if DISPLAY:
             self.pending["_displayDirty"] = False
+        if RESOLUTIONS:
+            self.pending["_resolutionDirty"] = False
+            width, height = systemSetting.GetCurrentResolution()[:2]
+            self.pending.update(displayWidth=width, displayHeight=height)
         self.saved = dict(self.pending)
         self.Render()
         self.status.SetText("Kaydedildi. Ekran modu için oyunu yeniden başlat." if restarting else
@@ -408,6 +514,9 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Render()
 
     def OnUpdate(self):
+        if CHANNEL and DISPLAY and self.channelStream is not None:
+            self.channelStream.CheckChannelTimeout()
+            self.channelStatus.SetText(self.channelStream.channelMessage)
         if hasattr(self, "search") and self.search.GetText().strip()[:80] != self.searchQuery:
             self.UpdateSearch()
         if self.deadline is not None:
@@ -457,6 +566,8 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
 
     def Close(self):
         self.Revert()
+        if getattr(self, "controlsDlg", None) is not None:
+            self.controlsDlg.Close()
         if hasattr(self, "search"):
             self.search.KillFocus() # hidden EditLine must release IME/game keyboard capture
         if self.musicListDlg is not None:
@@ -466,6 +577,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
     def Destroy(self):
         self.Close()
         self.musicListDlg = None
+        self.controlsDlg = None
 
     def OnPressEscapeKey(self):
         self.Close()

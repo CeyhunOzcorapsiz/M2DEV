@@ -50,6 +50,9 @@ class P2P_MANAGER : public singleton<P2P_MANAGER>
 		int				GetEmpireUserCount(int idx);
 		int				GetDescCount();
 		void			GetP2PHostNames(std::string& hostNames);
+#ifdef ENABLE_CHANNEL_CHANGE
+        bool HasChannel(uint8_t channel) const;
+#endif
 
 	private:
 		void			Logout(CCI * pkCCI);

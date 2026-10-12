@@ -3,6 +3,7 @@
 #include "GameType.h"
 
 #include <cstdint>
+#include "../../../m2dev-server-src/src/common/channel_transfer.h"
 #ifdef ENABLE_DUNGEON_INFO
 #include "../../../m2dev-server-src/src/common/dungeon_journal.h"
 #endif
@@ -49,6 +50,7 @@ constexpr uint16_t PACKET_HEADER_SIZE = 4;
 // ============================================================================
 namespace CG
 {
+    constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
     // Control (PONG, KEY_RESPONSE moved to EterLib/ControlPackets.h)
     constexpr uint16_t CLIENT_VERSION     = 0x000D;
     constexpr uint16_t STATE_CHECKER      = 0x000F;
@@ -155,6 +157,7 @@ namespace CG
 // ============================================================================
 namespace GC
 {
+    constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::GCHeader;
     // Control (PING, PHASE, KEY_CHALLENGE, KEY_COMPLETE moved to EterLib/ControlPackets.h)
     constexpr uint16_t RESPOND_CHANNELSTATUS = 0x0010;
 

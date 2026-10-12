@@ -788,6 +788,9 @@ void CPythonNetworkStream::RegisterSelectHandlers()
 void CPythonNetworkStream::RegisterGameHandlers()
 {
 	auto& h = m_gameHandlers;
+#ifdef ENABLE_CHANNEL_CHANGE
+    h[channel_transfer::GCHeader]={ &CPythonNetworkStream::RecvChannelTransfer,sizeof(channel_transfer::Result),false };
+#endif
 
 	// Phase / control
 	h[GC::PHASE]                  = { &CPythonNetworkStream::RecvPhasePacket,              sizeof(TPacketGCPhase),                      true };
