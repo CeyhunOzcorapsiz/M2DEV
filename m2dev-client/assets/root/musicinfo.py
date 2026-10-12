@@ -7,6 +7,23 @@ fieldMusic=METIN2THEMA
 
 def SaveLastPlayFieldMusic():
 	global fieldMusic
+	import app
+	if getattr(app, "ENABLE_MODERN_UI", False):
+		import os
+		temporary = "BGM/lastplay.inf.%d.tmp" % os.getpid()
+		try:
+			with open(temporary, "w", encoding="utf-8") as lastPlayFile:
+				lastPlayFile.write(fieldMusic)
+				lastPlayFile.flush()
+				os.fsync(lastPlayFile.fileno())
+			os.replace(temporary, "BGM/lastplay.inf")
+			return True
+		except OSError:
+			try:
+				os.remove(temporary)
+			except OSError:
+				pass
+			return False
 
 	try:
 		with open("BGM/lastplay.inf", "w") as lastPlayFile:
@@ -17,11 +34,12 @@ def SaveLastPlayFieldMusic():
 
 def LoadLastPlayFieldMusic():
 	global fieldMusic
+	import app
 
 	try:
-		with open("BGM/lastplay.inf", "r") as lastPlayFile:
+		with open("BGM/lastplay.inf", "r", encoding="utf-8" if getattr(app, "ENABLE_MODERN_UI", False) else None) as lastPlayFile:
 			fieldMusic=lastPlayFile.read()
-	except IOError:
+	except (IOError, UnicodeError):
 		return
 
 

@@ -106,3 +106,13 @@ doğrulanır. Boss kesim geçmişi ve ödül listesi mevcut backend tarafından 
 UI bunları varmış gibi göstermez. Yeni zindanlar FAZ 9 kapsamındadır.
 Yerel game/db ve istemci MSVC Release ile C++/Python kontrolleri geçti; canlı oyun,
 Linux/flag kapalı native derleme ve review bekliyor. Görev: `docs/tasks/ui-03-dungeon-journal.md`.
+
+## UI-04 teslim durumu
+
+Sistem seçenekleri Grafik/Ses/Oyun sekmelerine taşındı. Desteklenen gölge/sis/kamera,
+ses ve yerel görünüm tercihleri Uygula/Geri al ve 15 saniyelik önizleme ile yönetilir.
+Kamera kalıcıdır; config/BGM yazma hatasında önceki dosya korunur. CPU/GPU için
+yeniden giriş açıklanır; çözünürlük salt okunur. Eski sosyal izinler ekranı UI-05'te
+modernize edilir. MSVC istemci, Python ve native flag açık/kapalı kayıt testleri geçti;
+canlı oyun/FPS, tam native flag kapalı istemci derlemesi ve review bekliyor.
+Görev: `docs/tasks/ui-04-settings.md`; yerleşim referansı: `docs/design/previews/settings-ui04.png`.

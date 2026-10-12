@@ -253,4 +253,8 @@ class OptionDialog(ui.ScriptWindow):
 
 	def __NotifyChatLine(self, text):
 		chat.AppendChat(chat.CHAT_TYPE_INFO, text)
+
+# Preserve the original script/event routes for clients with the visual flag off.
+if getattr(app, "ENABLE_MODERN_UI", False):
+	from uimodernsettings import SettingsDialog as OptionDialog
 		

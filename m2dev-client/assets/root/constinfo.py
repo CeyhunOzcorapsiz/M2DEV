@@ -102,6 +102,11 @@ def GET_FOG_LEVEL_INDEX():
 
 def SET_DEFAULT_CAMERA_MAX_DISTANCE():
 	global CAMERA_MAX_DISTANCE
+	if getattr(app, "ENABLE_MODERN_UI", False):
+		import systemSetting
+		if hasattr(systemSetting, "GetCameraDistanceIndex"):
+			index = systemSetting.GetCameraDistanceIndex()
+			CAMERA_MAX_DISTANCE = CAMERA_MAX_DISTANCE_LIST[1 if index == 1 else 0]
 	app.SetCameraMaxDistance(CAMERA_MAX_DISTANCE)
 
 def SET_CAMERA_MAX_DISTANCE_INDEX(index):

@@ -59,6 +59,9 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			int				iShadowLevel;
 			// MR-14: Fog update by Alaric
 			int 			iFogLevel;
+#ifdef ENABLE_MODERN_UI
+            int cameraDistanceIndex;
+#endif
 			// MR-14: -- END OF -- Fog update by Alaric
 
 			FLOAT			music_volume;
