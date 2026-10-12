@@ -856,6 +856,17 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
         void SuppressReconnect() { m_bReconnectSuppressed = true; }
         bool IsReconnectSuppressed() const { return m_bReconnectSuppressed; }
 #endif
+#ifdef ENABLE_CHANNEL_CHANGE
+        bool IsChannelChangePending() const { return m_bChannelChangePending; }
+        uint32_t GetChannelDamageTime() const { return m_channelDamageTime; }
+        void NoteChannelDamage(uint32_t now) { m_channelDamageTime=now; }
+        void BeginChannelChange() { m_bChannelChangePending=true; SuppressReconnect(); }
+        bool AllowChannelRequest(int64_t now) {
+            if (now<m_nextChannelRequest) return false;
+            m_nextChannelRequest=now+1;
+            return true;
+        }
+#endif
 		void			SetWarpLocation(long lMapIndex, long x, long y);
 		void			WarpEnd();
 		const PIXEL_POSITION & GetWarpPosition() const { return m_posWarp; }
@@ -885,6 +896,11 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #ifdef ENABLE_AUTO_RECONNECT
         // Separate from m_posWarp, which also stores the private-map exit location.
         bool m_bReconnectSuppressed = false;
+#endif
+#ifdef ENABLE_CHANNEL_CHANGE
+        bool m_bChannelChangePending=false;
+        uint32_t m_channelDamageTime=0;
+        int64_t m_nextChannelRequest=0;
 #endif
 		long			m_lWarpMapIndex;
 

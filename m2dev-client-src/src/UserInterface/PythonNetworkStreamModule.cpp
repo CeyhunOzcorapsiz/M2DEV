@@ -338,6 +338,15 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
     Py_RETURN_NONE;
 }
 #endif
+#ifdef ENABLE_CHANNEL_CHANGE
+PyObject* netSendChannelTransfer(PyObject*,PyObject* args) {
+    int channel;
+    unsigned int id;
+    if (!PyArg_ParseTuple(args,"iI",&channel,&id)) return nullptr;
+    if (channel<1 || channel>channel_transfer::MaxChannel) Py_RETURN_FALSE;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendChannelTransfer(uint8_t(channel),id));
+}
+#endif
 PyObject* netConnectToAccountServer(PyObject* poSelf, PyObject* poArgs)
 {
 	char* addr;
@@ -1837,6 +1846,9 @@ void initnet()
         {"CancelReconnectLogin", netCancelReconnectLogin, METH_VARARGS},
         {"ConnectReconnectGameServer", netConnectReconnectGameServer, METH_VARARGS},
         {"GetGameConnectionAddress", netGetGameConnectionAddress, METH_VARARGS},
+#endif
+#ifdef ENABLE_CHANNEL_CHANGE
+        {"SendChannelTransfer",netSendChannelTransfer,METH_VARARGS},
 #endif
 		{ "ConnectToAccountServer",				netConnectToAccountServer,				METH_VARARGS },
 

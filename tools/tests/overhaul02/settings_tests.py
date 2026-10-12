@@ -5,7 +5,7 @@ import sys
 import types
 import unittest
 root=Path(__file__).resolve().parents[3]
-for name in ('app','ui','snd','systemSetting','background','constInfo','uimodern'):
+for name in ('app','net','ui','snd','systemSetting','background','constInfo','uimodern'):
     sys.modules[name]=types.ModuleType(name)
 app=sys.modules['app']
 app.PreviewDisplay=lambda *args: 1

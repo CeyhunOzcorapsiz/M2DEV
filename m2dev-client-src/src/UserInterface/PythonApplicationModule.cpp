@@ -7,6 +7,10 @@
 
 #include <stb_image.h>
 #include <utf8.h>
+#ifdef ENABLE_INPUT_CUSTOMIZATION
+#include <Xinput.h>
+#include "EterPythonLib/PythonWindowManager.h"
+#endif
 
 extern D3DXCOLOR g_fSpecularColor;
 extern BOOL bVisibleNotice = true;
@@ -1193,9 +1197,25 @@ PyObject* appGetDisplaySettings(PyObject*,PyObject*) {
         window_display::Find(monitors,config->displayMonitor),config->displayCentered ? 1 : 0);
 }
 PyObject* appPreviewDisplay(PyObject*,PyObject* args) {
-    int mode,monitor,centered;
-    if (!PyArg_ParseTuple(args,"iii",&mode,&monitor,&centered)) return nullptr;
-    return Py_BuildValue("i",CPythonApplication::Instance().PreviewDisplay(mode,monitor,centered!=0));
+    int mode,monitor,centered,width=0,height=0;
+    if (!PyArg_ParseTuple(args,"iii|ii",&mode,&monitor,&centered,&width,&height)) return nullptr;
+    return Py_BuildValue("i",CPythonApplication::Instance().PreviewDisplay(mode,monitor,centered!=0,width,height));
+}
+PyObject* appGetDisplayResolutions(PyObject*,PyObject* args) {
+    int mode,monitor;
+    if (!PyArg_ParseTuple(args,"ii",&mode,&monitor)) return nullptr;
+    const auto monitors=window_display::Monitors();
+    if (mode<0 || mode>2 || monitor<0 || size_t(monitor)>=monitors.size())
+        return PyErr_Format(PyExc_ValueError,"Invalid display mode or monitor");
+    const auto sizes=window_display::Resolutions(monitors[monitor],mode);
+    PyObject* list=PyList_New(sizes.size());
+    if (!list) return nullptr;
+    for (size_t i=0;i<sizes.size();++i) {
+        PyObject* entry=Py_BuildValue("(ii)",int(sizes[i].width),int(sizes[i].height));
+        if (!entry) { Py_DECREF(list); return nullptr; }
+        PyList_SET_ITEM(list,i,entry);
+    }
+    return list;
 }
 PyObject* appConfirmDisplay(PyObject*,PyObject*) {
     return PyBool_FromLong(CPythonApplication::Instance().ConfirmDisplay());
@@ -1208,12 +1228,53 @@ PyObject* appDisplayPreviewActive(PyObject*,PyObject*) {
 }
 #endif
 
+#ifdef ENABLE_INPUT_CUSTOMIZATION
+static bool ReadGamepad(XINPUT_STATE& state) {
+    using GetState=DWORD(WINAPI*)(DWORD,XINPUT_STATE*);
+    static GetState read=[]() -> GetState {
+        for (const auto name : {L"xinput1_4.dll",L"xinput9_1_0.dll"}) {
+            HMODULE library=LoadLibraryExW(name,nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+            if (!library) continue;
+            auto fn=reinterpret_cast<GetState>(GetProcAddress(library,"XInputGetState"));
+            if (fn) return fn; // retain the module for the function pointer lifetime
+            FreeLibrary(library);
+        }
+        return nullptr;
+    }();
+    if (!read) return false;
+    for (DWORD slot=0;slot<4;++slot) {
+        state={};
+        if (read(slot,&state)==ERROR_SUCCESS) return true;
+    }
+    return false;
+}
+PyObject* appGetGamepadConnected(PyObject*,PyObject*) {
+    XINPUT_STATE state{};
+    return PyBool_FromLong(ReadGamepad(state));
+}
+PyObject* appGetGamepadState(PyObject*,PyObject*) {
+    if (GetForegroundWindow()!=CPythonApplication::Instance().GetWindowHandle() ||
+        UI::CWindowManager::Instance().GetLockWindow()) return Py_BuildNone();
+    XINPUT_STATE state{};
+    if (ReadGamepad(state))
+        return Py_BuildValue("(iiiii)",int(state.Gamepad.wButtons),
+            int(state.Gamepad.sThumbLX),int(state.Gamepad.sThumbLY),
+            int(state.Gamepad.sThumbRX),int(state.Gamepad.sThumbRY));
+    return Py_BuildNone();
+}
+#endif
+
 void initapp()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_INPUT_CUSTOMIZATION
+        { "GetGamepadState", appGetGamepadState, METH_VARARGS },
+        { "GetGamepadConnected", appGetGamepadConnected, METH_VARARGS },
+#endif
 #ifdef ENABLE_WINDOW_RESIZE
         { "GetDisplayMonitors", appGetDisplayMonitors, METH_VARARGS },
+        { "GetDisplayResolutions", appGetDisplayResolutions, METH_VARARGS },
         { "GetDisplaySettings", appGetDisplaySettings, METH_VARARGS },
         { "PreviewDisplay", appPreviewDisplay, METH_VARARGS },
         { "ConfirmDisplay", appConfirmDisplay, METH_VARARGS },

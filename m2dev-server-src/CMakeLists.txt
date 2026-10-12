@@ -11,6 +11,10 @@ option(ENABLE_OFFLINE_SHOP_TRANSACTIONS "Compile offline shop transaction worker
 option(ENABLE_PLAYER_SAVE_SESSION_GUARD "Reject stale player saves after successful character loads" ON)
 option(ENABLE_PVE_ONLY "Disable player combat, duels and guild war requests" ON)
 option(ENABLE_AUTO_RECONNECT "Keep authenticated dungeon reconnect grace (90 seconds)" OFF)
+option(ENABLE_CHANNEL_CHANGE "Enable server-approved fresh-auth channel transfer" OFF)
+if(ENABLE_CHANNEL_CHANGE AND NOT ENABLE_AUTO_RECONNECT)
+    message(FATAL_ERROR "Channel transfer requires the validated reconnect lifecycle")
+endif()
 
 set(CMAKE_MODULE_PATH
 	${CMAKE_MODULE_PATH}

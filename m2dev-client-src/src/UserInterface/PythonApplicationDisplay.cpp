@@ -73,7 +73,7 @@ bool CPythonApplication::CheckDisplayTimeout()
     return true;
 }
 
-int CPythonApplication::PreviewDisplay(int mode, int monitor, bool centered)
+int CPythonApplication::PreviewDisplay(int mode, int monitor, bool centered, int width, int height)
 {
     if (!CancelDisplay() || m_inSizeMove || m_isMinimizedWnd || mode<0 || mode>2)
         return 0;
@@ -82,6 +82,15 @@ int CPythonApplication::PreviewDisplay(int mode, int monitor, bool centered)
     if (monitor<0 || size_t(monitor)>=monitors.size()) return 0;
     // Legacy fullscreen changes the primary desktop and cannot move adapters live.
     if (mode==2 && !(monitors[monitor].dwFlags & MONITORINFOF_PRIMARY)) return 0;
+    window_display::Resolution selected{};
+    if (width || height) {
+        const auto sizes=window_display::Resolutions(monitors[monitor],mode);
+        const auto it=std::find_if(sizes.begin(),sizes.end(),[&](const auto& size) {
+            return size.width==width && size.height==height;
+        });
+        if (it==sizes.end()) return 0;
+        selected=*it;
+    }
     m_displayPlacement = {};
     m_displayPlacement.length = sizeof(m_displayPlacement);
     if (!GetWindowPlacement(m_hWnd, &m_displayPlacement)) return 0;
@@ -99,6 +108,11 @@ int CPythonApplication::PreviewDisplay(int mode, int monitor, bool centered)
     if (m_isWindowed && mode!=2 && (m_displayStyle & WS_CAPTION)) {
         m_displayConfig.width = m_dwWidth;
         m_displayConfig.height = m_dwHeight;
+    }
+    if (selected.width && mode!=1) {
+        m_displayConfig.width=selected.width;
+        m_displayConfig.height=selected.height;
+        if (mode==2) m_displayConfig.frequency=selected.frequency;
     }
     m_displayLiveChanged=false;
     m_displayDeadline = GetTickCount64()+15000;
@@ -161,6 +175,7 @@ bool CPythonApplication::ConfirmDisplay()
     next.displayY=m_displayConfig.displayY;
     next.width=m_displayConfig.width;
     next.height=m_displayConfig.height;
+    next.frequency=m_displayConfig.frequency;
     if (m_isWindowed && next.displayMode!=2) {
         RECT rect{};
         if (!::GetWindowRect(m_hWnd,&rect)) { RestoreDisplay(); return false; }

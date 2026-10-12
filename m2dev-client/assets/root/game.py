@@ -84,6 +84,8 @@ class GameWindow(ui.ScriptWindow):
 		self.stream = stream
 		self.interface = interfaceModule.Interface()
 		self.interface.MakeInterface()
+		if hasattr(net,"SendChannelTransfer"):
+			self.interface.dlgSystem.channelStream=stream
 		self.interface.ShowDefaultWindows()
 
 		self.curtain = uiPhaseCurtain.PhaseCurtain()
@@ -240,6 +242,9 @@ class GameWindow(ui.ScriptWindow):
 		if musicInfo.fieldMusic != "":
 			snd.FadeOutMusic("BGM/" + musicInfo.fieldMusic)
 
+		if getattr(self, "controlRouter", None):
+			self.controlRouter.Reset()
+			self.controlRouter = None
 		self.onPressKeyDict = None
 		self.onClickKeyDict = None
 
@@ -398,6 +403,9 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_F]			= lambda: self.__PressFKey()
 
 		self.onPressKeyDict = onPressKeyDict
+		if hasattr(app, "GetGamepadState"):
+			import controlsettings
+			self.controlRouter = controlsettings.Router(self.ControlPress, self.ControlRelease, self.ControlKeyHeld)
 
 		onClickKeyDict = {}
 		onClickKeyDict[app.DIK_UP] = lambda : self.StopUp()
@@ -1228,6 +1236,38 @@ class GameWindow(ui.ScriptWindow):
 	###############################################################################################
 	## Event Handler
 
+	def ControlKeyHeld(self, action):
+		keys = {"up":(app.DIK_W,app.DIK_UP), "down":(app.DIK_S,app.DIK_DOWN),
+		        "left":(app.DIK_A,app.DIK_LEFT), "right":(app.DIK_D,app.DIK_RIGHT),
+		        "attack":(app.DIK_SPACE,)}
+		return any(app.IsPressed(key) for key in keys[action])
+
+	def ControlPress(self, action, index=0):
+		if action == "ui":
+			import controlsettings
+			self.onPressKeyDict[controlsettings.ACTIONS[index][1]]()
+		elif action == "quick":
+			self.__PressQuickSlot(index)
+		elif action == "pickup":
+			self.PickUpItem()
+		else:
+			{"up":self.MoveUp, "down":self.MoveDown, "left":self.MoveLeft,
+			 "right":self.MoveRight, "attack":self.StartAttack}[action]()
+
+	def ControlRelease(self, action):
+		{"up":self.StopUp, "down":self.StopDown, "left":self.StopLeft,
+		 "right":self.StopRight, "attack":self.EndAttack}[action]()
+
+	def UpdateControls(self):
+		router = getattr(self, "controlRouter", None)
+		if router is None:
+			return
+		system = self.interface.dlgSystem
+		options = getattr(system, "systemOptionDlg", None)
+		web = self.interface.wndWeb
+		allowed = self.IsFocus() and not system.IsShow() and not (options and options.IsShow()) and not (web and web.IsShow())
+		router.Tick(app.GetGamepadState(), allowed)
+
 	def OnKeyDown(self, key):
 		if self.interface.wndWeb and self.interface.wndWeb.IsShow():
 			return
@@ -1236,6 +1276,8 @@ class GameWindow(ui.ScriptWindow):
 			self.RequestDropItem(False)
 			constInfo.SET_ITEM_QUESTION_DIALOG_STATUS(0)
 
+		if hasattr(app, "GetGamepadState") and self.controlRouter.Key(key):
+			return True
 		try:
 			self.onPressKeyDict[key]()
 		except KeyError:
@@ -1489,6 +1531,7 @@ class GameWindow(ui.ScriptWindow):
 		player.SetMouseMiddleButtonState(player.MBS_CLICK)
 
 	def OnUpdate(self):	
+		self.UpdateControls()
 		app.UpdateGame()
 		
 		if self.mapNameShower.IsShow():

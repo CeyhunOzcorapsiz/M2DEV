@@ -296,7 +296,7 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		void OnSizeChange(int width, int height);
 #ifdef ENABLE_WINDOW_RESIZE
     public:
-        int PreviewDisplay(int mode, int monitor, bool centered);
+        int PreviewDisplay(int mode, int monitor, bool centered, int width=0, int height=0);
         bool ConfirmDisplay();
         bool CancelDisplay();
         bool DisplayPreviewActive() const { return m_displayDeadline != 0; }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "channel_transfer.h"
 
 //
 // Unified packet header constants (uint16_t)
@@ -41,6 +42,7 @@ constexpr uint32_t GD_FRAME_HEADER_SIZE = 10;
 // ============================================================================
 namespace CG
 {
+    constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
     // Control
     constexpr uint16_t PONG               = 0x0006;
     constexpr uint16_t KEY_RESPONSE       = 0x000A;
@@ -148,6 +150,7 @@ namespace CG
 // ============================================================================
 namespace GC
 {
+    constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::GCHeader;
     // Control
     constexpr uint16_t PING               = 0x0007;
     constexpr uint16_t PHASE              = 0x0008;

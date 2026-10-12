@@ -23,6 +23,14 @@ P2P_MANAGER::P2P_MANAGER()
 	memset(m_aiEmpireUserCount, 0, sizeof(m_aiEmpireUserCount));
 }
 
+#ifdef ENABLE_CHANNEL_CHANGE
+bool P2P_MANAGER::HasChannel(uint8_t channel) const {
+    for (const auto peer : m_set_pkPeers)
+        if (peer->IsPhase(PHASE_P2P) && peer->GetP2PChannel()==channel) return true;
+    return false;
+}
+#endif
+
 P2P_MANAGER::~P2P_MANAGER()
 {
 }
