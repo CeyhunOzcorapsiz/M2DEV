@@ -905,7 +905,6 @@ ACMD(do_safebox_change_password)
 		return;
 	}
 
-	{}
 
 	TSafeboxChangePasswordPacket p;
 
@@ -1839,16 +1838,11 @@ ACMD(do_cube)
 
 ACMD(do_in_game_mall)
 {
-	{}
 
-	{}
 
 	// ㅠ_ㅠ 쾌도서버 아이템몰 URL 하드코딩 추가
-	{}
 
-	{}
 	
-	{}
 	
 	/*
 	if (false == true)

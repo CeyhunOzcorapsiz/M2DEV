@@ -396,7 +396,6 @@ int DetermineFish(LPCHARACTER ch)
 	int fish_idx = p - g_prob_accumulate[prob_idx];
 
 	//if (!g_iUseLocale)
-	{}
 
 	if (g_iUseLocale) // 중국에서는 금덩어리, 금열쇠, 은열쇠 나오지 않게 함
 	{
@@ -803,7 +802,6 @@ void UseFish(LPCHARACTER ch, LPITEM item)
 				break;
 
 			case USED_SHELLFISH:	// 1
-				{}
 
 				ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("배 속에서 조개가 나왔습니다."));
 				ch->AutoGiveItem(SHELLFISH_VNUM);

@@ -430,7 +430,6 @@ void CInputDB::PlayerLoad(LPDESC d, const char * data)
 				inet_ntoa(ch->GetDesc()->GetAddr().sin_addr), ch->GetGold(), g_bChannel, ch->GetMapIndex(), ch->GetAlignment());
 		LogManager::instance().CharLog(ch, 0, "LOGIN", buf);
 
-		{}
 	}
 
 	d->SetPhase(PHASE_LOADING);

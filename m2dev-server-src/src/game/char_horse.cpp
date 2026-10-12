@@ -36,7 +36,6 @@ bool CHARACTER::StartRiding()
 		return false;
 	}
 
-	{}
 
 	// MR-8: Prevent mounting in Nemere's Watchtower
 	long lMapIndex = GetMapIndex();

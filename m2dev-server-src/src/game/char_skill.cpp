@@ -353,7 +353,6 @@ bool CHARACTER::LearnGrandMasterSkill(DWORD dwSkillVnum)
 
 	int iBookCount = aiGrandMasterSkillBookCountForLevelUp[idx];
 
-	{}
 
 	if (FindAffect(AFFECT_SKILL_BOOK_BONUS))
 	{
@@ -402,16 +401,6 @@ bool CHARACTER::LearnGrandMasterSkill(DWORD dwSkillVnum)
 }
 // END_OF_ADD_GRANDMASTER_SKILL
 
-static bool FN_should_check_exp(LPCHARACTER ch)
-{
-	{}
-
-	return true;
-
-	return false;
-}
-
-
 bool CHARACTER::LearnSkillByBook(DWORD dwSkillVnum, BYTE bProb)
 {
 	const CSkillProto* pkSk = CSkillManager::instance().Get(dwSkillVnum);
@@ -425,17 +414,11 @@ bool CHARACTER::LearnSkillByBook(DWORD dwSkillVnum, BYTE bProb)
 		return false;
 	}
 
-	DWORD need_exp = 0;
-
-	if (FN_should_check_exp(this))
+	const DWORD need_exp = 20000;
+	if (GetExp() < need_exp && GetLevel() < gPlayerMaxLevel)
 	{
-		need_exp = 20000;
-
-		if (GetExp() < need_exp && GetLevel() < gPlayerMaxLevel)
-		{
-			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("경험치가 부족하여 책을 읽을 수 없습니다."));
-			return false;
-		}
+		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("경험치가 부족하여 책을 읽을 수 없습니다."));
+		return false;
 	}
 
 	// bType이 0이면 처음부터 책으로 수련 가능

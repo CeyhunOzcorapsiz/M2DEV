@@ -154,7 +154,6 @@ LPITEM ITEM_MANAGER::CreateItem(DWORD vnum, DWORD count, DWORD id, bool bTryMagi
 		dwMaskVnum = GetMaskVnum(vnum);
 	}
 
-	{}
 
 	const TItemTable* table = GetTable(vnum);
 
@@ -702,7 +701,7 @@ int GetDropPerKillPct(int iMinimum, int iDefault, int iDeltaPercent, const char 
 
 	if ((iVal = quest::CQuestManager::instance().GetEventFlag(c_pszFlag)))
 	{
-		if (!test_server && true)
+		if (!test_server)
 		{
 			if (iVal < iMinimum)
 				iVal = iDefault;
@@ -972,12 +971,10 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 	//
 	// 승룡곡 천의동굴 2층에서만 수룡방 입장권
 	//
-	{}
 
 	//
 	// 승룡곡 1층, 2층에서만 7,8 스킬입문서 드롭
 	//
-	{}
 
 	return vec_item.size();
 }
@@ -1050,7 +1047,6 @@ static void __DropEvent_CharStone_DropItem(CHARACTER & killer, CHARACTER & victi
 
 	int MaxRange = 10000;
 
-	{}
 
 	if (number(1, MaxRange) <= dropPercent)
 	{
@@ -1284,7 +1280,6 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		{
 			int iPercent = 40000 * iDeltaPercent / iDropPerKill[pkChr->GetMobRank()];
 
-			{}
 
 			sys_log(0, "SOCK DROP %d %d", iPercent, iRandRange);
 			if (iPercent >= number(1, iRandRange))

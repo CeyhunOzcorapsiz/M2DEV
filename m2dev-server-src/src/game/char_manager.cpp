@@ -993,7 +993,6 @@ LPCHARACTER CHARACTER_MANAGER::FindSpecifyPC(unsigned int uiJobFlag, long lMapIn
 int CHARACTER_MANAGER::GetMobItemRate(LPCHARACTER ch)	
 { 
 	//PREVENT_TOXICATION_FOR_CHINA
-	{}
 	//END_PREVENT_TOXICATION_FOR_CHINA
 	if (ch && ch->GetPremiumRemainSeconds(PREMIUM_ITEM) > 0)
 		return m_iMobItemRatePremium;
@@ -1011,7 +1010,6 @@ int CHARACTER_MANAGER::GetMobGoldAmountRate(LPCHARACTER ch)
 		return m_iMobGoldAmountRate;
 
 	//PREVENT_TOXICATION_FOR_CHINA
-	{}
 	//END_PREVENT_TOXICATION_FOR_CHINA
 	if (ch && ch->GetPremiumRemainSeconds(PREMIUM_GOLD) > 0)
 		return m_iMobGoldAmountRatePremium;
@@ -1024,7 +1022,6 @@ int CHARACTER_MANAGER::GetMobGoldDropRate(LPCHARACTER ch)
 		return m_iMobGoldDropRate;
 
 	//PREVENT_TOXICATION_FOR_CHINA
-	{}
 	//END_PREVENT_TOXICATION_FOR_CHINA
 	
 	if (ch && ch->GetPremiumRemainSeconds(PREMIUM_GOLD) > 0)
@@ -1037,7 +1034,6 @@ int CHARACTER_MANAGER::GetMobExpRate(LPCHARACTER ch)
 	if ( !ch )
 		return m_iMobExpRate;
 
-	{}
 	if (ch && ch->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
 		return m_iMobExpRatePremium;
 	return m_iMobExpRate; 

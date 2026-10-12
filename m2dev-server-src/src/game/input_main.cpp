@@ -532,7 +532,6 @@ int CInputMain::Whisper(LPCHARACTER ch, const char * data, size_t uiBytes)
 
 				pkDesc->Packet(tmpbuf.read_peek(), tmpbuf.size());
 
-				{}
 			}
 		}
 	}
@@ -1571,7 +1570,6 @@ void CInputMain::Move(LPCHARACTER ch, const char * data)
 
 		if (((false == ch->IsRiding() && fDist > 25) || fDist > 40) && OXEVENT_MAP_INDEX != ch->GetMapIndex())
 		{
-			{}
 
 			sys_log(0, "MOVE: %s trying to move too far (dist: %.1fm) Riding(%d)", ch->GetName(), fDist, ch->IsRiding());
 
@@ -2722,7 +2720,6 @@ int CInputMain::GuildSub_AddMember(LPCHARACTER ch, const char* data, size_t uiBy
 	if (!ch->IsPC())
 		return SubPacketLen;
 
-	{}
 
 	pGuild->Invite(ch, newmember);
 	return SubPacketLen;
@@ -2765,7 +2762,6 @@ int CInputMain::GuildSub_RemoveMember(LPCHARACTER ch, const char* data, size_t u
 		member->SetQuestFlag("guild_manage.new_withdraw_time", get_global_time());
 		pGuild->RequestRemoveMember(member->GetPlayerID());
 
-		{}
 	}
 	else
 	{
@@ -2853,7 +2849,7 @@ int CInputMain::GuildSub_Offer(LPCHARACTER ch, const char* data, size_t uiBytes)
 
 	DWORD offer = *reinterpret_cast<const DWORD*>(c_pData);
 
-	if (pGuild->GetLevel() >= GUILD_MAX_LEVEL && false == false)
+	if (pGuild->GetLevel() >= GUILD_MAX_LEVEL)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("<길드> 길드가 이미 최고 레벨입니다."));
 	}
