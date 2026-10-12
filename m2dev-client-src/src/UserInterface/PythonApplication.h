@@ -294,6 +294,13 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		void OnMouseRightButtonDown(int x, int y);
 		void OnMouseRightButtonUp(int x, int y);
 		void OnSizeChange(int width, int height);
+#ifdef ENABLE_WINDOW_RESIZE
+		void QueueClientResize();
+		bool ApplyPendingClientResize();
+		window_resize::Pending m_pendingClientResize;
+		bool m_inSizeMove = false;
+		bool m_applyingClientResize = false;
+#endif
 		void OnKeyDown(int iIndex);
 		void OnKeyUp(int iIndex);
 		void OnIMEKeyDown(int iIndex);

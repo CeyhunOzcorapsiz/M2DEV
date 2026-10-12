@@ -114,6 +114,28 @@ void CGraphicDevice::DisableWebBrowserMode()
 	STATEMANAGER.SetDefaultState();	
 }
 		
+#ifdef ENABLE_WINDOW_RESIZE
+window_resize::Result CGraphicDevice::ResizeWindowBackBuffer(window_resize::Size size)
+{
+	if (!ms_lpd3dDevice)
+		return window_resize::Result::Rejected;
+	const auto result = window_resize::Apply(ms_d3dPresentParameter, size,
+		[this](D3DPRESENT_PARAMETERS& input) {
+			return SUCCEEDED(ms_lpd3dDevice->ResetEx(&input, nullptr));
+		});
+	if (result == window_resize::Result::Applied || result == window_resize::Result::RolledBack)
+	{
+		STATEMANAGER.SetDefaultState();
+		ms_iWidth = ms_d3dPresentParameter.BackBufferWidth;
+		ms_iHeight = ms_d3dPresentParameter.BackBufferHeight;
+		ms_matScreen2._11 = float(ms_iWidth) / 2;
+		ms_matScreen2._22 = float(ms_iHeight) / 2;
+		SetViewport(0, 0, ms_iWidth, ms_iHeight, 0.0f, 1.0f);
+	}
+	return result;
+}
+#endif
+
 bool CGraphicDevice::ResizeBackBuffer(UINT uWidth, UINT uHeight)
 {
 	if (!ms_lpd3dDevice)

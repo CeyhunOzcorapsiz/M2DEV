@@ -26,7 +26,61 @@ void CPythonApplication::OnUIRender()
 
 void CPythonApplication::OnSizeChange(int width, int height)
 {	
+#ifdef ENABLE_WINDOW_RESIZE
+	if (width <= 0 || height <= 0)
+		return;
+	m_dwWidth = width;
+	m_dwHeight = height;
+	UI::CWindowManager& manager = UI::CWindowManager::Instance();
+	manager.SetResolution(width, height);
+	manager.SetScreenSize(width, height);
+#endif
 }
+
+#ifdef ENABLE_WINDOW_RESIZE
+void CPythonApplication::QueueClientResize()
+{
+	if (!m_isWindowed || m_isMinimizedWnd || m_applyingClientResize)
+		return;
+	RECT rect{};
+	if (::GetClientRect(m_hWnd, &rect))
+		m_pendingClientResize.Queue({uint32_t(rect.right - rect.left), uint32_t(rect.bottom - rect.top)});
+}
+
+bool CPythonApplication::ApplyPendingClientResize()
+{
+	if (!m_isWindowed || m_isMinimizedWnd || m_inSizeMove)
+		return true;
+	window_resize::Size size;
+	if (!m_pendingClientResize.Take(size))
+		return true;
+	m_applyingClientResize = true; // ResetEx/SetWindowPos can dispatch WM_SIZE.
+	const auto result = m_grpDevice.ResizeWindowBackBuffer(size);
+	if (result == window_resize::Result::Applied)
+		OnSizeChange(size.width, size.height);
+	else if (result == window_resize::Result::RolledBack)
+	{
+		TraceError("Window resize failed; restoring previous client size");
+		RECT previous{0, 0, LONG(m_dwWidth), LONG(m_dwHeight)};
+		if (IsZoomed(m_hWnd)) ShowWindow(m_hWnd, SW_RESTORE);
+		if (!AdjustWindowRectEx(&previous, GetWindowLongW(m_hWnd, GWL_STYLE),
+			GetMenu(m_hWnd) != nullptr, GetWindowLongW(m_hWnd, GWL_EXSTYLE)) ||
+			!SetWindowPos(m_hWnd, nullptr, 0, 0, previous.right - previous.left,
+				previous.bottom - previous.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE))
+		{
+			m_applyingClientResize = false;
+			return false;
+		}
+	}
+	m_applyingClientResize = false;
+	if (result == window_resize::Result::Fatal)
+	{
+		TraceError("Window resize and device rollback failed; stopping client before further D3D calls");
+		return false;
+	}
+	return true;
+}
+#endif
 
 void CPythonApplication::OnMouseMiddleButtonDown(int x, int y)
 {

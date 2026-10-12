@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # ASan support
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_PVE_ONLY "Disable player combat controls for the PvE server" ON)
+option(ENABLE_WINDOW_RESIZE "Enable tested window resize and reset rollback path" OFF)
 
 set(CMAKE_MODULE_PATH
 	${CMAKE_MODULE_PATH}
@@ -74,3 +75,9 @@ include_directories("vendor/freetype-2.13.3/include")
 add_subdirectory(vendor)
 add_subdirectory(src)
 add_subdirectory(extern)
+
+if(ENABLE_WINDOW_RESIZE)
+	foreach(target IN ITEMS EterLib EterPythonLib UserInterface)
+		target_compile_definitions(${target} PRIVATE ENABLE_WINDOW_RESIZE)
+	endforeach()
+endif()

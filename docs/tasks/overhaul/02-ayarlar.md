@@ -31,3 +31,23 @@ Grafik PR'ında şu kabul kriterleri ayrıca doğrulanır:
 ## Teslim
 
 PR açıklamasında dosyalar, migration/deploy, çalıştırılan komut/sonuç ve açık canlı testler bulunur. Codex merge etmez. “Faz 2 tamam, Claude faz sonu review'ı bekliyor” yalnız uygulama tamamlandığında yazılır; review kabulü anlamına gelmez.
+
+## İlk dilim — pencere güvenliği (12 Ekim)
+
+#24 sonrası güncel main üzerinde `ENABLE_WINDOW_RESIZE` (varsayılan OFF).
+Sürükleme/minimize mesajları doğrudan D3D çağırmaz; son geçerli client boyutu
+ana döngüye alınır. Yeni boyut ResetEx ile uygulanamazsa önceki sunum ayarları
+geri yüklenir; bu da başarısızsa çizim/kaynak çağrılarından önce istemci durur.
+Başarılı reset input parametrelerini sıfırlasa da onaylı ayarlar korunur.
+
+- [x] Native testte tüm reset sonuçları, input mutasyonu ve 1000 boyut isteği.
+- [x] Gerçek uygulama fonksiyonları: minimize/sürükleme bekleme, client rect
+  eksenleri, UI boyutu, geri alma, tekrar giriş koruması ve Win32 hata yolları.
+- [ ] Gerçek istemcide harita/HUD/gölge, minimize/alt-tab, sürükleme ve maximize.
+- [ ] Gerçek cihaz kaybında geri alma ve çıkış; farklı monitör/DPI.
+
+İlk dilim tüm Ayarlar fazının tamamlandığı anlamına gelmez. Üç pencere modu,
+monitör/konum, 15 saniye kullanıcı onayı/İptal, %125/%150 ölçek, arama/varsayılan,
+kısayol/gamepad ve güvenli reconnect/kanal değişimi sonraki dilimlerdir.
+Canlı kabul tamamlanana kadar flag varsayılan OFF ve yerel dağıtım yapılmaz.
+Kaynak ve test ayrıntıları: [WINDOW_RESIZE_SAFETY.md](../../reference/WINDOW_RESIZE_SAFETY.md).
