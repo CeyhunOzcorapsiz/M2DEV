@@ -4,8 +4,8 @@ Durum: Veri ve bağımsız build doğrulama çekirdeği başladı; canlı entegr
 Bağımlılık: 3, 4. Master plan kapsamı: §4–7.
 Branch: `codex/phase-5-muhur-motoru`. Bu faz ayrı PR olarak açılır; Codex merge etmez.
 
-İlk dilim branch'i: `codex/phase-5-muhur-foundation`; mevcut UI06 zinciri üzerine
-ayrı taslak PR. FAZ 3–4 bitmeden aktif gameplay/item/CG-GC entegrasyonu yapılmaz.
+İlk dilim branch'i: `codex/phase-5-muhur-foundation`; UI-06 PR #9 merge edildikten sonra
+güncel main üzerine taşınan Ready for review PR #10. FAZ 3–4 bitmeden aktif gameplay/item/CG-GC entegrasyonu yapılmaz.
 Özgün yön ve modern atölye sözleşmesi: [SYSTEM_V2](../design/emblem/SYSTEM_V2.md).
 
 ## 5-TEMEL Veri ve build kuralları — ilk dilim
@@ -97,3 +97,21 @@ Bu fazda [DESIGN-01](design-01-nihor-video-modernization.md) içindeki **BUILD-0
 işlerinin kabul kriterleri ve elle testleri de uygulanır. Rakip sayı/isimleri
 kaynak referansıdır; yeni uygulama ölçütü VISION.md ve özgün seçim/bedellerdir.
 Bu ek plan hiçbir görevin runtime kabulünü tamamlamaz.
+
+## Main üzerine taşıma — 12 Ekim 2026
+
+#9 merge edildikten sonra yalnız mühür temel commitleri güncel main üzerine
+rebase edildi. UI zinciri bu PR'ın diff'inde yoktur. Katalog kontrolü normal ve
+optimize Python'da geçti: 24 mühür / 4 ekol, CRC32 `680bed15`; üç çıktı byte eşleşir.
+MSVC Release izole native CTest açık/kapalı **2/2 geçti**; mevcut altı migration
+kopyası salt okunur kontrolde doğrulandı. Yeni head'in Linux/MariaDB CI sonucu
+PR açıklamasında kaydedilir; bu testler canlı motor kabulü değildir.
+
+[OVERHAUL_DECISIONS](../design/OVERHAUL_DECISIONS.md) K1–K8 bağlayıcıdır.
+`catalog-v1.json` ve 3/6 eşik maskeleri prototip temelidir; v2 tasarım kataloğu
+ayrı kalır, K7 sayısal rezonans davranışı motor entegrasyonunda uygulanacaktır.
+Temel çekirdek oyuna bağlanmadı, üretim `ENABLE_EMBLEM_V2` açılmadı.
+CI kapsamı Linux game/db ve MariaDB olarak korunur; katalog/native testler
+bu teslimde yerel çalıştırılır. Claude'un düşük öncelikli JSON hata mesajı,
+bozuk katalog test çeşitliliği ve runtime CRC notları sonraki entegrasyonda açıktır.
+FAZ 5 tamamlanmadı; temel dilim yeni head review'ını bekler.

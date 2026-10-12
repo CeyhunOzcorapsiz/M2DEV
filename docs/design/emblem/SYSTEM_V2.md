@@ -1,5 +1,10 @@
 # Kadim Mühürler ve Göksel Yazıtlar — özgün sistem yönü
 
+Güncel kararlar: [OVERHAUL_DECISIONS](../OVERHAUL_DECISIONS.md) K1–K8,
+özellikle K7 ve tasarım amaçlı `catalog-v2.json`, aşağıdaki 7 Ekim prototip
+notlarının yerini alır. PR #10 yalnız v1 kural temelini taşır; nihai rezonans
+bonuslarını veya canlı motoru etkinleştirmez.
+
 7 Ekim 2026 kullanıcı talebi: mevcut aileyi koruyarak daha farklı ve modern bir
 sistem geliştir. PvE kapsamı, 96 mühür/16 ekol, 6 sınıf slotu, 3/6 rezonans,
 4 beceri yazıt yuvası ve master faz bağımlılıkları korunur.
