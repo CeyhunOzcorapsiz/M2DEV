@@ -456,6 +456,8 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
 
     def Close(self):
         self.Revert()
+        if hasattr(self, "search"):
+            self.search.KillFocus() # hidden EditLine must release IME/game keyboard capture
         if self.musicListDlg is not None:
             self.musicListDlg.Hide()
         self.Hide()
