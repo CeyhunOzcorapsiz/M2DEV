@@ -3,7 +3,11 @@
 
 void CPythonNetworkStream::OnRemoteDisconnect()
 {
+#ifdef ENABLE_AUTO_RECONNECT
+    PyCallClassMemberFunc(m_poHandler, "OnNetworkDisconnect", Py_BuildValue("(i)", m_strPhase == "Game"));
+#else
 	PyCallClassMemberFunc(m_poHandler, "SetLoginPhase", Py_BuildValue("()"));
+#endif
 }
 
 void CPythonNetworkStream::OnDisconnect()

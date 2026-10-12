@@ -301,7 +301,13 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.height				= 768;
 	m_Config.bpp				= 32;
 
-	m_Config.bWindowed			= false;
+	m_Config.bWindowed = false;
+#ifdef ENABLE_UI_SCALE
+    m_Config.uiScalePercent = 100;
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+    m_Config.autoReconnect = false;
+#endif
 #ifdef ENABLE_WINDOW_RESIZE
     m_Config.displayMode = 2;
     m_Config.displayCentered = true;
@@ -462,7 +468,16 @@ bool CPythonSystem::LoadConfig()
         else if (!stricmp(command, "DISPLAY_CENTERED"))
             m_Config.displayCentered = atoi(value) != 0;
 #endif
-		else if (!stricmp(command, "USE_DEFAULT_IME"))
+		#ifdef ENABLE_UI_SCALE
+        else if (!stricmp(command, "UI_SCALE")) {
+            m_Config.uiScalePercent = !strcmp(value, "125") ? 125 : !strcmp(value, "150") ? 150 : 100;
+        }
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+        else if (!stricmp(command, "AUTO_RECONNECT"))
+            m_Config.autoReconnect = !strcmp(value, "1");
+#endif
+        else if (!stricmp(command, "USE_DEFAULT_IME"))
 			m_Config.bUseDefaultIME = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SOFTWARE_TILING"))
 			m_Config.bSoftwareTiling = atoi(value);
@@ -595,6 +610,12 @@ bool CPythonSystem::SaveConfig()
 	if (m_Config.bShowSalesText == 0)
 		fprintf(fp, "SHOW_SALESTEXT		%d\n", m_Config.bShowSalesText);
 
+#ifdef ENABLE_UI_SCALE
+    fprintf(fp, "UI_SCALE\t%d\n", m_Config.uiScalePercent);
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+    fprintf(fp, "AUTO_RECONNECT\t%d\n", m_Config.autoReconnect);
+#endif
 	fprintf(fp, "USE_DEFAULT_IME		%d\n", m_Config.bUseDefaultIME);
 	fprintf(fp, "SOFTWARE_TILING		%d\n", m_Config.bSoftwareTiling);
 	fprintf(fp, "SHADOW_LEVEL			%d\n", m_Config.iShadowLevel);

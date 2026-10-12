@@ -2,6 +2,29 @@
 #include "PythonWindow.h"
 #include "PythonSlotWindow.h"
 #include "PythonGridSlotWindow.h"
+#include "UIScale.h"
+
+#ifdef ENABLE_UI_SCALE
+PyObject* wndMgrPhysicalToLogical(PyObject*, PyObject* args) {
+    double x, y;
+    if (!PyArg_ParseTuple(args, "dd", &x, &y)) return nullptr;
+    auto& manager = UI::CWindowManager::Instance();
+    long width, height;
+    manager.GetResolution(width, height);
+    if (width <= 0 || height <= 0) return Py_BuildValue("(dd)", x, y);
+    return Py_BuildValue("(dd)", x*manager.GetScreenWidth()/width, y*manager.GetScreenHeight()/height);
+}
+PyObject* wndMgrLogicalToPhysical(PyObject*, PyObject* args) {
+    double x, y;
+    if (!PyArg_ParseTuple(args, "dd", &x, &y)) return nullptr;
+    auto& manager = UI::CWindowManager::Instance();
+    long width, height;
+    manager.GetResolution(width, height);
+    if (manager.GetScreenWidth() <= 0 || manager.GetScreenHeight() <= 0)
+        return Py_BuildValue("(dd)", x, y);
+    return Py_BuildValue("(dd)", x*width/manager.GetScreenWidth(), y*height/manager.GetScreenHeight());
+}
+#endif
 
 bool PyTuple_GetWindow(PyObject* poArgs, int pos, UI::CWindow ** ppRetWindow)
 {
@@ -2461,6 +2484,10 @@ void initwndMgr()
 	{
 		// WindowManager
 		{ "SetMouseHandler",			wndMgrSetMouseHandler,				METH_VARARGS },
+#ifdef ENABLE_UI_SCALE
+        {"PhysicalToLogical", wndMgrPhysicalToLogical, METH_VARARGS},
+        {"LogicalToPhysical", wndMgrLogicalToPhysical, METH_VARARGS},
+#endif
 		{ "SetScreenSize",				wndMgrSetScreenSize,				METH_VARARGS },
 		{ "GetScreenWidth",				wndMgrGetScreenWidth,				METH_VARARGS },
 		{ "GetScreenHeight",			wndMgrGetScreenHeight,				METH_VARARGS },

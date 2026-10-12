@@ -56,7 +56,8 @@ void CPythonNetworkStream::AbsoluteExitGame()
 	if (!IsOnline())
 		return;
 
-	OnRemoteDisconnect();		
+    // Explicit logout must not enter the unexpected-disconnect recovery path.
+    PyCallClassMemberFunc(m_poHandler, "SetLoginPhase", Py_BuildValue("()"));
 	Disconnect();
 }
 
@@ -256,12 +257,13 @@ const char* CPythonNetworkStream::GetAccountCharacterSlotDataz(UINT iSlot, UINT 
 		case ACCOUNT_CHARACTER_SLOT_ADDR:
 			{				
 				BYTE ip[4];
+				DWORD address = DWORD(rkSimplePlayerInfo.lAddr);
 
 				const int LEN = 4;
 				for (int i = 0; i < LEN; i++)
 				{
-					ip[i] = BYTE(rkSimplePlayerInfo.lAddr&0xff);
-					rkSimplePlayerInfo.lAddr>>=8;
+					ip[i] = BYTE(address & 0xff);
+					address >>= 8;
 				}
 
 
@@ -308,6 +310,17 @@ void CPythonNetworkStream::SetLoginInfo(const char* c_szID, const char* c_szPass
 	m_stID=c_szID;
 	m_stPassword=c_szPassword;
 }
+
+#ifdef ENABLE_AUTO_RECONNECT
+bool CPythonNetworkStream::ConnectReconnectGameServer(UINT slot, DWORD pid, const char* address, int port)
+{
+    if (slot >= PLAYER_PER_ACCOUNT4 || !pid || m_akSimplePlayerInfo[slot].dwID != pid ||
+        port <= 0 || port > 65535 || !m_dwLoginKey) return false;
+    m_dwSelectedCharacterIndex = slot;
+    __DirectEnterMode_Set(slot);
+    return CNetworkStream::Connect(address, port);
+}
+#endif
 
 void CPythonNetworkStream::ClearLoginInfo( void )
 {

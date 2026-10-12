@@ -80,3 +80,29 @@ exclusive fullscreen/adapter değiştirme veya tüm üç modda canlı geçiş te
 
 Ayarlar fazı tamamlanmadı. Ölçek, arama/varsayılan, kısayol/gamepad ve güvenli
 reconnect/kanal değişimi açık. Ardından Envanter → Mühür Kasası → Mühür motoru.
+
+## Üçüncü dilim — ölçek, arama ve yeniden bağlantı
+
+#26 merge sonrası güncel main tabanlı `codex/overhaul-02-settings-completion`.
+İstenen üç başlık aynı Ayarlar fazında uygulanır. Ölçek yeniden başlatmada;
+arama/sonuçtan sekmeye geçiş ve varsayılan görünüm mevcut modern menüde.
+Reconnect yeni auth, iki güncel PID kontrolü ve aynı game çekirdeğine dönüş
+kullanır. Sunucuda 90 saniye hesap/PID/instance kaydı vardır; reward replay yoktur.
+Kaynak ayrıntıları: [SETTINGS_SCALE_RECONNECT.md](../../reference/SETTINGS_SCALE_RECONNECT.md).
+
+- [x] Üretim koordinat/fare/scissor ve GAME/UI çizim ayrımı, ON/OFF native test.
+- [x] Config round-trip; kayıt hatasında ölçek/reconnect tercihi geri alma.
+- [x] Türkçe arama ve kapalı özellikleri sonuçlardan çıkarma.
+- [x] Retry sınırı, yinelenen failure, eski/eksik/çift PID ve ikinci tablo yarışı.
+- [x] Sunucu TTL, hesap sahipliği, kayıt tüketimi, map tekrar kullanımı, kayıt sınırı.
+- [ ] Gerçek oyunda %100/125/150: tüm HUD, envanter drag/drop, tooltip,
+  metin ve düğme hit-test, kırpılan kaydırma listeleri; küçük pencereye dönüş.
+- [ ] Kopma/İptal/auth reddi/başka yerde giriş; hiçbir geç callback oyuna sokamaz.
+- [ ] Solo ve parti zindanında 90 sn içinde dön; aşama/üye/cooldown tutarlı olsun.
+- [ ] 90 sn aşımı, instance destroy/reuse ve restart güvenli çıkışa dönsün.
+- [ ] Boss bitişi/ödül anında kop; item/yang/ödül tam bir kez, syserr temiz olsun.
+- [ ] Claude kritik review ve yerel `_start_server.bat` açılış testi.
+
+`ENABLE_UI_SCALE` ve `ENABLE_AUTO_RECONNECT` varsayılan OFF kalır. Canlı kabul
+çalıştırılmış sayılmaz. Faz 2 tamamlanmadı: çözünürlük listesi, kısayol/gamepad,
+kanal değişimi ve faz sonu kabul/review kapanmadan Envanter'e geçilmez.

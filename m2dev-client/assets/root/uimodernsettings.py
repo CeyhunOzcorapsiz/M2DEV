@@ -7,9 +7,31 @@ import systemSetting
 import background
 import constInfo
 import uimodern
+import unicodedata
 
 PROFILES = {"Düşük": (0, 0, 0), "Orta": (3, 1, 0), "Yüksek": (4, 2, 1)}
 DISPLAY = hasattr(app, "PreviewDisplay")
+SCALE = hasattr(systemSetting, "GetUIScale")
+RECONNECT = hasattr(systemSetting, "GetAutoReconnect")
+SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge shadow", 0),
+    ("Sis mesafesi fog", 0), ("Kamera mesafesi", 0), ("Zemin işleme CPU GPU", 0),
+    ("Müzik ses parça", 1), ("Efektler ses", 1), ("Sohbet chat", 2),
+    ("Oyuncu adları isim", 2), ("Hasar sayıları", 2), ("Pazar yazıları", 2))
+
+def SearchSettings(query):
+    def fold(value):
+        return "".join(c for c in unicodedata.normalize("NFKD", value.casefold().replace("ı", "i"))
+                       if not unicodedata.combining(c))
+    words = fold(query[:80]).split()
+    catalog = list(SEARCH_OPTIONS)
+    if SCALE:
+        catalog.append(("UI ölçeği arayüz 100 125 150", 2))
+    if RECONNECT:
+        catalog.append(("Otomatik yeniden bağlanma bağlantı reconnect", 2))
+    if DISPLAY:
+        catalog.extend((("Pencere modu kenarlıksız tam ekran", 3), ("Monitör ekran seçimi", 3),
+                        ("Pencere konumu ortala kaydet", 3)))
+    return [(name, tab) for name, tab in catalog if all(word in fold(name) for word in words)] if words else []
 FLAGS = (("chat", "Sohbet", "IsViewChat", "SetViewChatFlag"),
          ("names", "Oyuncu adları", "IsAlwaysShowName", "SetAlwaysShowNameFlag"),
          ("damage", "Hasar sayıları", "IsShowDamage", "SetShowDamageFlag"),
@@ -33,6 +55,10 @@ def ReadSettings():
               "_tilingRaw": rawTiling}
     for key, label, getter, setter in FLAGS:
         values[key] = bool(getattr(systemSetting, getter)())
+    if SCALE:
+        values["uiScale"] = (100, 125, 150).index(systemSetting.GetUIScale())
+    if RECONNECT:
+        values["reconnect"] = int(systemSetting.GetAutoReconnect())
     if DISPLAY:
         mode, monitor, centered = app.GetDisplaySettings()
         values.update(displayMode=mode, displayMonitor=monitor, displayCentered=centered, _displayDirty=False)
@@ -57,10 +83,17 @@ def SetSettings(values, includeTiling=False):
         if hasattr(systemSetting, "SetSoftwareTilingSetting"):
             systemSetting.SetSoftwareTilingSetting(values["_tilingRaw"])
 
+def SetLocalPreferences(values):
+    # Scale is staged until save and applies on restart; never mutate a live layout.
+    if SCALE:
+        systemSetting.SetUIScale((100, 125, 150)[values["uiScale"]])
+    if RECONNECT:
+        systemSetting.SetAutoReconnect(values["reconnect"])
+
 class SettingsDialog(uimodern.ModernBoardWithTitleBar):
     def __init__(self):
         uimodern.ModernBoardWithTitleBar.__init__(self)
-        self.SetSize(600, 520)
+        self.SetSize(600, 550)
         self.displayPreview = False
         self.displayRestart = False
         self.AddFlag("movable")
@@ -80,7 +113,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
                 lambda index=index: self.SelectTab(index), size="middle" if DISPLAY else "tab"))
             panel = uimodern.ModernPanel()
             panel.SetParent(self)
-            panel.SetPosition(16, 74)
+            panel.SetPosition(16, 104)
             panel.SetSize(568, 320)
             self.panels.append(panel)
         graphic, sound, game = self.panels[:3]
@@ -126,14 +159,41 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Text(sound, 12, 198, "Ses düzeylerini denemek için Önizle; saklamak için Uygula.")
         for index, (key, name, getter, setter) in enumerate(FLAGS):
             self.Choice(game, key, name, ("Kapalı", "Açık"), 36 + index * 48)
-        self.Text(game, 12, 258, "Bu sekme yerel görünümü değiştirir.")
-        self.Text(game, 12, 282, "Sosyal davet izinleri mevcut Oyun Seçenekleri ekranındadır.")
-        self.status = self.Text(self, 16, 410, "")
-        self.Button(self, 16, 446, "Uygula", self.Apply, role="primary")
-        self.Button(self, 136, 446, "Önizle", self.Preview)
-        self.Button(self, 256, 446, "Geri al", self.Revert)
-        self.Button(self, 376, 446, "Kapat", self.Close)
-        self.Text(self, 16, 488, "Önizleme 15 saniye sürer. ESC veya kapatma kaydedilmemiş ayarları geri alır.")
+        if SCALE:
+            self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 232)
+            self.Text(game, 12, 266, "* Yeniden başlatılır. Küçük pencerelerde güvenli %100 kullanılır.")
+        if RECONNECT:
+            self.Choice(game, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 286)
+        self.search = ui.EditLine()
+        self.search.SetParent(self)
+        self.search.SetPosition(156, 78)
+        self.search.SetSize(282, 22)
+        self.search.SetMax(80)
+        self.search.SetReturnEvent(self.UpdateSearch)
+        self.search.SetEscapeEvent(self.ClearSearch)
+        self.search.Show()
+        self.Text(self, 16, 78, "Ayarlarda ara:")
+        self.Button(self, 456, 74, "Temizle", self.ClearSearch)
+        self.searchQuery = ""
+        self.searchPage = 0
+        self.searchPanel = uimodern.ModernPanel()
+        self.searchPanel.SetParent(self)
+        self.searchPanel.SetPosition(16, 104)
+        self.searchPanel.SetSize(568, 320)
+        self.searchResults = []
+        self.searchLabel = self.Text(self.searchPanel, 12, 12, "")
+        for index in range(6):
+            self.searchResults.append(self.Button(self.searchPanel, 12, 44 + index*36, "",
+                lambda index=index: self.OpenSearchResult(index), size="tab"))
+        self.Button(self.searchPanel, 12, 276, "Önceki", lambda: self.SearchPage(-1))
+        self.Button(self.searchPanel, 140, 276, "Sonraki", lambda: self.SearchPage(1))
+        self.searchPanel.Hide()
+        self.status = self.Text(self, 16, 440, "")
+        self.Button(self, 16, 476, "Uygula", self.Apply, role="primary")
+        self.Button(self, 136, 476, "Önizle", self.Preview)
+        self.Button(self, 256, 476, "Geri al", self.Revert)
+        self.Button(self, 376, 476, "Varsayılan", self.Defaults)
+        self.Text(self, 16, 518, "Önizleme: 15 saniye. ESC/kapatma kaydedilmemiş ayarları geri alır.")
         self.SelectTab(0)
         self.Render()
         self.Hide()
@@ -170,9 +230,66 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.choices[key] = buttons
 
     def SelectTab(self, index):
+        self.currentTab = index
+        if hasattr(self, "searchPanel"):
+            self.ClearSearch()
         for i, panel in enumerate(self.panels):
             self.tabs[i].SetSelected(i == index)
             panel.Show() if i == index else panel.Hide()
+
+    def ClearSearch(self):
+        self.search.SetText("")
+        self.searchQuery = ""
+        self.searchPanel.Hide()
+        self.panels[self.currentTab].Show()
+
+    def SearchPage(self, delta):
+        self.searchPage = min(max(0, (len(SearchSettings(self.searchQuery))-1)//6),
+                              max(0, self.searchPage+delta))
+        self.UpdateSearch()
+
+    def UpdateSearch(self):
+        query = self.search.GetText().strip()[:80]
+        if query != self.searchQuery:
+            self.searchPage = 0
+        self.searchQuery = query
+        if not query:
+            self.ClearSearch()
+            return
+        matches = SearchSettings(query)
+        for panel in self.panels:
+            panel.Hide()
+        self.searchPanel.Show()
+        self.searchLabel.SetText("%d sonuç — sayfa %d" % (len(matches), self.searchPage+1)
+                                 if matches else "Sonuç bulunamadı. Başka bir sözcük dene.")
+        for index, button in enumerate(self.searchResults):
+            item = self.searchPage*6+index
+            if item < len(matches):
+                button.SetText(uimodern.FitText(matches[item][0], 162))
+                button.SetToolTipText(matches[item][0])
+                button.Show()
+            else:
+                button.Hide()
+
+    def OpenSearchResult(self, index):
+        matches = SearchSettings(self.searchQuery)
+        item = self.searchPage*6+index
+        if 0 <= item < len(matches):
+            name, tab = matches[item]
+            self.SelectTab(tab)
+            self.status.SetText("Seçenek: " + name)
+
+    def Defaults(self):
+        self.StopPreview()
+        self.pending.update(shadow=3, fog=1, camera=0, music=1.0, sound=1.0,
+                            chat=True, names=True, damage=True, sales=True)
+        # Display/CPU/GPU choices are deliberately explicit, no hidden restart/reset.
+        if SCALE:
+            self.pending["uiScale"] = 0
+        if RECONNECT:
+            self.pending["reconnect"] = 0
+        self.Render()
+        self.status.SetText("Varsayılan görünüm hazır; kaydetmek için Uygula.")
 
     def CycleMonitor(self, delta):
         monitors = app.GetDisplayMonitors()
@@ -256,7 +373,9 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         if not self.displayPreview:
             self.StopPreview()
         tilingChanged = self.pending["tiling"] != self.saved["tiling"]
+        scaleChanged = SCALE and self.pending["uiScale"] != self.saved["uiScale"]
         SetSettings(self.pending, tilingChanged)
+        SetLocalPreferences(self.pending)
         wasDisplay = self.displayPreview
         saved = app.ConfirmDisplay() if wasDisplay else systemSetting.SaveConfig()
         if wasDisplay:
@@ -265,6 +384,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.deadline = None
         if not saved:
             SetSettings(self.saved, tilingChanged)
+            SetLocalPreferences(self.saved)
             self.status.SetText("Kaydedilemedi. Önceki ayarlar korundu; dosya yazma iznini kontrol et.")
             return
         if DISPLAY:
@@ -272,6 +392,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.saved = dict(self.pending)
         self.Render()
         self.status.SetText("Kaydedildi. Ekran modu için oyunu yeniden başlat." if restarting else
+            "Kaydedildi. UI ölçeği için oyunu yeniden başlat." if scaleChanged else
             "Kaydedildi. Zemin işleme için yeniden giriş yap." if tilingChanged else "Ayarlar kaydedildi.")
 
     def Revert(self):
@@ -280,6 +401,8 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Render()
 
     def OnUpdate(self):
+        if hasattr(self, "search") and self.search.GetText().strip()[:80] != self.searchQuery:
+            self.UpdateSearch()
         if self.deadline is not None:
             remaining = self.deadline - app.GetTime()
             if remaining <= 0 or (self.displayPreview and not app.DisplayPreviewActive()):

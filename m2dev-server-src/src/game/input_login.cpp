@@ -125,7 +125,7 @@ void CInputLogin::LoginByKey(LPDESC d, const char * data)
 		}
 	}
 
-	sys_log(0, "LOGIN_BY_KEY: %s key %u", login, pinfo->dwLoginKey);
+	sys_log(0, "LOGIN_BY_KEY: %s", login);
 
 	d->SetLoginKey(pinfo->dwLoginKey);
 

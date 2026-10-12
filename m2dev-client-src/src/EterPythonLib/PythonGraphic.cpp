@@ -2,6 +2,7 @@
 #include "EterLib/StateManager.h"
 #include "EterLib/JpegFile.h"
 #include "PythonGraphic.h"
+#include "PythonWindowManager.h"
 #include <utf8.h>
 
 bool g_isScreenShotKey = false;
@@ -37,6 +38,11 @@ void CPythonGraphic::SetInterfaceRenderState()
 
 	CPythonGraphic::Instance().SetBlendOperation();
 	CPythonGraphic::Instance().SetOrtho2D(ms_iWidth, ms_iHeight, GetOrthoDepth());
+#ifdef ENABLE_UI_SCALE
+    auto& manager = UI::CWindowManager::Instance();
+    if (manager.IsScaledUIRender())
+        SetOrtho2D(manager.GetScreenWidth(), manager.GetScreenHeight(), GetOrthoDepth());
+#endif
 
 	STATEMANAGER.SetRenderState(D3DRS_LIGHTING, FALSE);
 }

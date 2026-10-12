@@ -1,4 +1,7 @@
-#include "stdafx.h" 
+#include "stdafx.h"
+#ifdef ENABLE_AUTO_RECONNECT
+#include "dungeon.h"
+#endif
 #include "constants.h"
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
@@ -353,6 +356,19 @@ void CInputDB::PlayerLoad(LPDESC d, const char * data)
 		return;
 
 	long lMapIndex = pTab->lMapIndex;
+#ifdef ENABLE_AUTO_RECONNECT
+    const auto& account = d->GetAccountTable();
+    bool ownsCharacter = false;
+    for (const auto& slot : account.players)
+        ownsCharacter = ownsCharacter || (slot.dwID == pTab->id && pTab->id != 0);
+    if (!account.id || !ownsCharacter) {
+        d->SetPhase(PHASE_CLOSE);
+        return;
+    }
+    CDungeonManager::instance().RestoreReconnect(account.id, pTab->id,
+        pTab->lMapIndex, pTab->x, pTab->y);
+    lMapIndex = pTab->lMapIndex;
+#endif
 	PIXEL_POSITION pos;
 
 	if (lMapIndex == 0)

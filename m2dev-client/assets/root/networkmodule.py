@@ -115,6 +115,11 @@ class MainStream(object):
 		self.slot=0
 		self.isAutoSelect=0
 		self.isAutoLogin=0
+		self.reconnector = None
+		self.gamePID = 0
+		self.gameAddress = ""
+		self.gamePort = 0
+		self.reconnectTableStage = None
 
 		self.curtain = 0
 		self.curPhaseWindow = 0
@@ -124,6 +129,9 @@ class MainStream(object):
 		print("---------------------------------------------------------------------------- DELETE MAIN STREAM ")
 
 	def Destroy(self):
+		if self.reconnector:
+			self.reconnector.Finish()
+			self.reconnector = None
 		if self.curPhaseWindow:
 			self.curPhaseWindow.Close()
 			self.curPhaseWindow = 0
@@ -184,13 +192,49 @@ class MainStream(object):
 
 	## SelectPhase
 	##########################################################################################	
-	def SetLoginPhase(self):
+	def SetLoginPhase(self, recovering=False):
+		if self.reconnector and not recovering:
+			if self.ReconnectActive():
+				net.CancelReconnectLogin()
+			self.reconnector.Finish()
 		net.Disconnect()
 
 		import introLogin
 		self.SetPhaseWindow(introLogin.LoginWindow(self))
 
+	def OnNetworkDisconnect(self, wasGame):
+		if self.ReconnectActive():
+			self.reconnector.Failed()
+			return
+		import systemSetting
+		if (wasGame and hasattr(net, "CancelReconnectLogin") and
+				systemSetting.GetAutoReconnect() and self.gamePID and self.id and self.pwd and
+				self.account_addr and self.account_port):
+			import uireconnect
+			self.SetLoginPhase(recovering=True)
+			self.reconnector = uireconnect.ReconnectOverlay(self, self.gamePID)
+		else:
+			self.SetLoginPhase()
+
+	def ReconnectActive(self):
+		return self.reconnector is not None and self.reconnector.state.active
+
+	def ReconnectFailure(self, fatal=False):
+		if self.ReconnectActive():
+			self.reconnector.Failed(fatal)
+			return True
+		return False
+
+	def OnGameConnectFailure(self):
+		if not self.ReconnectFailure():
+			self.SetLoginPhase()
+
 	def SameLogin_SetLoginPhase(self):
+		if self.reconnector:
+			if self.ReconnectActive():
+				net.CancelReconnectLogin()
+			self.reconnector.Finish()
+		self.gamePID = 0
 		net.Disconnect()
         
 		import introLogin
@@ -216,6 +260,10 @@ class MainStream(object):
 			exception.Abort("networkModule.SetReselectEmpirePhase")
 
 	def SetSelectCharacterPhase(self):
+		if self.ReconnectActive():
+			# Server sends PHASE_SELECT before LOGIN_SUCCESS. Wait for its fresh table.
+			self.reconnectTableStage = "select"
+			return
 		try:
 			localeInfo.LoadLocaleData()
 			import introSelect
@@ -245,7 +293,10 @@ class MainStream(object):
 
 
 
-	def SetLoadingPhase(self):
+	def SetLoadingPhase(self, verified=False):
+		if self.ReconnectActive() and not verified:
+			self.reconnectTableStage = "loading"
+			return
 		try:
 			import introLoading
 			self.SetPhaseWindow(introLoading.LoadingWindow(self))
@@ -254,6 +305,11 @@ class MainStream(object):
 			exception.Abort("networkModule.SetLoadingPhase")
 
 	def SetGamePhase(self):
+		self.gamePID = net.GetAccountCharacterSlotDataInteger(self.slot, net.ACCOUNT_CHARACTER_SLOT_ID)
+		if hasattr(net, "GetGameConnectionAddress"):
+			self.gameAddress, self.gamePort = net.GetGameConnectionAddress()
+		if self.reconnector:
+			self.reconnector.Finish()
 		try:
 			import game
 			self.popupWindow.Close()
@@ -262,6 +318,27 @@ class MainStream(object):
 			raise
 			import exception
 			exception.Abort("networkModule.SetGamePhase")
+
+	def OnAccountCharacterTable(self):
+		if not self.ReconnectActive():
+			return
+		stage = self.reconnectTableStage
+		self.reconnectTableStage = None
+		if stage == "select":
+			matches = [slot for slot in range(4) if net.GetAccountCharacterSlotDataInteger(
+				slot, net.ACCOUNT_CHARACTER_SLOT_ID) == self.reconnector.pid]
+			if len(matches) != 1:
+				self.reconnector.Failed(fatal=True)
+				return
+			self.slot = matches[0]
+			# Return to the original core; the DB save may already point to an exit map.
+			if not net.ConnectReconnectGameServer(self.slot, self.reconnector.pid, self.gameAddress, self.gamePort):
+				self.reconnector.Failed()
+		elif stage == "loading":
+			if net.GetAccountCharacterSlotDataInteger(self.slot, net.ACCOUNT_CHARACTER_SLOT_ID) != self.reconnector.pid:
+				self.reconnector.Failed(fatal=True)
+				return
+			self.SetLoadingPhase(verified=True)
 
 	################################
 	# Functions used in python
@@ -286,6 +363,7 @@ class MainStream(object):
 		return self.addr
 
 	def SetLoginInfo(self, id, pwd):
+		self.gamePID = 0
 		self.id = id
 		self.pwd = pwd
 		net.SetLoginInfo(id, pwd)

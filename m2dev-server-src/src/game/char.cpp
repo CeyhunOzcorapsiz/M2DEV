@@ -1295,6 +1295,11 @@ void CHARACTER::FlushDelayedSaveItem()
 
 void CHARACTER::Disconnect(const char * c_pszReason)
 {
+#ifdef ENABLE_AUTO_RECONNECT
+    // Snapshot before party unlink/save changes the character's private-map state.
+    if (GetDesc() && GetDungeon())
+        CDungeonManager::instance().RememberReconnect(this);
+#endif
 	assert(GetDesc() != NULL);
 
 	sys_log(0, "DISCONNECT: %s (%s)", GetName(), c_pszReason ? c_pszReason : "unset" );

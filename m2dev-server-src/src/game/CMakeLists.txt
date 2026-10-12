@@ -1,6 +1,9 @@
 ﻿file(GLOB_RECURSE GAME_SOURCES "*.h" "*.c" "*.cpp")
 
 add_executable(game ${GAME_SOURCES})
+if(ENABLE_AUTO_RECONNECT)
+    target_compile_definitions(game PRIVATE ENABLE_AUTO_RECONNECT)
+endif()
 if(ENABLE_PVE_ONLY)
     target_compile_definitions(game PRIVATE ENABLE_PVE_ONLY)
 endif()

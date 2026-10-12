@@ -42,6 +42,7 @@ class CNetworkStream
 		bool SendFlush(int len, const void* pSrcBuf);
 
 		bool IsOnline();
+        CNetworkAddress GetConnectionAddress() const { return m_addr; }
 
 	protected:
 		virtual void OnConnectSuccess();

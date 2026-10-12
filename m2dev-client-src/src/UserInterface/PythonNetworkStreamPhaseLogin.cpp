@@ -32,6 +32,11 @@ void CPythonNetworkStream::SetLoginPhase()
 		return;
 	}
 
+#ifdef ENABLE_AUTO_RECONNECT
+    // Both auth and game-core logins must supply a complete fresh slot table.
+    __ClearSelectCharacterData();
+#endif
+
 	if (__DirectEnterMode_IsSet())
 	{
 		SendLoginPacketNew(m_stID.c_str(), m_stPassword.c_str());
@@ -80,6 +85,9 @@ bool CPythonNetworkStream::__RecvLoginSuccessPacket3()
 
 	m_kMarkAuth.m_dwHandle=kPacketLoginSuccess.handle;
 	m_kMarkAuth.m_dwRandomKey=kPacketLoginSuccess.random_key;	
+#ifdef ENABLE_AUTO_RECONNECT
+    PyCallClassMemberFunc(m_poHandler, "OnAccountCharacterTable", Py_BuildValue("()"));
+#endif
 
 	if (__DirectEnterMode_IsSet())
 	{
@@ -108,6 +116,9 @@ bool CPythonNetworkStream::__RecvLoginSuccessPacket4()
 
 	m_kMarkAuth.m_dwHandle=kPacketLoginSuccess.handle;
 	m_kMarkAuth.m_dwRandomKey=kPacketLoginSuccess.random_key;
+#ifdef ENABLE_AUTO_RECONNECT
+    PyCallClassMemberFunc(m_poHandler, "OnAccountCharacterTable", Py_BuildValue("()"));
+#endif
 
 	if (!__DirectEnterMode_IsSet())
 	{
@@ -121,7 +132,11 @@ void CPythonNetworkStream::OnConnectFailure()
 {
 	if (__DirectEnterMode_IsSet())
 	{
+#ifdef ENABLE_AUTO_RECONNECT
+        PyCallClassMemberFunc(m_poHandler, "OnGameConnectFailure", Py_BuildValue("()"));
+#else
 		ClosePhase();
+#endif
 	}
 	else
 	{

@@ -416,10 +416,43 @@ PyObject* systemSetCameraDistanceIndex(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_UI_SCALE
+PyObject* systemGetUIScale(PyObject*, PyObject*) {
+    return PyLong_FromLong(CPythonSystem::Instance().GetConfig()->uiScalePercent);
+}
+PyObject* systemSetUIScale(PyObject*, PyObject* args) {
+    int value;
+    if (!PyArg_ParseTuple(args, "i", &value)) return nullptr;
+    if (value != 100 && value != 125 && value != 150)
+        return PyErr_Format(PyExc_ValueError, "UI scale must be 100, 125 or 150");
+    CPythonSystem::Instance().GetConfig()->uiScalePercent = value;
+    Py_RETURN_NONE;
+}
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+PyObject* systemGetAutoReconnect(PyObject*, PyObject*) {
+    return PyBool_FromLong(CPythonSystem::Instance().GetConfig()->autoReconnect);
+}
+PyObject* systemSetAutoReconnect(PyObject*, PyObject* args) {
+    int value;
+    if (!PyArg_ParseTuple(args, "i", &value)) return nullptr;
+    if (value != 0 && value != 1) return PyErr_Format(PyExc_ValueError, "Expected 0 or 1");
+    CPythonSystem::Instance().GetConfig()->autoReconnect = value != 0;
+    Py_RETURN_NONE;
+}
+#endif
 void initsystem()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_UI_SCALE
+        {"GetUIScale", systemGetUIScale, METH_VARARGS},
+        {"SetUIScale", systemSetUIScale, METH_VARARGS},
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+        {"GetAutoReconnect", systemGetAutoReconnect, METH_VARARGS},
+        {"SetAutoReconnect", systemSetAutoReconnect, METH_VARARGS},
+#endif
 #ifdef ENABLE_MODERN_UI
         { "GetSoftwareTilingSetting", systemGetSoftwareTilingSetting, METH_VARARGS },
         { "SetSoftwareTilingSetting", systemSetSoftwareTilingSetting, METH_VARARGS },

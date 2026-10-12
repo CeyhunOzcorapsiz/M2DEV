@@ -183,6 +183,9 @@ class CDungeon
 	void SetPartyNull();
 };
 
+#ifdef ENABLE_AUTO_RECONNECT
+#include "reconnect_grace.h"
+#endif
 class CDungeonManager : public singleton<CDungeonManager>
 {
 	typedef std::map<CDungeon::IdType, LPDUNGEON> TDungeonMap;
@@ -196,9 +199,17 @@ class CDungeonManager : public singleton<CDungeonManager>
 	void		Destroy(CDungeon::IdType dungeon_id);
 	LPDUNGEON	Find(CDungeon::IdType dungeon_id);
 	LPDUNGEON	FindByMapIndex(long lMapIndex);
+#ifdef ENABLE_AUTO_RECONNECT
+    void RememberReconnect(LPCHARACTER ch);
+    bool RestoreReconnect(uint32_t account, uint32_t pid, int32_t& map, int32_t& x, int32_t& y);
+    int ReconnectRemaining(CDungeon::IdType instance) const;
+#endif
 
 	private:
 	TDungeonMap	m_map_pkDungeon;
+#ifdef ENABLE_AUTO_RECONNECT
+    reconnect_grace::Registry m_reconnect;
+#endif
 	TMapDungeon m_map_pkMapDungeon;
 
 	// <Factor> Introduced unsigned 32-bit dungeon identifier

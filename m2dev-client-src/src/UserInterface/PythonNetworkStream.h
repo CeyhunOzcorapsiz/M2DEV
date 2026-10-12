@@ -138,6 +138,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		void SetLoginInfo(const char* c_szID, const char* c_szPassword);
 		void SetLoginKey(DWORD dwLoginKey);
+#ifdef ENABLE_AUTO_RECONNECT
+        bool ConnectReconnectGameServer(UINT slot, DWORD pid, const char* address, int port);
+#endif
 		void ClearLoginInfo( void );
 
 		void SetHandler(PyObject* poHandler);

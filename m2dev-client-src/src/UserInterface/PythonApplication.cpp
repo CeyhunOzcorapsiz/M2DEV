@@ -795,6 +795,12 @@ unsigned __GetWindowMode(bool windowed)
 
 bool CPythonApplication::Create(PyObject * poSelf, const char * c_szName, int width, int height, int Windowed)
 {
+#ifdef ENABLE_UI_SCALE
+    auto& manager = UI::CWindowManager::Instance();
+    manager.SetUIScale(CPythonSystem::Instance().GetConfig()->uiScalePercent);
+    manager.SetResolution(width, height);
+    manager.SetScreenSize(width, height);
+#endif
 	// Initialize Game Thread Pool first - required by other systems
 	CGameThreadPool* pThreadPool = CGameThreadPool::InstancePtr();
 	if (pThreadPool)
