@@ -23,7 +23,14 @@ def snapshot(sql, archived=False):
     values.append(sql(f"SELECT id,login,{prefix}marriage_fast_expire FROM account.account ORDER BY id;"))
     # Owned legacy items must remain loadable; no generic ITEM_NONE purge.
     for name in ('player', 'item', 'item_proto', 'item_award', 'offline_shop_item'):
-        values.append(sql(f"SELECT * FROM player.{name} ORDER BY 1;"))
+        columns = sql("SELECT column_name FROM information_schema.columns "
+                      f"WHERE table_schema='player' AND table_name='{name}' "
+                      "ORDER BY ordinal_position;").splitlines()
+        # item_proto contains arbitrary VARBINARY bytes; the text CLI must not
+        # attempt to decode them as UTF-8 or silently replace invalid bytes.
+        fields = ','.join(f"IF(`{column}` IS NULL,'N',CONCAT('H',HEX(`{column}`)))"
+                          for column in columns)
+        values.append(sql(f"SELECT {fields} FROM player.{name} ORDER BY 1;"))
     return values
 
 

@@ -134,3 +134,22 @@ int main() {
 }
 '''.replace('#include <cstdio>','#include <cstdio>\n#include <initializer_list>').replace('DAMAGE',condition).replace('EQUIPMENT',equipment)
 (OUT/'boolean_paths.cpp').write_text(source,encoding='utf-8')
+
+equip=function(item,'bool CHARACTER::CanEquipNow(')
+gate=equip[equip.index('{')+1:equip.index('const TItemTable*')]
+source=r'''
+#include <cstdint>
+#define LC_TEXT(x) x
+constexpr int CHAT_TYPE_INFO=1;
+template<class... T> void ChatPacket(T...) {}
+struct Item { uint32_t vnum; uint32_t GetVnum() const { return vnum; } };
+bool allowed(const Item* item) { GATE return true; }
+int main() {
+    for (uint32_t vnum=71060;vnum<71085;++vnum) {
+        Item item{vnum};
+        if (allowed(&item)!=(vnum<71069 || vnum>71074)) return 1;
+        if (item.vnum!=vnum) return 2;
+    }
+}
+'''.replace('GATE',gate)
+(OUT/'retired_items.cpp').write_text(source,encoding='utf-8')

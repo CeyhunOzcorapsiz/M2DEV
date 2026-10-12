@@ -7408,6 +7408,13 @@ bool CHARACTER::IsValidItemPosition(TItemPos Pos) const
 /// 현재 캐릭터의 상태를 바탕으로 주어진 item을 착용할 수 있는 지 확인하고, 불가능 하다면 캐릭터에게 이유를 알려주는 함수
 bool CHARACTER::CanEquipNow(const LPITEM item, const TItemPos& srcCell, const TItemPos& destCell) /*const*/
 {
+	// Retired wedding bonuses cannot be equipped through any wear-slot path.
+	if (item->GetVnum() >= 71069 && item->GetVnum() <= 71074)
+	{
+		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("결혼하지 않은 상태에서 예물을 착용할 수 없습니다."));
+		return false;
+	}
+
 	const TItemTable* itemTable = item->GetProto();
 	BYTE itemType = item->GetType();
 	BYTE itemSubType = item->GetSubType();
@@ -7488,12 +7495,6 @@ bool CHARACTER::CanEquipNow(const LPITEM item, const TItemPos& srcCell, const TI
 			(GetWear(WEAR_UNIQUE2) && GetWear(WEAR_UNIQUE2)->IsSameSpecialGroup(item)))
 		{
 			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("같은 종류의 유니크 아이템 두 개를 동시에 장착할 수 없습니다."));
-			return false;
-		}
-
-		if ((item->GetVnum() >= 71069 && item->GetVnum() <= 71074))
-		{
-			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("결혼하지 않은 상태에서 예물을 착용할 수 없습니다."));
 			return false;
 		}
 

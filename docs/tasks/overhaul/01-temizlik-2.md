@@ -37,7 +37,7 @@ PR açıklamasında dosyalar, migration/deploy, çalıştırılan komut/sonuç v
 - Ayrıntılı çağrı/veri envanteri ve deployment/rollback:
   [TEMIZLIK_2_AUDIT.md](../../reference/TEMIZLIK_2_AUDIT.md).
 - Yerel MSVC game/db ve UserInterface/DumpProto/PackMaker geçti. Native TR/EN,
-  başlangıç koordinatları ve karma koşullar 6/6; eski quest kapısı biyolog ON/OFF
+  başlangıç koordinatları, karma koşullar ve emekli takı kapısı 7/7; eski quest kapısı biyolog ON/OFF
   2/2 geçti. İzole gerçek qc.exe ile 227 görev derlendi.
 - UI: 27 sistem, 4 envanter ve 9 HUD layout kontrolü; PvE UI 5/5 ve
   Temizlik-1 regresyonları 3/3 geçti. Kaldırılan Arabic layout'ları aktif test
