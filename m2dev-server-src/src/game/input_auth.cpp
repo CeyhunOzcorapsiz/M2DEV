@@ -80,13 +80,9 @@ bool FN_IS_VALID_LOGIN_STRING(const char *str)
 			continue;
 
 		// 캐나다는 몇몇 특수문자 허용
-		{}
 
-		{}
 
-		{}
 
-		{}
 
 		return false;
 	}

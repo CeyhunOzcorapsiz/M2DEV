@@ -2042,15 +2042,6 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 				std::vector <LPITEM> item_gets;
 				int count = 0;
 
-				if (dwBoxVnum == 50033 && false) // 알수없는 상자
-				{
-					if (GetLevel() < 15)
-					{
-						ChatPacket(CHAT_TYPE_INFO, LC_TEXT("15레벨 이하에서는 사용할 수 없습니다."));
-						return false;
-					}
-				}
-
 				if( (dwBoxVnum > 51500 && dwBoxVnum < 52000) || (dwBoxVnum >= 50255 && dwBoxVnum <= 50260) )	// 용혼원석들
 				{
 					if( !(this->DragonSoul_IsQualified()) )
@@ -2682,7 +2673,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 											{ 27600,  1,  0 },
 											{ 25100,  1,  0 },
 
-											{ 50001,  1,  0 },
+											{ 0,      0,  0 }, // Retired lottery: no reward.
 											{ 50003,  1,  1 },
 										};
 										TEventStoneInfo info_7[EVENT_STONE_MAX_INFO] =
@@ -2703,7 +2694,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 											{ 27600,  1,  5 },
 											{ 25100,  1,  5 },
 
-											{ 50001,  1,  0 },
+											{ 0,      0,  0 }, // Retired lottery: no reward.
 											{ 50003,  1,  5 },
 
 										};
@@ -2725,7 +2716,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 											{ 27600,  1,  0 },
 											{ 25100,  1, 15 },
 
-											{ 50001,  1, 10 },
+											{ 0,      0, 10 }, // Preserve the ten-percent no-reward outcome.
 											{ 50003,  1, 50 },
 
 										};
@@ -2748,10 +2739,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 
 												if (prob <= info[i].prob)
 												{
-													if (info[i].dwVnum == 50001)
-														return false; // Retired lottery: keep the source item.
-
-													else
+													if (info[i].dwVnum != 0)
 														AutoGiveItem(info[i].dwVnum, info[i].count);
 
 													break;
@@ -3741,7 +3729,6 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							case 71051 : // 진재가
 								{
 									// 유럽, 싱가폴, 베트남 진재가 사용금지
-									// if (true)
 										// return false;
 
 									LPITEM item2;
@@ -3794,7 +3781,6 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							case 71052 : // 진재경
 								{
 									// 유럽, 싱가폴, 베트남 진재가 사용금지
-									// if (true)
 										// return false;
 
 									LPITEM item2;
@@ -5394,7 +5380,6 @@ bool CHARACTER::DropItem(TItemPos Cell, BYTE bCount)
 	{
 		// 한국에는 아이템을 버리고 복구해달라는 진상유저들이 많아서
 		// 아이템을 바닥에 버릴 시 속성로그를 남긴다.
-		{}
 
 		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("떨어진 아이템은 3분 후 사라집니다."));
 		pkItemToDrop->StartDestroyEvent();

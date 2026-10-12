@@ -344,7 +344,6 @@ void CShopManager::Sell(LPCHARACTER ch, BYTE bCell, BYTE bCount)
 	{
 		// 한국에는 아이템을 버리고 복구해달라는 진상유저들이 많아서
 		// 상점 판매시 속성로그를 남긴다.
-		{}
 
 		ITEM_MANAGER::instance().RemoveItem(item, "SELL");
 	}

@@ -786,8 +786,7 @@ void CHARACTER::OpenMyShop(const char * c_pszSign, TShopItemTable * pTable, BYTE
 		RemoveAffect(AFFECT_MOUNT);
 		RemoveAffect(AFFECT_MOUNT_BONUS);
 	}
-	//if (true)
-		SetPolymorph(30000, true);
+	SetPolymorph(30000, true);
 
 }
 
@@ -807,9 +806,7 @@ void CHARACTER::CloseMyShop()
 		p.szSign[0] = '\0';
 
 		PacketAround(&p, sizeof(p));
-		
-		//if (true)
-			SetPolymorph(GetJob(), true);
+		SetPolymorph(GetJob(), true);
 	}
 }
 
@@ -1331,7 +1328,6 @@ void CHARACTER::Disconnect(const char * c_pszReason)
 
 	LogManager::instance().CharLog(this, 0, "LOGOUT", buf);
 
-	{}
 
 	if (m_pWarMap)
 		SetWarMap(NULL);
@@ -3120,7 +3116,6 @@ void CHARACTER::PointChange(BYTE type, int amount, bool bAmount, bool bBroadcast
 				DWORD next_exp = GetNextExp();
 
 				// 청소년보호
-				{}
 
 				// exp가 0 이하로 가지 않도록 한다
 				if (amount < 0 && exp < -amount)
@@ -5023,7 +5018,6 @@ void CHARACTER::OnClick(LPCHARACTER pkChrCauser)
 	}
 
 	// 청소년은 퀘스트 못함
-	{}
 
 
 	pkChrCauser->SetQuestNPCID(GetVID());
@@ -5355,8 +5349,6 @@ bool CHARACTER::WarpSet(long x, long y, long lPrivateMapIndex)
 	p.wPort	= wPort;
 
 	GetDesc()->Packet(&p, sizeof(TPacketGCWarp));
-
-	//if (true)
 	{
 		char buf[256];
 		snprintf(buf, sizeof(buf), "%s MapIdx %ld DestMapIdx%ld DestX%ld DestY%ld Empire%d", GetName(), GetMapIndex(), lPrivateMapIndex, x, y, GetEmpire());
@@ -7046,7 +7038,6 @@ EVENTFUNC(check_speedhack_event)
 		// write hack log
 		LogManager::instance().SpeedHackLog(ch->GetPlayerID(), ch->GetX(), ch->GetY(), ch->m_speed_hack_count);
 
-		{}
 	}
 
 	ch->m_speed_hack_count = 0;

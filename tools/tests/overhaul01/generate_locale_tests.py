@@ -153,3 +153,53 @@ int main() {
 }
 '''.replace('GATE',gate)
 (OUT/'retired_items.cpp').write_text(source,encoding='utf-8')
+
+# Exhaust every detector roll using the production tables, selection loop and
+# consumption statement. The retired ten-percent slot must consume without a
+# grant; later rewards retain their original absolute probability.
+start=item.index('TEventStoneInfo info_10[')
+end=item.index('char chatbuf[CHAT_MAX_LEN + 1];', start)
+reward=item[start:end]
+consume_start=item.index('ITEM_MANAGER::instance().RemoveItem(item, "REMOVE (DETECT_EVENT_STONE) 1");',end)
+consume_end=item.index('return true;',consume_start)+len('return true;')
+source=r'''
+#include <cstdint>
+#include <map>
+using DWORD=uint32_t;
+constexpr int EVENT_STONE_MAX_INFO=15;
+struct TEventStoneInfo { DWORD dwVnum; int count; int prob; };
+struct Item { int socket; int GetSocket(int) const { return socket; } };
+int roll, consumed, grants; DWORD granted;
+int number(int low,int high) { return roll; }
+void AutoGiveItem(DWORD vnum,int count) { ++grants; granted=vnum; }
+struct ITEM_MANAGER {
+    static ITEM_MANAGER& instance() { static ITEM_MANAGER manager; return manager; }
+    void RemoveItem(Item*,const char*) { ++consumed; }
+};
+bool use(Item* item) { REWARD CONSUME }
+int main() {
+    for (int socket : {0,4,5,7,8,10}) {
+        std::map<DWORD,int> outcomes;
+        for (roll=1;roll<=100;++roll) {
+            Item item{socket}; consumed=grants=0; granted=0;
+            if (!use(&item) || consumed!=1 || grants>1 || granted==50001) return 1;
+            ++outcomes[granted];
+        }
+        if (socket<=4 && (outcomes.size()!=4 || outcomes[0]!=10 ||
+            outcomes[27999]!=25 || outcomes[25100]!=15 || outcomes[50003]!=50)) return 2;
+        if (socket>4 && socket<=7) {
+            const std::map<DWORD,int> expected{{0,11},{27001,1},{27004,10},{27005,9},
+                {27100,5},{27103,5},{27101,10},{27104,10},{27999,14},{25040,5},
+                {27410,5},{27600,5},{25100,5},{50003,5}};
+            if (outcomes!=expected) return 3;
+        }
+        if (socket>7) {
+            const std::map<DWORD,int> expected{{0,7},{27001,8},{27004,6},{27002,12},
+                {27005,12},{27100,9},{27103,9},{27101,10},{27104,10},
+                {27999,12},{25040,4},{50003,1}};
+            if (outcomes!=expected) return 4;
+        }
+    }
+}
+'''.replace('REWARD',reward).replace('CONSUME',item[consume_start:consume_end])
+(OUT/'detector_rewards.cpp').write_text(source,encoding='utf-8')

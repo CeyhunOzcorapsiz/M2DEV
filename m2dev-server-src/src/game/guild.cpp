@@ -242,7 +242,6 @@ bool CGuild::RemoveMember(DWORD pid)
 		ch->SetGuild(NULL);
 	}
 
-	{}
 
 	return true;
 }
@@ -1801,7 +1800,6 @@ int CGuild::GetMaxMemberCount()
 		m_iMemberCountBonus = 0;
 	// END_GUILD_IS_FULL_BUG_FIX
 
-	{}
 
 	return 32 + 2 * (m_data.level-1) + m_iMemberCountBonus;
 }

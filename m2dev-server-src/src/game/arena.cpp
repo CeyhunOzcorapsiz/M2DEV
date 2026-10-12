@@ -1106,11 +1106,6 @@ bool CArena::RegisterObserverPtr(LPCHARACTER pChar)
 
 bool CArenaManager::IsLimitedItem( long lMapIndex, DWORD dwVnum )
 {
-	if ( IsArenaMap( lMapIndex ) == true )
-	{
-		{}
-	}
-
 	return false;
 }
 

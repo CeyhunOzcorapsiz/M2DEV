@@ -5,9 +5,11 @@ Bu belge bir oyun içi test veya dağıtım sonucu değildir.
 
 ## Piyango
 
-- `char_item.cpp` eski etkinlik dedektörünün 50001 ödül seçimi SQL/ödül
-  üretmez, `false` döner. Kaynak eşya silinmez; mevcut dedektör davranışının
-  bu emekliye ayrılmış ödül yolunu Claude ekonomi review'ında değerlendirir.
+- #23 sonrası Claude bulgusu düzeltmesi: `char_item.cpp` etkinlik dedektöründe
+  eski 50001 girdisi sıfır vnum ile ödülsüz sonuçtur. İlk tablodaki %10 pay
+  korunur; sonraki ödüllerin mutlak olasılıkları değişmez. Ödülsüz sonuç da
+  normal tüketim yoluna ulaşır; bedava yeniden deneme ve SQL/ödül üretimi yoktur.
+  Native regresyon, her tablo için 1–100 zarın tümünü ve tüketimi sınar.
 - `item_manager.cpp`: `lotto_drop`, `lotto.txt` üreticileri ve SQL çıkarıldı.
 - `questlua_pc.cpp`: eski `pc.give_lotto` SQL veya ödül vermez, açık Lua hatası
   üretir. Dağıtılan quest kaynaklarında çağıran yoktur. Özel/eski derlenmiş
