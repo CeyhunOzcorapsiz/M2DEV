@@ -141,6 +141,11 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - `CStarMapManager::GetTotalPointsEarned` artık Paragon seviyesini okur.
 
 ### 4. Amblem Sistemi ("Mühür" sistemi, ana farklılaşma)
+**7 Ekim özgünleştirme kararı:** [Kadim Mühürler v2 yönü](design/emblem/SYSTEM_V2.md)
+uygulanır: altı sınıf slotunda tek aktif çekirdek, benzersiz mühür, farklı ekol
+rolleri ve 3+3 karışık build. Altılı rezonans üçlünün üst sürümüdür; bağımsız
+çarpan gibi iki kez eklenmez. Veri/build kural çekirdeği önden hazırlanabilir;
+canlı item/combat/CG-GC entegrasyonu FAZ 3–4 bağımlılıklarını bekler.
 **Nihor'da:** her alt sınıfa 2 set × 6 = 12 amblem düşer, toplam 96. Her amblemin sabit, değiştirilemez roll'ları var ve sandıktan rastgele çıkar.
 
 **Bizim uyarlamamız ("Kadim Mühürler"):**
@@ -188,6 +193,10 @@ Her başlık şu sırayla anlatılıyor: Tasarım → Nihor'dan farkımız → T
   - **Denge aracı:** `tools/emblem_sim.py` DPS simülasyonu yapar. Hedef değerler PDF'deki sınıf puan tablosundan (temizleme, tek hedef, metin, hız) alınır.
 
 ### 5. Göksel Rünler (beceri pasifleri)
+**7 Ekim özgünleştirme kararı:** v2 yönündeki Güç/Ritim/Alan/Odak aileleri ve
+sunucunun atomik, relog ile yeniden atılamayan iki seçenekli yazıt teklifi FAZ 6'da
+uygulanır. Dört yuva, aynı pasifin tekrarlanmaması, Yazıt Kalemi ve efektif seviye
+tavanı korunur. Aileler zorunlu birer yuva değildir.
 - **Nihor'da:** her beceriye "Celestial Rune: <beceri>" basılır. Her rün rastgele bir pasif verir ve her pasif o beceride yalnızca bir kez olabilir.
   - Pasif havuzu: CD -10%, Mana -15%, Hasar +8%, Skill Lv +10, +1 vuruş, Skill Speed +200, Şarj +2, Kan Bedeli (+15%), Alan +50%, Menzil +250/300/400, Etki +25% (buff becerileri için).
   - Ek olarak 8 adet "Mastery" (bütün beceriler +10 seviye) ve 10 adet "Focus" (yanık, lanet ve zehir yığınlarına +1).
