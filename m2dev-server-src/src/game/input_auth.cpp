@@ -80,60 +80,13 @@ bool FN_IS_VALID_LOGIN_STRING(const char *str)
 			continue;
 
 		// 캐나다는 몇몇 특수문자 허용
-		if (LC_IsCanada())
-		{
-			switch (*tmp)
-			{
-				case ' ':
-				case '_':
-				case '-':
-				case '.':
-				case '!':
-				case '@':
-				case '#':
-				case '$':
-				case '%':
-				case '^':
-				case '&':
-				case '*':
-				case '(':
-				case ')':
-					continue;
-			}
-		}
+		{}
 
-		if (LC_IsYMIR() == true || LC_IsKorea() == true)
-		{
-			switch (*tmp)
-			{
-				case '-' :
-				case '_' :
-					continue;
-			}
-		}
+		{}
 
-		if (LC_IsBrazil() == true)
-		{
-			switch (*tmp)
-			{
-				case '_' :
-				case '-' :
-				case '=' :
-					continue;
-			}
-		}
+		{}
 
-		if (LC_IsJapan() == true)
-		{
-			switch (*tmp)
-			{
-				case '-' :
-				case '_' :
-				case '@':
-				case '#':
-					continue;
-			}
-		}
+		{}
 
 		return false;
 	}
@@ -254,7 +207,7 @@ void CInputAuth::Login(LPDESC d, const char * c_pData)
 				"UNIX_TIMESTAMP(safebox_expire),"
 				"UNIX_TIMESTAMP(autoloot_expire),"
 				"UNIX_TIMESTAMP(fish_mind_expire),"
-				"UNIX_TIMESTAMP(marriage_fast_expire),"
+				"0,"
 				"UNIX_TIMESTAMP(money_drop_rate_expire),"
 				"UNIX_TIMESTAMP(create_time)"
 				" FROM account WHERE login='%s'",
@@ -271,7 +224,7 @@ void CInputAuth::Login(LPDESC d, const char * c_pData)
 				"UNIX_TIMESTAMP(safebox_expire),"
 				"UNIX_TIMESTAMP(autoloot_expire),"
 				"UNIX_TIMESTAMP(fish_mind_expire),"
-				"UNIX_TIMESTAMP(marriage_fast_expire),"
+				"0,"
 				"UNIX_TIMESTAMP(money_drop_rate_expire),"
 				"UNIX_TIMESTAMP(create_time)"
 				" FROM account WHERE login='%s'",

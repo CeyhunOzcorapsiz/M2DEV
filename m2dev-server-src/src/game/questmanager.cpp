@@ -1355,7 +1355,7 @@ namespace quest
 				}
 			}
 		}
-		else if (name == "pre_event_hc" && true == LC_IsEurope())
+		else if (name == "pre_event_hc")
 		{
 			const DWORD EventNPC = 20090;
 
@@ -1577,7 +1577,7 @@ namespace quest
 	{
 		// The C++ biologist owns progression. Old compiled quests must not award
 		// a second set of rewards, even if a quest event flag is re-enabled.
-		if (IsRetiredBiologistQuest(quest_name))
+		if (IsRetiredLegacyQuest(quest_name) || IsRetiredBiologistQuest(quest_name))
 			return false;
 
 		// Check if quest is enabled via event flag

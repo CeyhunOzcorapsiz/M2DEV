@@ -186,7 +186,6 @@ ACMD(do_duel);
 
 ACMD(do_stat_plus_amount);
 
-ACMD(do_break_marriage);
 
 ACMD(do_oxevent_show_quiz);
 ACMD(do_oxevent_log);
@@ -476,7 +475,6 @@ struct command_info cmd_info[] =
 	{ "str+",			do_stat_plus_amount,	POINT_ST,	POS_DEAD,	GM_LOW_WIZARD	},
 	{ "dex+",			do_stat_plus_amount,	POINT_DX,	POS_DEAD,	GM_LOW_WIZARD	},
 
-	{ "break_marriage",	do_break_marriage,		0,			POS_DEAD,	GM_LOW_WIZARD	},
 
 	{ "show_quiz",			do_oxevent_show_quiz,	0,	POS_DEAD,	GM_LOW_WIZARD	},
 	{ "log_oxevent",		do_oxevent_log,			0,	POS_DEAD,	GM_LOW_WIZARD	},
@@ -672,7 +670,6 @@ void interpret_command(LPCHARACTER ch, const char * argument, size_t len)
 	{
 		if (cmd_info[icmd].gm_level >= GM_LOW_WIZARD)
 		{
-			if (LC_IsEurope() == true || /*LC_IsNewCIBN() == true || */LC_IsCanada() == true || LC_IsBrazil() == true || LC_IsSingapore() == true )
 			{
 				char buf[1024];
 				snprintf( buf, sizeof(buf), "%s", argument );

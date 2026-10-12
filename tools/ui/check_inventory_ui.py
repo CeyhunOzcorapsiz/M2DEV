@@ -50,7 +50,6 @@ def geometry(node):
 
 paths = [ASSETS / "uiscript/uiscript" / name for name in
          ("inventorywindow.py", "equipmentdialog.py", "costumewindow.py", "beltinventorywindow.py")]
-paths.append(ASSETS / "locale/locale/ae/ui/inventorywindow.py")
 old = {}
 for flag in (False, True):
     sys.modules["app"] = types.SimpleNamespace(ENABLE_MODERN_UI=flag, IsRTL=lambda: False)
@@ -160,4 +159,4 @@ for flag in (False, True):
                 assert nx >= 0 and ny >= 0
                 if width <= 800: assert nx + width <= 800
                 if height <= 600: assert ny + height <= 600
-print("Five layouts preserve all slot IDs/geometry; tooltip long words, screen edges, native panels and both flag modes passed.")
+print("Four shipped layouts preserve all slot IDs/geometry; tooltip long words, screen edges, native panels and both flag modes passed.")

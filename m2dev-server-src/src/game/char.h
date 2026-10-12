@@ -507,10 +507,6 @@ typedef struct SMobSkillInfo TMobSkillInfo;
 extern int GetSkillPowerByLevelFromType(int job, int skillgroup, int skilllevel);
 //END_SKILL_POWER_BY_LEVEL
 
-namespace marriage
-{
-	class WeddingMap;
-}
 enum e_overtime
 {
 	OT_NONE,
@@ -1754,16 +1750,9 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 
 		// Marriage
 	public:
-		LPCHARACTER			GetMarryPartner() const;
-		void				SetMarryPartner(LPCHARACTER ch);
-		int					GetMarriageBonus(DWORD dwItemVnum, bool bSum = true);
 
-		void				SetWeddingMap(marriage::WeddingMap* pMap);
-		marriage::WeddingMap* GetWeddingMap() const { return m_pWeddingMap; }
 
 	private:
-		marriage::WeddingMap* m_pWeddingMap;
-		LPCHARACTER			m_pkChrMarried;
 
 		// Warp Character
 	public:

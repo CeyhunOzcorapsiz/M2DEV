@@ -448,7 +448,6 @@ int CInputMain::Whisper(LPCHARACTER ch, const char * data, size_t uiBytes)
 				return iExtraLen;
 			}
 
-			if (LC_IsCanada() == false)
 			{
 				CBanwordManager::instance().ConvertString(buf, buflen);
 			}
@@ -533,10 +532,7 @@ int CInputMain::Whisper(LPCHARACTER ch, const char * data, size_t uiBytes)
 
 				pkDesc->Packet(tmpbuf.read_peek(), tmpbuf.size());
 
-				if (LC_IsEurope() != true)
-				{
-					sys_log(0, "WHISPER: %s -> %s : %s", ch->GetName(), pinfo->szNameTo, buf);
-				}
+				{}
 			}
 		}
 	}
@@ -735,7 +731,6 @@ int CInputMain::Chat(LPCHARACTER ch, const char * data, size_t uiBytes)
 		LogManager::instance().ShoutLog(g_bChannel, ch->GetEmpire(), chatbuf);
 	}
 
-	if (LC_IsCanada() == false)
 	{
 		CBanwordManager::instance().ConvertString(buf, buflen);
 	}
@@ -801,19 +796,6 @@ int CInputMain::Chat(LPCHARACTER ch, const char * data, size_t uiBytes)
 			{
 				const DESC_MANAGER::DESC_SET & c_ref_set = DESC_MANAGER::instance().GetClientSet();
 
-				if (false)
-				{
-					std::for_each(c_ref_set.begin(), c_ref_set.end(), 
-							FYmirChatPacket(pack_chat,
-								buf,
-								strlen(buf),
-								ch->GetName(),
-								strlen(ch->GetName()),
-								ch->GetMapIndex(),
-								ch->GetEmpire(),
-								ch->IsEquipUniqueGroup(UNIQUE_GROUP_RING_OF_LANGUAGE)));
-				}
-				else
 				{
 					std::for_each(c_ref_set.begin(), c_ref_set.end(), 
 							FEmpireChatPacket(pack_chat,
@@ -1589,13 +1571,7 @@ void CInputMain::Move(LPCHARACTER ch, const char * data)
 
 		if (((false == ch->IsRiding() && fDist > 25) || fDist > 40) && OXEVENT_MAP_INDEX != ch->GetMapIndex())
 		{
-			if( false == LC_IsEurope() )
-			{
-				const PIXEL_POSITION & warpPos = ch->GetWarpPosition();
-
-				if (warpPos.x == 0 && warpPos.y == 0)
-					LogManager::instance().HackLog("Teleport", ch); // 부정확할 수 있음
-			}
+			{}
 
 			sys_log(0, "MOVE: %s trying to move too far (dist: %.1fm) Riding(%d)", ch->GetName(), fDist, ch->IsRiding());
 
@@ -2534,11 +2510,6 @@ void CInputMain::AnswerMakeGuild(LPCHARACTER ch, const char* c_pData)
 
 		int GuildCreateFee;
 
-		if (LC_IsBrazil())
-		{
-			GuildCreateFee = 500000;
-		}
-		else
 		{
 			GuildCreateFee = 200000;
 		}
@@ -2751,14 +2722,7 @@ int CInputMain::GuildSub_AddMember(LPCHARACTER ch, const char* data, size_t uiBy
 	if (!ch->IsPC())
 		return SubPacketLen;
 
-	if (LC_IsCanada() == true)
-	{
-		if (newmember->GetQuestFlag("change_guild_master.be_other_member") > get_global_time())
-		{
-			ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("<길드> 아직 가입할 수 없는 캐릭터입니다"));
-			return SubPacketLen;
-		}
-	}
+	{}
 
 	pGuild->Invite(ch, newmember);
 	return SubPacketLen;
@@ -2801,10 +2765,7 @@ int CInputMain::GuildSub_RemoveMember(LPCHARACTER ch, const char* data, size_t u
 		member->SetQuestFlag("guild_manage.new_withdraw_time", get_global_time());
 		pGuild->RequestRemoveMember(member->GetPlayerID());
 
-		if (LC_IsBrazil() == true)
-		{
-			DBManager::instance().Query("REPLACE INTO guild_invite_limit VALUES(%d, %d)", pGuild->GetID(), get_global_time());
-		}
+		{}
 	}
 	else
 	{
@@ -2892,7 +2853,7 @@ int CInputMain::GuildSub_Offer(LPCHARACTER ch, const char* data, size_t uiBytes)
 
 	DWORD offer = *reinterpret_cast<const DWORD*>(c_pData);
 
-	if (pGuild->GetLevel() >= GUILD_MAX_LEVEL && LC_IsHongKong() == false)
+	if (pGuild->GetLevel() >= GUILD_MAX_LEVEL && false == false)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("<길드> 길드가 이미 최고 레벨입니다."));
 	}

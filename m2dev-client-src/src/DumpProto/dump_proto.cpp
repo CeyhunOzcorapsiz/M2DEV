@@ -519,7 +519,7 @@ static std::vector<SLocaleFile> CollectLocaleFiles(const char* pattern, const ch
 			continue;
 
 		std::string locale = name.substr(underscore + prefixLen, dot - (underscore + prefixLen));
-		if (!locale.empty())
+		if (locale == "en" || locale == "tr")
 			locales.push_back({ locale, name });
 	} while (_findnext(handle, &data) == 0);
 
@@ -529,7 +529,7 @@ static std::vector<SLocaleFile> CollectLocaleFiles(const char* pattern, const ch
 
 static void EnsureLocaleDirectory(const std::string& locale)
 {
-	// Create structure: locale/cz instead of locale_cz/locale/cz
+	// Create the supported locale/en or locale/tr output directory.
 	std::string root = "locale";
 	_mkdir(root.c_str());
 	std::string leaf = root + "/" + locale;

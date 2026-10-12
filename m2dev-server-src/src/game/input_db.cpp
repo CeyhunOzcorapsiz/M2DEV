@@ -29,7 +29,6 @@
 #include "priv_manager.h"
 #include "db.h"
 #include "building.h"
-#include "wedding.h"
 #include "login_data.h"
 #include "unique_item.h"
 
@@ -431,10 +430,7 @@ void CInputDB::PlayerLoad(LPDESC d, const char * data)
 				inet_ntoa(ch->GetDesc()->GetAddr().sin_addr), ch->GetGold(), g_bChannel, ch->GetMapIndex(), ch->GetAlignment());
 		LogManager::instance().CharLog(ch, 0, "LOGIN", buf);
 
-		if (LC_IsYMIR() || LC_IsKorea() || LC_IsBrazil() || LC_IsJapan())
-		{
-			LogManager::instance().LoginLog(true, ch->GetDesc()->GetAccountTable().id, ch->GetPlayerID(), ch->GetLevel(), ch->GetJob(), ch->GetRealPoint(POINT_PLAYTIME));
-		}
+		{}
 	}
 
 	d->SetPhase(PHASE_LOADING);
@@ -1833,46 +1829,9 @@ void CInputDB::GuildWarBet(TPacketGDGuildWarBet * p)
 	CGuildManager::instance().ReserveWarBet(p);
 }
 
-void CInputDB::MarriageAdd(TPacketMarriageAdd * p)
-{
-	sys_log(0, "MarriageAdd %u %u %u %s %s", p->dwPID1, p->dwPID2, (DWORD)p->tMarryTime, p->szName1, p->szName2);
-	marriage::CManager::instance().Add(p->dwPID1, p->dwPID2, p->tMarryTime, p->szName1, p->szName2);
-}
 
-void CInputDB::MarriageUpdate(TPacketMarriageUpdate * p)
-{
-	sys_log(0, "MarriageUpdate %u %u %d %d", p->dwPID1, p->dwPID2, p->iLovePoint, p->byMarried);
-	marriage::CManager::instance().Update(p->dwPID1, p->dwPID2, p->iLovePoint, p->byMarried);
-}
 
-void CInputDB::MarriageRemove(TPacketMarriageRemove * p)
-{
-	sys_log(0, "MarriageRemove %u %u", p->dwPID1, p->dwPID2);
-	marriage::CManager::instance().Remove(p->dwPID1, p->dwPID2);
-}
 
-void CInputDB::WeddingRequest(TPacketWeddingRequest* p)
-{
-	marriage::WeddingManager::instance().Request(p->dwPID1, p->dwPID2);
-}
-
-void CInputDB::WeddingReady(TPacketWeddingReady* p)
-{
-	sys_log(0, "WeddingReady %u %u %u", p->dwPID1, p->dwPID2, p->dwMapIndex);
-	marriage::CManager::instance().WeddingReady(p->dwPID1, p->dwPID2, p->dwMapIndex);
-}
-
-void CInputDB::WeddingStart(TPacketWeddingStart* p)
-{
-	sys_log(0, "WeddingStart %u %u", p->dwPID1, p->dwPID2);
-	marriage::CManager::instance().WeddingStart(p->dwPID1, p->dwPID2);
-}
-
-void CInputDB::WeddingEnd(TPacketWeddingEnd* p)
-{
-	sys_log(0, "WeddingEnd %u %u", p->dwPID1, p->dwPID2);
-	marriage::CManager::instance().WeddingEnd(p->dwPID1, p->dwPID2);
-}
 
 // MYSHOP_PRICE_LIST
 void CInputDB::MyshopPricelistRes(LPDESC d, const TPacketMyshopPricelistHeader* p )
@@ -2080,13 +2039,6 @@ void CInputDB::RegisterHandlers()
 	// Typed handlers: void handler(T*) -- cast c_pData to typed pointer
 	m_handlers[DG::GUILD_WAR_RESERVE_ADD]      = &CInputDB::TypedHandler<TGuildWarReserve, &CInputDB::GuildWarReserveAdd>;
 	m_handlers[DG::GUILD_WAR_BET]              = &CInputDB::TypedHandler<TPacketGDGuildWarBet, &CInputDB::GuildWarBet>;
-	m_handlers[DG::MARRIAGE_ADD]               = &CInputDB::TypedHandler<TPacketMarriageAdd, &CInputDB::MarriageAdd>;
-	m_handlers[DG::MARRIAGE_UPDATE]            = &CInputDB::TypedHandler<TPacketMarriageUpdate, &CInputDB::MarriageUpdate>;
-	m_handlers[DG::MARRIAGE_REMOVE]            = &CInputDB::TypedHandler<TPacketMarriageRemove, &CInputDB::MarriageRemove>;
-	m_handlers[DG::WEDDING_REQUEST]            = &CInputDB::TypedHandler<TPacketWeddingRequest, &CInputDB::WeddingRequest>;
-	m_handlers[DG::WEDDING_READY]              = &CInputDB::TypedHandler<TPacketWeddingReady, &CInputDB::WeddingReady>;
-	m_handlers[DG::WEDDING_START]              = &CInputDB::TypedHandler<TPacketWeddingStart, &CInputDB::WeddingStart>;
-	m_handlers[DG::WEDDING_END]                = &CInputDB::TypedHandler<TPacketWeddingEnd, &CInputDB::WeddingEnd>;
 	m_handlers[DG::ACK_CHANGE_GUILD_MASTER]    = &CInputDB::TypedHandler<TPacketChangeGuildMaster, &CInputDB::GuildChangeMaster>;
 	m_handlers[DG::NEED_LOGIN_LOG]             = &CInputDB::TypedHandler<const TPacketNeedLoginLogInfo, &CInputDB::DetailLog>;
 	m_handlers[DG::ITEMAWARD_INFORMER]         = &CInputDB::TypedHandler<TPacketItemAwardInfromer, &CInputDB::ItemAwardInformer>;
@@ -2198,7 +2150,6 @@ void CInputDB::GuildChangeMaster(TPacketChangeGuildMaster* p)
 
 void CInputDB::DetailLog(const TPacketNeedLoginLogInfo* info)
 {
-	if (true == LC_IsEurope() || true == LC_IsYMIR() || true == LC_IsKorea() )
 	{
 		LPCHARACTER pChar = CHARACTER_MANAGER::instance().FindByPID( info->dwPlayerID );
 

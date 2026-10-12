@@ -367,14 +367,7 @@ protected:
 
 	void		Notice(const char * c_pData);
 
-	void		MarriageAdd(TPacketMarriageAdd * p);
-	void		MarriageUpdate(TPacketMarriageUpdate * p);
-	void		MarriageRemove(TPacketMarriageRemove * p);
 
-	void		WeddingRequest(TPacketWeddingRequest* p);
-	void		WeddingReady(TPacketWeddingReady* p);
-	void		WeddingStart(TPacketWeddingStart* p);
-	void		WeddingEnd(TPacketWeddingEnd* p);
 
 	// MYSHOP_PRICE_LIST
 	void		MyshopPricelistRes( LPDESC d, const TPacketMyshopPricelistHeader* p );

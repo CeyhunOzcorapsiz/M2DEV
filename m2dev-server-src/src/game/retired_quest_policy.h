@@ -4,6 +4,11 @@
 
 namespace quest
 {
+inline bool IsRetiredLegacyQuest(const std::string& name)
+{
+    return name == "marriage_manage";
+}
+
 // Also applied at execution time: removing locale_list entries alone does not
 // stop handlers left in a previously deployed object/ directory.
 inline bool IsRetiredBiologistQuest(const std::string& name)

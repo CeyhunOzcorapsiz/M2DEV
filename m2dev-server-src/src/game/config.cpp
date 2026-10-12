@@ -1221,8 +1221,7 @@ void LoadStateUserCount()
 	if (!fp)
 		return;
 
-	if (!LC_IsHongKong())
-		fscanf(fp, " %d %d ", &g_iFullUserCount, &g_iBusyUserCount);
+	fscanf(fp, " %d %d ", &g_iFullUserCount, &g_iBusyUserCount);
 
 	fclose(fp);
 }

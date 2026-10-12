@@ -6,7 +6,6 @@
 #include "packet_structs.h"
 #include "buffer_manager.h"
 #include "unique_item.h"
-#include "wedding.h"
 
 #define NEED_TARGET	(1 << 0)
 #define NEED_PC		(1 << 1)
@@ -109,8 +108,7 @@ ACMD(do_emotion_allow)
 bool CHARACTER_CanEmotion(CHARACTER& rch)
 {
 	// 결혼식 맵에서는 사용할 수 있다.
-	if (marriage::WeddingManager::instance().IsWeddingMap(rch.GetMapIndex()))
-		return true;
+
 
 	// 열정의 가면 착용시 사용할 수 있다.
 	if (rch.IsEquipUniqueItem(UNIQUE_ITEM_EMOTION_MASK))
@@ -215,19 +213,6 @@ ACMD(do_emotion)
 		{
 			if (s_emotion_set.find(std::make_pair(victim->GetVID(), ch->GetVID())) == s_emotion_set.end())
 			{
-				if (true == marriage::CManager::instance().IsMarried( ch->GetPlayerID() ))
-				{
-					const marriage::TMarriage* marriageInfo = marriage::CManager::instance().Get( ch->GetPlayerID() );
-
-					const DWORD other = marriageInfo->GetOther( ch->GetPlayerID() );
-
-					if (0 == other || other != victim->GetPlayerID())
-					{
-						ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("이 행동은 상호동의 하에 가능 합니다."));
-						return;
-					}
-				}
-				else
 				{
 					ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("이 행동은 상호동의 하에 가능 합니다."));
 					return;

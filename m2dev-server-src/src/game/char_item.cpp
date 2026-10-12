@@ -27,7 +27,6 @@
 #include "unique_item.h"
 #include "war_map.h"
 #include "xmas_event.h"
-#include "marriage.h"
 
 #ifdef ENABLE_BATTLE_PASS
 #include "battle_pass.h"
@@ -147,7 +146,7 @@ bool IS_SUMMONABLE_ZONE(int map_index)
 
 bool IS_BOTARYABLE_ZONE(int nMapIndex)
 {
-	if (LC_IsYMIR() == false && LC_IsKorea() == false) return true;
+	return true;
 
 	switch (nMapIndex)
 	{
@@ -1142,17 +1141,11 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 
 		if (pkItemScroll->GetValue(0) == YONGSIN_SCROLL)
 		{
-			if (LC_IsYMIR() == true || LC_IsKorea() == true)
-				success_prob = hyuniron_prob_euckr[MINMAX(0, item->GetRefineLevel(), 8)];
-			else
-				success_prob = hyuniron_prob[MINMAX(0, item->GetRefineLevel(), 8)];
+			success_prob = hyuniron_prob[MINMAX(0, item->GetRefineLevel(), 8)];
 		}
 		else if (pkItemScroll->GetValue(0) == YAGONG_SCROLL)
 		{
-			if (LC_IsYMIR() == true || LC_IsKorea() == true)
-				success_prob = yagong_prob_euckr[MINMAX(0, item->GetRefineLevel(), 8)];
-			else
-				success_prob = yagong_prob[MINMAX(0, item->GetRefineLevel(), 8)];
+			success_prob = yagong_prob[MINMAX(0, item->GetRefineLevel(), 8)];
 		}
 		else
 		{
@@ -1889,18 +1882,6 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 								switch (item->GetVnum())
 								{
 									case 71049: // 비단보따리
-										if (LC_IsYMIR() == true || LC_IsKorea() == true)
-										{
-											if (IS_BOTARYABLE_ZONE(GetMapIndex()) == true)
-											{
-												UseSilkBotary();
-											}
-											else
-											{
-												ChatPacket(CHAT_TYPE_INFO, LC_TEXT("개인 상점을 열 수 없는 지역입니다"));
-											}
-										}
-										else
 										{
 											UseSilkBotary();
 										}
@@ -2061,7 +2042,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 				std::vector <LPITEM> item_gets;
 				int count = 0;
 
-				if (dwBoxVnum == 50033 && LC_IsYMIR()) // 알수없는 상자
+				if (dwBoxVnum == 50033 && false) // 알수없는 상자
 				{
 					if (GetLevel() < 15)
 					{
@@ -2516,40 +2497,8 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 								}
 								break;
 							case ITEM_MARRIAGE_RING:
-								{
-									marriage::TMarriage* pMarriage = marriage::CManager::instance().Get(GetPlayerID());
-									if (pMarriage)
-									{
-										if (pMarriage->ch1 != NULL)
-										{
-											if (CArenaManager::instance().IsArenaMap(pMarriage->ch1->GetMapIndex()) == true)
-											{
-												ChatPacket(CHAT_TYPE_INFO, LC_TEXT("대련 중에는 이용할 수 없는 물품입니다."));
-												break;
-											}
-										}
+								return false; // Retired: retain the item and SP.
 
-										if (pMarriage->ch2 != NULL)
-										{
-											if (CArenaManager::instance().IsArenaMap(pMarriage->ch2->GetMapIndex()) == true)
-											{
-												ChatPacket(CHAT_TYPE_INFO, LC_TEXT("대련 중에는 이용할 수 없는 물품입니다."));
-												break;
-											}
-										}
-
-										int consumeSP = CalculateConsumeSP(this);
-
-										if (consumeSP < 0)
-											return false;
-
-										PointChange(POINT_SP, -consumeSP, false);
-
-										WarpToPID(pMarriage->GetOther(GetPlayerID()));
-									}
-									else
-										ChatPacket(CHAT_TYPE_INFO, LC_TEXT("결혼 상태가 아니면 결혼반지를 사용할 수 없습니다."));
-								}
 								break;
 
 								//기존 용기의 망토
@@ -2642,10 +2591,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 									};
 	
 									LuckyBagInfo * bi = NULL;
-									if (LC_IsHongKong())
-										bi = b2;
-									else
-										bi = b1;
+									bi = b1;
 
 									int pct = number(1, 1000);
 
@@ -2803,17 +2749,8 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 												if (prob <= info[i].prob)
 												{
 													if (info[i].dwVnum == 50001)
-													{
-														DWORD * pdw = M2_NEW DWORD[2];
+														return false; // Retired lottery: keep the source item.
 
-														pdw[0] = info[i].dwVnum;
-														pdw[1] = info[i].count;
-
-														// 추첨서는 소켓을 설정한다
-														DBManager::instance().ReturnQuery(QID_LOTTO, GetPlayerID(), pdw,
-																"INSERT INTO lotto_list VALUES(0, 'server%s', %u, NOW())", 
-																get_table_postfix(), GetPlayerID());
-													}
 													else
 														AutoGiveItem(info[i].dwVnum, info[i].count);
 
@@ -3047,18 +2984,6 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 								break;
 
 							case 50200: // 보따리
-								if (LC_IsYMIR() == true || LC_IsKorea() == true)
-								{
-									if (IS_BOTARYABLE_ZONE(GetMapIndex()) == true)
-									{
-										__OpenPrivateShop();
-									}
-									else
-									{
-										ChatPacket(CHAT_TYPE_INFO, LC_TEXT("개인 상점을 열 수 없는 지역입니다"));
-									}
-								}
-								else
 								{
 									__OpenPrivateShop();
 								}
@@ -3816,7 +3741,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							case 71051 : // 진재가
 								{
 									// 유럽, 싱가폴, 베트남 진재가 사용금지
-									// if (LC_IsEurope() || LC_IsSingapore() || LC_IsVietnam())
+									// if (true)
 										// return false;
 
 									LPITEM item2;
@@ -3869,7 +3794,7 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							case 71052 : // 진재경
 								{
 									// 유럽, 싱가폴, 베트남 진재가 사용금지
-									// if (LC_IsEurope() || LC_IsSingapore() || LC_IsVietnam())
+									// if (true)
 										// return false;
 
 									LPITEM item2;
@@ -5431,7 +5356,7 @@ bool CHARACTER::DropItem(TItemPos Cell, BYTE bCount)
 		}
 	
 		// check non-split items for china
-		//if (LC_IsNewCIBN())
+		//if (false)
 		//	if (item->GetVnum() == 71095 || item->GetVnum() == 71050 || item->GetVnum() == 70038)
 		//		return false;
 
@@ -5469,8 +5394,7 @@ bool CHARACTER::DropItem(TItemPos Cell, BYTE bCount)
 	{
 		// 한국에는 아이템을 버리고 복구해달라는 진상유저들이 많아서
 		// 아이템을 바닥에 버릴 시 속성로그를 남긴다.
-		if (LC_IsYMIR())
-			item->AttrLog();
+		{}
 
 		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("떨어진 아이템은 3분 후 사라집니다."));
 		pkItemToDrop->StartDestroyEvent();
@@ -5525,26 +5449,14 @@ bool CHARACTER::DropGold(int gold)
 			// 메크로나, 핵을 써서 1000원 이하의 돈을 계속 버려 골드를 0으로 만들고, 
 			// 돈이 없어졌다고 복구 신청하는 것일 수도 있다.
 			// 따라서 그런 경우를 잡기 위해 낮은 수치의 골드에 대해서도 로그를 남김.
-			if (LC_IsBrazil() == true)
-			{
-				if (gold >= 213)
-					LogManager::instance().CharLog(this, gold, "DROP_GOLD", "");
-			}
-			else
 			{
 				if (gold > 1000) // 천원 이상만 기록한다.
 					LogManager::instance().CharLog(this, gold, "DROP_GOLD", "");
 			}
 
-			if (false == LC_IsBrazil())
 			{
 				item->StartDestroyEvent(150);
 				ChatPacket(CHAT_TYPE_INFO, LC_TEXT("떨어진 아이템은 %d분 후 사라집니다."), 150/60);
-			}
-			else
-			{
-				item->StartDestroyEvent(60);
-				ChatPacket(CHAT_TYPE_INFO, LC_TEXT("떨어진 아이템은 %d분 후 사라집니다."), 1);
 			}
 		}
 
@@ -5702,7 +5614,7 @@ bool CHARACTER::MoveItem(TItemPos Cell, TItemPos DestCell, BYTE count)
 		else if (count < item->GetCount())
 		{
 			//check non-split items 
-			//if (LC_IsNewCIBN())
+			//if (false)
 			//{
 			//	if (item->GetVnum() == 71095 || item->GetVnum() == 71050 || item->GetVnum() == 70038)
 			//	{
@@ -5834,12 +5746,6 @@ void CHARACTER::GiveGold(int iAmount)
 		// 메크로나, 핵을 써서 1000원 이하의 돈을 계속 버려 골드를 0으로 만들고, 
 		// 돈이 없어졌다고 복구 신청하는 것일 수도 있다.
 		// 따라서 그런 경우를 잡기 위해 낮은 수치의 골드에 대해서도 로그를 남김.
-		if (LC_IsBrazil() == true)
-		{
-			if (iAmount >= 213)
-				LogManager::instance().CharLog(this, iAmount, "GET_GOLD", "");
-		}
-		else
 		{
 			if (iAmount > 1000) // 천원 이상만 기록한다.
 				LogManager::instance().CharLog(this, iAmount, "GET_GOLD", "");
@@ -7283,11 +7189,6 @@ bool CHARACTER::ItemProcess_Polymorph(LPITEM item)
 
 				DWORD dwBonus = 0;
 				
-				if (true == LC_IsYMIR() || true == LC_IsKorea())
-				{
-					dwBonus = GetSkillLevel(POLYMORPH_SKILL_ID) + 60;
-				}
-				else
 				{
 					dwBonus = (2 + GetSkillLevel(POLYMORPH_SKILL_ID)/40) * 100;
 				}
@@ -7507,6 +7408,13 @@ bool CHARACTER::IsValidItemPosition(TItemPos Pos) const
 /// 현재 캐릭터의 상태를 바탕으로 주어진 item을 착용할 수 있는 지 확인하고, 불가능 하다면 캐릭터에게 이유를 알려주는 함수
 bool CHARACTER::CanEquipNow(const LPITEM item, const TItemPos& srcCell, const TItemPos& destCell) /*const*/
 {
+	// Retired wedding bonuses cannot be equipped through any wear-slot path.
+	if (item->GetVnum() >= 71069 && item->GetVnum() <= 71074)
+	{
+		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("결혼하지 않은 상태에서 예물을 착용할 수 없습니다."));
+		return false;
+	}
+
 	const TItemTable* itemTable = item->GetProto();
 	BYTE itemType = item->GetType();
 	BYTE itemSubType = item->GetSubType();
@@ -7587,13 +7495,6 @@ bool CHARACTER::CanEquipNow(const LPITEM item, const TItemPos& srcCell, const TI
 			(GetWear(WEAR_UNIQUE2) && GetWear(WEAR_UNIQUE2)->IsSameSpecialGroup(item)))
 		{
 			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("같은 종류의 유니크 아이템 두 개를 동시에 장착할 수 없습니다."));
-			return false;
-		}
-
-		if (marriage::CManager::instance().IsMarriageUniqueItem(item->GetVnum()) && 
-			!marriage::CManager::instance().IsMarried(GetPlayerID()))
-		{
-			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("결혼하지 않은 상태에서 예물을 착용할 수 없습니다."));
 			return false;
 		}
 

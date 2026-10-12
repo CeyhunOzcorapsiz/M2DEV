@@ -12,7 +12,6 @@
 #include "guild_manager.h"
 #include "war_map.h"
 #include "start_position.h"
-#include "marriage.h"
 #include "mining.h"
 #include "p2p.h"
 #include "polymorph.h"
@@ -1608,26 +1607,12 @@ namespace quest
 		return 1;
 	}
 
+
 	int pc_give_lotto(lua_State* L)
 	{
-		CQuestManager& q = CQuestManager::instance();
-		LPCHARACTER ch = q.GetCurrentCharacterPtr();
+		return luaL_error(L, "lottery system retired");
+}
 
-		sys_log(0, "TRY GIVE LOTTO TO pid %u", ch->GetPlayerID());
-
-		DWORD * pdw = M2_NEW DWORD[3];
-
-		pdw[0] = 50001;
-		pdw[1] = 1;
-		pdw[2] = q.GetEventFlag("lotto_round");
-
-		// 추첨서는 소켓을 설정한다
-		DBManager::instance().ReturnQuery(QID_LOTTO, ch->GetPlayerID(), pdw,
-				"INSERT INTO lotto_list VALUES(0, 'server%s', %u, NOW())",
-				get_table_postfix(), ch->GetPlayerID());
-
-		return 0;
-	}
 
 	int pc_aggregate_monster(lua_State* L)
 	{
@@ -1699,26 +1684,29 @@ namespace quest
 		return 1;
 	}
 
+
 	int pc_is_engaged(lua_State* L)
 	{
-		LPCHARACTER ch = CQuestManager::instance().GetCurrentCharacterPtr();
-		lua_pushboolean(L, marriage::CManager::instance().IsEngaged(ch->GetPlayerID()));
+		lua_pushboolean(L, false);
 		return 1;
-	}
+}
+
+
 
 	int pc_is_married(lua_State* L)
 	{
-		LPCHARACTER ch = CQuestManager::instance().GetCurrentCharacterPtr();
-		lua_pushboolean(L, marriage::CManager::instance().IsMarried(ch->GetPlayerID()));
+		lua_pushboolean(L, false);
 		return 1;
-	}
+}
+
+
 
 	int pc_is_engaged_or_married(lua_State* L)
 	{
-		LPCHARACTER ch = CQuestManager::instance().GetCurrentCharacterPtr();
-		lua_pushboolean(L, marriage::CManager::instance().IsEngagedOrMarried(ch->GetPlayerID()));
+		lua_pushboolean(L, false);
 		return 1;
-	}
+}
+
 
 	int pc_is_gm(lua_State* L)
 	{
@@ -2086,7 +2074,7 @@ teleport_area:
 		//		4: 성공
 		//		5: 해당 기능 지원하지 않음
 
-		// if ( LC_IsEurope() ) // Fix
+		// if ( true ) // Fix
 		// {
 			// lua_pushnumber(L, 5);
 			// return 1;

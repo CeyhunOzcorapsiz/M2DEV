@@ -1951,11 +1951,6 @@ class GameWindow(ui.ScriptWindow):
 			"mall"			: self.__InGameShop_Show,
 
 			# WEDDING
-			"lover_login"			: self.__LoginLover,
-			"lover_logout"			: self.__LogoutLover,
-			"lover_near"			: self.__LoverNear,
-			"lover_far"				: self.__LoverFar,
-			"lover_divorce"			: self.__LoverDivorce,
 			"PlayMusic"				: self.__PlayMusic,
 			# END_OF_WEDDING
 
@@ -2319,29 +2314,15 @@ class GameWindow(ui.ScriptWindow):
 		self.interface.OpenWebWindow(url)
 
 	# WEDDING
-	def __LoginLover(self):
-		if self.interface.wndMessenger:
-			self.interface.wndMessenger.OnLoginLover()
-
 	def __LogoutLover(self):
 		if self.interface.wndMessenger:
 			self.interface.wndMessenger.OnLogoutLover()
 		if self.affectShower:
 			self.affectShower.HideLoverState()
 
-	def __LoverNear(self):
-		if self.affectShower:
-			self.affectShower.ShowLoverState()
-
 	def __LoverFar(self):
 		if self.affectShower:
 			self.affectShower.HideLoverState()
-
-	def __LoverDivorce(self):
-		if self.interface.wndMessenger:
-			self.interface.wndMessenger.ClearLoverInfo()
-		if self.affectShower:
-			self.affectShower.ClearLoverState()
 
 	def __PlayMusic(self, flag, filename):
 		flag = int(flag)

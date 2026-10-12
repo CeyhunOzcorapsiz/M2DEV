@@ -5,7 +5,6 @@
 #include "char_manager.h"
 #include "db.h"
 #include "guild_manager.h"
-#include "marriage.h"
 
 /*
    Return Value
@@ -86,15 +85,6 @@ int CHARACTER::ChangeEmpire(BYTE empire)
 		}
 	}
 
-	{
-		// 3. 각 캐릭터의 결혼 정보를 얻어온다.
-		//   한 캐릭터라도 결혼 상태라면 제국 이동을 할 수 없다.
-		for (int i = 0; i < loop; ++i)
-		{
-			if (marriage::CManager::instance().IsEngagedOrMarried(dwPID[i]) == true)
-				return 3;
-		}
-	}
 	
 	{
 		// 4. db의 제국 정보를 업데이트 한다.

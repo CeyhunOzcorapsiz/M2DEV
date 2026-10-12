@@ -10,7 +10,6 @@
 #include "skill.h"
 #include "unique_item.h"
 #include "profiler.h"
-#include "marriage.h"
 #include "item_addon.h"
 #include "locale_service.h"
 #include "item.h"
@@ -1159,7 +1158,6 @@ void CItem::SetOwnership(LPCHARACTER ch, int iSec)
 	if (m_pkOwnershipEvent)
 		return;
 
-	if (true == LC_IsEurope())
 	{
 		if (iSec <= 10)
 			iSec = 30;

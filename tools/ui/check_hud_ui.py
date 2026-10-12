@@ -46,12 +46,12 @@ def comparable(layout):
     return result
 
 paths=[]
-for directory in ("uiscript/uiscript", "locale/locale/ae/ui"):
+for directory in ("uiscript/uiscript",):
     for name in ("taskbar.py", "taskbar_easter.py", "taskbar_haloween.py", "taskbar_valentine.py",
                  "minimap.py", "expandedtaskbar.py", "atlaswindow.py", "partymemberinfoboard.py", "questdialog.py"):
         path=ASSETS / directory / name
         if path.exists(): paths.append(path)
-assert len(paths) == 15
+assert len(paths) == 9
 sizes = {"hud_base": (256,37), "hud_gauge_board": (158,47), "hud_hp": (95,11),
          "hud_sp": (95,11), "hud_st": (95,6), "minimap_frame": (136,137)}
 for name, size in sizes.items():
@@ -171,4 +171,4 @@ for flag in (False,True):
     party_ns["SetCharacterName"](member,full_name)
     assert party_ns["GetCharacterName"](member)==full_name
     if flag: assert member.nameTextLine.GetTextSize()[0] <= 79
-print("15 HUD layouts across three resolutions: slots/icons/controls preserved; target bounds, HP limits, close/reset, gauge and quest modes passed.")
+print("9 shipped HUD layouts across three resolutions: slots/icons/controls preserved; target bounds, HP limits, close/reset, gauge and quest modes passed.")

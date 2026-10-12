@@ -19,7 +19,6 @@
 #include "priv_manager.h"
 #include "db.h"
 #include "vector.h"
-#include "marriage.h"
 #include "arena.h"
 #include "regen.h"
 #include "exchange.h"
@@ -319,17 +318,7 @@ void CHARACTER::DeathPenalty(BYTE bTown)
 		REMOVE_BIT(m_pointsInstant.instant_flag, INSTANT_FLAG_DEATH_PENALTY);
 
 		// NO_DEATH_PENALTY_BUG_FIX 
-		if (LC_IsYMIR()) // 천마 버전에서는 언제나 용신의 가호 아이템을 체크한다.
-		{
-			if (FindAffect(AFFECT_NO_DEATH_PENALTY))
-			{
-				sys_log(0, "NO_DEATH_PENALTY_AFFECT(%s)", GetName());
-				ChatPacket(CHAT_TYPE_INFO, LC_TEXT("용신의 가호로 경험치가 떨어지지 않았습니다."));
-				RemoveAffect(AFFECT_NO_DEATH_PENALTY);
-				return;
-			}
-		}
-		else if (!bTown) // 국제 버전에서는 제자리 부활시만 용신의 가호를 사용한다. (마을 복귀시는 경험치 패널티 없음)
+		if (!bTown) // 국제 버전에서는 제자리 부활시만 용신의 가호를 사용한다. (마을 복귀시는 경험치 패널티 없음)
 		{
 			if (FindAffect(AFFECT_NO_DEATH_PENALTY))
 			{
@@ -343,18 +332,6 @@ void CHARACTER::DeathPenalty(BYTE bTown)
 
 		int iLoss = ((GetNextExp() * aiExpLossPercents[MINMAX(1, GetLevel(), PLAYER_EXP_TABLE_MAX)]) / 100);
 
-		if (true == LC_IsYMIR())
-		{
-			if (PLAYER_EXP_TABLE_MAX < GetLevel())
-			{
-				iLoss = MIN(500000, iLoss);
-			}
-			else
-			{
-				iLoss = MIN(200000, iLoss);
-			}
-		}
-		else if (true == LC_IsEurope())
 		{
 			iLoss = MIN(800000, iLoss);
 		}
@@ -703,7 +680,7 @@ void CHARACTER::RewardGold(LPCHARACTER pkAttacker)
 
 		int iSplitCount;
 
-		if (iGold >= 3 && !LC_IsYMIR()) 
+		if (iGold >= 3)
 			iSplitCount = number(1, 3);
 		else if (GetMobRank() >= MOB_RANK_BOSS)
 		{
@@ -1004,12 +981,11 @@ void CHARACTER::ItemDropPenalty(LPCHARACTER pkKiller)
 	if (GetMyShop())
 		return;
 
-	if (false == LC_IsYMIR())
 	{
 		if (GetLevel() < 50)
 			return;
 	}
-	
+
 	if (CBattleArena::instance().IsBattleArenaMap(GetMapIndex()) == true)
 	{
 		return;
@@ -1863,9 +1839,6 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 			// 크리티컬
 			int iCriticalPct = pAttacker->GetPoint(POINT_CRITICAL_PCT);
 
-			if (!IsPC())
-				iCriticalPct += pAttacker->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_CRITICAL_BONUS);
-
 			if (iCriticalPct)
 			{
 				if (iCriticalPct >= 10) // 10보다 크면 5% + (4마다 1%씩 증가), 따라서 수치가 50이면 20%
@@ -1891,10 +1864,6 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 
 			// 관통공격
 			int iPenetratePct = pAttacker->GetPoint(POINT_PENETRATE_PCT);
-
-			if (!IsPC())
-				iPenetratePct += pAttacker->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_PENETRATE_BONUS);
-
 
 			if (iPenetratePct)
 			{
@@ -2013,9 +1982,6 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 			// 크리티컬
 			int iCriticalPct = pAttacker->GetPoint(POINT_CRITICAL_PCT);
 
-			if (!IsPC())
-				iCriticalPct += pAttacker->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_CRITICAL_BONUS);
-
 			if (iCriticalPct)
 			{
 				//크리티컬 저항 값 적용.
@@ -2031,9 +1997,6 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 
 			// 관통공격
 			int iPenetratePct = pAttacker->GetPoint(POINT_PENETRATE_PCT);
-
-			if (!IsPC())
-				iPenetratePct += pAttacker->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_PENETRATE_BONUS);
 
 			{
 				CSkillProto* pkSk = CSkillManager::instance().Get(SKILL_RESIST_PENETRATE);
@@ -2248,13 +2211,7 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 		long lMapIndex = GetMapIndex();
 		int iMapEmpire = SECTREE_MANAGER::instance().GetEmpireFromMapIndex(lMapIndex);
 
-		if (LC_IsYMIR() == true)
-		{
-			if (iEmpire && iMapEmpire && iEmpire != iMapEmpire)
-			{
-				dam += (dam * 30) / 100;
-			}
-		}
+		{}
 
 		if (pAttacker->IsPC())
 		{
@@ -2269,17 +2226,11 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 				
 				if (184 <= lMapIndex && lMapIndex <= 189)
 				{
-					if (LC_IsYMIR() == true)
-						percent = 7;
-					else
-						percent = 9;
+					percent = 9;
 				}
 				else
 				{
-					if (LC_IsYMIR() == true)
-						percent = 8;
-					else
-						percent = 9;
+					percent = 9;
 				}
 
 				dam = dam * percent / 10;
@@ -2346,11 +2297,7 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 	// ------------------------
 	// 독일 프리미엄 모드 
 	// -----------------------
-	if (LC_IsGermany() && pAttacker && pAttacker->IsPC())
-	{
-		int iDmgPct = CHARACTER_MANAGER::instance().GetUserDamageRate(pAttacker);
-		dam = dam * iDmgPct / 100;
-	}
+
 
 	// STONE SKIN : 피해 반으로 감소
 	if (IsMonster() && IsStoneSkinner())
@@ -2564,7 +2511,6 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 	}
 
 	// 아이템 몰 판매 경험치 보너스
-	if (LC_IsHongKong() || LC_IsEurope() || LC_IsCanada())
 	{
 		// 아이템 몰: 경험치 결제
 		if (to->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
@@ -2578,39 +2524,6 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 		}
 
 		// 결혼 보너스
-		iExp = level_rules::AddExpBonus(iExp, to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS));
-	}
-	else if (/*LC_IsNewCIBN() || */LC_IsBrazil())
-	{
-		// 아이템 몰: 경험치 결제
-		if (to->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
-		{
-			iExp = level_rules::AddExpBonus(iExp, 100);
-		}
-
-		if (to->IsEquipUniqueGroup(UNIQUE_GROUP_RING_OF_EXP) == true)
-		{
-			iExp = level_rules::AddExpBonus(iExp, 100);
-		}
-
-		// 결혼 보너스
-		iExp = level_rules::AddExpBonus(iExp, to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS));
-	}
-	else
-	{
-		// 아이템 몰: 경험치 결제
-		if (to->GetPremiumRemainSeconds(PREMIUM_EXP) > 0)
-		{
-			iExp = level_rules::AddExpBonus(iExp, 20);
-		}
-
-		if (to->IsEquipUniqueGroup(UNIQUE_GROUP_RING_OF_EXP) == true)
-		{
-			iExp = level_rules::AddExpBonus(iExp, 20);
-		}
-
-		// 결혼 보너스
-		iExp = level_rules::AddExpBonus(iExp, to->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_EXP_BONUS));
 	}
 
 	iExp = level_rules::AddExpBonus(iExp, to->GetPoint(POINT_RAMADAN_CANDY_BONUS_EXP));
@@ -2643,26 +2556,6 @@ static void GiveExp(LPCHARACTER from, LPCHARACTER to, int iExp)
 	to->PointChange(POINT_EXP, iExp, true);
 	from->CreateFly(FLY_EXP, to);
 
-	{
-		LPCHARACTER you = to->GetMarryPartner();
-		// 부부가 서로 파티중이면 금슬이 오른다
-		if (you)
-		{
-			// 1억이 100%
-			DWORD dwUpdatePoint = 2000ULL*iExp/to->GetLevel()/to->GetLevel()/3;
-
-			if (to->GetPremiumRemainSeconds(PREMIUM_MARRIAGE_FAST) > 0 || 
-					you->GetPremiumRemainSeconds(PREMIUM_MARRIAGE_FAST) > 0)
-				dwUpdatePoint = (DWORD)(dwUpdatePoint * 3);
-
-			marriage::TMarriage* pMarriage = marriage::CManager::instance().Get(to->GetPlayerID());
-
-			// DIVORCE_NULL_BUG_FIX
-			if (pMarriage && pMarriage->IsNear())
-				pMarriage->Update(dwUpdatePoint);
-			// END_OF_DIVORCE_NULL_BUG_FIX
-		}
-	}
 }
 
 namespace NPartyExpDistribute
@@ -2681,10 +2574,7 @@ namespace NPartyExpDistribute
 		{
 			if (DISTANCE_APPROX(ch->GetX() - x, ch->GetY() - y) <= PARTY_DEFAULT_RANGE)
 			{
-				if (LC_IsYMIR())
-					total += ch->GetLevel();
-				else
-					total += party_exp_distribute_table[ch->GetLevel()];
+				total += party_exp_distribute_table[ch->GetLevel()];
 
 				++member_count;
 			}
@@ -2716,10 +2606,7 @@ namespace NPartyExpDistribute
 				switch (m_iMode)
 				{
 					case PARTY_EXP_DISTRIBUTION_NON_PARITY:
-						if (LC_IsYMIR())
-							iExp2 = (DWORD) ((_iExp * ch->GetLevel()) / total);
-						else
-							iExp2 = (DWORD) (_iExp * (float) party_exp_distribute_table[ch->GetLevel()] / total);
+						iExp2 = (DWORD) (_iExp * (float) party_exp_distribute_table[ch->GetLevel()] / total);
 						break;
 
 					case PARTY_EXP_DISTRIBUTION_PARITY:
@@ -3486,7 +3373,7 @@ void CHARACTER::UpdateKillerMode()
 	if (!IsKillerMode())
 		return;
 
-	int iKillerSeconds = ! LC_IsYMIR() ? 30 : 60;
+	int iKillerSeconds = 30 ;
 
 	if (thecore_pulse() - m_iKillerModePulse >= PASSES_PER_SEC(iKillerSeconds))
 		SetKillerMode(false);

@@ -19,7 +19,6 @@
 #include "war_map.h"
 #include "questmanager.h"
 #include "building.h"
-#include "wedding.h"
 #include "affect.h"
 #include "arena.h"
 #include "OXEvent.h"
@@ -409,22 +408,12 @@ void CInputLogin::CharacterCreate(LPDESC d, const char * data)
 	// 사용할 수 없는 이름이거나, 잘못된 평상복이면 생설 실패
 	if (!check_name(pinfo->name) || pinfo->shape > 1)
 	{
-		if (LC_IsCanada() == true)
-		{
-			TPacketGCCreateFailure pack;
-			pack.header = GC::PLAYER_CREATE_FAILURE;
-			pack.length = sizeof(pack);
-			pack.bType = 1;
-
-			d->Packet(&pack, sizeof(pack));
-			return;
-		}
+		{}
 
 		d->Packet(&packFailure, sizeof(packFailure));
 		return;
 	}
 
-	if (LC_IsEurope() == true)
 	{
 		const TAccountTable & c_rAccountTable = d->GetAccountTable();
 
@@ -570,7 +559,6 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 
 	building::CManager::instance().SendLandList(d, ch->GetMapIndex());
 
-	marriage::CManager::instance().Login(ch);
 
 	TPacketGCTime p;
 	p.header = GC::TIME;
@@ -637,8 +625,6 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	{
 		if (CWarMapManager::instance().IsWarMap(ch->GetMapIndex()))
 			ch->SetWarMap(CWarMapManager::instance().Find(ch->GetMapIndex()));
-		else if (marriage::WeddingManager::instance().IsWeddingMap(ch->GetMapIndex()))
-			ch->SetWeddingMap(marriage::WeddingManager::instance().Find(ch->GetMapIndex()));
 		else {
 			// MR-8: Auto-unmount and unequip special ride seals in Nemere's Watchtower
 			if (ch->GetMapIndex() >= 352 * 10000 && ch->GetMapIndex() < 353 * 10000)
@@ -731,8 +717,7 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	}
 	else
 	{
-		if (CWarMapManager::instance().IsWarMap(ch->GetMapIndex()) ||
-				marriage::WeddingManager::instance().IsWeddingMap(ch->GetMapIndex()))
+		if (CWarMapManager::instance().IsWarMap(ch->GetMapIndex()))
 		{
 			if (!test_server)
 				ch->WarpSet(EMPIRE_START_X(ch->GetEmpire()), EMPIRE_START_Y(ch->GetEmpire()));
