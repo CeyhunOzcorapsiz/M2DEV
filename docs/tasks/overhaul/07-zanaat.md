@@ -3,6 +3,8 @@
 Kaynak: [Büyük Revizyon Planı](../../design/OVERHAUL_PLAN.md).
 Taban: güncel origin/main. Ön koşul: Revizyon 06 kabul/review ve merge; gereken eski fazlar ayrıca kontrol edilir.
 
+Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski çelişen kurallar iptal.
+
 ## Kapsam
 
 Eşya bütçesi, tek satır inceltme, bozulma olmaması, kürler; tarif/eksik malzeme/kaynak bağlantısı.
@@ -15,10 +17,16 @@ Eşya bütçesi, tek satır inceltme, bozulma olmaması, kürler; tarif/eksik ma
 - [ ] Linux game/db + MariaDB CI ve yerel MSVC istemci/sunucu geçti.
 - [ ] Ekonomi/protokol/migration değişikliği [KRİTİK] PR ve Claude review aldı.
 
+- [ ] K14 tek Isıl İşlem 0–10 ekseni; temel stat/efsun birlikte büyür, kırılma/düşme yok.
+- [ ] Başarısızlık İlerleme Puanı, dolunca sonraki deneme garanti; kötü inceltmede eski değer korunur/bütçe harcanır.
+- [ ] T1–T7; T6–T7 yalnız Efsane kaynaklarında; katsayı/pity ekonomi verisinden doğrulanır.
+
 ## Elle test
 
 - [ ] Bütçe sıfır, yetersiz malzeme, eşya taşıma/ticaret yarışı, retry/relog.
 - [ ] Tek satır değişir; kaynak bağlantıları ve ekonomi simülasyonu doğrulanır.
+
+- [ ] Başarısız upgrade/eski değer korunması/pity garanti, eşzamanlı deneme ve materyal tüketimi; T6–T7 kaynak kontrolü.
 
 ## Teslim
 

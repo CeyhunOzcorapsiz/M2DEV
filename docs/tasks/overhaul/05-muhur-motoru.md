@@ -3,9 +3,11 @@
 Kaynak: [Büyük Revizyon Planı](../../design/OVERHAUL_PLAN.md).
 Taban: güncel origin/main. Ön koşul: Revizyon 04 kabul/review ve merge; gereken eski fazlar ayrıca kontrol edilir.
 
+Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski çelişen kurallar iptal.
+
 ## Kapsam
 
-ENABLE_EMBLEM_V2; önce savaşçı 24 mühür, sonra diğer 12 ekol; 16 çekirdek/ortak destekler; rezonans, aura/ruh/yoldaş; Arts kusurları ve simülatör.
+ENABLE_EMBLEM_V2; önce savaşçı 24 mühür, sonra diğer 12 ekol; 16 çekirdek/ortak destekler; rezonans, Yemin/Hatıra/yoldaş rolü; Arts kusurları ve simülatör.
 
 ## Kabul kriterleri
 
@@ -17,11 +19,20 @@ ENABLE_EMBLEM_V2; önce savaşçı 24 mühür, sonra diğer 12 ekol; 16 çekirde
 - [ ] Linux game/db + MariaDB CI ve yerel MSVC istemci/sunucu geçti.
 - [ ] Ekonomi/protokol/migration değişikliği [KRİTİK] PR ve Claude review aldı.
 
+- [ ] K13 0–5 yeni çekirdekleri, sabit ID'ler; toggle/ışınlanma zinciri/ölüm patlaması eski yolları yok.
+- [ ] K9 koşullar sunucuda; parti pulse mesafesi, telegraph olay ID'si, genel 5 sn/Tek Nefes 60 sn kefaret.
+- [ ] K10 ilk boss hesap koleksiyonu/Normal-Usta-Efsane upgrade idempotent; K11 aktif roller, stat/EXP çarpanı yok.
+- [ ] K19 uzak ekol/damga metadata tipli GC tasarımına bağlanır; hasar paketinin sözleşmesi değişmez.
+- [ ] Ejderha Nefesi yanık tavanı 5; Fırtına Yükü'nde felç alanı yok.
+
 ## Elle test
 
 - [ ] Her handler ON/OFF birim testi, kuklada gerçek hasar ve simülasyon karşılaştırması.
-- [ ] Boss/metin çekilmez, bağışıklık korunur; aura/ruh/6 rezonans tavanları.
+- [ ] Boss/metin çekilmez, bağışıklık korunur; Yemin/Hatıra/6 rezonans tavanları.
 - [ ] Her ekol en az bir önceden tanımlı içerik senaryosunda ilk 3; ölçüm yapay sıralamaya zorlanmaz.
+
+- [ ] 250 ms server tick zamanlama, halka yakalama/CD, çatlak hedef başı 2 vuruş, Kıskaç açısı/bağışıklık, reaktif kombinasyonları.
+- [ ] Yemin bozulma/yeniden tutma, iksir ve 60 sn istisnası; parti çıkışı/uzaklık, telegraph hasarı, tekrar Hatıra açma.
 
 ## Teslim
 

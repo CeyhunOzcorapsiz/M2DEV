@@ -3,6 +3,8 @@
 Kaynak: [Büyük Revizyon Planı](../../design/OVERHAUL_PLAN.md).
 Taban: güncel origin/main. Ön koşul: Revizyon 09 kabul/review ve merge; gereken eski fazlar ayrıca kontrol edilir.
 
+Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski çelişen kurallar iptal.
+
 ## Kapsam
 
 Pazar sohbeti/flood; grup bulucu/loot; build profilleri; yoldaş rolleri; görev hedefleri; pazar alarmı/geçmiş; gardırop; başarımlar ve ücretsiz sezon.
@@ -16,11 +18,17 @@ Pazar sohbeti/flood; grup bulucu/loot; build profilleri; yoldaş rolleri; görev
 - [ ] Linux game/db + MariaDB CI ve yerel MSVC istemci/sunucu geçti.
 - [ ] Ekonomi/protokol/migration değişikliği [KRİTİK] PR ve Claude review aldı.
 
+- [ ] K18 otomatik ganimet herkese temel özellik, pet role kilidi yok; ENABLE_LOOT_FILTER kategori/nadirlik.
+- [ ] Malzeme Deposu'na materyal, Ganimet sohbet özeti; Toplayıcı yalnız menzil/öncelik.
+- [ ] K19 ücretsiz hesap geneli efekt stilleri arşivi/önizleme, stat değişmez.
+
 ## Elle test
 
 - [ ] Flood/spam, engelleme ve yanlış alıcı; profil değişiminde cooldown/harita sınırlaması.
 - [ ] Alarm/arama/birim fiyat, loot kuralı ve auto-yang yanlış filtre kurtarma.
 - [ ] Yeni/geri dönen oyuncu ve hesap geneli kozmetik/başarım tekrarları.
+
+- [ ] Petsiz/petli/rol değişmiş toplama; filtre/öncelik/depoda yer yok ve tekrar item alma yarışı; ana sohbet boğulmaz.
 
 ## Teslim
 

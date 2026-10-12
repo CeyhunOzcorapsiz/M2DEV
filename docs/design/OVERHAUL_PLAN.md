@@ -1,5 +1,12 @@
 # M2DEV — Büyük Revizyon Planı (canlıya çıkacak, uzun ömürlü PvE sunucu)
 
+## Güncel karar önceliği — 12 Ekim 2026
+[Issue #21](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/21) ve bütün yorumları
+bu planın çelişen kararlarını değiştirir. K9–K19 için [karar kaydı](OVERHAUL_DECISIONS.md),
+schema 3 tasarım verisi için [katalog](emblem/catalog-v2.json), dört katmanlı
+kişisel efekt sözleşmesi için [VFX tasarımı](COMBAT_VFX_DESIGN.md) esas alınır.
+Bu doküman/veri revizyonu Temizlik-2 ile bağımsız ilerler; runtime teslimi değildir.
+
 ## Context
 Kullanıcı projeyi gerçek oyuncularla canlıya alacak ve sunucunun uzun ömürlü olmasını istiyor. Yükleyip incelettiği Nihor2 kaydında açılan bütün panellerin tek tek analiz edilmesini istiyor. Hedefler:
 - Nihor/Celestial/Origins'ten esinlenmek, ama **her alanda farklı ve daha iyi** olmak. Diğer oyunlardan fikir alınabilir.
@@ -24,7 +31,7 @@ Kullanıcı projeyi gerçek oyuncularla canlıya alacak ve sunucunun uzun ömür
 - Mağaza güç satmaz.
 - Codex geliştirir, Claude denetler. [KRİTİK] PR'lar review bekler.
 
-**Durum:**
+**8 Ekim başlangıç kaydı (güncel GitHub durumu değildir):**
 - Merge edildi: #1, #2, #3, #12, #13.
 - Açık:
   - #15: elle review
@@ -47,7 +54,7 @@ Bu doküman onaylanınca `docs/design/OVERHAUL_PLAN.md` olarak repoya girer ve a
 | 5 | Crafting Bench (10, 14) | 3 tezgâh; bantlar 1-5 / 6-7 / 8; **"Slots bricked"** sayacı; 8 tarif grubu; switchbot | Eşya **kalıcı bozulabiliyor** (bricking), tamiri ayrı bir kumar | **Zanaat Rotası:** bozulma yok. Eşya bütçesi (Last Epoch esinli), tek satır inceltme, sonuç aralığı önden gösterilir (§4.4) |
 | 6 | Crafting listesi (39) | 14 kategori; rün tarifi 500 milyon yang + 4 malzeme; favori ve "craftable only" | Fiyatlar enflasyonu gösteriyor; kaynak bilgisi yok | Tarif kartında eksik malzeme ve **kaynak bağlantısı** (hedef ağı); ekonomi simülasyonuna bağlı fiyatlar |
 | 7 | Prophecies (62, 69) | 7 slotlu raf; Lapis ile kör çekiliş; Auto ve **Gamba**; hedef tier I-VIII | Açıkça kumar ve otomatik döndürme | **Rota Sözleşmeleri:** oyuncu bir hedef ailesi seçer; sunucu kalıcı 2 teklif sunar; otomatik çekiliş yok (§4.6) |
-| 8 | Highscores (81) | ~28 içerik; **zindanlar yaklaşık 1 dakikada bitiyor**; ilk 25'in tamamı 3 alt sınıf | İçerik değersizleşmiş, sınıf dengesi bozuk | Zorluk kademeleri ve süre tabanı; sınıf ve parti ligleri; 16 ekolün denge simülasyonu (§5.4) |
+| 8 | Highscores (81) | ~28 içerik; **zindanlar yaklaşık 1 dakikada bitiyor**; ilk 25'in tamamı 3 alt sınıf | İçerik değersizleşmiş, sınıf dengesi bozuk | Kısa farm zindanları (K17); içerik değeri ve saatlik ödül bütçesi; kademe/parti ligleri ve sınıf denge alarmı (§5) |
 | 9 | Costume Book (89) | 284 beceri kostümü; 8 sınıf × beceri × 5 stil; önizleme | Büyük matris, boş başlangıç | Görünüm Arşivi: hesap genelinde açılır, transmog, 3B önizleme, kaynak gösterimi; güç vermez |
 | 10 | Emblem Inventory (98) | 6 beceri amblemi, 6 kilitli destek; Quick Swap ×3; Skill/Aura/Ghost sekmeleri | Değişen beceri ve bedel panelde görünmüyor | **Build Atölyesi:** çekirdek/destek ayrımı, önce/sonra beceri kartı, rezonans, taslak karşılaştırma (§3) |
 | 11 | Pet - Equipment (107) | Otomatik iksir 5 slot; zamanlayıcı 5/10/15 dk | Pet hizmetleri dağınık | Yoldaş Merkezi: tek pencerede rol, ekipman, toplama ve iksir; kilit sebebi gösterilir |
@@ -66,7 +73,7 @@ Bu doküman onaylanınca `docs/design/OVERHAUL_PLAN.md` olarak repoya girer ve a
 ## 2. Eski sistemler: kaldır / dönüştür / koru
 | Sistem | Durum (kod envanteri) | Karar | Gerekçe ve yöntem |
 |---|---|---|---|
-| **Simya (Dragon Soul)** | `DragonSoul.cpp` (1.248 satır), `dragon_soul_table`; ayrı 960 slotluk pencere; 2 deste; 5 derece × 5 adım × 7 güç; tablo yükleyici | **DÖNÜŞTÜR → Mühür Kasası** | Ayrı pencere, deste, ızgara ve tablo kodu mühür (6 sınıf + 4 aura + 4 ruh + 1 yoldaş) envanterine taşınır. Derece ve adım rafinesi "Mühür seviyesi +0→+5 besleme"ye dönüşür. Simya taşı item'ları (110000-164999) migration ile mühür tozuna çevrilir; kayıp yok. |
+| **Simya (Dragon Soul)** | `DragonSoul.cpp` (1.248 satır), `dragon_soul_table`; ayrı 960 slotluk pencere; 2 deste; 5 derece × 5 adım × 7 güç; tablo yükleyici | **DÖNÜŞTÜR → Mühür Kasası** | Ayrı pencere, deste, ızgara ve tablo kodu mühür (6 sınıf + 3 yemin + 4 hatıra + 1 yoldaş rolü) envanterine taşınır. Derece ve adım rafinesi "Mühür seviyesi +0→+5 besleme"ye dönüşür. Simya taşı item'ları (110000-164999) migration ile mühür tozuna çevrilir; kayıp yok. |
 | **Envanter** (2 sayfa × 45) | `bItemGrid` `BYTE`; kod 2 sayfa varsayıyor (`char_item.cpp:574/604`); istemci `c_Inventory_Page_Count=2` | **GÜÇLENDİR → 4 sayfa + kategori sekmeleri** | Grid `uint16`'ya çevrilir. Sayfa hesabı genelleştirilir. Ekipman `pos` değerleri migration ile kaydırılır [KRİTİK]. Tek tuşla sıralama eklenir. |
 | Kemer envanteri | 16 slot, dereceyle açılır | KORU | Hızlı kullanım çubuğu olarak |
 | Depo / Mall | `CSafebox` | Depo KORU + **hesap deposu** sekmesi; Mall → **Posta Kutusu** | Satış geliri ve ödüller kaybolmaz |
@@ -97,7 +104,7 @@ Bu doküman onaylanınca `docs/design/OVERHAUL_PLAN.md` olarak repoya girer ve a
 - 6 sınıf slotu; **tek aktif çekirdek**; aynı mühür iki kez takılamaz.
 - 3+3 karışık build serbest. Rezonans 3'lüde küçük, 6'lıda büyük; 6'lı, 3'lünün üst sürümüdür (çarpan üst üste binmez).
 - Her mühürde 2-3 roll satırı var; satırlar aşağıdaki aralıklardan atılır.
-- **Roll İnceltme:** tek satır yeniden atılır, maliyet artarak.
+- **Roll İnceltme:** K14 zanaat bütçesinde tek satır; sonuç eskisinden kötüyse eski değer korunur, bütçe yine harcanır.
 - **Besleme:** +0→+5; her seviyede roll tavanı +%5.
 - PvP etkisi yok. Bütün AoE/çekme etkilerinde hedef sınırı var; boss ve metin çekilmez, sersemletme bağışıklığına uyulur.
 
@@ -127,78 +134,49 @@ Bu doküman onaylanınca `docs/design/OVERHAUL_PLAN.md` olarak repoya girer ve a
 
 Formüller değil, **hesaplanmış tamsayılar** değiştirilir (`iAmount`, `iCooltime`, `iNeededSP`, `iDur`), çünkü `CSkillProto` nesneleri paylaşılıyor.
 
-### 3.1 Savaşçı — Bedensel (grup 1; beceriler 1 Üç Yönlü, 2 Kılıç Çevirme, 3 Öfke, 4 Hava Kılıcı, 5 Hamle)
-**Ekol 0: Kızıl Tempo** — tek hedef ritmi, boss uzmanı
-- **Çekirdek: Tempo Zinciri.**
-  - Geçerli her normal vuruş 1 Tempo verir; en fazla 5, vuruş olmazsa 4 sn'de söner.
-  - Üç Yönlü Kesme (1) tüm Tempo'yu harcar ve harcanan her Tempo için +%12-18 hasar verir.
-  - 5 Tempo harcanınca üçüncü dalga kesin kritik olur.
-  - Tempo sadece hayatta olan PvE hedefe vurulunca kazanılır; zehir ve yansıma saymaz.
-- **Odak — Kesin Darbe:** 5 Tempo harcamasında Üç Yönlü +%8-15 boss hasarı.
-- **Akış — Nefes Kontrolü:** Tempo harcayan Üç Yönlü'nün SP maliyeti −%15-30.
-- **Ufuk — Yarılma:** üçüncü dalga en fazla 2 yakın hedefe %40-60 sıçrar.
-- **İvme — Aralıksız:** Tempo'nun sönme süresi +1-2 sn; Öfke (3) aktifken Tempo kazanımı 2 olur.
-- **Siper — Duruş:** 5 Tempo'dayken alınan hasar −%4-8.
+### 3.1–3.3 Savaşçı ve Bıçak Ninja — K13 çekirdek yeniden tasarımı
+Prototip/ekol ID'leri korunur. Desteklerin Odak/Akış/Ufuk/İvme/Siper rolleri
+değişmez; kaldırılan normal vuruş otomasyonu, toggle/ısı, artçı tekrar,
+ışınlanma zinciri veya ölüm patlaması desteklerle geri eklenmez.
+Her desteğin yeni çekirdekteki sayısal etkisi motor verisi/simülasyon review'ında
+kesinleştirilir. Beceri ID'leri: Bedensel 1/2, Zihinsel 17/18/19/20, Bıçak 31/32/33/35.
 
-**Ekol 1: Rüzgâr Çemberi** — hareketli alan baskısı
-- **Çekirdek: Fırtına Duruşu.**
-  - Kılıç Çevirme (2) aç/kapa olur. Açıkken 0,5 sn'de bir, 300 birim çevredeki en fazla 8 PvE hedefe ATT'nin %40-55'i kadar hasar verir.
-  - Her vuruşta "Isı" artar (100'de kapanır), SP ise saniyede bir tükenir (`ProcessAffect lSPCost`).
-  - Normal mobları (boss/metin hariç) 80 birim çeker.
-- **Odak — Keskin Rüzgâr:** tick hasarı +%6-12; bu ek sadece normal moblara geçerli.
-- **Akış — Serin Çekirdek:** ısı birikimi −%20-35.
-- **Ufuk — Genişleyen Girdap:** yarıçap +50-120 birim; hedef sınırı 8'den 10'a çıkar.
-- **İvme — Döngü:** tick aralığı 0,5'ten 0,4-0,45 sn'ye iner; taban 0,4 sn.
-- **Siper — Rüzgâr Kalkanı:** açıkken alınan menzilli hasar −%5-10.
+- **0 Kızıl Tempo — ritim zamanlaması:**
+  - Üç Yönlü Kesme'nin dalgaları arasında HUD'da kısa bir "kızıl an" penceresi (250 ms) belirir. Pencerede tuşa tekrar basmak dalgayı +%15–22 güçlendirir ve 1 Tempo verir (max 5).
+  - 5 Tempo'da sıradaki Üç Yönlü'nün 3. dalgası iki hedefe birden iner.
+  - Pencere sunucuda doğrulanır: istemci zamanı değil, sunucu tick'i esas alınır.
+  - 6'lı: kusursuz üçlü zamanlamada (3/3) 4. dalga gelir (%60).
+- **1 Rüzgâr Çemberi — bumerang:**
+  - Kılıç Çevirme, 600 birim ileri giden ve geri dönen bir rüzgâr halkası fırlatır: gidişte %70–90, dönüşte %50–70 hasar, en fazla 8 hedef.
+  - Halka dönüşte oyuncuya **yakalanırsa** CD'nin %40'ı iade edilir. Yakalama, halkanın dönüş yolunda durmak demektir.
+  - Toggle ve çekme yoktur.
+  - 6'lı: yakalanan halka bir kez daha, ters açıyla fırlar.
+- **2 Sismik Yankı → Fay Hattı (doğrusal):**
+  - Güçlü Vuruş, baktığın yönde 700 birimlik bir çatlak çizgisi bırakır (4 sn).
+  - Şiddetli Vuruş çizgiye değerse çatlak uçtan uca **dalga** hâlinde patlar: her 100 birimde bir vuruş, %40–55, hedef başı en fazla 2 vuruş.
+  - Tekrar ve rastgele konum yoktur.
+  - 6'lı: iki çatlak kesişirse kesişim noktasında %150 bir patlama.
+- **3 Demir Nöbet (eski Diken Nöbeti):** mekanik aynı (yükü biriktir, Kılıç Darbesi ile boşalt). "Diken", "thorn" ve "yansıtma" terimleri kullanılmaz. 6'lı ustalık (#20) korunur.
+- **4 Gölge İzi → Gölge Eş:**
+  - Suikast, bulunduğun yerde 6 sn'lik bir gölge eş bırakır. Hızlı Saldırı'yı hem sen hem gölge aynı hedefe yaparsın.
+  - Hedefe iki zıt yönden (≥120° açı) vurulursa **Kıskaç**: +%25–35 hasar ve 1 sn yavaşlatma (bağışıklığa uyar).
+  - Işınlanma ve zincir yoktur.
+  - 6'lı: ikinci gölge eş; üç yönlü Kıskaç +%15 ek hasar verir.
+- **5 Toksin Simyası → reaktif simya:**
+  - Bıçak Çevirme, hedefe sırayla 3 reaktiften birini sürer: Kükürt, Tuz ve Cıva (sıra HUD'da görünür).
+  - Zehirli Bulut hedefteki reaktif kombinasyonuna göre tepkime üretir:
+    - K+T: yavaşlatan sis.
+    - T+C: savunma eritme (−%10–15, 6 sn).
+    - K+C: tek seferlik %120–160 patlama.
+    - K+T+C: üçü birden, yarı güçte.
+  - Ölümde zincirleme patlama yoktur.
+  - 6'lı: tepkime, 300 birim içindeki 3 hedefe aynı reaktifleri kopyalar.
 
-### 3.2 Savaşçı — Zihinsel (grup 2; 16 Ruh Vuruşu, 17 Şiddetli Vuruş, 18 Güçlü Vuruş, 19 Güçlü Beden, 20 Kılıç Darbesi)
-**Ekol 2: Sismik Yankı** — zamanlı artçı darbeler
-- **Çekirdek: Fay Hattı.**
-  - Güçlü Vuruş (18) zemini 3 sn işaretler; 1,2 sn sonra 2-3 artçı darbe gelir, her biri %60-90.
-  - İşaretli zeminde Şiddetli Vuruş (17) artçıları hemen patlatır ve +%25 verir.
-  - Harita değişimi ya da ölümde iptal olur; VID yeniden kullanım koruması var.
-- **Odak — Derin Çatlak:** artçı hasarı +%8-15.
-- **Akış — Sakin Zemin:** işaret başına SP iadesi %10-20.
-- **Ufuk — Fay Kolu:** artçı yarıçapı +60-120; en fazla 10 hedef.
-- **İvme — Hızlı Fay:** ilk artçı gecikmesi 1,2'den 0,8-1,0 sn'ye iner.
-- **Siper — Taş Deri:** işaretin içinde dururken savunma +%5-10.
-
-**Ekol 3: Diken Nöbeti** — kontrollü karşı saldırı
-- **Çekirdek: Nöbet.**
-  - Güçlü Beden (19) aktifken alınan her gerçek PvE vuruşu 1 "Nöbet" yükü verir; en fazla 10.
-  - Kılıç Darbesi (20) yükleri boşaltır; savunmaya göre ölçeklenen dalga hasarı verir (yük başına DEF × 0,8-1,2).
-  - Kendi hasarından, zehir tiklerinden ya da yansıyan hasardan yük gelmez; özyineleme yoktur.
-- **Odak — Sivri Kalkan:** dalga hasarı +%8-15.
-- **Akış — Sabır:** dalga 2-3 yükü iade eder.
-- **Ufuk — Nöbet Hattı:** dalga genişliği +%20-40; en fazla 8 hedef.
-- **İvme — Tetikte:** Güçlü Beden CD −%10-20.
-- **Siper — Demir İrade:** yük başına alınan hasar −%0,5-1; tavan %8.
-
-### 3.3 Ninja — Bıçak (grup 1; 31 Suikast, 32 Hızlı Saldırı, 33 Bıçak Çevirme, 34 Kamuflaj, 35 Zehirli Bulut)
-**Ekol 4: Gölge İzi** — işaretle ve infaz et (Nihor'daki Flicker şarj spamının yerine)
-- **Çekirdek: İz Sürücü.**
-  - Suikast (31) hedefe 8 sn'lik "Gölge İzi" bırakır.
-  - Hızlı Saldırı (32) izli hedefin arkasına geçer ve +%30-45 vurur.
-  - İzli hedef ölünce iz, 500 birim içindeki en yakın hedefe geçer (en fazla 3 zincir).
-- **Odak — İnfaz:** izli hedef %30 canın altındaysa +%10-18.
-- **Akış — Sessiz Adım:** iz zinciri başına SP iadesi %8-15.
-- **Ufuk — Uzun Gölge:** geçiş menzili +150-300.
-- **İvme — Kesintisiz:** zincir her geçtiğinde Hızlı Saldırı CD'si −%15-25.
-- **Siper — Gölge Örtüsü:** geçişten sonra 1 sn %20-35 kaçınma.
-
-**Ekol 5: Toksin Simyası** — zehri biriktir ve patlat
-- **Çekirdek: Toksin Yükü.**
-  - Bıçak Çevirme (33) zehri hedefte "Toksin" yığını oluşturur; en fazla 8.
-  - Zehirli Bulut (35) yığınları patlatır: yığın başına ATT'nin %18-25'i.
-  - Yığınların %50'si en fazla 5 yakın hedefe yayılır.
-- **Odak — Konsantre:** patlama +%8-15.
-- **Akış — Damıtma:** patlama başına SP iadesi %10-20.
-- **Ufuk — Sis Bulutu:** yayılma menzili +100-200; en fazla 8 hedef.
-- **İvme — Hızlı Mayalanma:** yığın kazanımı 1 yerine 2; tavan aynı kalır.
-- **Siper — Panzehir:** alınan zehir hasarı −%20-40.
 
 ### 3.4 Ninja — Okçu (grup 2; 46 Tekrarlanan Atış, 47 Ok Yağmuru, 48 Ateşli Ok, 49 Hafif Adım, 50 Zehirli Ok)
 **Ekol 6: Avcı Gözü** — sabit duruş, keskin nişan (Nihor'daki zincir okun yerine)
+Ekol 6–15 K13 gereği korunur. Ejderha Nefesi yanık yığını tavanı 5;
+Fırtına Yükü'ne felç alanı eklenmez. Bunlar destek veya rezonansla aşılmaz.
 - **Çekirdek: Nişan.**
   - Hareketsiz geçen her 0,5 sn 1 "Odak" verir; en fazla 6. Hareket edince yarısı kaybolur.
   - Tekrarlanan Atış (46) Odak sayısı kadar ek ok atar; son ok deler ve arkadaki 1 hedefe %50 vurur.
@@ -308,49 +286,26 @@ Formüller değil, **hesaplanmış tamsayılar** değiştirilir (`iAmount`, `iCo
 - **İvme — Hızlı Bağ:** bağ süresi +3-5 sn.
 - **Siper — Paylaşılan Kalkan:** kalkan değeri +%10-20.
 
-### 3.9 Rezonans (her ekol)
-- **3'lü:** ekolün ana kaynak sınırı +1 (Tempo 6, Toksin 9, Odak 7 vb.).
-- **6'lı:** çekirdeğe "ustalık" eki gelir. Örnekler:
-  - Tempo: 5 harcamada ek bir dalga
-  - Kor Halkası: halka patlayınca yeni bir halka bırakır
-- Yeni sınırlar config'te tutulur.
+### 3.9 Rezonans
+- 3'lü ana kaynak sınırına +1, 6'lı çekirdeğe ustalık verir; çarpan üst üste binmez.
+- K13 0–5 çekirdek/ustalıkları ve korunmuş 6–15 K7 kayıtları schema 3 katalogdadır.
+- Yeni çekirdeklerde kaynak eşlemesi motor review'ında kesinleştirilir; K13'ün
+  açık hedef/vuruş tavanları kendiliğinden yükseltilmez. Normal vuruştan otomatik
+  Üç Yönlü ve ısı/toggle davranışları iptaldir.
 
-### 3.10 Aura, Ruh ve Yoldaş mühürleri (Nihor isimleri kullanılmaz)
-- **Aura (4 yuva; Mistik en fazla 2):**
-  - **Normal havuz:**
-    - Usta Eli: beceri hasarı, SP bedeliyle
-    - Vahşi Kol: ortalama hasar, HP bedeliyle
-    - Zihin Derinliği: +HP/SP
-    - Ejder Lütfu: kritik + normal hasar direnci
-    - Orman Lütfu: ATT + hareket hızı
-    - Çürüme: düşman yenilenmesini durdurur
-    - Cesaret Pelerini menzili
-    - Akış Tasarrufu: SP maliyeti
-    - Sersemletici Darbe
-  - **Mistik havuz:**
-    - SP Perdesi
-    - Tam Can
-    - Kalkan Çekirdeği
-    - Hayalet Yürüyüş
-    - Demir Deri
-    - İnfazcı
-    - Kan Emici
-    - Son Direniş
-    - Yoğun Büyü
-    - Amansız
-    - Vahşi Yük
-    - Kıyım
-    - Yük Hayvanı
-    - Sürü Kırıcı
-    - Direnç Kırıcı (12 tipten biri)
-  - Her birinin ayrı roll aralığı ve tavanı config'te. Koşullu çarpanlar `Damage` hook'unda, pasifler `ComputePoints`'te uygulanır.
-- **Ruh (4 yuva; 5 toz rengi; normal → Efsanevi):** 24 stat tipi.
-  - **Saflaştırma:** yanlış tipte gelen efsanevi mühür başka tipe dönüştürülür, tozun %50'si iade edilir. Rakiplerden farklı.
-- **Yoldaş (1 yuva):**
-  - Pet statları +%40-75
-  - Binek ekipmanı +%30-50
-  - Pet EXP ×2
-  - **Yeni:** "Kâşif Bağı": sefer süresi −%10-20
+### 3.10 Yeminler, Hatıralar ve Yoldaş Rolü
+Eski aura/ruh stat havuzları ve yoldaş stat/EXP çarpanları **iptal**.
+- **K9 Yemin Mühürleri:** 3 yuva, en fazla 1 Ağır Yemin. Koşul/lütuf/kefaret,
+  sabit +0/+5 değerler, +0→+5 besleme ve sıfır RNG. Genel kefaret 5 sn;
+  Tek Nefes özel olarak 60 sn. On bir yeminin tam tablosu karar kaydında ve katalogdadır.
+  Sunucu koşul hesaplar; HUD GC::EMBLEM_STATE kullanır. Parti üyeliği/mesafe pulse'ta,
+  Sezgi kaçınması telegraph olay ID'si ve sunucu hasar kaydında doğrulanır.
+- **K10 Hatıralar:** 4 yuva; ilk boss kesimi hesap genelinde açar. Boss temasına
+  bağlı tek pasif Normal/Usta/Efsane kesimleriyle yükselir; ticaret ve sandık kumarı yok.
+- **K11 Yoldaş Rol Mührü:** tek yuva. Toplayıcı menzil/öncelik, Kâşif sefer/sır,
+  Muhafız 10 sn'de küçük kalkan, Avcı işaretli hedefe saldırı. Stat/EXP çarpanı yok.
+- Toplam yerleşim: **6 sınıf + 3 yemin + 4 hatıra + 1 rol = 14**. Hatıra koleksiyonu
+  hesap genelidir; item/slot ve göç sözleşmesi gelecekteki [KRİTİK] kasa PR'ında kesinleşir.
 
 ### 3.11 Teknik: Mühür motoru
 - `alternative_arts.cpp` → **`emblem_engine.{h,cpp}`**, `ENABLE_EMBLEM_V2` flag'i ile:
@@ -371,26 +326,26 @@ Formüller değil, **hesaplanmış tamsayılar** değiştirilir (`iAmount`, `iCo
   6. `art_vfx` istemcide işlenmiyordu.
 - **Kalıcılık:** mühürler item olarak durur (`ITEM_EMBLEM`), Mühür Kasası penceresindedir (eski DS penceresi). Roll satırları `attr`, seviye `socket` alanında tutulur [KRİTİK].
 - **Pulse:** sadece aktif mühürü olan oyuncular kümesi gezilir; herkes değil.
-- **HUD:** `art_hud` kanalı genelleştirilir: kaynak, yığın ve süre.
+- **HUD:** K3/K9 tipli GC::EMBLEM_STATE ile kaynak/yığın/süre/yemin; eski art_hud/art_vfx chat kanalları motor PR'ında kaldırılır. K19 uzak build metadata yayını aynı motor PR'ında iki uçta tanımlanır.
 - **Test:** `tools/tests/phase5/` her handler için birim testi; `tools/emblem_sim.py` 16 ekolün DPS, alan temizleme, tek hedef ve metin puanlarını hesaplar.
 
 ---
 
-## 4. Göksel Yazıtlar (rünler) — her pasif ayrı mekanik
-**Kurallar:**
-- Saldırı becerisi başına en fazla 4 yuva; buff becerileri 3 yuva.
-- Yuvalar Yıldız Haritası'na eklenecek **mitik düğümlerle** açılır.
-- Aynı pasif bir beceride bir kez olabilir.
-- Üretimde sunucu **2 seçenek** sunar; teklif DB'de atomik tutulur, relog onu yeniden attırmaz.
-- Yazıt Kalemi ile silinir.
-
-**Teknik:**
-- `player_skill_rune` tablosu (migration).
-- Uygulama yerleri: `iCooltime` (:2592), `iNeededSP` (:2615), `lMaxHit` (:2597), `iSplashRange` (:1114), hedef başı `iAmount` (:1284).
-- Etkin beceri seviyesi 40'tan 50'ye çıkar. Bunun için `skill_proto` ve `GetSkillPowerByLevel` tablosuna 41-50 satırları eklenir [KRİTİK].
+## 4. Hüner Damgaları — deterministik beceri ağacı (K12)
+Göksel Yazıtlar adı ve rastgele pasif/iki rastgele teklif uygulaması iptal.
+- Her saldırı becerisi için **3 kademe, her kademede 2 seçenekten 1'i** seçilir.
+  Buff için eski üç yuva kuralı geçerli değildir; yeni kapsam saldırı becerileridir.
+- Güç/Ritim/Alan/Odak seçenek aileleri korunur. Kademeler Yıldız Haritası mitik
+  düğümleriyle açılır; tekrar seçim yang + Hüner Mürekkebi ile, sıfır RNG.
+- Seçim ve maliyet atomik; player_skill_mark tablosu, tipli CG/GC ve GD/DG gelecekte
+  [KRİTİK] PR. Henüz migration yok; numara PR açılırken belirlenir.
+- K6 Ustalık: alt sınıf becerilerine +2, etkin seviye tavanı 50. 41–50 güç tablosu
+  ayrı doğrulanır. K19 her damga ailesine görsel değiştirici bağlar.
+- Aşağıdaki aile havuzları adaydır; beceri başına iki kesin seçenek ve sayısal denge
+  motor/damga review'ında tanımlanır. Oyuncuya pasif çekilişi yapılmaz.
 
 ### 4.1 Güç ailesi
-| Yazıt | Mekanik | Hook | Sınır |
+| Damga adayı | Mekanik | Hook | Sınır |
 |---|---|---|---|
 | Keskin Yazı | Beceri hasarı +%6-10 | :1284 iAmount | |
 | Kırıcı Yazı | Bu beceri kritik olunca +%10-15 kritik hasar | crit :1864 | |
@@ -398,7 +353,7 @@ Formüller değil, **hesaplanmış tamsayılar** değiştirilir (`iAmount`, `iCo
 | Kan Bedeli | SP yerine HP harcar (`iNeededSP` → HP, :2618 bayrağı); +%12 hasar | :2615 | HP %20'nin altına düşmez |
 
 ### 4.2 Ritim ailesi
-| Yazıt | Mekanik | Hook | Sınır |
+| Damga adayı | Mekanik | Hook | Sınır |
 |---|---|---|---|
 | Kısa Nefes | CD −%8-12 | :2592 | CD tabanı 1 sn |
 | Çift Şarj | CD yerine 2 şarj (şarj başına CD ×1,4) | `TSkillUseInfo` şarj sayacı | Saldırı becerileri |
@@ -406,7 +361,7 @@ Formüller değil, **hesaplanmış tamsayılar** değiştirilir (`iAmount`, `iCo
 | Tasarruf | SP −%12-18 | :2615 | |
 
 ### 4.3 Alan ailesi
-| Yazıt | Mekanik | Hook | Sınır |
+| Damga adayı | Mekanik | Hook | Sınır |
 |---|---|---|---|
 | Geniş Yazı | Sıçrama yarıçapı +%20-35 | :1114 | |
 | Uzun Yazı | Menzil +150-300 | :2041 | Menzilli beceriler |
@@ -414,8 +369,8 @@ Formüller değil, **hesaplanmış tamsayılar** değiştirilir (`iAmount`, `iCo
 | Ek Vuruş | Hedef başına +1 vuruş, %60 hasarla | `HitOnce` :69 | Çok vuruşlu becerilerde yok |
 
 ### 4.4 Odak ailesi (ekol ile bağlantılı)
-Her ekol için bir Odak yazıtı vardır: ekolün kaynağına +1 sınır ya da +1 süre. Örnekler: "Tempo Yazısı", "Toksin Yazısı", "Fay Yazısı", "Kor Yazısı".
-- Yalnızca o ekolün çekirdeği takılıysa etki eder; değilse yazıt **gri görünür ve sebebi yazılır**.
+Odak ailesi ekol kaynağına bağlı deterministik seçenekler sunar; her becerinin üç kademeli ağacında yer alır. Eski bağımsız rastgele yazıt yuvaları kullanılmaz.
+- Yalnızca o ekolün çekirdeği takılıysa etki eder; değilse damga **gri görünür ve sebebi yazılır**.
 
 ### 4.5 Ustalık yazıtı
 Alt sınıfın bütün becerilerine +2 seviye; etkin seviye tavanı 50. Kahraman zindanı drop'u.
@@ -433,12 +388,31 @@ Alt sınıfın bütün becerilerine +2 seviye; etkin seviye tavanı 50. Kahraman
 
 ## 5. İlerleme, içerik ve denge
 1. **1-300:** 60-90 dakikalık rehberli rota. 89 eski görev, sistemleri tanıtan kısa bir zincire dönüştürülür. F5 Keşif Haritası.
-2. **Paragon 0→1000 ve Yıldız Haritası:** mevcut plan aynen. Ek olarak mitik yazıt düğümleri (her takımyıldızda 2).
+2. **Paragon 0→1000 ve Yıldız Haritası:** mevcut plan aynen. Ek olarak mitik Hüner Damgası düğümleri (her takımyıldızda 2).
 3. **İçerik merdiveni:**
    - Düşük zindanlar → Koloni → Taliko karşılığı (P350) → Zodyak → Maymun Tanrı (P650) → Kahraman (P1000) → Takım Seferi.
-   - **Zorluk kademeleri** (Normal / Usta / Efsane) ve dakika tabanı: zindan 1 dakikada bitmemeli; hedef 5-12 dakika.
+   - **K17 süreleri:** uygun ekipmanla Normal farm 1–3 dk, Usta 3–5 dk,
+     Efsane/haftalık zirve 6–10 dk. Eski 5–12 dk ve "1 dakikada bitmemeli" kararı iptal.
+   - Anahtar/sütun/kapı avı yok; aşama mob/metin/süre hedefi HUD'da. Tamamlanınca
+     1,5 sn otomatik geçiş; parti "bekle" düğmesi ve ayardan kapatma.
+   - Boss hazır açık alanda; tek kısa telegraph/öncelikli hedef, eritmek serbest.
+     Tek ödül ekranı ve "Tekrar gir"; bilet/cooldown sunucuda kontrol edilir.
+   - Haftalık mutatör opsiyonel; çarpan sadece materyal/EXP. Kademe ve 1 / 2–3 / 4–5
+     parti boyutu ligleri ayrı. Sınıf yığılmasında denge alarmı.
+   - Ödül giriş başına değil **saatlik verim bütçesi**: bilet, cooldown, günlük tam
+     ödül sonrası azalan getiri. Telemetri ve simülasyonla doğrulanır; Saat Yemini bu süreleri kullanır.
 4. **Denge:** `emblem_sim.py` ve gerçek seans telemetrisiyle her ekolün PvE puanı ölçülür. Sıralamada tek bir sınıfın baskın olması "denge alarmı" sayılır.
 5. **Kadim Geçitler:** modifikatörlü harita ağı, infüzyonlar, haftalık mutatör; PvE sıralaması.
+
+### 5.1 Eşya, bölge eşiği ve sayı okunabilirliği
+- K14: tek **Isıl İşlem 0–10** temel stat ve efsunu birlikte büyütür. Başarısızlık
+  düşürmez/kırmaz, İlerleme Puanı verir; dolunca sıradaki deneme garantidir.
+  T1–T7, T6–T7 yalnız Efsane kaynaklarından. Tek satır inceltmede kötü sonuç
+  eskisini düşürmez ama bütçe harcanır. Katsayı/pity saatlik ekonomi review'ında belirlenir.
+- K15: Direnç Eşiği altında −%20/−%40/−%60 kademeleri; hasar asla sıfırlanmaz.
+  Harita seçimi/Keşif Haritası eksik kademeyi gösterir; Paragon kapısı yalnız erişimdir.
+- K16: HP int32 Seçenek A, 1,25 B / 3,4 Mn gibi sayılar ve tam sayı modu.
+  Kritik/ekol renk+ikon ile, ölçer ve Seans Özeti aynı biçimle gösterilir.
 
 ## 6. Grafik ve dünya (DX9 içinde)
 - **GFX-01 Post-process:** LUT, ton eşleme, bloom, FXAA, vinyet. `GrpPixelShader.cpp` kalıbıyla yapılır; UI bu geçişlerin dışında kalır.
@@ -447,6 +421,7 @@ Alt sınıfın bütün becerilerine +2 seviye; etkin seviye tavanı 50. Kahraman
   - LOD, görünür oyuncu sınırı, örnekleme, pet ve dükkanların toplu gösterimi.
   - Kalabalıkta hareket paketi seyreltme [KRİTİK].
   - Hedef: 1.000 oyunculu merkezde 60 FPS (önce/sonra ölçülür).
+- **K19 kişisel isabet dili:** [COMBAT_VFX_DESIGN](COMBAT_VFX_DESIGN.md) ve taslak `vfx_profile.txt`; 8 alt sınıf × 2 ekol × damga × durum. ENABLE_COMBAT_VFX, rakip asset yok.
 - **GFX-04 Okunabilirlik:** efekt öncelik sırası ve bütçesi; telegraph asla kapatılamaz; hasar sayısı stili.
 - **GFX-05 Asset dönüşümü:** mevcut Celestial ve resmi asset'ler; kaynak/lisans tablosu.
 - **DÜNYA-01 Merkez şehir:** pazar avlusu, zanaat mahallesi, geçit meydanı, yoldaş bahçesi; dükkanlar sokak tezgâhlarında.
@@ -463,6 +438,9 @@ Alt sınıfın bütün becerilerine +2 seviye; etkin seviye tavanı 50. Kahraman
 - Arkadaş ve lonca durumu; engelleme ve sessize alma; spam filtresi.
 
 ## 8. QoL paketi (hepsi uygulanacak)
+- **K18 temel ganimet:** herkes için otomatik toplama; ENABLE_LOOT_FILTER ile
+  kategori/nadirlik, materyaller Malzeme Deposu'na; Ganimet sohbet sekmesinde özet.
+  Toplayıcı rolü erişim kapısı değildir; yalnız menzil ve önceliği iyileştirir.
 - **Envanter:**
   - 4 sayfa ve kategori sekmeleri; tek tuşla sıralama.
   - Malzeme Deposu ve hesap deposu.
@@ -547,7 +525,7 @@ Alt sınıfın bütün becerilerine +2 seviye; etkin seviye tavanı 50. Kahraman
 | 3 | Envanter | 4 sayfa ve `uint16` grid [K: migration]; sıralama; Malzeme ve hesap deposu [K]; Posta Kutusu [K] |
 | 4 | Mühür Kasası | DS penceresi → mühür envanteri; DS item dönüşümü [K: migration] |
 | 5 | Mühür motoru | `emblem_engine`: önce savaşçının 4 ekolü (24 mühür), sonra 3 sınıf × 4 ekol; Arts kusurları; simülatör [K] |
-| 6 | Yazıtlar | Mitik düğümler, `player_skill_rune` [K], 4 aile, beceri seviyesi 50 [K] |
+| 6 | Hüner Damgaları | Mitik düğümler, deterministik 3×2 seçim, `player_skill_mark` [K], 4 aile, beceri seviyesi 50 [K] |
 | 7 | Zanaat Rotası | Eşya bütçesi, tek satır inceltme, bozulma yok, kürler [K] |
 | 8 | İçerik | Rota Sözleşmeleri, zorluk kademeleri, Kadim Geçitler, Lonca Baskını, dünya olayları [K: ödüller] |
 | 9 | Grafik | GFX-03 → 01 → 04 → 02 → 05; DÜNYA-01..03 |

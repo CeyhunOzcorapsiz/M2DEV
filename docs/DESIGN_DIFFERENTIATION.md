@@ -1,5 +1,6 @@
 # M2DEV — özgün PvE oynanış sözleşmesi
 
+12 Ekim 2026: [Issue #21 K9–K19](design/OVERHAUL_DECISIONS.md) eski çelişen mekanikleri iptal eder; bu belgedeki eski aura/ruh/rün/ekol tanımları tarihsel referanstır. Güncel zindan süreleri K17, kişisel VFX son K19 yorumudur.
 8 Ekim 2026. Kullanıcı yönü: Nihor'un kopyası yerine farklı ve daha iyi bir
 oyun. Bu belge MASTER_PLAN kapsamını ayrıntılandırır; yeni sistemlerin çalıştığı
 veya Nihor'dan ölçülmüş olarak üstün olduğu anlamına gelmez.
