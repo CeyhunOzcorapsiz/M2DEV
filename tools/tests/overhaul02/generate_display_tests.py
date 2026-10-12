@@ -51,6 +51,9 @@ struct CPythonApplication {
 """
 tests=r"""
 int main() {
+ CHECK(window_display::ModeStyle(1,WS_VISIBLE|WS_DISABLED|WS_CAPTION)&WS_VISIBLE);
+ CHECK(window_display::ModeStyle(0,WS_VISIBLE|WS_CLIPCHILDREN)&WS_CLIPCHILDREN);
+ CHECK(!(window_display::ModeStyle(1,WS_VISIBLE|WS_CAPTION)&WS_CAPTION));
  // Desktop origins may be negative; stale offsets and oversized frames stay visible.
  const RECT work{-1920,-100,-100,980};
  auto rect=window_display::Fit({99999,99999,100999,100799},work,false);

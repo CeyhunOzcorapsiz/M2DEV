@@ -37,6 +37,11 @@ inline RECT Fit(RECT rect, const RECT& work, bool centered) {
     rect.bottom = rect.top+height;
     return rect;
 }
+inline LONG ModeStyle(int mode, LONG previous) {
+    // Keep visibility/input/clipping bits; replace only the window's frame mode.
+    return (mode==1 ? WS_POPUP : WS_OVERLAPPEDWINDOW) |
+        (previous & (WS_VISIBLE|WS_DISABLED|WS_CLIPCHILDREN|WS_CLIPSIBLINGS));
+}
 inline bool Style(HWND window, LONG style) {
     SetLastError(0);
     return SetWindowLongW(window, GWL_STYLE, style) != 0 || GetLastError() == 0;

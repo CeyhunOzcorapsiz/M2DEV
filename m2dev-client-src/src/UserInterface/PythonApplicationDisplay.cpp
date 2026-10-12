@@ -106,7 +106,7 @@ int CPythonApplication::PreviewDisplay(int mode, int monitor, bool centered)
 
     m_displayLiveChanged=true;
     m_applyingClientResize = true;
-    const LONG style = mode==1 ? WS_POPUP : WS_OVERLAPPEDWINDOW;
+    const LONG style = window_display::ModeStyle(mode,m_displayStyle);
     RECT target = monitors[monitor].rcMonitor;
     if (mode==0) {
         target = {0,0,LONG(m_displayConfig.width),LONG(m_displayConfig.height)};
@@ -187,7 +187,7 @@ bool CPythonApplication::InitializeDisplay()
     const int monitor=window_display::Find(monitors,config.displayMonitor);
     m_applyingClientResize=true;
     RECT target{0,0,LONG(config.width),LONG(config.height)};
-    const LONG style=config.displayMode==1 ? WS_POPUP : WS_OVERLAPPEDWINDOW;
+    const LONG style=window_display::ModeStyle(config.displayMode,GetWindowLongW(m_hWnd,GWL_STYLE));
     bool ok=window_display::Style(m_hWnd,style);
     if (config.displayMode==1) target=monitors[monitor].rcMonitor;
     else {
