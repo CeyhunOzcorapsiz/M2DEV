@@ -60,6 +60,8 @@ config round-trip ve kayıt hatası; Python önizleme/arama/flag görünürlüğ
 geri alma; retry sınırı/tekrarlanan failure/iki güncel PID kontrolü; sunucu kayıt
 sahipliği, TTL sınırı, tek tüketim, map tekrar kullanımı ve bellek sınırı.
 Önceki hidden Win32 ve gerçek DX9Ex kaynak reset testleri korunur.
+Gerçek SettingsDialog oluşturucusu native UI stub'larıyla iki flag durumunda,
+LTR/RTL, kontrol/metin sınırları ve arama sonucundan sekmeye geçiş için çalıştırılır.
 
 Bu testler gerçek oyun hit-test/tooltip/drag, HUD, multi-DPI, parti-zindan ve ödül
 kabulünün yerine geçmez. Flag varsayılanlarını açmak veya Desktop oyun kuruluma

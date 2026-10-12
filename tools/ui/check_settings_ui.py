@@ -11,6 +11,7 @@ from check_modern_ui import ASSETS, Window, load, windows
 sys.path.insert(0, str(ASSETS / 'root'))
 FONT = ImageFont.truetype('C:/Windows/Fonts/tahoma.ttf', 12)
 class NativeStub(Window):
+    def GetText(self): return getattr(self, 'text', '')
     def Show(self): self.visible = True
     def Hide(self): self.visible = False
     def IsShow(self): return getattr(self, 'visible', False)
@@ -26,7 +27,7 @@ clock = [100.0]
 rtl = [False]
 app = types.SimpleNamespace(ENABLE_MODERN_UI=True, IsRTL=lambda:rtl[0], GetTime=lambda:clock[0])
 sys.modules['app'] = app
-sys.modules['ui'] = types.SimpleNamespace(**{n: NativeStub for n in ('Window','Bar','Button','TextLine','SliderBar','ScriptWindow')})
+sys.modules['ui'] = types.SimpleNamespace(**{n: NativeStub for n in ('Window','Bar','Button','TextLine','EditLine','SliderBar','ScriptWindow')})
 values = {'shadow':3,'fog':0,'camera':0,'music':.6,'sound':.7,'tiling':2,
           'chat':True,'names':False,'damage':True,'sales':True}
 saveOK = [True]
@@ -46,6 +47,18 @@ for key, getter, setter in [('shadow','GetShadowLevel','SetShadowLevel'),('fog',
     setattr(setting,getter,lambda key=key:values[key])
     setattr(setting,setter,lambda v,key=key:values.update({key:v}))
 sys.modules['systemSetting'] = setting
+if '--features-on' in sys.argv:
+    values.update(uiScale=100,reconnect=0)
+    setting.GetUIScale=lambda:values['uiScale']
+    setting.SetUIScale=lambda v:values.update(uiScale=v)
+    setting.GetAutoReconnect=lambda:values['reconnect']
+    setting.SetAutoReconnect=lambda v:values.update(reconnect=v)
+    app.GetDisplaySettings=lambda:(0,0,1)
+    app.GetDisplayMonitors=lambda:[('display',1920,1080,1)]
+    app.PreviewDisplay=lambda *args:1
+    app.CancelDisplay=lambda:True
+    app.DisplayPreviewActive=lambda:True
+    app.ConfirmDisplay=save
 effects = []
 sys.modules['snd'] = types.SimpleNamespace(SetMusicVolume=lambda v:effects.append(('music',v)),
     SetSoundVolume=lambda v:effects.append(('sound',v)),FadeOutMusic=lambda v:effects.append(('out',v)),
@@ -66,6 +79,10 @@ for isRTL in (False,True):
     dialog = module.SettingsDialog()
     dialog.Show()
     original = dict(values)
+    dialog.search.SetText('SIS MESAFESI'); dialog.OnUpdate()
+    assert dialog.searchPanel.IsShow() and len(module.SearchSettings('SIS MESAFESI'))==1
+    dialog.OpenSearchResult(0)
+    assert dialog.currentTab==0 and not dialog.searchPanel.IsShow() and dialog.search.GetText()==''
     dialog.Profile('Yüksek')
     assert values == original and not persisted
     assert (dialog.pending['shadow'],dialog.pending['fog'],dialog.pending['camera']) == (4,2,1)
@@ -156,12 +173,12 @@ if '--preview' in sys.argv:
     from PIL import Image, ImageDraw
     app.ENABLE_MODERN_UI=True; rtl[0]=False; windows.clear()
     preview=module.SettingsDialog(); preview.Show()
-    canvas=Image.new('RGBA',(1832,560),(16,20,28,255))
-    for tab in range(3):
+    canvas=Image.new('RGBA',(16+608*len(preview.tabs),600),(16,20,28,255))
+    for tab in range(len(preview.tabs)):
         preview.SelectTab(tab)
         origin=(8+608*tab,30)
         draw=ImageDraw.Draw(canvas)
-        draw.text((origin[0],8),('Grafik','Ses','Oyun')[tab]+' — native yerleşim referansı',font=FONT,fill='#F2EDE3')
+        draw.text((origin[0],8),('Grafik','Ses','Oyun','Ekran')[tab]+' — native yerleşim referansı',font=FONT,fill='#F2EDE3')
         for w in windows:
             if not getattr(w,'visible',False): continue
             parents=[]; p=w.parent; hidden=False
