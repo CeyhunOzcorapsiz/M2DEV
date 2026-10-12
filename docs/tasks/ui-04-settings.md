@@ -1,6 +1,6 @@
 # UI-04 — Grafik, ses ve yerel oyun ayarları
 
-Branch: `codex/ui-04-settings`. Bağımlılık: UI-03 PR #6.
+Branch: `codex/ui-04-settings`. UI-03 PR #6 merge edildi; PR #7 doğrudan main tabanlı, Ready for review.
 Sistem seçenekleri modern Grafik/Ses/Oyun sekmelerine taşınır. Sosyal izinler ve
 mevcut eski Oyun Seçenekleri ekranı UI-05 kapsamında kalır; PvP geliştirilmez.
 Yeni paket, sunucu sistemi veya migration yok. Flag: `ENABLE_MODERN_UI`.
@@ -62,3 +62,13 @@ Windows atomik replace ile değiştirilir. `config/metin2.cfg` ve `BGM/lastplay.
 dağıtımdan önce yedeklenir. Eski exe yeni kamera anahtarını kullanmaz.
 Başarılı kayıttan sonra CPU/GPU için yeniden giriş gerekir. Müzik dosyası seçimi,
 genel ayar Uygula/Geri al akışından bağımsızdır.
+
+## 12 Ekim main geçişi ve review takibi
+
+- Güncel main d9b98285 üzerine yalnız UI-04 taşındı.
+- Native SaveConfig fflush/ferror sonrası _commit(_fileno(fp)) başarısını kontrol eder; hata halinde eski config korunur. Native harness commit hatasını da doğrular.
+- uimodernsettings import'u dosya adıyla aynı harf düzenine getirildi.
+- UpdateADBoard global ilan sözlüğünü dolaşır; henüz ilan yoksa boş sözlük nedeniyle işlem yapmaz.
+- Eski uiOption import'u uisystem.py içinde kalır fakat OptionDialog oluşturulmaz; sistem menüsü uiSystemOption modern facade'ını kullanır. Legacy kamera ayarı modern kaydetme akışına girmez.
+- Modern BGM yüklemesi UTF-8 bekler; eski ANSI dosyada ASCII dışı parça seçimi decode edilemezse varsayılana dönebilir. Geçişte parça yeniden seçilip kaydedilmelidir.
+- Canlı FPS, config/BGM izin hatası, relog/restart ve tam native flag-off derleme kabulü açık kalır. Codex merge etmez.

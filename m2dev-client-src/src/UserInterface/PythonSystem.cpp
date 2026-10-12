@@ -1,6 +1,9 @@
 #include "StdAfx.h"
 #include "PythonSystem.h"
 #include "PythonApplication.h"
+#ifdef ENABLE_MODERN_UI
+#include <io.h>
+#endif
 
 #define DEFAULT_VALUE_ALWAYS_SHOW_NAME		true
 
@@ -573,7 +576,7 @@ bool CPythonSystem::SaveConfig()
 
 #ifdef ENABLE_MODERN_UI
     // Preserve the previous configuration on write, flush or replace failure.
-    const bool written = fflush(fp) == 0 && !ferror(fp);
+    const bool written = fflush(fp) == 0 && !ferror(fp) && _commit(_fileno(fp)) == 0;
     const bool closed = fclose(fp) == 0;
     if (!written || !closed || !MoveFileExA(temporaryConfig, "config/metin2.cfg",
         MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))

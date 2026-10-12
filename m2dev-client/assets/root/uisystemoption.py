@@ -256,5 +256,5 @@ class OptionDialog(ui.ScriptWindow):
 
 # Preserve the original script/event routes for clients with the visual flag off.
 if getattr(app, "ENABLE_MODERN_UI", False):
-	from uiModernSettings import SettingsDialog as OptionDialog
+	from uimodernsettings import SettingsDialog as OptionDialog
 		

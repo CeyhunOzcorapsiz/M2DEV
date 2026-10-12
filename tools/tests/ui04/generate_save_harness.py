@@ -9,6 +9,10 @@ source = (src / 'PythonSystem.cpp').read_text(encoding='utf-8')
 save = source[source.index('bool CPythonSystem::SaveConfig()'):source.index('bool CPythonSystem::LoadInterfaceStatus()')]
 Path(sys.argv[1]).write_text('''#include <windows.h>
 #include <cstdio>
+#include <io.h>
+static bool failCommit = false;
+int TestCommit(int fd) { return failCommit ? -1 : _commit(fd); }
+#define _commit TestCommit
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -41,6 +45,9 @@ int main() {
     auto old=read(); check(old.find("0.250")!=std::string::npos);
 #ifdef ENABLE_MODERN_UI
     check(old.find("CAMERA_DISTANCE_INDEX\\t1")!=std::string::npos);
+    failCommit=true;
+    check(!system.SaveConfig()); check(read()==old);
+    failCommit=false;
     HANDLE locked=CreateFileA("config/metin2.cfg", GENERIC_READ, FILE_SHARE_READ,
         nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     check(locked!=INVALID_HANDLE_VALUE);
