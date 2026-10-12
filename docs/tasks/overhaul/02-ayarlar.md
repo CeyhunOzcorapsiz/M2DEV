@@ -130,7 +130,8 @@ kanal ON için iki uçta reconnect ON gerekir. Migration yok.
   bırakma ve nötr bekleme. Sağ kol, titreşim ve tüm UI navigasyonu kapsam dışı.
 - [x] Tipli kanal isteği/cevabı, sunucu izinleri, açık quest/işlem/warp retleri,
   P2P hedef, input freeze; taze auth + aynı PID + hedef map-core.
-- [x] 18 CTest grubu: üretim native/Python testleri; controller/network taşıması
+- [x] 19 CTest grubu: üretim native/Python testleri, bağımsız kanal/ekran flagleri;
+  controller/network taşıması
   stub'dır. Bu işaret gerçek oyun testi veya faz sonu review kabulü değildir.
 - [ ] Tam MSVC istemci/sunucu ON/OFF ve Linux/MariaDB CI sonucu PR'da.
 - [ ] Gerçek istemci: her monitörde pencereli çözünürlük seç, onayla/iptal et,

@@ -69,6 +69,11 @@ if '--features-on' in sys.argv:
     app.CancelDisplay=lambda:True
     app.DisplayPreviewActive=lambda:True
     app.ConfirmDisplay=save
+if '--channel-only' in sys.argv:
+    values.update(reconnect=0)
+    setting.GetAutoReconnect=lambda:values['reconnect']
+    setting.SetAutoReconnect=lambda v:values.update(reconnect=v)
+    sys.modules['net'].SendChannelTransfer=lambda *args:True
 effects = []
 sys.modules['snd'] = types.SimpleNamespace(SetMusicVolume=lambda v:effects.append(('music',v)),
     SetSoundVolume=lambda v:effects.append(('sound',v)),FadeOutMusic=lambda v:effects.append(('out',v)),
@@ -88,6 +93,9 @@ for isRTL in (False,True):
     persisted.clear()
     dialog = module.SettingsDialog()
     dialog.Show()
+    if '--channel-only' in sys.argv:
+        assert len(dialog.tabs)==4 and module.SearchSettings('kanal')[0][1]==3
+        assert not module.DISPLAY and module.CHANNEL
     original = dict(values)
     dialog.search.SetText('SIS MESAFESI'); dialog.OnUpdate()
     assert dialog.searchPanel.IsShow() and len(module.SearchSettings('SIS MESAFESI'))==1

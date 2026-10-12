@@ -42,7 +42,8 @@ Bu teslim mevcut eylemlerle kullanılabilir başlangıç desteğidir.
 ## Sunucu onaylı kanal geçişi
 
 `ENABLE_CHANNEL_CHANGE` iki uçta varsayılan OFF; ON derleme
-`ENABLE_AUTO_RECONNECT=ON` gerektirir. Modern Bağlantı sekmesinde ayrı bir
+`ENABLE_AUTO_RECONNECT=ON` gerektirir. Bağlantı sekmesi WINDOW_RESIZE kapalıyken
+de kullanılabilir; ekran boyutlandırma flag'ine bağımlı değildir. Modern Bağlantı sekmesinde ayrı bir
 Kanal değiştir eylemi vardır; genel ayarların Uygula işlemi kanalı değiştirmez.
 Hedefler **login sırasında açıkça seçilen realm** ve aynı auth endpoint'ine
 bağlanır; IP benzerliğinden sunucu tahmini yapılmaz. Realm bilgisi olmayan eski
@@ -79,9 +80,10 @@ temizleme yolunu kullanır. Eşya/yang/ödül paketleri tekrar gönderilmez.
 
 ## Doğrulama ve açılma şartı
 
-18 CTest grubu: gerçek üretim C++ izin/dispatch ve display işlemleri, Python
+19 CTest grubu: gerçek üretim C++ izin/dispatch ve display işlemleri, Python
 kontrol kayıt/çakışma/focus/unplug, gerçek kontrol/ayar penceresi LTR/RTL sınırları,
-kanal istek/cevap/PID/map-core ve önceki reconnect/ölçek/reset regresyonları.
+kanal istek/cevap/PID/map-core, ekran flag'i kapalı kanal sekmesi ve önceki
+reconnect/ölçek/reset regresyonları.
 Native pencere/DX9 testleri gerçek Win32/D3D kullanır; controller/DB/network
 birimleri taşıma ve cihaz stub'ları kullanır. Bunlar canlı oyun testi değildir.
 Tam MSVC ON/OFF ve Linux game/db + izole MariaDB sonuçları PR'da yazılır.

@@ -14,6 +14,7 @@ DISPLAY = hasattr(app, "PreviewDisplay")
 RESOLUTIONS = DISPLAY and hasattr(app, "GetDisplayResolutions")
 CONTROLS = hasattr(app, "GetGamepadState")
 CHANNEL = hasattr(net, "SendChannelTransfer")
+CHANNEL_TAB = 4 if DISPLAY else 3
 SCALE = hasattr(systemSetting, "GetUIScale")
 RECONNECT = hasattr(systemSetting, "GetAutoReconnect")
 SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge shadow", 0),
@@ -32,9 +33,9 @@ def SearchSettings(query):
     if SCALE:
         catalog.append(("UI ölçeği arayüz 100 125 150", 2))
     if RECONNECT:
-        catalog.append(("Otomatik yeniden bağlanma bağlantı reconnect", 4 if CHANNEL and DISPLAY else 2))
-    if CHANNEL and DISPLAY:
-        catalog.append(("Kanal değişimi bağlantı channel",4))
+        catalog.append(("Otomatik yeniden bağlanma bağlantı reconnect", CHANNEL_TAB if CHANNEL else 2))
+    if CHANNEL:
+        catalog.append(("Kanal değişimi bağlantı channel",CHANNEL_TAB))
     if DISPLAY:
         catalog.extend((("Pencere modu kenarlıksız tam ekran", 3), ("Monitör ekran seçimi", 3),
                         ("Pencere konumu ortala kaydet", 3)))
@@ -125,11 +126,10 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.choices = {}
         self.tabs = []
         self.panels = []
-        names = ("Grafik", "Ses", "Oyun", "Ekran", "Bağlantı") if CHANNEL and DISPLAY else (
-            ("Grafik", "Ses", "Oyun", "Ekran") if DISPLAY else ("Grafik", "Ses", "Oyun"))
+        names = ("Grafik", "Ses", "Oyun") + (("Ekran",) if DISPLAY else ()) + (("Bağlantı",) if CHANNEL else ())
         for index, name in enumerate(names):
-            self.tabs.append(self.Button(self, 16 + index * (114 if len(names)==5 else 140 if DISPLAY else 174), 36, name,
-                lambda index=index: self.SelectTab(index), size="middle" if DISPLAY else "tab"))
+            self.tabs.append(self.Button(self, 16 + index * (114 if len(names)==5 else 140 if len(names)==4 else 174), 36, name,
+                lambda index=index: self.SelectTab(index), size="middle" if len(names)>3 else "tab"))
             panel = uimodern.ModernPanel()
             panel.SetParent(self)
             panel.SetPosition(16, 104)
@@ -185,10 +185,10 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
             self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 232)
             self.Text(game, 12, 266, "* Yeniden başlatılır. Küçük pencerelerde güvenli %100 kullanılır.")
         if RECONNECT:
-            connection = self.panels[4] if CHANNEL and DISPLAY else game
-            self.Choice(connection, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 20 if CHANNEL and DISPLAY else 286)
-        if CHANNEL and DISPLAY:
-            connection=self.panels[4]
+            connection = self.panels[CHANNEL_TAB] if CHANNEL else game
+            self.Choice(connection, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 20 if CHANNEL else 286)
+        if CHANNEL:
+            connection=self.panels[CHANNEL_TAB]
             self.channelLabel=self.Text(connection,12,80,"")
             self.Button(connection,12,116,"Önceki kanal",lambda:self.CycleChannel(-1))
             self.Button(connection,140,116,"Sonraki kanal",lambda:self.CycleChannel(1))
@@ -265,7 +265,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         return self.channelStream.ChannelTargets() if self.channelStream is not None else []
 
     def RenderChannel(self):
-        if not (CHANNEL and DISPLAY): return
+        if not CHANNEL: return
         targets=self.ChannelTargets()
         if not targets:
             self.channelLabel.SetText("Kanal listesi için sunucu listesinden giriş yap.")
@@ -514,7 +514,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Render()
 
     def OnUpdate(self):
-        if CHANNEL and DISPLAY and self.channelStream is not None:
+        if CHANNEL and self.channelStream is not None:
             self.channelStream.CheckChannelTimeout()
             self.channelStatus.SetText(self.channelStream.channelMessage)
         if hasattr(self, "search") and self.search.GetText().strip()[:80] != self.searchQuery:

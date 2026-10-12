@@ -57,6 +57,7 @@ add_test(NAME production_device_resize COMMAND device_tests)
 if(WIN32)
     add_test(NAME settings_menu_off COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../../ui/check_settings_ui.py")
     add_test(NAME settings_menu_on COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../../ui/check_settings_ui.py" --features-on)
+    add_test(NAME settings_channel_without_display COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../../ui/check_settings_ui.py" --channel-only)
     execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_display_tests.py"
         "${CMAKE_CURRENT_BINARY_DIR}" COMMAND_ERROR_IS_FATAL ANY)
     add_executable(display_config_tests "${CMAKE_CURRENT_BINARY_DIR}/display_config_tests.cpp")
