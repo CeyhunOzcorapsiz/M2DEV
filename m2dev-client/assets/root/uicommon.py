@@ -3,7 +3,7 @@ import localeInfo
 import app
 import ime
 import uiScriptLocale
-import uiModern as uimodern
+import uimodern
 
 class PopupDialog(ui.ScriptWindow):
 

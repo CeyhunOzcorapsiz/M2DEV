@@ -1,6 +1,6 @@
 # UI-06 — Metin sınırları ve görsel paket doğrulaması
 
-Branch: `codex/ui-06-visual-qa`; bağımlılık: UI-05 PR #8.
+Branch: `codex/ui-06-visual-qa`; taban: güncel `main` (UI-05 PR #8 merge edildi).
 Mevcut `ENABLE_MODERN_UI` kullanılır. Bu teslim kaynak ve native regresyon
 kontrolleridir; nihai oyun içi görsel QA ve Claude review bekler.
 
@@ -91,3 +91,19 @@ tooltip kaydırması ayrı event yönlendirme ve gerçek oyun doğrulaması gere
 Yeni boss modelleri, item ikon
 setleri ve oynanabilir zindanlar bu QA tesliminin parçası değildir. Master planın
 FAZ 1 teknik borçları ve sonraki gameplay fazları ayrı PR'larda devam eder.
+
+## Main üzerine taşıma — 12 Ekim 2026
+
+#8 merge edildikten sonra yalnız UI-06 commitleri main üzerine taşındı.
+UI-05 test çakışması canonical `uimodern` / `uimodernsystemdata` importları
+korunarak çözüldü; yeni UI-06 importları ve testleri de aynı isimleri kullanır.
+Claude review'daki literal `/n` metninin satır sonuna dönüşmesi düzeltildi;
+URL/dosya yolu ve legacy `\n` için gerçek TextLine/helper regresyonu eklendi.
+Main'deki AppendTextLine sözleşmesine uyum için buton açıklaması
+AppendDescription ile satırlanır; uzun caption ekran sınırı testi geçer.
+Özel tooltip yerine metin tooltip atanırken eski pencere gizlenir ve kontrol edilir.
+
+Canlı görsel/DPI/FPS kabulü ve tam native flag kapalı istemci hâlâ açık.
+Tooltip x/y offset uyumu, ölçüm pencerelerinin optimizasyonu ve dialog callback
+ömür yönetimi Claude'un düşük öncelikli kalan review notlarıdır; bu taşıma
+bunların tamamlandığını iddia etmez. Güncel test sonuçları PR açıklamasındadır.

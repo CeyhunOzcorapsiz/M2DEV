@@ -31,7 +31,6 @@ for flag in (False, True):
         'Window', 'Button', 'Bar', 'TextLine', 'ThinBoard', 'Line')})
     sys.modules['ui'] = ui
     modern = load('uimodern', ASSETS / 'root/uimodern.py')
-    sys.modules['uiModern'] = modern
     screen = types.SimpleNamespace(GetScreenWidth=lambda: 800, GetScreenHeight=lambda: 600,
                                    GetMousePosition=lambda: (790, 590))
     tip_scope = {'ui': ui, 'uimodern': modern, 'wndMgr': screen,
@@ -58,7 +57,7 @@ for flag in (False, True):
             assert ''.join(line.text for line in button.ToolTipText.childrenList).replace(' ', '') == caption.replace(' ', '')
             button.ShowToolTip()
             x, y = button.ToolTipText.position
-            assert 0 <= x + 600 <= 800 - button.ToolTipText.GetWidth()
+            assert 0 <= x + 600 <= 800 - button.ToolTipText.GetWidth(), (flag, width, x, y, button.ToolTipText.GetWidth(), button.ToolTipText.GetParentProxy())
             assert 0 <= y + 500 <= 600 - button.ToolTipText.GetHeight()
             button.SetText('A'); assert button.ToolTipText is None
         else:
@@ -73,6 +72,10 @@ for flag in (False, True):
             replacement = NativeStub()
             button.SetToolTipWindow(replacement)
             button.SetText(caption); assert button.ToolTipText is replacement
+            hidden = []
+            replacement.Hide = lambda: hidden.append(True)
+            button.SetToolTipText('Yeni açıklama')
+            assert hidden == [True] and button.ToolTipText is not replacement
         label = NativeStub(); modern.SetBoundedLabel(label, caption, 128)
         assert label._fullText == caption
         assert (FONT.getlength(label.text) <= 129) if flag else label.text == caption
@@ -86,7 +89,7 @@ for path in sorted(asset_dir.glob('*.tga')):
     assert width > 0 and height > 0 and len(data) == 18 + width * height * 4, path
     records.append({'file': path.name, 'width': width, 'height': height, 'bytes': len(data),
                     'sha256': hashlib.sha256(data).hexdigest()})
-mapping = load('uiModernSystemData', ASSETS / 'root/uimodernsystemdata.py').BUTTON_IMAGES
+mapping = load('uimodernsystemdata', ASSETS / 'root/uimodernsystemdata.py').BUTTON_IMAGES
 for width, height, state in mapping.values():
     for role in ('primary', 'secondary', 'danger'):
         image = asset_dir / f'system_{width}x{height}_{role}_{state}.tga'

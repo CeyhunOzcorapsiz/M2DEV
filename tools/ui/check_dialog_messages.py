@@ -22,6 +22,12 @@ class TextLine(system.NativeStub):
 scope['TextLine'] = TextLine
 system.ui.TextLine = TextLine
 modern = system.modern
+# Literal path/URL segments must not become paragraph separators.
+for source in ('docs/new', 'https://example.test/news', 'pay/n', r'first\nsecond'):
+    expected = source.replace("\\n", "\n").split("\n")
+    assert modern.WrapDialogMessage(source, 1000) == expected
+    label = TextLine(); label.SetText(source)
+    assert [label.text] + [line.text for line in label.extraLines] == expected
 
 for flag in (False, True):
     modern.ENABLED = flag

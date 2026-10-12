@@ -243,7 +243,7 @@ def WrapDialogMessage(text, width):
     measure = ui.TextLine()
     measure.SetDefaultFontName()
     result = []
-    for paragraph in text.replace("\\n", "\n").replace("/n", "\n").split("\n"):
+    for paragraph in text.replace("\\n", "\n").split("\n"):
         if not paragraph:
             result.append("")
         while paragraph:

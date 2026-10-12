@@ -560,8 +560,8 @@ class TextLine(Window):
 			wndMgr.SetText(self.hWnd, "")
 			return
 
-		if "\\n" in text or "/n" in text:
-			parts = text.replace("\\n", "\n").replace("/n", "\n").split("\n")
+		if "\\n" in text:
+			parts = text.replace("\\n", "\n").split("\n")
 			parts = [p.strip(" ") for p in parts]
 
 			wndMgr.SetText(self.hWnd, parts[0])
@@ -1079,7 +1079,7 @@ class Button(Window):
 
 	def SetText(self, text, height = 4):
 		if getattr(self, "_modernTextButton", False):
-			import uiModern as uimodern
+			import uimodern
 			self._captionSource = text
 			fitted = uimodern.FitText(text, max(0, self.GetWidth() - 8))
 			if not getattr(self, "_explicitToolTip", False):
@@ -1108,12 +1108,14 @@ class Button(Window):
 		if type == "TEXT" and getattr(self, "_modernTextButton", False):
 			import uiToolTip
 			if not getattr(self, "_modernWrappedTip", False):
+				if self.ToolTipText:
+					self.ToolTipText.Hide()
 				self.ToolTipText = uiToolTip.ToolTip()
 				self.ToolTipText.SetParentProxy(self)
 				self._modernWrappedTip = True
 			self.ToolTipText.ClearToolTip()
 			for line in text.splitlines() or [text]:
-				self.ToolTipText.AppendTextLine(line)
+				self.ToolTipText.AppendDescription(line)
 			self.ToolTipText.Hide()
 			return
 		if not self.ToolTipText:		
