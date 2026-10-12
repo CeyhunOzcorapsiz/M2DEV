@@ -7,7 +7,6 @@ import systemSetting
 import background
 import constInfo
 import uimodern
-import unicodedata
 
 PROFILES = {"Düşük": (0, 0, 0), "Orta": (3, 1, 0), "Yüksek": (4, 2, 1)}
 DISPLAY = hasattr(app, "PreviewDisplay")
@@ -17,11 +16,13 @@ SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge s
     ("Sis mesafesi fog", 0), ("Kamera mesafesi", 0), ("Zemin işleme CPU GPU", 0),
     ("Müzik ses parça", 1), ("Efektler ses", 1), ("Sohbet chat", 2),
     ("Oyuncu adları isim", 2), ("Hasar sayıları", 2), ("Pazar yazıları", 2))
+SEARCH_FOLD = str.maketrans("ıöüşçğâîûáéíóú", "iouscgaiuaeiou")
 
 def SearchSettings(query):
     def fold(value):
-        return "".join(c for c in unicodedata.normalize("NFKD", value.casefold().replace("ı", "i"))
-                       if not unicodedata.combining(c))
+        # The game's static Python runtime has no unicodedata extension.
+        return "".join(c for c in value.casefold().translate(SEARCH_FOLD)
+                       if not 0x0300 <= ord(c) <= 0x036f)
     words = fold(query[:80]).split()
     catalog = list(SEARCH_OPTIONS)
     if SCALE:

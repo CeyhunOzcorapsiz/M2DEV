@@ -87,6 +87,17 @@ class Tests(unittest.TestCase):
         self.assertFalse(search('reconnect')) # feature API not present in this build
         self.assertFalse(search('ui ölçeği'))
         self.assertFalse(search('  '))
+        self.assertEqual(search('GÖLGE'),search('go\u0308lge'))
+        self.assertTrue(search('SİS MESAFESİ'))
+    def test_search_imports_without_unavailable_embedded_extension(self):
+        marker=object(); previous=sys.modules.get('unicodedata',marker)
+        sys.modules['unicodedata']=None
+        try:
+            fresh=runpy.run_path(str(root/'m2dev-client/assets/root/uimodernsettings.py'))
+            self.assertTrue(fresh['SearchSettings']('GÖLGE'))
+        finally:
+            if previous is marker: del sys.modules['unicodedata']
+            else: sys.modules['unicodedata']=previous
     def test_preferences_do_not_save_on_preview_and_restore_on_save_failure(self):
         globals_['SCALE']=True; globals_['RECONNECT']=True
         native={ 'scale':100, 'reconnect':0 }
