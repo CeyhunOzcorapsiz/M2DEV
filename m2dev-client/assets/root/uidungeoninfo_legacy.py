@@ -207,7 +207,7 @@ class DungeonInfoWindow(ui.BoardWithTitleBar):
 
         serverData = self.dungeonData.get(self.selectedDungeon, None)
         remainCd = serverData.get("remainCd", 0) if serverData else 0
-        isAvailable = serverData.get("isAvail", 1) if serverData else 1
+        isAvailable = serverData.get("isAvail", 0) if serverData else 0
 
         if remainCd > 0:
             mMin, mSec = divmod(remainCd, 60)
@@ -219,6 +219,9 @@ class DungeonInfoWindow(ui.BoardWithTitleBar):
             myLevel = player.GetStatus(player.LEVEL) if hasattr(player, "LEVEL") else 1
             if myLevel < m["minLv"] or myLevel > m["maxLv"]:
                 self.statusLabel.SetText("Durum: Seviye Yetersiz!")
+                self.btnWarp.Disable()
+            elif isAvailable != 1:
+                self.statusLabel.SetText("Durum: Giris kapisi kapali")
                 self.btnWarp.Disable()
             else:
                 self.statusLabel.SetText("Durum: GIRISE HAZIR")
@@ -254,7 +257,7 @@ class DungeonInfoWindow(ui.BoardWithTitleBar):
                 mMin, mSec = divmod(remainCd, 60)
                 badge.SetText(f"{mMin:02d}:{mSec:02d}")
             elif isAvail == 0:
-                badge.SetText("Lv Yok")
+                badge.SetText("KAPALI")
             else:
                 badge.SetText("HAZIR")
 
@@ -274,7 +277,7 @@ class DungeonInfoWindow(ui.BoardWithTitleBar):
                             mMin, mSec = divmod(dInfo["remainCd"], 60)
                             badge.SetText(f"{mMin:02d}:{mSec:02d}")
                         else:
-                            badge.SetText("HAZIR")
+                            badge.SetText("YENILE")
             if self.selectedDungeon in self.dungeonData:
                 self.__RefreshCard()
 

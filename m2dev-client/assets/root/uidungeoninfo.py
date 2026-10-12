@@ -8,7 +8,7 @@ import uimodern
 import uiToolTip
 
 STATE_TEXT = {0: "Hazır", 1: "Seviye uygun değil", 2: "Beklemede", 3: "Parti koşulu",
-              4: "Bilet eksik", 5: "İşlem engeli", 6: "Harita kullanılamıyor",
+              4: "Bilet eksik", 5: "İşlem engeli", 6: "Giriş kapısı kapalı",
               7: "Çok hızlı istek", 8: "Geçersiz seçim"}
 ROW_KEYS = ("index", "name", "minimum", "maximum", "partyType", "ticket", "ticketCount",
             "cooldown", "remaining", "boss", "state")

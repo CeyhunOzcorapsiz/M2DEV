@@ -1,54 +1,48 @@
 # UI-03 — Sunucu verili zindan ve boss rehberi
 
-Branch: `codex/ui-03-dungeon-journal`. Bağımlılık: UI-02 PR #5.
-Mevcut 10 zindanın rehberi modernize edilir; FAZ 9 yeni zindan içerikleri ve
-ödül sandıkları bu PR'ın kapsamına girmez. Claude review kullanıcı talebiyle beklemede.
+Branch: `codex/ui-03-dungeon-journal`. UI-02 PR #5 merge edildi; PR #6 doğrudan main tabanlıdır ve kritik review bekler.
+
+Mevcut 10 zindanın rehberi modernize edilir. Bu teslim salt okunurdur: gerçek quest/instance kapılarıyla eşdeğerlik doğrulanana kadar rehberden doğrudan geçiş sunucuda kapalıdır. Yeni zindan/ödül/instance sistemi içerik fazının kapsamıdır.
 
 ## Kabul kriterleri
 
-- [x] Zindan/boss sekmesi, Türkçe arama, hazır/kilitli filtre ve 10 satırlık sayfalama.
+- [x] Zindan/boss sekmesi, Türkçe arama, hazır/kilitli filtre ve sayfalama.
 - [x] İsim, seviye, parti, bilet/adet, cooldown ve boss vnum sunucudan gelir.
-- [x] Boss adı mevcut istemci mob verisinden; bilet resmi/tooltip mevcut item verisinden gelir.
-- [x] Veri gelmeden, hata/zaman aşımında, eski cevapta ve cooldown bitişinde otomatik hazır gösterilmez.
-- [x] Liste ve geçiş yeni CG/GC paketlerinden; yeni modern UI chat command göndermez.
-- [x] Seviye/parti/bilet/cooldown/durum/harita/warp sunucuda tekrar doğrulanır.
-- [x] Başarısız WarpSet bilet tüketmez veya cooldown başlatmaz; yinelenen geçiş pending warp ile engellenir.
-- [x] Paket boyutu, enum, ID, string uzunluğu, satır sayısı ve cevap korelasyonu kontrol edilir.
-- [x] Yerel game/db ve istemci MSVC Release derlemesi; C++ ve Python regresyonları.
-- [ ] Canlı oyun bilet/cooldown/parti/ışınlanma ve kalıcılık testleri.
-- [ ] Linux derleme, native flag kapalı derleme ve yerel review.
+- [x] Boss adı/bilet resmi ve tooltip mevcut istemci verisinden gelir.
+- [x] Veri gelmeden, hata/zaman aşımında, eski cevapta veya cooldown bitişinde geçiş açılmaz.
+- [x] Modern UI tipli CG/GC kullanır; paket boyutu, enum, ID, NUL, satır sayısı ve cevap korelasyonu kontrol edilir.
+- [x] Gerçek giriş kapıları doğrulanmadan CG Travel ve legacy chat WarpToDungeon yolları sunucuda reddedilir; bilet/cooldown/konum değişmez.
+- [x] Sunucu kapalı satır gönderir; modern ve legacy UI geçiş butonunu kapalı gösterir.
+- [x] Kullanılmayan sunucu sequence saklama kaldırıldı; sequence yanıt korelasyonudur, 500 ms oran sınırı korunur.
+- [x] Native paket ve gerçek üretim geçiş fonksiyonu testleri 2/2 geçti.
+- [x] Python zindan/HUD kontrolleri ve yerel MSVC game/db derlemesi geçti.
+- [ ] Güncel istemci MSVC derlemesi ve Linux/MariaDB CI sonucu doğrulandı.
+- [ ] Native ENABLE_DUNGEON_INFO kapalı derleme.
+- [ ] Canlı oyun kabulü ve Claude kritik faz sonu review.
 
 ## Elle test listesi
 
-- [ ] Önce sunucu, sonra istemci exe/root paketleri; `uidungeoninfo_legacy.py` dahil iki UI modülü.
-- [ ] F9, iki sekme, Türkçe/ASCII arama, hazır/kilitli/sonuçsuz filtre, sayfalama ve ESC.
-- [ ] Sunucu listesiyle seviye/parti/bilet/adet/boss/cooldown bilgilerini karşılaştır.
-- [ ] Seviye düşük/yüksek, eksik bilet, parti gerekli/solo gerekli ve bekleyen zindan.
-- [ ] Ölü/stun/observer, depo/ticaret/mağaza/cube ve portal bekleme durumları.
-- [ ] Geçerli/geçersiz harita; başarısız warp sonrası bilet ve cooldown değişmemesi.
-- [ ] Tekrar/duble geçiş; biletin bir kez tüketilmesi; relog/kanal/sunucu restart kalıcılığı.
-- [ ] Bilet tooltip'i; boss mob adı; 1024×768, 1280×720, 1920×1080, RTL ve uzun isimler.
-- [ ] Kısmi/yanlış uzunluk, opcode/ID, eksik NUL, aşırı/tekrarlı satır ve eski sequence.
-- [ ] Boş liste, timeout, gönderme hatası; kapat/yeniden aç ve gecikmiş cevap.
-- [ ] Modern UI kapalı legacy F9 ve komut cevabı; protokol kapalı modern görünümde geçiş engeli.
-- [ ] `_start_server.bat`, syserr, giriş noktaları ile gerçek zindan quest koşullarının karşılaştırılması.
+- [ ] Önce sunucu, sonra istemci exe/root; uidungeoninfo_legacy.py dahil iki UI modülü.
+- [ ] F9, zindan/boss sekmeleri, Türkçe/ASCII arama, filtre, sayfa ve ESC.
+- [ ] Sunucu listesindeki seviye/parti/bilet/boss/cooldown verisini karşılaştır.
+- [ ] Koşulları sağlayan karakterde modern giriş kapısı kapalı ve geçiş butonu disabled.
+- [ ] Modern flag kapalı legacy UI: veri gelmeden ve availability 0 geldiğinde geçiş kapalı.
+- [ ] Elle CG Travel veya /dungeon_info warp gönderildiğinde konum, bilet ve cooldown değişmez.
+- [ ] Ölü/stun/observer, depo/ticaret/mağaza/cube; relog/kanal/restart sonrası rehber.
+- [ ] 1024×768, 1280×720, 1920×1080, RTL, uzun isim ve bilet tooltip'i.
+- [ ] Yanlış uzunluk/opcode/ID, eksik NUL, aşırı/tekrarlı satır, eski cevap sequence.
+- [ ] Boş liste, timeout, gönderme hatası ve kapat/yeniden açta gecikmiş cevap.
+- [ ] _start_server.bat, syserr ve mevcut NPC/quest girişlerinin normal çalışması.
 
-## Doğrulama — 2026-10-07
+## Kanıt — 12 Ekim main geçişi
 
-- MSVC x64 game+db Release, `m2dev-server-src/build/ui03-server`; log
-  `m2dev-server-src/build/ui03-server-build.log`, exit 0.
-- MSVC istemci Release UserInterface; log `m2dev-client-src/build/ui-03-build.log`, exit 0.
-  Vendor Python zlib PDB LNK4099 uyarıları mevcut.
-- `tools/tests/ui03` Release CTest: paket ve gerçek ortak giriş politikası kontrolü geçti.
-- `tools/ui/check_dungeon_ui.py`: gerçek UI/game/interface callback'leri, native pencere
-  stub'ı ve Tahoma ölçümüyle korelasyon, boş/hata, filtre/sayfa/boss, süre, geçiş
-  engeli, UI sınırları ve legacy flag modu geçti.
-- UI-00/UI-01/UI-02 Python regresyonları tekrar geçti.
-- Linux ortamı yok (WSL kurulu değil); Linux derleme, native C++ flag kapalı derleme,
-  gerçek sunucu açılışı, migration ve canlı oyun testleri yapılmadı.
+- #5 merge sonrası yalnız UI-03 güncel main `43ec2d7d` üzerine taşındı.
+- Claude #6060101599 bulgu 1/2: ham koordinat geçişi ve bilet/cooldown yazımı kaldırıldı. Yeniden açılması authoritative instance ve kalıcılık uygulamasının kritik review'ına bağlıdır.
+- Bulgu 3: m_dungeonJournalSequence yerine yalnız oran sınırını başlatan bool seen tutulur; replay önleme iddiası yoktur.
+- Bulgu 4: legacy warp aynı kapalı fonksiyondan geçer; liste komutu geriye uyumluluk için korunur.
+- tools/tests/ui03: CG/GC sınırları ve üretim WarpToDungeon için null/non-PC/disconnected/invalid ID/100 tekrar; yan etki sayaçları sıfır, 2/2 CTest başarılı.
+- check_dungeon_ui.py: gerçek UI/callback kodu native pencere stub'ıyla; kapalı modern/legacy satır, korelasyon, timeout, cooldown, arama/sayfa ve UI sınırları geçti.
+- check_hud_ui.py geçti. Bunlar canlı render kanıtı değildir.
+- MSVC game/db Release: exit 0; m2dev-server-src/build/ui03-main-server.log.
 
-Migration/SQL yok; ana thread'e SQL eklenmez. Sunucudaki bilet tüketimi ve cooldown
-mekaniği korunur; ücret veya yeni ödül tanımlanmaz. Gerçek instance/quest kapıları
-FAZ 9'da ayrıca doğrulanır. Boss rehberi kesim geçmişi tutmaz; sunucu ödül listesi
-sağlamadığı için bunu açıkça gösterir. Bu faz tam oyun içeriği veya review tamamlandı
-anlamına gelmez. Protokol/deploy: `docs/design/dungeon-journal-protocol.md`.
+SQL/migration yok. Wire boyutları ve enum değerleri değişmez; ortak başlık sunucu ve istemcide kullanılır. ENABLE_DUNGEON_INFO protokolü, ENABLE_MODERN_UI görünümü kontrol eder. Pack/deploy, sunucu açılışı/syserr, native flag-off ve canlı oyun testleri yapılmış sayılmaz. Faz UI-03 kod teslimi hazır olduğunda Claude faz sonu review'ı bekler; Codex merge etmez.

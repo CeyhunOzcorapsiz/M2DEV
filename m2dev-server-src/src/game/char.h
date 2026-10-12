@@ -795,7 +795,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		DWORD			m_dwPlayerID;
 #ifdef ENABLE_DUNGEON_INFO
         friend class CDungeonInfoManager;
-        uint32_t m_dungeonJournalSequence[2]{};
+        bool m_dungeonJournalSeen[2]{};
         uint32_t m_dungeonJournalTime[2]{};
 #endif
 #ifdef ENABLE_OFFLINE_SHOP

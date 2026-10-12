@@ -90,6 +90,11 @@ window.OnJournalResult(0,sequence,0,[rows[0],rows[0]])
 assert not window.rows and "Geçersiz" in window.serviceLabel.GetText()
 window.Refresh(); sequence=sent[-1][2]; window.OnJournalResult(0,sequence,0,[rows[0]])
 clock[0]+=31; window.OnUpdate(); assert not window.btnWarp.enabled
+# Read-only server rows must never enable travel even when all entry stats match.
+window.Refresh(); sequence=sent[-1][2]
+locked=list(rows[0]); locked[-1]=6
+window.OnJournalResult(0,sequence,0,[tuple(locked)])
+assert not window.btnWarp.enabled and "Giriş kapısı kapalı" in window.statusLabel.GetText()
 app.ENABLE_DUNGEON_INFO=False
 window.Refresh(); assert "Uyumlu" in window.serviceLabel.GetText() and not window.btnWarp.enabled
 # Controls and static labels fit their actual parent bounds (including long Turkish labels).
@@ -105,5 +110,7 @@ app.ENABLE_MODERN_UI=False
 load("uimodern",ASSETS/"root/uimodern.py")
 legacy=load("uidungeoninfo",ASSETS/"root/uidungeoninfo.py").DungeonInfoWindow()
 assert legacy.__class__.__module__=="uidungeoninfo_legacy"
-legacy.Open(); assert chat==["/dungeon_info list"]
+legacy.Open(); assert chat==["/dungeon_info list"] and not legacy.btnWarp.enabled
+legacy.UpdateDungeon(1,40,300,0,0,0,0,6001,0)
+assert not legacy.btnWarp.enabled and "kapali" in legacy.statusLabel.GetText()
 print("Typed request/reply, stale/empty/error states, filter/page/boss, cooldown expiry, travel gating, bounds and legacy flag mode passed.")

@@ -37,9 +37,15 @@ korur; yeni modern UI bu yolu kullanmaz. Modern UI kapalıyken facade legacy UI'
 açar. Protokol desteği olmayan modern istemci chat fallback yapmaz; geçiş kapalıdır.
 Yeni istemci protokol flag'i açıkken eski sunucuya gönderilmez.
 
-Başarılı WarpSet mevcut GC warp/reconnect akışını başlatır; geçişte eski bağlantı
-cevabı kaybolabilir. Sonraki F9 açılışı yeni sunucu listesi ister. Sunucu bilet ve
-cooldown'u gerçek geçişte tekrar kontrol eder; istemci hazır etiketi yetki değildir.
-Harita bulunamaz veya WarpSet başarısızsa bilet/cooldown değişmez. Pending warp
-kontrolü yinelenen geçişi engeller. DB kalıcılığı ve reconnect davranışı canlı oyun
-testinde ayrıca doğrulanmalıdır; yeni transaction/ödül/DB sistemi eklenmedi.
+Rehber bu teslimde salt okunurdur. Gerçek quest/instance giriş kapılarıyla
+eşdeğerlik ve kalıcılık doğrulanana kadar ham koordinat geçişi kapalıdır.
+`WarpToDungeon` hem CG Travel hem legacy chat yolunda `MapUnavailable` (6)
+döndürür; `WarpSet`, bilet tüketimi veya cooldown yazımı yapmaz. Hazır olabilecek
+liste satırı state 6, legacy availability 0 olarak gönderilir. UI giriş kapısının
+ kapalı olduğunu gösterir. Mevcut NPC/quest giriş sistemleri bu değişiklikten bağımsızdır.
+
+Sequence yalnız yanıt korelasyonu içindir; sunucuda replay sayacı olarak tutulmaz.
+500 ms oran sınırı bool seen + uint32 zaman farkıyla çalışır. Tekrarlanan Travel
+ isteği kapalı geçiş fonksiyonuna gider ve ekonomik yan etki üretemez.
+Giriş yeniden açılmadan önce gerçek instance oluşturma, parti lideri/boyutu,
+bilet kilit/takas durumları ve bilet/cooldown kalıcılığı ayrı kritik review almalıdır.

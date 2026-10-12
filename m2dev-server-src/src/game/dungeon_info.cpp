@@ -7,8 +7,6 @@
 #include "item.h"
 #include "utils.h"
 #include "desc.h"
-#include "map_location.h"
-#include <limits>
 
 CDungeonInfoManager::CDungeonInfoManager()
 {
@@ -229,7 +227,7 @@ void CDungeonInfoManager::SendDungeonList(LPCHARACTER ch)
 		if (cd > now)
 			remainCd = cd - now;
 
-		int isAvailable = 1;
+		int isAvailable = 0; // Read-only journal: direct travel is unavailable.
 		if (ch->GetLevel() < d.wMinLevel || ch->GetLevel() > d.wMaxLevel)
 			isAvailable = 0;
 		else if (remainCd > 0)
@@ -269,14 +267,9 @@ DungeonJournal::Row CDungeonInfoManager::BuildJournalRow(LPCHARACTER ch, const T
     const bool ticket = !d.dwTicketVnum || ch->CountSpecifyItem(d.dwTicketVnum) >= d.wTicketCount;
     row.state = DungeonJournal::Evaluate(ch->GetLevel(), row.minimum, row.maximum,
         row.partyType, ch->GetParty() != nullptr, ticket, row.remaining, busy);
+    // Journal travel stays closed until authoritative quest/instance gates exist.
     if (row.state == DungeonJournal::Ready)
-    {
-        uint32_t address = 0;
-        int32_t map = 0;
-        uint16_t port = 0;
-        if (!CMapLocation::instance().Get(d.lWarpX, d.lWarpY, map, address, port))
-            row.state = DungeonJournal::MapUnavailable;
-    }
+        row.state = DungeonJournal::MapUnavailable;
     return row;
 }
 
@@ -290,11 +283,11 @@ void CDungeonInfoManager::HandleJournal(LPCHARACTER ch, const DungeonJournal::CG
     result.sequence = request.sequence;
     const uint32_t now = get_dword_time();
     const auto operation = request.operation;
-    if (ch->m_dungeonJournalSequence[operation] && uint32_t(now - ch->m_dungeonJournalTime[operation]) < 500)
+    if (ch->m_dungeonJournalSeen[operation] && uint32_t(now - ch->m_dungeonJournalTime[operation]) < 500)
         result.status = DungeonJournal::RateLimited;
     else
     {
-        ch->m_dungeonJournalSequence[operation] = request.sequence;
+        ch->m_dungeonJournalSeen[operation] = true;
         ch->m_dungeonJournalTime[operation] = now;
         if (request.operation == DungeonJournal::Travel)
             result.status = WarpToDungeon(ch, request.index);
@@ -313,21 +306,10 @@ uint8_t CDungeonInfoManager::WarpToDungeon(LPCHARACTER ch, BYTE index)
     if (!ch || !ch->IsPC() || !ch->GetDesc()) return DungeonJournal::Busy;
     const auto* dungeon = GetDungeon(index);
     if (!dungeon) return DungeonJournal::InvalidRequest;
-    const auto row = BuildJournalRow(ch, *dungeon);
-    if (row.state != DungeonJournal::Ready) return row.state;
-    const int64_t now = get_global_time();
-    if (now < 0 || now + dungeon->dwCooldownSec > std::numeric_limits<int>::max())
-        return DungeonJournal::MapUnavailable; // Quest flags store signed 32-bit timestamps.
-    uint32_t address = 0;
-    int32_t map = 0;
-    uint16_t port = 0;
-    if (!CMapLocation::instance().Get(dungeon->lWarpX, dungeon->lWarpY, map, address, port))
-        return DungeonJournal::MapUnavailable;
-    // Failure must not consume a ticket or start a cooldown. No async gap between checks and warp.
-    if (!ch->WarpSet(dungeon->lWarpX, dungeon->lWarpY)) return DungeonJournal::MapUnavailable;
-    if (dungeon->dwTicketVnum) ch->RemoveSpecifyItem(dungeon->dwTicketVnum, dungeon->wTicketCount);
-    if (dungeon->dwCooldownSec) ch->SetQuestFlag(dungeon->strFlagName, static_cast<int>(now + dungeon->dwCooldownSec));
-    return DungeonJournal::Ready;
+    // Shared by typed Travel and the legacy chat command. Never warp, consume
+    // tickets or write cooldowns here: raw coordinates bypass instance gates.
+    // Re-enable only with an authoritative, persistence-safe entry implementation.
+    return DungeonJournal::MapUnavailable;
 }
 
 #endif
