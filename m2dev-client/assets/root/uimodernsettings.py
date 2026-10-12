@@ -9,6 +9,7 @@ import constInfo
 import uimodern
 
 PROFILES = {"Düşük": (0, 0, 0), "Orta": (3, 1, 0), "Yüksek": (4, 2, 1)}
+DISPLAY = hasattr(app, "PreviewDisplay")
 FLAGS = (("chat", "Sohbet", "IsViewChat", "SetViewChatFlag"),
          ("names", "Oyuncu adları", "IsAlwaysShowName", "SetAlwaysShowNameFlag"),
          ("damage", "Hasar sayıları", "IsShowDamage", "SetShowDamageFlag"),
@@ -32,6 +33,9 @@ def ReadSettings():
               "_tilingRaw": rawTiling}
     for key, label, getter, setter in FLAGS:
         values[key] = bool(getattr(systemSetting, getter)())
+    if DISPLAY:
+        mode, monitor, centered = app.GetDisplaySettings()
+        values.update(displayMode=mode, displayMonitor=monitor, displayCentered=centered, _displayDirty=False)
     return values
 
 def SetSettings(values, includeTiling=False):
@@ -57,6 +61,8 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
     def __init__(self):
         uimodern.ModernBoardWithTitleBar.__init__(self)
         self.SetSize(600, 520)
+        self.displayPreview = False
+        self.displayRestart = False
         self.AddFlag("movable")
         self.AddFlag("float")
         self.SetTitleName("Ayarlar")
@@ -69,15 +75,27 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.choices = {}
         self.tabs = []
         self.panels = []
-        for index, name in enumerate(("Grafik", "Ses", "Oyun")):
-            self.tabs.append(self.Button(self, 16 + index * 174, 36, name,
-                lambda index=index: self.SelectTab(index), size="tab"))
+        for index, name in enumerate(("Grafik", "Ses", "Oyun", "Ekran") if DISPLAY else ("Grafik", "Ses", "Oyun")):
+            self.tabs.append(self.Button(self, 16 + index * (140 if DISPLAY else 174), 36, name,
+                lambda index=index: self.SelectTab(index), size="middle" if DISPLAY else "tab"))
             panel = uimodern.ModernPanel()
             panel.SetParent(self)
             panel.SetPosition(16, 74)
             panel.SetSize(568, 320)
             self.panels.append(panel)
-        graphic, sound, game = self.panels
+        graphic, sound, game = self.panels[:3]
+        if DISPLAY:
+            screen = self.panels[3]
+            self.Choice(screen, "displayMode", "Pencere modu", ("Pencereli", "Kenarlıksız", "Tam ekran*"), 20)
+            self.Choice(screen, "displayCentered", "Konum", ("Mevcut konum", "Ortala"), 65)
+            self.monitorLabel = self.Text(screen, 140, 117, "")
+            self.Button(screen, 140, 145, "Önceki ekran", lambda: self.CycleMonitor(-1))
+            self.Button(screen, 260, 145, "Sonraki ekran", lambda: self.CycleMonitor(1))
+            self.Button(screen, 380, 145, "Konumu kaydet", self.SavePosition)
+            self.Text(screen, 12, 200, "Pencereli / kenarlıksız: 15 saniye dene, sonra Uygula ile onayla.")
+            self.Text(screen, 12, 228, "* Tam ekran ve tam ekrandan çıkış yeniden başlatma gerektirir.")
+            self.Text(screen, 12, 256, "Eski tam ekran yalnız birincil monitörde kullanılabilir.")
+            self.Text(screen, 12, 284, "Mevcut konum seçimi pencerenin konumunu kaydeder.")
         self.Text(graphic, 12, 17, "Kalite profili")
         self.profileButtons = []
         for index, name in enumerate(PROFILES):
@@ -89,7 +107,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Choice(graphic, "tiling", "Zemin işleme", ("CPU", "GPU"), 220)
         self.Text(graphic, 12, 254, "CPU/GPU değişikliği yeniden giriş gerektirir; önizlemeye dahil değildir.")
         resolution = systemSetting.GetCurrentResolution()
-        self.Text(graphic, 12, 278, "Ekran: %s × %s; çözünürlüğü oyun dışındaki yapılandırmadan değiştir." % tuple(resolution[:2]))
+        self.Text(graphic, 12, 278, ("Ekran: %s × %s; pencereli boyutu kenarlardan sürükleyerek değiştir." if DISPLAY else "Ekran: %s × %s; çözünürlüğü oyun dışındaki yapılandırmadan değiştir.") % tuple(resolution[:2]))
         self.sliders = {}
         self.percent = {}
         for key, name, y in (("music", "Müzik", 38), ("sound", "Efektler", 82)):
@@ -156,7 +174,24 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
             self.tabs[i].SetSelected(i == index)
             panel.Show() if i == index else panel.Hide()
 
+    def CycleMonitor(self, delta):
+        monitors = app.GetDisplayMonitors()
+        if monitors:
+            self.Change("displayMonitor", (self.pending["displayMonitor"] + delta) % len(monitors))
+
+    def SavePosition(self):
+        self.pending["_displayDirty"] = True
+        self.Change("displayCentered", 0)
+
+    def DisplayChanged(self):
+        return DISPLAY and (self.pending.get("_displayDirty", False) or any(self.pending[key] != self.saved[key]
+            for key in ("displayMode", "displayMonitor", "displayCentered")))
+
     def StopPreview(self):
+        if DISPLAY and self.displayPreview:
+            app.CancelDisplay()
+            self.SetCenterPosition()
+            self.displayPreview = False
         if self.deadline is not None:
             SetSettings(self.saved)
             self.deadline = None
@@ -175,6 +210,15 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Render()
 
     def Render(self):
+        if DISPLAY:
+            monitors = app.GetDisplayMonitors()
+            index = self.pending["displayMonitor"]
+            if not monitors or index >= len(monitors):
+                self.monitorLabel.SetText("Monitör değişti; pencereyi kapatıp yeniden aç.")
+            else:
+                name, width, height, primary = monitors[index]
+                self.monitorLabel.SetText("%d: %s × %s%s" %
+                    (index+1, width, height, " (birincil)" if primary else ""))
         for key, buttons in self.choices.items():
             for index, button in enumerate(buttons):
                 button.SetSelected(index == self.pending[key])
@@ -187,21 +231,48 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
 
     def Preview(self):
         self.StopPreview()
+        if self.DisplayChanged():
+            result = app.PreviewDisplay(self.pending["displayMode"], self.pending["displayMonitor"],
+                                        self.pending["displayCentered"])
+            if not result:
+                self.status.SetText("Ekran değiştirilemedi; tam ekran için birincil monitörü seç.")
+                return
+            self.displayPreview = True
+            self.displayRestart = result == 2
+            self.SetCenterPosition()
         SetSettings(self.pending)
         self.deadline = app.GetTime() + 15
         self.OnUpdate()
 
     def Apply(self):
-        self.StopPreview()
+        if self.DisplayChanged() and not self.displayPreview:
+            self.Preview()
+            return # first click tests; a separate click confirms while countdown is active
+        if self.displayPreview and not app.DisplayPreviewActive():
+            self.StopPreview()
+            self.status.SetText("Ekran onayı süresi doldu; yeniden Önizle.")
+            return
+        restarting = self.displayPreview and self.displayRestart
+        if not self.displayPreview:
+            self.StopPreview()
         tilingChanged = self.pending["tiling"] != self.saved["tiling"]
         SetSettings(self.pending, tilingChanged)
-        if not systemSetting.SaveConfig():
+        wasDisplay = self.displayPreview
+        saved = app.ConfirmDisplay() if wasDisplay else systemSetting.SaveConfig()
+        if wasDisplay:
+            self.SetCenterPosition()
+        self.displayPreview = False
+        self.deadline = None
+        if not saved:
             SetSettings(self.saved, tilingChanged)
             self.status.SetText("Kaydedilemedi. Önceki ayarlar korundu; dosya yazma iznini kontrol et.")
             return
+        if DISPLAY:
+            self.pending["_displayDirty"] = False
         self.saved = dict(self.pending)
         self.Render()
-        self.status.SetText("Kaydedildi. Zemin işleme için yeniden giriş yap." if tilingChanged else "Ayarlar kaydedildi.")
+        self.status.SetText("Kaydedildi. Ekran modu için oyunu yeniden başlat." if restarting else
+            "Kaydedildi. Zemin işleme için yeniden giriş yap." if tilingChanged else "Ayarlar kaydedildi.")
 
     def Revert(self):
         self.StopPreview()
@@ -211,11 +282,11 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
     def OnUpdate(self):
         if self.deadline is not None:
             remaining = self.deadline - app.GetTime()
-            if remaining <= 0:
+            if remaining <= 0 or (self.displayPreview and not app.DisplayPreviewActive()):
                 self.StopPreview()
                 self.status.SetText("Önizleme bitti; önceki ayarlar geri geldi. Seçimlerin hâlâ bekliyor.")
             else:
-                self.status.SetText("Önizleme: %d sn. Saklamak için Uygula." % math.ceil(remaining))
+                self.status.SetText(("Yeniden başlatma ayarı: %d sn. Kaydetmek için Uygula." if self.displayPreview and self.displayRestart else "Önizleme: %d sn. Saklamak için Uygula.") % math.ceil(remaining))
 
     def SelectMusic(self):
         import uiSelectMusic

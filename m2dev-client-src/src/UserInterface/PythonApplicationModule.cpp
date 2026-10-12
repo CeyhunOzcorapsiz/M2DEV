@@ -1169,10 +1169,57 @@ PyObject* appReloadLocale(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildValue("i", 1);
 }
 
+
+#ifdef ENABLE_WINDOW_RESIZE
+#include "WindowDisplay.h"
+PyObject* appGetDisplayMonitors(PyObject*,PyObject*) {
+    const auto monitors=window_display::Monitors();
+    PyObject* list=PyList_New(monitors.size());
+    if (!list) return nullptr;
+    for (size_t i=0;i<monitors.size();++i) {
+        const auto& m=monitors[i];
+        PyObject* entry=Py_BuildValue("(siii)",m.szDevice,
+            int(m.rcMonitor.right-m.rcMonitor.left),int(m.rcMonitor.bottom-m.rcMonitor.top),
+            (m.dwFlags & MONITORINFOF_PRIMARY) ? 1 : 0);
+        if (!entry) { Py_DECREF(list); return nullptr; }
+        PyList_SET_ITEM(list,i,entry);
+    }
+    return list;
+}
+PyObject* appGetDisplaySettings(PyObject*,PyObject*) {
+    const auto* config=CPythonSystem::Instance().GetConfig();
+    const auto monitors=window_display::Monitors();
+    return Py_BuildValue("(iii)",config->displayMode,
+        window_display::Find(monitors,config->displayMonitor),config->displayCentered ? 1 : 0);
+}
+PyObject* appPreviewDisplay(PyObject*,PyObject* args) {
+    int mode,monitor,centered;
+    if (!PyArg_ParseTuple(args,"iii",&mode,&monitor,&centered)) return nullptr;
+    return Py_BuildValue("i",CPythonApplication::Instance().PreviewDisplay(mode,monitor,centered!=0));
+}
+PyObject* appConfirmDisplay(PyObject*,PyObject*) {
+    return PyBool_FromLong(CPythonApplication::Instance().ConfirmDisplay());
+}
+PyObject* appCancelDisplay(PyObject*,PyObject*) {
+    return PyBool_FromLong(CPythonApplication::Instance().CancelDisplay());
+}
+PyObject* appDisplayPreviewActive(PyObject*,PyObject*) {
+    return PyBool_FromLong(CPythonApplication::Instance().DisplayPreviewActive());
+}
+#endif
+
 void initapp()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_WINDOW_RESIZE
+        { "GetDisplayMonitors", appGetDisplayMonitors, METH_VARARGS },
+        { "GetDisplaySettings", appGetDisplaySettings, METH_VARARGS },
+        { "PreviewDisplay", appPreviewDisplay, METH_VARARGS },
+        { "ConfirmDisplay", appConfirmDisplay, METH_VARARGS },
+        { "CancelDisplay", appCancelDisplay, METH_VARARGS },
+        { "DisplayPreviewActive", appDisplayPreviewActive, METH_VARARGS },
+#endif
 		// TEXTTAIL_LIVINGTIME_CONTROL
 		{ "SetTextTailLivingTime",		appSetTextTailLivingTime,		METH_VARARGS },
 		// END_OF_TEXTTAIL_LIVINGTIME_CONTROL

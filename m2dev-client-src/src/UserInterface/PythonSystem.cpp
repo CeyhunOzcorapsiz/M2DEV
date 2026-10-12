@@ -302,6 +302,10 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bpp				= 32;
 
 	m_Config.bWindowed			= false;
+#ifdef ENABLE_WINDOW_RESIZE
+    m_Config.displayMode = 2;
+    m_Config.displayCentered = true;
+#endif
 
 	m_Config.is_software_cursor	= false;
 	m_Config.is_object_culling	= true;
@@ -404,14 +408,17 @@ bool CPythonSystem::LoadConfig()
 	if (NULL == (fp = fopen("config/metin2.cfg", "rt")))
 		return false;
 
+#ifdef ENABLE_WINDOW_RESIZE
+    m_Config.displayMode = -1; // old WINDOWED config compatibility
+#endif
 	char buf[256];
 	char command[256];
 	char value[256];
 
 	while (fgets(buf, 256, fp))
 	{
-		if (sscanf(buf, " %s %s\n", command, value) == EOF)
-			break;
+		if (sscanf(buf, " %255s %255s", command, value) != 2)
+            continue;
 
 		if (!stricmp(command, "WIDTH"))
 			m_Config.width		= atoi(value);
@@ -443,6 +450,18 @@ bool CPythonSystem::LoadConfig()
 		{
 			m_Config.bWindowed = atoi(value) == 1 ? true : false;
 		}
+#ifdef ENABLE_WINDOW_RESIZE
+        else if (!stricmp(command, "DISPLAY_MODE"))
+            m_Config.displayMode = atoi(value);
+        else if (!stricmp(command, "DISPLAY_MONITOR"))
+            strncpy_s(m_Config.displayMonitor, value, _TRUNCATE);
+        else if (!stricmp(command, "DISPLAY_X"))
+            m_Config.displayX = atoi(value);
+        else if (!stricmp(command, "DISPLAY_Y"))
+            m_Config.displayY = atoi(value);
+        else if (!stricmp(command, "DISPLAY_CENTERED"))
+            m_Config.displayCentered = atoi(value) != 0;
+#endif
 		else if (!stricmp(command, "USE_DEFAULT_IME"))
 			m_Config.bUseDefaultIME = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SOFTWARE_TILING"))
@@ -471,6 +490,13 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
 	}
 
+#ifdef ENABLE_WINDOW_RESIZE
+    if (m_Config.displayMode < 0 || m_Config.displayMode > 2)
+        m_Config.displayMode = m_Config.bWindowed ? 0 : 2;
+    m_Config.bWindowed = m_Config.displayMode != 2;
+    m_Config.width = std::clamp<DWORD>(m_Config.width, 800, 16384);
+    m_Config.height = std::clamp<DWORD>(m_Config.height, 600, 16384);
+#else
 	if (m_Config.bWindowed)
 	{
 		unsigned screen_width = GetSystemMetrics(SM_CXFULLSCREEN);
@@ -492,6 +518,7 @@ bool CPythonSystem::LoadConfig()
 		}
 	}
 	
+#endif
 	m_OldConfig = m_Config;
 
 	fclose(fp);
@@ -552,6 +579,11 @@ bool CPythonSystem::SaveConfig()
 				g_iLoadingDelayTime,
 				m_Config.bDecompressDDS);
 
+#ifdef ENABLE_WINDOW_RESIZE
+    fprintf(fp, "DISPLAY_MODE\t%d\nDISPLAY_MONITOR\t%s\nDISPLAY_X\t%d\nDISPLAY_Y\t%d\nDISPLAY_CENTERED\t%d\n",
+        m_Config.displayMode, m_Config.displayMonitor[0] ? m_Config.displayMonitor : "PRIMARY",
+        m_Config.displayX, m_Config.displayY, m_Config.displayCentered);
+#endif
 	if (m_Config.bWindowed == 1)
 		fprintf(fp, "WINDOWED			%d\n", m_Config.bWindowed);
 	if (m_Config.bViewChat == 0)

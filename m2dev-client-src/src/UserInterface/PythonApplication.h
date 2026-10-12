@@ -295,6 +295,23 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		void OnMouseRightButtonUp(int x, int y);
 		void OnSizeChange(int width, int height);
 #ifdef ENABLE_WINDOW_RESIZE
+    public:
+        int PreviewDisplay(int mode, int monitor, bool centered);
+        bool ConfirmDisplay();
+        bool CancelDisplay();
+        bool DisplayPreviewActive() const { return m_displayDeadline != 0; }
+        bool InitializeDisplay();
+    protected:
+        bool RestoreDisplay();
+        bool CheckDisplayTimeout();
+        WINDOWPLACEMENT m_displayPlacement{};
+        LONG m_displayStyle = 0;
+        window_resize::Size m_displaySize;
+        CPythonSystem::TConfig m_displayConfig{};
+        ULONGLONG m_displayDeadline = 0;
+        bool m_displayFatal = false;
+        bool m_displayLiveChanged = false;
+        bool m_displayTopologyChanged = false;
 		void QueueClientResize();
 		bool ApplyPendingClientResize();
 		window_resize::Pending m_pendingClientResize;

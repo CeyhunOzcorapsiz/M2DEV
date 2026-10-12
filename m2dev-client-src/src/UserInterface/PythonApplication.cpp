@@ -260,7 +260,7 @@ bool CPythonApplication::Process()
 {
 #ifdef ENABLE_WINDOW_RESIZE
 	// Before network callbacks, resource updates or rendering can touch D3D.
-	if (!ApplyPendingClientResize())
+	if (!CheckDisplayTimeout() || !ApplyPendingClientResize())
 		return false;
 #endif
 	ELTimer_SetFrameMSec();
@@ -356,6 +356,9 @@ bool CPythonApplication::Process()
 	DWORD dwUpdateTime9=ELTimer_GetMSec();
 #endif
 	OnUIUpdate();
+#ifdef ENABLE_WINDOW_RESIZE
+    if (!CheckDisplayTimeout()) return false;
+#endif
 
 #ifdef __PERFORMANCE_CHECK__		
 	DWORD dwUpdateTime10=ELTimer_GetMSec();
@@ -916,6 +919,9 @@ bool CPythonApplication::Create(PyObject * poSelf, const char * c_szName, int wi
 			m_pyBackground.ReserveSoftwareTilingEnable(m_pySystem.IsSoftwareTiling());
 		}
 
+#ifdef ENABLE_WINDOW_RESIZE
+        if (!InitializeDisplay()) return false;
+#endif
 		SetVisibleMode(true);
 
 		if (m_isWindowFullScreenEnable)

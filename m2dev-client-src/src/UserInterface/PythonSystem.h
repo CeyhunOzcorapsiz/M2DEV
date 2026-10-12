@@ -73,6 +73,12 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			char			SaveID[20];
 
 			bool			bWindowed;
+#ifdef ENABLE_WINDOW_RESIZE
+            int displayMode; // 0 window, 1 borderless, 2 legacy fullscreen (restart)
+            char displayMonitor[32];
+            int displayX, displayY; // relative to monitor work area
+            bool displayCentered;
+#endif
 			bool			bDecompressDDS;
 			bool			bNoSoundCard;
 			bool			bUseDefaultIME;
