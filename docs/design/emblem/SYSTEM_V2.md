@@ -1,6 +1,7 @@
 # Kadim Mühürler ve Göksel Yazıtlar — özgün sistem yönü
 
-Güncel kararlar: [OVERHAUL_DECISIONS](../OVERHAUL_DECISIONS.md) K1–K8,
+12 Ekim 2026: [Issue #21 K9–K19](../OVERHAUL_DECISIONS.md) eski çelişen mekanikleri iptal eder; bu belgedeki eski aura/ruh/rün/ekol tanımları tarihsel referanstır. Güncel zindan süreleri K17, kişisel VFX son K19 yorumudur.
+Güncel kararlar: [OVERHAUL_DECISIONS](../OVERHAUL_DECISIONS.md) K1–K19,
 özellikle K7 ve tasarım amaçlı `catalog-v2.json`, aşağıdaki 7 Ekim prototip
 notlarının yerini alır. PR #10 yalnız v1 kural temelini taşır; nihai rezonans
 bonuslarını veya canlı motoru etkinleştirmez.

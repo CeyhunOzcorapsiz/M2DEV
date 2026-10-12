@@ -3,7 +3,7 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_build_rules.h"
 namespace emblem {
-inline constexpr uint32_t CatalogCrc = 1745612053u;
+inline constexpr uint32_t CatalogCrc = 1521314788u;
 inline constexpr std::array<Definition, 24> CatalogDefinitions{{
     Definition{51001u, 0, 1, 0, Role::Core},
     Definition{51002u, 0, 1, 0, Role::Support},

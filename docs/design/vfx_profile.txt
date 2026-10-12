@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "format": "JSON_design_table_not_runtime_parser",
+  "status": "design_only",
+  "runtime_enabled": false,
+  "source_comment": "https://github.com/CeyhunOzcorapsiz/M2DEV/issues/21#issuecomment-6123126106",
+  "required_flag": "ENABLE_COMBAT_VFX",
+  "visual_palette_status": "proposed_pending_visual_review",
+  "effect_asset_paths": [],
+  "layers": [
+    "base_subclass",
+    "school_signature",
+    "skill_mark_modifier",
+    "state_accent"
+  ],
+  "base_subclasses": [
+    {
+      "key": 0,
+      "job": 0,
+      "skill_group": 1,
+      "name_tr": "Bedensel Savaşçı",
+      "base_effect": "ağır kıvılcım ve toz"
+    },
+    {
+      "key": 1,
+      "job": 0,
+      "skill_group": 2,
+      "name_tr": "Zihinsel Savaşçı",
+      "base_effect": "çelik kıvılcımı ve kaya tozu"
+    },
+    {
+      "key": 2,
+      "job": 1,
+      "skill_group": 1,
+      "name_tr": "Bıçak Ninja",
+      "base_effect": "ince kesik ve gölge parçacığı"
+    },
+    {
+      "key": 3,
+      "job": 1,
+      "skill_group": 2,
+      "name_tr": "Okçu Ninja",
+      "base_effect": "ince delici ışık"
+    },
+    {
+      "key": 4,
+      "job": 2,
+      "skill_group": 1,
+      "name_tr": "Silah Sura",
+      "base_effect": "keskin enerji izi"
+    },
+    {
+      "key": 5,
+      "job": 2,
+      "skill_group": 2,
+      "name_tr": "Kara Büyü Sura",
+      "base_effect": "koyu duman ve kor"
+    },
+    {
+      "key": 6,
+      "job": 3,
+      "skill_group": 1,
+      "name_tr": "Ejderha Şaman",
+      "base_effect": "sıcak alev ve tılsım izi"
+    },
+    {
+      "key": 7,
+      "job": 3,
+      "skill_group": 2,
+      "name_tr": "İyileştirme Şaman",
+      "base_effect": "mavi beyaz statik çıtırtı"
+    }
+  ],
+  "school_signatures": [
+    {
+      "school": 0,
+      "subclass": 0,
+      "name_tr": "Kızıl Tempo",
+      "main_color": "#D94A52",
+      "particle_shape": "kızıl kesik çizgi"
+    },
+    {
+      "school": 1,
+      "subclass": 0,
+      "name_tr": "Rüzgâr Çemberi",
+      "main_color": "#9CDEB0",
+      "particle_shape": "bumerang izi"
+    },
+    {
+      "school": 2,
+      "subclass": 1,
+      "name_tr": "Fay Hattı",
+      "main_color": "#BE9972",
+      "particle_shape": "çatlak ve kaya parçası"
+    },
+    {
+      "school": 3,
+      "subclass": 1,
+      "name_tr": "Demir Nöbet",
+      "main_color": "#B5C6D2",
+      "particle_shape": "çelik pul"
+    },
+    {
+      "school": 4,
+      "subclass": 2,
+      "name_tr": "Gölge Eş",
+      "main_color": "#AD82D8",
+      "particle_shape": "mor siluet"
+    },
+    {
+      "school": 5,
+      "subclass": 2,
+      "name_tr": "Toksin Simyası",
+      "main_color": "#D8C65A",
+      "particle_shape": "reaktif damla ve tepkime",
+      "reagent_colors": {
+        "Kükürt": "yellow",
+        "Tuz": "white",
+        "Cıva": "silver"
+      }
+    },
+    {
+      "school": 6,
+      "subclass": 3,
+      "name_tr": "Avcı Gözü",
+      "main_color": "#7BC8DB",
+      "particle_shape": "odak merceği"
+    },
+    {
+      "school": 7,
+      "subclass": 3,
+      "name_tr": "Tuzakçı",
+      "main_color": "#D8AD6E",
+      "particle_shape": "zemin halkası"
+    },
+    {
+      "school": 8,
+      "subclass": 4,
+      "name_tr": "Hayalet Kılıç",
+      "main_color": "#AEC6DF",
+      "particle_shape": "yarı saydam kopya izi"
+    },
+    {
+      "school": 9,
+      "subclass": 4,
+      "name_tr": "Borç Mührü",
+      "main_color": "#E5BD63",
+      "particle_shape": "altın mühür damgası"
+    },
+    {
+      "school": 10,
+      "subclass": 5,
+      "name_tr": "Kor Halkası",
+      "main_color": "#E77A47",
+      "particle_shape": "kor çemberi"
+    },
+    {
+      "school": 11,
+      "subclass": 5,
+      "name_tr": "Ruh Kafesi",
+      "main_color": "#94AFDF",
+      "particle_shape": "ruh yörüngesi"
+    },
+    {
+      "school": 12,
+      "subclass": 6,
+      "name_tr": "Ejderha Nefesi",
+      "main_color": "#E4A25D",
+      "particle_shape": "koni alev"
+    },
+    {
+      "school": 13,
+      "subclass": 6,
+      "name_tr": "Muska Ağı",
+      "main_color": "#CE9EC6",
+      "particle_shape": "muska ip ışığı"
+    },
+    {
+      "school": 14,
+      "subclass": 7,
+      "name_tr": "Fırtına Yükü",
+      "main_color": "#84BEE8",
+      "particle_shape": "yük kıvılcımı"
+    },
+    {
+      "school": 15,
+      "subclass": 7,
+      "name_tr": "Yaşam Akımı",
+      "main_color": "#84D7B0",
+      "particle_shape": "akım bağı"
+    }
+  ],
+  "mark_modifiers": [
+    {
+      "family": "Güç",
+      "effect": "larger_dense_sparks_and_optional_light_camera_shake"
+    },
+    {
+      "family": "Ritim",
+      "effect": "faster_effect_short_afterimage_double_flash_for_double_charge"
+    },
+    {
+      "family": "Alan",
+      "effect": "expanding_ground_ring_and_small_second_burst_for_extra_hit"
+    },
+    {
+      "family": "Odak",
+      "effect": "saturated_school_color_and_resource_stack_size"
+    }
+  ],
+  "mark_layers_per_skill_max": 3,
+  "state_accents": {
+    "critical": "ring_wave_and_pop",
+    "school_peak": "larger_burst",
+    "oath_kept": "thin_light_at_character_feet"
+  },
+  "styles": {
+    "per_school": 3,
+    "channels": [
+      "default",
+      "achievement",
+      "free_season_or_archive"
+    ],
+    "preview": true,
+    "account_wide": true,
+    "mutable": [
+      "color",
+      "particle_texture"
+    ],
+    "immutable": [
+      "shape",
+      "size",
+      "timing",
+      "stats"
+    ],
+    "paid_purchase": false
+  },
+  "hit": {
+    "core_flash_ms": [
+      80,
+      120
+    ],
+    "sparks": [
+      6,
+      14
+    ],
+    "spark_lifetime_ms": [
+      250,
+      400
+    ],
+    "gravity": true,
+    "critical_ring_wave": true
+  },
+  "hit_stop": {
+    "duration_ms": [
+      40,
+      60
+    ],
+    "own_animation_only": true,
+    "server_timing_affected": false,
+    "triggers": [
+      "critical",
+      "school_peak"
+    ],
+    "can_disable": true
+  },
+  "camera": {
+    "shake_can_disable": true,
+    "shake_intensity_setting": true
+  },
+  "numbers": {
+    "merge_same_target_within_ms": 100,
+    "critical_pop": true,
+    "school_color": true,
+    "settings": [
+      "size",
+      "only_critical",
+      "hide",
+      "full_number_mode"
+    ]
+  },
+  "budget": {
+    "priority": [
+      "boss_telegraph",
+      "self",
+      "party",
+      "others"
+    ],
+    "boss_telegraph_can_disable": false,
+    "boss_telegraph_top_layer": true,
+    "crowded_others_layers": [
+      "base_subclass"
+    ],
+    "others_modes": [
+      "Tam",
+      "Sade",
+      "Kapalı"
+    ],
+    "screen_particle_cap": null,
+    "screen_cap_status": "must_be_measured_before_runtime",
+    "sparks_per_hit_cap": 14,
+    "marks_may_exceed_cap": false
+  },
+  "motion_ribbon": {
+    "position_authority": "server",
+    "visual_only": true
+  },
+  "inputs": {
+    "hit_critical": "existing_damage_packet_unchanged",
+    "local_build": "own_state",
+    "remote_build": "future_motor_GC::EMBLEM_STATE_metadata"
+  },
+  "asset_policy": "existing_mse_mde_textures_recolor_retime_with_source_license_table_no_rival_files",
+  "stages": [
+    [
+      "hit_burst",
+      "number_merge",
+      "budget"
+    ],
+    [
+      "school_signatures",
+      "skill_mark_layers"
+    ]
+  ],
+  "acceptance": [
+    "8_subclasses_x_2_schools_side_by_side_capture",
+    "crowded_and_boss_readability",
+    "before_after_fps_frametime_table"
+  ],
+  "performance_target": {
+    "hub_players": 1000,
+    "fps": 60,
+    "status": "unmeasured_target"
+  }
+}

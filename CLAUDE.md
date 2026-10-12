@@ -1,5 +1,6 @@
 # M2DEV — Claude kod incelemesi
 
+Yeni mekanik eklerken nihor2.com veritabanında aynı isim/etki/aralık araması yapılır; eşleşme engelleyicidir.
 `AGENTS.md`, `docs/MASTER_PLAN.md` ve ilgili `docs/tasks/phase-NN-*.md`
 dosyalarını oku. Codex geliştirir, Claude review yapar; PR otomatik merge edilmez.
 Her incelemeyi güncel PR head SHA'sına bağla. Yeni commit geldiğinde önceki sonucu

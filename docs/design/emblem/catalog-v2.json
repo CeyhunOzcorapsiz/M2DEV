@@ -1,8 +1,8 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "design_only",
   "runtime_enabled": false,
-  "source_issue": "https://github.com/CeyhunOzcorapsiz/M2DEV/issues/19",
+  "source_issue": "https://github.com/CeyhunOzcorapsiz/M2DEV/issues/21",
   "id_kind": "design_keys_not_item_vnums",
   "required_runtime_flag": "ENABLE_EMBLEM_V2",
   "balance_status": "initial_values_pending_emblem_sim",
@@ -13,491 +13,6 @@
     "world_units": "native world units",
     "count": "integer count"
   },
-  "aura_slots": 4,
-  "max_equipped_mystic_auras": 2,
-  "auras": [
-    {
-      "key": "usta_eli",
-      "name_tr": "Usta Eli",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "skill_damage_bonus",
-          "min": 500,
-          "max": 3000,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "skill_sp_cost_bonus_bps": 2500
-      },
-      "source_roll": "Beceri hasarı +%5–30",
-      "source_constraint": "Beceri SP maliyeti +%25 (sabit)"
-    },
-    {
-      "key": "vahsi_kol",
-      "name_tr": "Vahşi Kol",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "normal_attack_damage_bonus",
-          "min": 500,
-          "max": 2500,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "hp_cost_per_normal_hit_max_hp_bps": 100,
-        "hp_cost_applies_at_or_above_current_hp_bps": 2500
-      },
-      "source_roll": "Ortalama hasar +%5–25",
-      "source_constraint": "Normal vuruş başına max HP %1 (HP %25 altında alınmaz)"
-    },
-    {
-      "key": "zihin_derinligi",
-      "name_tr": "Zihin Derinliği",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "max_hp",
-          "min": 1000,
-          "max": 6000,
-          "unit": "points"
-        },
-        {
-          "stat": "max_sp",
-          "min": 1000,
-          "max": 6000,
-          "unit": "points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Max HP +1.000–6.000, Max SP +1.000–6.000",
-      "source_constraint": "—"
-    },
-    {
-      "key": "ejder_lutfu",
-      "name_tr": "Ejder Lütfu",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "critical_chance",
-          "min": 100,
-          "max": 1000,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "normal_damage_resistance",
-          "min": 100,
-          "max": 1000,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Kritik +%1–10, normal hasar direnci +%1–10",
-      "source_constraint": "—"
-    },
-    {
-      "key": "orman_lutfu",
-      "name_tr": "Orman Lütfu",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "attack_value",
-          "min": 30,
-          "max": 120,
-          "unit": "points"
-        },
-        {
-          "stat": "movement_speed",
-          "min": 10,
-          "max": 40,
-          "unit": "points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Saldırı Değeri +30–120, hareket hızı +10–40",
-      "source_constraint": "—"
-    },
-    {
-      "key": "curume",
-      "name_tr": "Çürüme",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "hp_regen_suppression_duration",
-          "min": 3000,
-          "max": 6000,
-          "unit": "milliseconds"
-        }
-      ],
-      "limits": {
-        "requires_target_poison_or_curse": true,
-        "boss_duration_multiplier_bps": 5000
-      },
-      "source_roll": "Zehir/lanet etkisindeki hedefin HP yenilemesi 3–6 sn durur",
-      "source_constraint": "Boss'ta süre yarıya"
-    },
-    {
-      "key": "cesaret_pelerini",
-      "name_tr": "Cesaret Pelerini",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "cape_range",
-          "min": 50,
-          "max": 300,
-          "unit": "world_units"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Pelerin menzili +50–300 birim",
-      "source_constraint": "—"
-    },
-    {
-      "key": "akis_tasarrufu",
-      "name_tr": "Akış Tasarrufu",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "all_skill_sp_cost_reduction",
-          "min": 500,
-          "max": 2000,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Tüm beceri SP maliyeti −%5–20",
-      "source_constraint": "—"
-    },
-    {
-      "key": "sersemletici_darbe",
-      "name_tr": "Sersemletici Darbe",
-      "pool": "normal",
-      "rolls": [
-        {
-          "stat": "normal_hit_stun_chance",
-          "min": 100,
-          "max": 500,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "stun_duration",
-          "min": 1000,
-          "max": 2000,
-          "unit": "milliseconds"
-        }
-      ],
-      "limits": {
-        "boss_excluded": true,
-        "respects_stun_immunity": true,
-        "per_target_internal_cooldown_ms": 10000
-      },
-      "source_roll": "Normal vuruşta %1–5 şansla 1–2 sn sersemletme",
-      "source_constraint": "Bağışıklığa uyar, boss hariç, hedef başı 10 sn iç CD"
-    },
-    {
-      "key": "sp_perdesi",
-      "name_tr": "SP Perdesi",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "damage_redirect_to_sp",
-          "min": 300,
-          "max": 1200,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "disabled_below_current_sp_bps": 1000
-      },
-      "source_roll": "Alınan hasarın %3–12'si önce SP'den düşer",
-      "source_constraint": "SP %10 altında devre dışı"
-    },
-    {
-      "key": "tam_can",
-      "name_tr": "Tam Can",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "damage_bonus",
-          "min": 300,
-          "max": 1200,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "requires_current_hp_at_least_bps": 9500
-      },
-      "source_roll": "HP %95+ iken hasar +%3–12",
-      "source_constraint": "—"
-    },
-    {
-      "key": "kalkan_cekirdegi",
-      "name_tr": "Kalkan Çekirdeği",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "shield_flat",
-          "min": 5000,
-          "max": 25000,
-          "unit": "points"
-        },
-        {
-          "stat": "shield_max_hp",
-          "min": 100,
-          "max": 800,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "shield_regen_per_second",
-          "min": 300,
-          "max": 600,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "shield_damage_taken_bonus_bps": 1500,
-        "regen_requires_damage_free_ms": 5000
-      },
-      "source_roll": "Kalkan 5.000–25.000 + max HP %1–8",
-      "source_constraint": "Kalkan %15 fazla hasar alır; 5 sn hasarsız kalınca sn'de %3–6 dolar"
-    },
-    {
-      "key": "hayalet_yuruyus",
-      "name_tr": "Hayalet Yürüyüş",
-      "pool": "mystic",
-      "rolls": [],
-      "limits": {
-        "pass_through_normal_mobs": true,
-        "boss_excluded": true,
-        "metin_excluded": true
-      },
-      "source_roll": "Normal mobların içinden geçme",
-      "source_constraint": "Roll yok; boss/metin hariç"
-    },
-    {
-      "key": "demir_deri",
-      "name_tr": "Demir Deri",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "flat_damage_reduction_per_hit",
-          "min": 300,
-          "max": 2000,
-          "unit": "points"
-        }
-      ],
-      "limits": {
-        "maximum_hit_reduction_bps": 5000
-      },
-      "source_roll": "Vuruş başına −300–2.000 düz azaltma",
-      "source_constraint": "Azaltma vuruşun en fazla %50'si"
-    },
-    {
-      "key": "infazci",
-      "name_tr": "İnfazcı",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "target_hp_below_threshold",
-          "min": 1000,
-          "max": 2500,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "damage_bonus",
-          "min": 800,
-          "max": 2000,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "HP %10–25 altındaki hedefe +%8–20",
-      "source_constraint": "—"
-    },
-    {
-      "key": "kan_emici",
-      "name_tr": "Kan Emici",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "damage_to_hp",
-          "min": 50,
-          "max": 200,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "max_healing_per_hit_max_hp_bps": 200
-      },
-      "source_roll": "Verilen hasarın %0,5–2'si HP",
-      "source_constraint": "Vuruş başına max HP %2 tavan"
-    },
-    {
-      "key": "son_direnis",
-      "name_tr": "Son Direniş",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "self_hp_below_threshold",
-          "min": 1000,
-          "max": 2500,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "damage_taken_reduction",
-          "min": 800,
-          "max": 2000,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "HP %10–25 altında alınan hasar −%8–20",
-      "source_constraint": "—"
-    },
-    {
-      "key": "yogun_buyu",
-      "name_tr": "Yoğun Büyü",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "skill_damage_bonus",
-          "min": 1000,
-          "max": 2200,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "skill_sp_cost_bonus",
-          "min": 1000,
-          "max": 3000,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Beceri hasarı +%10–22",
-      "source_constraint": "Beceri SP maliyeti +%10–30"
-    },
-    {
-      "key": "amansiz",
-      "name_tr": "Amansız",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "damage_bonus_per_normal_hit_stack",
-          "min": 200,
-          "max": 400,
-          "unit": "basis_points"
-        },
-        {
-          "stat": "stack_cap",
-          "min": 3,
-          "max": 6,
-          "unit": "count"
-        }
-      ],
-      "limits": {
-        "reset_on_target_change": true
-      },
-      "source_roll": "Aynı hedefe ardışık normal vuruş başına +%2–4",
-      "source_constraint": "3–6 yığın, hedef değişince sıfırlanır"
-    },
-    {
-      "key": "vahsi_yuk",
-      "name_tr": "Vahşi Yük",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "normal_hit_damage_bonus",
-          "min": 800,
-          "max": 1800,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Normal vuruş hasarı +%8–18",
-      "source_constraint": "—"
-    },
-    {
-      "key": "kiyim",
-      "name_tr": "Kıyım",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "on_mob_kill_duration",
-          "min": 4000,
-          "max": 6000,
-          "unit": "milliseconds"
-        },
-        {
-          "stat": "pve_damage_bonus",
-          "min": 400,
-          "max": 800,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "refreshes": true,
-        "stacks": false
-      },
-      "source_roll": "Mob öldürünce 4–6 sn PvE hasar +%4–8",
-      "source_constraint": "Yenilenir, yığılmaz"
-    },
-    {
-      "key": "yuk_hayvani",
-      "name_tr": "Yük Hayvanı",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "on_kill_max_hp_sp_restore",
-          "min": 100,
-          "max": 400,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {},
-      "source_roll": "Öldürmede max HP/SP'nin %1–4'ü",
-      "source_constraint": "—"
-    },
-    {
-      "key": "suru_kirici",
-      "name_tr": "Sürü Kırıcı",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "damage_bonus",
-          "min": 800,
-          "max": 1600,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "requires_nearby_mobs_at_least": 3
-      },
-      "source_roll": "3+ yakın mob varken hasar +%8–16",
-      "source_constraint": "—"
-    },
-    {
-      "key": "direnc_kirici",
-      "name_tr": "Direnç Kırıcı",
-      "pool": "mystic",
-      "rolls": [
-        {
-          "stat": "selected_resistance_ignore",
-          "min": 100,
-          "max": 500,
-          "unit": "basis_points"
-        }
-      ],
-      "limits": {
-        "resistance_type_count": 12,
-        "selected_types_per_item": 1,
-        "type_chosen_at_drop": true
-      },
-      "source_roll": "Seçili 1 direnç tipinin %1–5'ini yok say",
-      "source_constraint": "12 tip; tip drop'ta belirlenir"
-    }
-  ],
   "mastery_inscription": {
     "key": "ustalik_yaziti",
     "name_tr": "Ustalık Yazıtı",
@@ -525,14 +40,26 @@
         "main_resource_capacity_bonus": 1
       },
       "six_piece": {
-        "source_effect": "5 Tempo harcamasında 4. dalga (%60)",
+        "source_effect": "3/3 kusursuz zamanlamada %60 dördüncü dalga",
         "parameters": {
-          "required_tempo_spent": 5,
+          "perfect_windows_required": 3,
           "additional_wave_index": 4,
           "wave_damage_bps": 6000
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "core": {
+        "behavior": "TEMPO_TIMING",
+        "window_ms": 250,
+        "wave_bonus_bps": [
+          1500,
+          2200
+        ],
+        "tempo_per_success": 1,
+        "tempo_cap": 5,
+        "at_max_next_third_wave_targets": 2,
+        "clock": "server_tick"
+      }
     },
     {
       "school": 1,
@@ -541,35 +68,62 @@
         "main_resource_capacity_bonus": 1
       },
       "six_piece": {
-        "source_effect": "Isı 100'de kapanmak yerine Fırtına Patlaması (%150, 8 hedef), ısı sıfırlanır; 20 sn iç CD",
+        "source_effect": "Yakalanan halka ters açıyla bir kez yeniden fırlar",
         "parameters": {
-          "heat_trigger": 100,
-          "explosion_damage_bps": 15000,
-          "target_cap": 8,
-          "heat_after_trigger": 0,
-          "internal_cooldown_ms": 20000
+          "caught_ring_rethrows": 1,
+          "direction": "reverse_angle"
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "core": {
+        "behavior": "WIND_RETURN",
+        "distance": 600,
+        "outgoing_damage_bps": [
+          7000,
+          9000
+        ],
+        "return_damage_bps": [
+          5000,
+          7000
+        ],
+        "target_cap": 8,
+        "catch_cooldown_refund_bps": 4000,
+        "toggle": false,
+        "pull": false
+      }
     },
     {
       "school": 2,
-      "name_tr": "Sismik Yankı",
+      "name_tr": "Fay Hattı",
       "three_piece": {
         "main_resource_capacity_bonus": 1
       },
       "six_piece": {
-        "source_effect": "Son artçı 2 sn çatlak bırakır; içindekiler +%10 hasar alır",
+        "source_effect": "İki çatlak kesişiminde %150 patlama",
         "parameters": {
-          "last_aftershock_vulnerability_duration_ms": 2000,
-          "damage_taken_bonus_bps": 1000
+          "intersection_explosion_damage_bps": 15000,
+          "requires_intersecting_lines": 2
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "core": {
+        "behavior": "FAULT_LINE",
+        "length": 700,
+        "duration_ms": 4000,
+        "trigger_skill": 17,
+        "line_skill": 18,
+        "wave_spacing": 100,
+        "wave_damage_bps": [
+          4000,
+          5500
+        ],
+        "hits_per_target_cap": 2,
+        "random_position": false
+      }
     },
     {
       "school": 3,
-      "name_tr": "Diken Nöbeti",
+      "name_tr": "Demir Nöbet",
       "three_piece": {
         "main_resource_capacity_bonus": 1
       },
@@ -580,22 +134,45 @@
           "stun_duration_ms": 1000
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "core": {
+        "behavior": "IRON_GUARD",
+        "requires_skill": 19,
+        "spend_skill": 20,
+        "stack_cap": 10,
+        "source": "real_pve_hits_only",
+        "exclude_self_damage_and_dot": true
+      }
     },
     {
       "school": 4,
-      "name_tr": "Gölge İzi",
+      "name_tr": "Gölge Eş",
       "three_piece": {
         "main_resource_capacity_bonus": 1
       },
       "six_piece": {
-        "source_effect": "İz zinciri 3 → 5; her geçişte 1 sn görünmezlik",
+        "source_effect": "İkinci gölge ve üç yönlü Kıskaç +%15 ek hasar",
         "parameters": {
-          "mark_chain_limit": 5,
-          "invisibility_after_transfer_ms": 1000
+          "additional_shadows": 1,
+          "three_direction_pincer_bonus_bps": 1500
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "core": {
+        "behavior": "SHADOW_DOUBLE",
+        "shadow_duration_ms": 6000,
+        "spawn_skill": 31,
+        "paired_skill": 32,
+        "pincer_min_angle_degrees": 120,
+        "pincer_damage_bonus_bps": [
+          2500,
+          3500
+        ],
+        "slow_ms": 1000,
+        "respect_immunity": true,
+        "teleport": false,
+        "chain": false
+      }
     },
     {
       "school": 5,
@@ -604,12 +181,46 @@
         "main_resource_capacity_bonus": 1
       },
       "six_piece": {
-        "source_effect": "Patlamada yayılan yığın %50 → %100",
+        "source_effect": "Tepkime aynı reaktifleri 300 birimde en fazla 3 hedefe kopyalar",
         "parameters": {
-          "spread_stack_fraction_bps": 10000
+          "reagent_copy_radius": 300,
+          "target_cap": 3
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "core": {
+        "behavior": "REACTIVE_ALCHEMY",
+        "apply_skill": 33,
+        "react_skill": 35,
+        "reagents": [
+          "Kükürt",
+          "Tuz",
+          "Cıva"
+        ],
+        "application_order": "cyclic",
+        "death_chain_explosion": false,
+        "reactions": {
+          "K+T": {
+            "effect": "slowing_mist"
+          },
+          "T+C": {
+            "defence_reduction_bps": [
+              1000,
+              1500
+            ],
+            "duration_ms": 6000
+          },
+          "K+C": {
+            "single_explosion_damage_bps": [
+              12000,
+              16000
+            ]
+          },
+          "K+T+C": {
+            "all_reactions_strength_bps": 5000
+          }
+        }
+      }
     },
     {
       "school": 6,
@@ -712,7 +323,10 @@
           "unconsumed_ember_spread_target_cap": 3
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "limits": {
+        "burn_stack_cap": 5
+      }
     },
     {
       "school": 13,
@@ -743,7 +357,10 @@
           "requires_charged_target": true
         }
       },
-      "resonance_stacking": "six_piece_supersedes_three_piece"
+      "resonance_stacking": "six_piece_supersedes_three_piece",
+      "limits": {
+        "paralysis_field_allowed": false
+      }
     },
     {
       "school": 15,
@@ -760,5 +377,434 @@
       },
       "resonance_stacking": "six_piece_supersedes_three_piece"
     }
-  ]
+  ],
+  "source_comments": [
+    "https://github.com/CeyhunOzcorapsiz/M2DEV/issues/21#issuecomment-6123126106"
+  ],
+  "supersedes": [
+    "K5",
+    "old_spirit_stat_pool",
+    "old_companion_multipliers",
+    "random_skill_runes"
+  ],
+  "slots": {
+    "class": 6,
+    "oath": 3,
+    "memory": 4,
+    "companion_role": 1
+  },
+  "oath_rules": {
+    "max_heavy": 1,
+    "random_roll": false,
+    "feeding_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default_penitence_ms": 5000,
+    "penalty": "grace_inactive_only",
+    "condition_authority": "server",
+    "hud_contract": "GC::EMBLEM_STATE",
+    "intermediate_levels_status": "not_specified_in_issue_pending_balance_review"
+  },
+  "oaths": [
+    {
+      "key": "ahenk",
+      "name_tr": "Ahenk",
+      "heavy": false,
+      "condition": {
+        "behavior": "alternate_skills",
+        "stack_cap": 4
+      },
+      "grace": {
+        "skill_damage_per_stack_bps": {
+          "plus_0": 200,
+          "plus_5": 300
+        }
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "olcu",
+      "name_tr": "Ölçü",
+      "heavy": false,
+      "condition": {
+        "sp_band_bps": [
+          4000,
+          7000
+        ]
+      },
+      "grace": {
+        "skill_cooldown_reduction_bps": {
+          "plus_0": 600,
+          "plus_5": 1000
+        }
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "yol",
+      "name_tr": "Yol",
+      "heavy": false,
+      "condition": {
+        "behavior": "move_in_combat",
+        "distance_per_step": 300,
+        "step_cap": 3
+      },
+      "grace": {
+        "next_skill_radius_per_step_bps": {
+          "plus_0": 600,
+          "plus_5": 900
+        }
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "sezgi",
+      "name_tr": "Sezgi",
+      "heavy": false,
+      "condition": {
+        "behavior": "leave_boss_telegraph_without_damage",
+        "server_event_id_required": true
+      },
+      "grace": {
+        "boss_damage_bps": {
+          "plus_0": 400,
+          "plus_5": 700
+        },
+        "duration_ms": 8000,
+        "stack_cap": 3
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "kardeslik",
+      "name_tr": "Kardeşlik",
+      "heavy": false,
+      "condition": {
+        "party_members_min": 1,
+        "distance_max": 800,
+        "revalidate_each_pulse": true
+      },
+      "grace": {
+        "critical_chance_share_fraction_bps": {
+          "plus_0": 1000,
+          "plus_5": 1500
+        },
+        "recipient": "nearest_party_member",
+        "donor_loses_chance": false
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "siper_bagi",
+      "name_tr": "Siper Bağı",
+      "heavy": false,
+      "condition": {
+        "party_required": true,
+        "distance_validation_required": true,
+        "revalidate_each_pulse": true
+      },
+      "grace": {
+        "redirect_damage_fraction_bps": 1000,
+        "recipient": "lowest_hp_party_member",
+        "received_max_hp_step_bps": 500,
+        "defence_per_step_bps": {
+          "plus_0": 300,
+          "plus_5": 500
+        },
+        "defence_cap_bps": 1500,
+        "duration_ms": 6000
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "saat",
+      "name_tr": "Saat",
+      "heavy": false,
+      "condition": {
+        "behavior": "finish_dungeon_stage_under_target",
+        "duration_targets": "K17"
+      },
+      "grace": {
+        "next_stage_damage_bps": {
+          "plus_0": 500,
+          "plus_5": 800
+        },
+        "duration_ms": 20000
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "sabir",
+      "name_tr": "Sabır",
+      "heavy": false,
+      "condition": {
+        "behavior": "basic_attacks_only_no_skills",
+        "duration_ms": 3000
+      },
+      "grace": {
+        "next_skill_damage_bps": {
+          "plus_0": 1500,
+          "plus_5": 2500
+        },
+        "cooldown_ms": 3000
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "tek_nefes",
+      "name_tr": "Tek Nefes",
+      "heavy": true,
+      "condition": {
+        "behavior": "no_potions",
+        "window_ms": 60000
+      },
+      "grace": {
+        "all_damage_bps": {
+          "plus_0": 800,
+          "plus_5": 1200
+        }
+      },
+      "penitence_ms": 60000
+    },
+    {
+      "key": "oncu",
+      "name_tr": "Öncü",
+      "heavy": true,
+      "condition": {
+        "behavior": "party_member_closest_to_boss"
+      },
+      "grace": {
+        "damage_taken_reduction_bps": {
+          "plus_0": 800,
+          "plus_5": 1200
+        },
+        "party_damage_if_boss_target_bps": 300
+      },
+      "penitence_ms": 5000
+    },
+    {
+      "key": "kusursuz",
+      "name_tr": "Kusursuz",
+      "heavy": true,
+      "condition": {
+        "behavior": "no_damage_taken",
+        "window_ms": 30000,
+        "reset_on_first_hit": true
+      },
+      "grace": {
+        "critical_damage_bps": {
+          "plus_0": 1500,
+          "plus_5": 2500
+        }
+      },
+      "penitence_ms": 5000
+    }
+  ],
+  "memories": {
+    "slots": 4,
+    "account_wide": true,
+    "unlock": "first_boss_kill",
+    "upgrade": "same_boss_at_higher_difficulty",
+    "difficulty_stages": [
+      "Normal",
+      "Usta",
+      "Efsane"
+    ],
+    "theme_linked_passive": true,
+    "tradeable": false,
+    "loot_gamble": false,
+    "passive_values_status": "pending_content_balance_review"
+  },
+  "companion_roles": {
+    "slots": 1,
+    "stat_multiplier": false,
+    "exp_multiplier": false,
+    "roles": [
+      {
+        "key": "collector",
+        "name_tr": "Toplayıcı",
+        "ability": "range_and_priority_queue",
+        "unlocks_base_autoloot": false
+      },
+      {
+        "key": "explorer",
+        "name_tr": "Kâşif",
+        "ability": "expedition_slot_and_map_secrets"
+      },
+      {
+        "key": "guardian",
+        "name_tr": "Muhafız",
+        "ability": "small_owner_shield",
+        "interval_ms": 10000,
+        "shield_value": null
+      },
+      {
+        "key": "hunter",
+        "name_tr": "Avcı",
+        "ability": "attack_marked_target"
+      }
+    ]
+  },
+  "skill_marks": {
+    "name_tr": "Hüner Damgaları",
+    "attack_skills_only": true,
+    "stages": 3,
+    "choices_per_stage": 2,
+    "selected_per_stage": 1,
+    "random_selection": false,
+    "families": [
+      "Güç",
+      "Ritim",
+      "Alan",
+      "Odak"
+    ],
+    "unlock": "StarMap_mythic_nodes",
+    "reselection_cost": [
+      "yang",
+      "Hüner Mürekkebi"
+    ],
+    "storage_table": "player_skill_mark",
+    "options_status": "per_skill_tree_pending_design_review"
+  },
+  "item_progression": {
+    "axis": "Isıl İşlem",
+    "levels": [
+      0,
+      10
+    ],
+    "scales": [
+      "base_stats",
+      "affixes"
+    ],
+    "break_or_downgrade": false,
+    "failure_reward": "İlerleme Puanı",
+    "pity_full": "next_attempt_guaranteed",
+    "tier_range": [
+      1,
+      7
+    ],
+    "tiers_6_7_source": "Efsane",
+    "refinement": "single_line_within_craft_budget",
+    "inferior_result": "keep_old_value_but_spend_budget",
+    "coefficients_status": "pending_economy_review"
+  },
+  "resistance_threshold": {
+    "damage_penalties_bps": [
+      2000,
+      4000,
+      6000
+    ],
+    "zero_damage_gate": false,
+    "show_in": [
+      "map_selection",
+      "Keşif Haritası"
+    ],
+    "paragon_gate": "map_access_only"
+  },
+  "damage_display": {
+    "hp_storage": "int32_option_A",
+    "abbreviations": {
+      "B": 1000,
+      "Mn": 1000000
+    },
+    "full_number_mode": true,
+    "consistent_consumers": [
+      "floating_damage",
+      "damage_meter",
+      "session_summary"
+    ],
+    "critical_and_school_distinction": [
+      "color",
+      "icon"
+    ]
+  },
+  "dungeons": {
+    "duration_minutes": {
+      "Normal": [
+        1,
+        3
+      ],
+      "Usta": [
+        3,
+        5
+      ],
+      "Efsane": [
+        6,
+        10
+      ]
+    },
+    "measurement": "appropriate_gear_test_server_logs_and_emblem_sim",
+    "stage_transition_ms": 1500,
+    "party_wait_button": true,
+    "auto_transition_setting": true,
+    "key_pillar_gate_hunt": false,
+    "stage_hud": [
+      "mob_count",
+      "metin_count",
+      "time"
+    ],
+    "boss_room_ready": true,
+    "open_arena": true,
+    "short_mechanic_per_boss": 1,
+    "burst_kill_allowed": true,
+    "single_reward_screen": true,
+    "reenter_button": true,
+    "reenter_authority": "server_ticket_and_cooldown_validation",
+    "weekly_mutators": true,
+    "mutator_rewards": [
+      "materials",
+      "exp"
+    ],
+    "mutators_optional": true,
+    "leaderboard_party_bands": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "separate_difficulty_boards": true,
+    "class_dominance_alarm": true,
+    "reward_budget": "hourly_yield",
+    "limits": [
+      "tickets",
+      "cooldown",
+      "daily_full_rewards_then_diminishing_returns"
+    ],
+    "economy_values_status": "pending_telemetry_and_balance_review"
+  },
+  "loot": {
+    "base_autoloot_for_all": true,
+    "filter_flag": "ENABLE_LOOT_FILTER",
+    "filters": [
+      "category",
+      "rarity"
+    ],
+    "materials_destination": "Malzeme Deposu",
+    "chat_tab": "Ganimet",
+    "collector_role": "range_and_priority_only"
+  },
+  "combat_vfx": {
+    "source": "docs/design/vfx_profile.txt",
+    "required_flag": "ENABLE_COMBAT_VFX",
+    "layers": [
+      "base_subclass",
+      "school_signature",
+      "skill_mark_modifier",
+      "state_accent"
+    ],
+    "runtime_enabled": false
+  }
 }

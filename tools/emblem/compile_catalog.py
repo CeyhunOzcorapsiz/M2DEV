@@ -15,7 +15,7 @@ require(data['schema_version'] == 1 and data['status'] == 'foundation_only', "In
 seals = data['seals']
 require(0 < len(seals) <= 96, 'Invalid catalogue constraint: 0 < len(seals) <= 96')
 ids = set(); schools = {}; owner_schools = {}
-behaviors = {'FRENZY_SEQUENCE', 'CYCLONE_TOGGLE', 'EARTHSHAKER_CASCADE', 'THORN_GUARD',
+behaviors = {'TEMPO_TIMING', 'WIND_RETURN', 'FAULT_LINE', 'IRON_GUARD',
              'SUPPORT_ODAK', 'SUPPORT_AKIS', 'SUPPORT_UFUK', 'SUPPORT_IVME', 'SUPPORT_SIPER'}
 for seal in seals:
     require(type(seal['id']) is int and 0 < seal['id'] <= 0xffffffff and seal['id'] not in ids, "Invalid catalogue constraint: type(seal['id']) is int and 0 < seal['id'] <= 0xffffffff and seal['id'] not in ids")

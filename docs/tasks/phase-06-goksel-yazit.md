@@ -1,5 +1,6 @@
 # FAZ 6 — Göksel Yazıtlar
 
+12 Ekim 2026: [Issue #21 K9–K19](../design/OVERHAUL_DECISIONS.md) eski çelişen mekanikleri iptal eder; bu belgedeki eski aura/ruh/rün/ekol tanımları tarihsel referanstır. Güncel zindan süreleri K17, kişisel VFX son K19 yorumudur.
 Durum: Planlandı; uygulama ve review henüz yapılmadı.
 Bağımlılık: 5, 7. Master plan kapsamı: §5. Migration numarası K1 gereği PR açılırken belirlenir.
 Branch: `codex/phase-6-goksel-yazit`. Bu faz ayrı PR olarak açılır; Codex merge etmez.

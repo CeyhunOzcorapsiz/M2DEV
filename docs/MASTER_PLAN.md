@@ -1,5 +1,6 @@
 # M2DEV — Tüm Oyun Master Planı (Nihor2 × Celestial uyarlaması, PvE odaklı)
 
+12 Ekim 2026: [Issue #21 K9–K19](design/OVERHAUL_DECISIONS.md) eski çelişen mekanikleri iptal eder; bu belgedeki eski aura/ruh/rün/ekol tanımları tarihsel referanstır. Güncel zindan süreleri K17, kişisel VFX son K19 yorumudur.
 Tasarım ölçütü: [M2DEV Vizyonu](design/VISION.md). Her faz bu vizyona göre değerlendirilir.
 
 2026-10-08 kullanıcı onayı: [Büyük Revizyon Planı](design/OVERHAUL_PLAN.md)

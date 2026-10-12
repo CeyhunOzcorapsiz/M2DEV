@@ -1,5 +1,6 @@
 # FAZ 5 — Mühür motoru, aura ve ruh
 
+12 Ekim 2026: [Issue #21 K9–K19](../design/OVERHAUL_DECISIONS.md) eski çelişen mekanikleri iptal eder; bu belgedeki eski aura/ruh/rün/ekol tanımları tarihsel referanstır. Güncel zindan süreleri K17, kişisel VFX son K19 yorumudur.
 Durum: Veri ve bağımsız build doğrulama çekirdeği başladı; canlı entegrasyon ve review bekliyor.
 Bağımlılık: 3, 4. Master plan kapsamı: §4–7.
 Branch: `codex/phase-5-muhur-motoru`. Bu faz ayrı PR olarak açılır; Codex merge etmez.

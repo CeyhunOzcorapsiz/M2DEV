@@ -18,6 +18,13 @@ DX9 WM_SIZING/WM_SIZE, üç pencere modu, çoklu monitör, çözünürlük ve ko
 
 ## Elle test
 
+K16/K19 ayarları ilgili grafik dilimi gelene kadar hazır özellik olarak gösterilmez.
+Grafik PR'ında şu kabul kriterleri ayrıca doğrulanır:
+
+- [ ] Kısa/tam sayı, boyut/yalnız kritik/gizle; hit-stop kapatma, kamera kapatma/şiddet.
+- [ ] Diğer oyuncu efektleri Tam/Sade/Kapalı; boss telegraph'ı hiçbir modda kapatılamaz.
+- [ ] K17 otomatik aşama geçişi ayarı ve parti bekle davranışı; relog/iptalde tutarlı.
+
 - [ ] Kenar sürükleme, minimize, alt-tab, monitör çıkarma ve üç mod/ölçek kombinasyonu.
 - [ ] Bağlantı kes/relog: zindan ve ödül bir kez; ayar iptali ve kısayol çakışması.
 
