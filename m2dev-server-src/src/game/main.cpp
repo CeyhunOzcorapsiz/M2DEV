@@ -785,7 +785,7 @@ int io_loop(LPFDWATCH fdw)
 				}
 				else if (d->ProcessInput() < 0)
 				{
-					d->SetPhase(PHASE_CLOSE);
+					d->CloseForTransportLoss();
 				}
 				break;
 
@@ -807,13 +807,13 @@ int io_loop(LPFDWATCH fdw)
 				}
 				else if (d->ProcessOutput() < 0)
 				{
-					d->SetPhase(PHASE_CLOSE);
+					d->CloseForTransportLoss();
 				}
 				break;
 
 			case FDW_EOF:
 				{
-					d->SetPhase(PHASE_CLOSE);
+					d->CloseForTransportLoss();
 				}
 				break;
 

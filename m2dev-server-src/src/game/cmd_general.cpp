@@ -277,6 +277,11 @@ EVENTFUNC(timed_event)
 				case SCMD_QUIT:
 				case SCMD_PHASE_SELECT:
 					{
+#ifdef ENABLE_AUTO_RECONNECT
+                        // Countdown completed: this is a deliberate exit, even if quit
+                        // later closes the socket without a separate logout packet.
+                        ch->SuppressReconnect();
+#endif
 						TPacketNeedLoginLogInfo acc_info;
 						acc_info.dwPlayerID = ch->GetDesc()->GetAccountTable().id;
 

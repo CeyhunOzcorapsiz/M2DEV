@@ -852,6 +852,10 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			IsSyncOwner(LPCHARACTER ch) const;
 
 		bool			WarpSet(long x, long y, long lRealMapIndex = 0);
+#ifdef ENABLE_AUTO_RECONNECT
+        void SuppressReconnect() { m_bReconnectSuppressed = true; }
+        bool IsReconnectSuppressed() const { return m_bReconnectSuppressed; }
+#endif
 		void			SetWarpLocation(long lMapIndex, long x, long y);
 		void			WarpEnd();
 		const PIXEL_POSITION & GetWarpPosition() const { return m_posWarp; }
@@ -878,6 +882,10 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		PIXEL_POSITION	m_posDest;
 		PIXEL_POSITION	m_posStart;
 		PIXEL_POSITION	m_posWarp;
+#ifdef ENABLE_AUTO_RECONNECT
+        // Separate from m_posWarp, which also stores the private-map exit location.
+        bool m_bReconnectSuppressed = false;
+#endif
 		long			m_lWarpMapIndex;
 
 		PIXEL_POSITION	m_posExit;

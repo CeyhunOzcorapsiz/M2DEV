@@ -38,7 +38,8 @@ Taban: #26 merge, `933c1435`. Aynı fazın üçüncü dilimi; Envanter içermez.
    yeni hesap tablosu bu çekirdeğin adresini kaybettirmez. Anahtar ve hesap/PID
    sahipliği mevcut LOGIN2 / GD LOGIN_BY_KEY ve CHARACTER_SELECT yollarında
    sunucuda doğrulanır; yeni paket/header veya chat komutu yoktur.
-4. Sunucu kopmada hesap/PID, instance ID, map ve konum için 90 saniyelik,
+4. Sunucu yalnız GAME aşamasındaki soket okuma/yazma hatası, EOF veya pong zaman
+   aşımında hesap/PID, instance ID, map ve konum için 90 saniyelik,
    yalnız bellekte tutulan kayıt oluşturur. En çok 4096 kayıt; süresi dolanlar
    temizlenir. Son üyenin çıkışı yalnız geçerli kayıt süresince zindanı tutar.
    PlayerLoad ayrıca hesap tablosundaki PID sahipliğini kontrol eder. Dönüş
@@ -47,6 +48,13 @@ Taban: #26 merge, `933c1435`. Aynı fazın üçüncü dilimi; Envanter içermez.
    için instance'a en az 45 saniye yaşam süresi tanınır (son başvurudan en fazla
    45 saniye ek tutma). Instance ID/map eşleşmesi zorunludur; geri kullanılan
    özel map numarası başka zindana erişim sağlamaz. Destroy kayıtları iptal eder.
+   Başarılı `WarpSet` ayrı bir bastırma bayrağı koyar; özel map karakterlerinde
+   zaten dolu olan `m_posWarp` kopuş nedeni sayılmaz. Tamamlanan logout/quit/
+   karakter seçimi de kaydı bastırır ve eski başvuruyu siler. İptal edilen veya
+   henüz tamamlanmamış çıkış sayacı gerçek kopuş hakkını kaybettirmez.
+   Başarısız warp isteği hakkı bastırmaz. Normal `WarpEnd` sonrası bayrak temizlenir.
+   Yönetici/protokol kapatması yeni kayıt oluşturmaz. Yükleme sırasında kopuş
+   varsa özgün başvuru korunur; yeni 90 saniyelik süre başlatılmaz.
 5. Süre aşımı, instance destroy, farklı çekirdek veya sunucu restart'ı için mevcut
    güvenli çıkış/valid-location yolu geçerlidir. Bu uygulama zindanı restart
    sonrasında kalıcı olarak geri yüklemez. Parti üyeliği ve mevcut quest aşaması
@@ -63,6 +71,10 @@ config round-trip ve kayıt hatası; Python önizleme/arama/flag görünürlüğ
 geri alma; retry sınırı/tekrarlanan failure/iki güncel PID kontrolü; sunucu kayıt
 sahipliği, TTL sınırı, tek tüketim, map tekrar kullanımı ve bellek sınırı.
 Önceki hidden Win32 ve gerçek DX9Ex kaynak reset testleri korunur.
+Üretim `WarpSet`, `ExitToSavedLocation`, kat geçişi functor'ları, köyde dirilme
+dalı, `timed_event`, transport kapanma ve `RememberReconnect` yolları sahte
+harita/transport ile native regresyonda çalıştırılır. Aynı-map `Show` geçişi
+socket'i kapatmaz; sonrasındaki gerçek kopuş geri dönüş kaydı oluşturabilir.
 Gerçek SettingsDialog oluşturucusu native UI stub'larıyla iki flag durumunda,
 LTR/RTL, kontrol/metin sınırları ve arama sonucundan sekmeye geçiş için çalıştırılır.
 

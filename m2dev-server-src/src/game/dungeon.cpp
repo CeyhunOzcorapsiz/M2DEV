@@ -431,8 +431,13 @@ void CDungeonManager::Destroy(CDungeon::IdType dungeon_id)
 #ifdef ENABLE_AUTO_RECONNECT
 void CDungeonManager::RememberReconnect(LPCHARACTER ch)
 {
-    const auto dungeon = ch->GetDungeon();
     const auto desc = ch->GetDesc();
+    if (ch->IsReconnectSuppressed()) {
+        m_reconnect.Consume(ch->GetPlayerID());
+        return;
+    }
+    if (!desc || !desc->WasTransportLoss()) return;
+    const auto dungeon = ch->GetDungeon();
     if (!dungeon || !desc || !ch->IsPC() || ch->GetMapIndex() != dungeon->GetMapIndex()) return;
     m_reconnect.Remember({desc->GetAccountTable().id, ch->GetPlayerID(), dungeon->GetId(),
         int32_t(ch->GetMapIndex()), int32_t(ch->GetX()), int32_t(ch->GetY()), 0}, get_global_time());

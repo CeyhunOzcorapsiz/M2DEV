@@ -24,6 +24,12 @@ add_executable(reconnect_server_tests "${CMAKE_CURRENT_BINARY_DIR}/reconnect_ser
 target_compile_features(reconnect_server_tests PRIVATE cxx_std_17)
 target_include_directories(reconnect_server_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
 add_test(NAME production_reconnect_admission COMMAND reconnect_server_tests)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_reconnect_exit_tests.py"
+    "${CMAKE_CURRENT_BINARY_DIR}" COMMAND_ERROR_IS_FATAL ANY)
+add_executable(reconnect_exit_tests "${CMAKE_CURRENT_BINARY_DIR}/reconnect_exit_tests.cpp")
+target_compile_features(reconnect_exit_tests PRIVATE cxx_std_17)
+target_include_directories(reconnect_exit_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME production_reconnect_exit_paths COMMAND reconnect_exit_tests)
 add_test(NAME settings_confirmation COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/settings_tests.py")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_tests.py"
     "${CMAKE_CURRENT_BINARY_DIR}" COMMAND_ERROR_IS_FATAL ANY)

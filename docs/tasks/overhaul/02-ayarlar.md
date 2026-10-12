@@ -95,12 +95,21 @@ Kaynak ayrıntıları: [SETTINGS_SCALE_RECONNECT.md](../../reference/SETTINGS_SC
 - [x] Türkçe arama ve kapalı özellikleri sonuçlardan çıkarma.
 - [x] Retry sınırı, yinelenen failure, eski/eksik/çift PID ve ikinci tablo yarışı.
 - [x] Sunucu TTL, hesap sahipliği, kayıt tüketimi, map tekrar kullanımı, kayıt sınırı.
+- [x] Native üretim yolları: town warp, ExitToSavedLocation, çapraz map/forced kat
+  geçişi, aynı-map Show, köyde dirilme (recall/fallback), karakter seçimi/logout/quit.
+  Gerçek kopuş kayıt oluşturur; bu kasıtlı çıkışlar oluşturmaz. Başarısız warp,
+  tamamlanmamış çıkış sayacı ve yükleme tekrarında özgün TTL ayrıca kontrol edilir.
+- [ ] Gerçek oyun: zindan → köy ve ExitToSavedLocation sonrası hedefte kal;
+  d.jump_all/d.new_jump_all ile kat değiştir; ölünce köyde diril; karakter seçimine
+  dön. Bu yolların hiçbirinde eski zindana geri çekilme/90 sn yeni tutma olmasın.
 - [ ] Gerçek oyunda %100/125/150: tüm HUD, envanter drag/drop, tooltip,
   metin ve düğme hit-test, kırpılan kaydırma listeleri; küçük pencereye dönüş.
 - [ ] Kopma/İptal/auth reddi/başka yerde giriş; hiçbir geç callback oyuna sokamaz.
 - [ ] Solo ve parti zindanında 90 sn içinde dön; aşama/üye/cooldown tutarlı olsun.
 - [ ] 90 sn aşımı, instance destroy/reuse ve restart güvenli çıkışa dönsün.
 - [ ] Boss bitişi/ödül anında kop; item/yang/ödül tam bir kez, syserr temiz olsun.
+- [ ] Boss ölü/instance tamamlandı/çıkış sayacı sürüyor: tekrar bağlanınca sandık,
+  d.give ve completion flag ödülü yeniden verilmesin; mevcut sayaç/aşama korunsun.
 - [ ] Claude kritik review ve yerel `_start_server.bat` açılış testi.
 
 `ENABLE_UI_SCALE` ve `ENABLE_AUTO_RECONNECT` varsayılan OFF kalır. Canlı kabul

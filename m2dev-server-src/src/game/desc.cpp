@@ -161,7 +161,7 @@ EVENTFUNC(ping_event)
 	{
 		sys_log(0, "PING_EVENT: no pong %s", desc->GetHostName());
 
-		desc->SetPhase(PHASE_CLOSE);
+		desc->CloseForTransportLoss();
 
 		return (ping_event_second_cycle);
 	}
@@ -604,12 +604,12 @@ void DESC::FlushOutput()
 					if (ProcessOutput() < 0)
 					{
 						sys_err("Cannot flush output buffer");
-						SetPhase(PHASE_CLOSE);
+						CloseForTransportLoss();
 					}
 					break;
 
 				case FDW_EOF:
-					SetPhase(PHASE_CLOSE);
+					CloseForTransportLoss();
 					break;
 			}
 		}

@@ -63,6 +63,19 @@ class DESC
 		virtual BYTE		GetType() { return DESC_TYPE_ACCEPTOR; }
 		virtual void		Destroy();
 		virtual void		SetPhase(int _phase);
+        void CloseForTransportLoss() {
+#ifdef ENABLE_AUTO_RECONNECT
+            // Administrative/protocol closes and failures during loading are not resumable.
+            if (IsPhase(PHASE_GAME)) m_bTransportLoss = true;
+#endif
+            SetPhase(PHASE_CLOSE);
+        }
+#ifdef ENABLE_AUTO_RECONNECT
+        bool WasTransportLoss() const { return m_bTransportLoss; }
+    private:
+        bool m_bTransportLoss = false;
+    public:
+#endif
 
 		void			FlushOutput();
 
