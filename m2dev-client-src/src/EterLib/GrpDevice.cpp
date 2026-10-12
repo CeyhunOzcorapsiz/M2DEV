@@ -119,11 +119,13 @@ window_resize::Result CGraphicDevice::ResizeWindowBackBuffer(window_resize::Size
 {
 	if (!ms_lpd3dDevice)
 		return window_resize::Result::Rejected;
+	const bool changed = ms_d3dPresentParameter.BackBufferWidth != size.width ||
+		ms_d3dPresentParameter.BackBufferHeight != size.height;
 	const auto result = window_resize::Apply(ms_d3dPresentParameter, size,
 		[this](D3DPRESENT_PARAMETERS& input) {
 			return SUCCEEDED(ms_lpd3dDevice->ResetEx(&input, nullptr));
 		});
-	if (result == window_resize::Result::Applied || result == window_resize::Result::RolledBack)
+	if (changed && (result == window_resize::Result::Applied || result == window_resize::Result::RolledBack))
 	{
 		STATEMANAGER.SetDefaultState();
 		ms_iWidth = ms_d3dPresentParameter.BackBufferWidth;

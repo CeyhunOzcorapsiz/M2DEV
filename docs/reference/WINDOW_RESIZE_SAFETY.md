@@ -40,11 +40,14 @@ sürükleme, UI boyutları, nonzero rect kökeni, tekrar giriş, maximize rollba
 AdjustWindowRectEx/SetWindowPos hatalarını kapsar. Release kontrolleri assert
 üzerinden derlemede kaldırılmaz.
 
-Yerel native testler 3/3 geçti: ayrıca gizli ve izole Win32 penceresinde gerçek
+Yerel native testler 4/4 geçti: ayrıca gizli ve izole Win32 penceresinde gerçek
 HAL DX9Ex cihazı 1024×768, 1280×720 ve 800×600 resetleri tamamladı; DEFAULT
 texture/vertex buffer tanımları her reset sonrasında korunuyordu. Bu probe gerçek
 oyun haritası, HUD veya oyun kaynaklarının tamamının test edildiği anlamına gelmez.
 HAL cihazı oluşturulamayan ortamda probe 77 ile açıkça skipped döner.
+Gerçek GrpDevice fonksiyonunun regresyonu da derlenir: boyut değişmiyorsa
+reset/render-state işi yapılmaz; iki reset başarısızsa hiçbir state/viewport
+çağrısı yapılmaz. Başarı ve rollback yollarındaki cache/viewport güncellemesi sınanır.
 
 MSVC ON/OFF ve Linux/MariaDB CI sonuçları PR açıklamasına yazılır. Gerçek oyun,
 gölge/texture, HUD/tooltip/hit-test, DPI/monitör/alt-tab kabulü yapılmadı.
