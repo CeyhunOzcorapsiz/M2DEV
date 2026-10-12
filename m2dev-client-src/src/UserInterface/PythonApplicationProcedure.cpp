@@ -200,7 +200,10 @@ LRESULT CPythonApplication::WindowProcedure(HWND hWnd, UINT uiMsg, WPARAM wParam
 			break;
 
 #ifdef ENABLE_WINDOW_RESIZE
-		case WM_GETMINMAXINFO:
+		case WM_DISPLAYCHANGE:
+            m_displayTopologyChanged = true; // handled in main loop, never reset in WndProc
+            break;
+        case WM_GETMINMAXINFO:
 			if (m_isWindowed)
 			{
 				RECT minimum{0, 0, 800, 600};

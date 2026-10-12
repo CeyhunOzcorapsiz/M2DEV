@@ -51,3 +51,32 @@ monitör/konum, 15 saniye kullanıcı onayı/İptal, %125/%150 ölçek, arama/va
 kısayol/gamepad ve güvenli reconnect/kanal değişimi sonraki dilimlerdir.
 Canlı kabul tamamlanana kadar flag varsayılan OFF ve yerel dağıtım yapılmaz.
 Kaynak ve test ayrıntıları: [WINDOW_RESIZE_SAFETY.md](../../reference/WINDOW_RESIZE_SAFETY.md).
+
+## İkinci dilim — ekran modu, monitör ve konum
+
+#25 merge sonrası doğrudan main tabanlı `codex/overhaul-02-display-modes`.
+`ENABLE_WINDOW_RESIZE` OFF kalır. Pencereli/kenarlıksız geçiş, monitör seçimi,
+ortala/mevcut konum ve tekrar konum kaydetme aynı 15 saniyelik onaya bağlıdır.
+İlk Uygula değişikliği dener, ikinci Uygula kaydeder. ESC/kapatma/seçim değişimi,
+süre aşımı ve atomik config kayıt hatası önceki boyut/stil/yerleşimi geri alır.
+Monitör aygıt adı kalıcıdır; çıkarılan monitör için birincil ekrana dönüş vardır.
+WM_DISPLAYCHANGE işlemi ve geri dönüş ana döngüde yürütülür.
+
+Eski tam ekran yolu korunur: yalnız birincil monitör, yeniden başlatma gerektirir.
+Tam ekrandan başka moda geçiş de yeniden başlatma gerektirir. Bu dilim gerçek
+exclusive fullscreen/adapter değiştirme veya tüm üç modda canlı geçiş teslimi değildir.
+
+- [x] Üretim native fonksiyonlarında hidden Win32 pencere ile canlı geçiş, tam
+  yerleşim geri dönüşü, kayıt hatası, geç onay, reset hata yolları ve fatal durdurma.
+- [x] Sentetik negatif ekran koordinatları, eski monitör adı ve ekran dışı konum.
+- [x] Gerçek config round-trip, eski WINDOWED uyumu ve atomik kayıt hatası.
+- [x] Üretim Python işleyicilerinde iki tıklama onayı, süre, ESC, kayıt hatası,
+  seçim değişimi, yeniden başlatma etiketi ve flag kapalı sahne ayarları.
+- [ ] Gerçek oyun: iki monitör arasında taşı, negatif origin ve görev çubuğu.
+- [ ] Önizlemede monitörü çıkar; pencerenin erişilebilir kalmasını doğrula.
+- [ ] Harita/HUD/tooltip, maximize/restore, alt-tab, minimize, %100/125/150 DPI.
+- [ ] Yeniden başlatınca seçilen ekran/stil/konum ve eski WINDOWED config uyumu.
+- [ ] Gerçek exclusive fullscreen ve adapter değişimi için ayrı kabul/review.
+
+Ayarlar fazı tamamlanmadı. Ölçek, arama/varsayılan, kısayol/gamepad ve güvenli
+reconnect/kanal değişimi açık. Ardından Envanter → Mühür Kasası → Mühür motoru.
