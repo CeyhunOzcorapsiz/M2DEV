@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 import types
+from PIL import ImageFont
+FONT = ImageFont.truetype("C:/Windows/Fonts/tahoma.ttf", 12)
 from check_modern_ui import ASSETS, ROOT, Window, load, windows
 
 # Windows imports can hide case mismatches; reject noncanonical module tokens.
@@ -14,6 +16,7 @@ for source in ASSETS.rglob('*.py'):
 
 sys.path.insert(0,str(ASSETS/'root'))
 class NativeStub(Window):
+    def GetTextSize(self): return (int(FONT.getlength(getattr(self,"text","")) + 0.5), 14)
     def GetWidth(self): return self.size[0]
     def GetHeight(self): return self.size[1]
     def GetLocalPosition(self): return self.position
@@ -128,7 +131,7 @@ for flag in (False,True):
             def create(record,parent):
                 kind=record.get('type')
                 classes={'modern_board':modern.ModernPanel,'modern_board_with_titlebar':modern.ModernBoardWithTitleBar,
-                         'modern_titlebar':modern.ModernTitleBar}
+                         'modern_titlebar':modern.ModernTitleBar, 'text':ui.TextLine}
                 widget=classes.get(kind,NativeStub)(); widget.SetParent(parent)
                 root.registry[record['name']]=widget
                 widget.extraLines=[]
@@ -142,7 +145,7 @@ for flag in (False,True):
     ui.PythonScriptLoader=ScriptLoader
     commonTree=ast.parse((ASSETS/'root/uicommon.py').read_text(encoding='utf-8'))
     commonNodes=[n for n in commonTree.body if isinstance(n,ast.ClassDef) and n.name in ('PopupDialog','InputDialog','QuestionDialog')]
-    commonScope={'ui':ui,'app':app,'localeInfo':sys.modules['localeInfo'],'uiScriptLocale':sys.modules['uiScriptLocale']}
+    commonScope={'ui':ui,'app':app,'uimodern':modern,'localeInfo':sys.modules['localeInfo'],'uiScriptLocale':sys.modules['uiScriptLocale']}
     exec(compile(ast.Module(body=commonNodes,type_ignores=[]),'actual-dialogs','exec'),commonScope)
     dialog=commonScope['QuestionDialog'](); callbacks=[]
     dialog.SetAcceptEvent(lambda:callbacks.append('accept')); dialog.SetCancelEvent(lambda:callbacks.append('cancel'))

@@ -1,0 +1,1136 @@
+{
+  "format": "uncompressed TGA / BGRA32 / top-left alpha",
+  "files": [
+    {
+      "file": "close_default.tga",
+      "width": 18,
+      "height": 18,
+      "bytes": 1314,
+      "sha256": "da563fae6a0f0d07481efa259cddbe8a8d9582fe0be986cead8f4b352e6a0f3e"
+    },
+    {
+      "file": "close_hover.tga",
+      "width": 18,
+      "height": 18,
+      "bytes": 1314,
+      "sha256": "11d3a7381917cde8e751e20a4bfed2cf85ce0230521a56125c437e4047c08109"
+    },
+    {
+      "file": "close_pressed.tga",
+      "width": 18,
+      "height": 18,
+      "bytes": 1314,
+      "sha256": "c3a86d8219819658d958fa91b52c1ae7057dc623bc7a268c3d0a4e5315ee103d"
+    },
+    {
+      "file": "danger_compact_default.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "b8ac7669f9e9e6429b416a025de79ab4af81ac2bacd0c890b6a938ea0dda32e4"
+    },
+    {
+      "file": "danger_compact_disabled.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "507732691cfc739fdb9f215b80420184a4eb9da3012efe45426ac21cac03e7a0"
+    },
+    {
+      "file": "danger_compact_hover.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "dc6689db15f6666f27314fd32f9c52b74c8bb22ecc0bd3f9ce7deb217bc00fb1"
+    },
+    {
+      "file": "danger_compact_pressed.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "b8da65717eab69b7b34ce4753ede407165f41b5687ed6d19ee9ead2bb2e99a28"
+    },
+    {
+      "file": "danger_large_default.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "bb217dd5cec972842594a3653eeda9ef6fafa7f23178254a45c8a1f40cffe465"
+    },
+    {
+      "file": "danger_large_disabled.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "1b82180592fb285c0077a893af18d106a11f96da42a1c70bfa1513f5c8858fd9"
+    },
+    {
+      "file": "danger_large_hover.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "6dc3d3879b2258b26fd7c7fbf15326118f31a9013ca8ef09d41a59aea6a28a7f"
+    },
+    {
+      "file": "danger_large_pressed.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "6f62957e84440459dc53a4b63a6cc7e974e9cd8beca508ff84f484a03143290b"
+    },
+    {
+      "file": "danger_middle_default.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "24106e9c56ec754b0a63ce13c30bf48caca0491ec78d59dc28d4eb51455ea828"
+    },
+    {
+      "file": "danger_middle_disabled.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "a055253e34ad2f5390b412db0cc6c3535def73ea3647fcd7de5baaa0be6db925"
+    },
+    {
+      "file": "danger_middle_hover.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "3cd2f1e5208caf3e054c64d5841c3932d782607d9030a62d5848111580678b53"
+    },
+    {
+      "file": "danger_middle_pressed.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "a6c57ced3d2243da34fb5efb0aa091253a7ea2b03d22d0f657ec581227feb197"
+    },
+    {
+      "file": "danger_tab_default.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "03271c0887098a2e815872b7c6bebfa0dc89b738f3c4d338ede344858a513d54"
+    },
+    {
+      "file": "danger_tab_disabled.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "45fe77f610434a0e5d2f2e00e500f59e4daf372c6a51543aeec861a2ed684a93"
+    },
+    {
+      "file": "danger_tab_hover.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "0e7318d1b2c84836d78b10a7ff6cf78a503c11ef35959302b36e3a4ca280d208"
+    },
+    {
+      "file": "danger_tab_pressed.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "1c559ca4967454208be190dea18ee9e04f1337ecbc32a60ba3581baabced3a32"
+    },
+    {
+      "file": "equipment_base.tga",
+      "width": 155,
+      "height": 187,
+      "bytes": 115958,
+      "sha256": "cffdcc088047c39894456ba13d5bc8af3792682faf5934d9a869c3c59c7eda5b"
+    },
+    {
+      "file": "equipment_tab_default.tga",
+      "width": 32,
+      "height": 19,
+      "bytes": 2450,
+      "sha256": "6c1ebff771501f66484e2e5fbb1c7cc7e799295da216e2297165c720d8c9ee77"
+    },
+    {
+      "file": "equipment_tab_hover.tga",
+      "width": 32,
+      "height": 19,
+      "bytes": 2450,
+      "sha256": "e730d72522e625eeb9d87a2d08363ca58cc1a5da218a2799c74ffb60483f4b5c"
+    },
+    {
+      "file": "equipment_tab_pressed.tga",
+      "width": 32,
+      "height": 19,
+      "bytes": 2450,
+      "sha256": "a05b2948f83cf8188b7cfc7af997ecc94813a1f01cb36d321f85095e760bdfef"
+    },
+    {
+      "file": "hud_base.tga",
+      "width": 256,
+      "height": 37,
+      "bytes": 37906,
+      "sha256": "2f516c9f04ac960a039c7634df3fd47f5eb6ce66cf4d4301a23fb0655964ed77"
+    },
+    {
+      "file": "hud_gauge_board.tga",
+      "width": 158,
+      "height": 47,
+      "bytes": 29722,
+      "sha256": "8745028998317f712c63888ee8631f395f553b83f1e78cf0d0d517891e5f827e"
+    },
+    {
+      "file": "hud_hp.tga",
+      "width": 95,
+      "height": 11,
+      "bytes": 4198,
+      "sha256": "206ce615f7ecaec2b199d55a297854750fa551b1ac3800dfc2e403285aab475a"
+    },
+    {
+      "file": "hud_sp.tga",
+      "width": 95,
+      "height": 11,
+      "bytes": 4198,
+      "sha256": "94ef444c097665cc50f30cf57dd95ed152a7c51a42ad2f6ed785dc29a64cd6d1"
+    },
+    {
+      "file": "hud_st.tga",
+      "width": 95,
+      "height": 6,
+      "bytes": 2298,
+      "sha256": "99644de9cb129ee4f0061843be0f874ff720b493a4fb71ed47dd6fb44559de16"
+    },
+    {
+      "file": "inventory_tab_default.tga",
+      "width": 78,
+      "height": 19,
+      "bytes": 5946,
+      "sha256": "d758c4f58c763584690fa834e2ec9ccf4c185a75e3bffb6ae19d865d0ec3ac65"
+    },
+    {
+      "file": "inventory_tab_hover.tga",
+      "width": 78,
+      "height": 19,
+      "bytes": 5946,
+      "sha256": "1bd9d135d89c96f1d0525726d00f34d5b8d1e5b7c660fe3b8b28f06221462d93"
+    },
+    {
+      "file": "inventory_tab_pressed.tga",
+      "width": 78,
+      "height": 19,
+      "bytes": 5946,
+      "sha256": "cdb82c5726c3b63aeb90ecc2745ec39ac915dbabf3775ee4dd843ce372753a57"
+    },
+    {
+      "file": "minimap_frame.tga",
+      "width": 136,
+      "height": 137,
+      "bytes": 74546,
+      "sha256": "30116a0916c1062e8db6c8217238270a28469dd66194ceae095177c2c4009231"
+    },
+    {
+      "file": "primary_compact_default.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "abe9c28caccaa65f4aaefe9a3f8f99c5e94cd97848060345433f4559db7a9fc5"
+    },
+    {
+      "file": "primary_compact_disabled.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "507732691cfc739fdb9f215b80420184a4eb9da3012efe45426ac21cac03e7a0"
+    },
+    {
+      "file": "primary_compact_hover.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "6a78b9e84706eac8798878d146a39b30067b2237545cbb5b7a7a9de394701fb6"
+    },
+    {
+      "file": "primary_compact_pressed.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "9df70f46246131bc2e1e6ff22ca7b51f0094a370e42b39db0ca9dd09afa77c5a"
+    },
+    {
+      "file": "primary_large_default.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "d08e70085fd71709799747527894a315799c43ef907507d11e5b4b4e7aca3961"
+    },
+    {
+      "file": "primary_large_disabled.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "1b82180592fb285c0077a893af18d106a11f96da42a1c70bfa1513f5c8858fd9"
+    },
+    {
+      "file": "primary_large_hover.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "78167924af931164c32a3b49c71596c7745bb70a85a012b50692fbdd826dcdb1"
+    },
+    {
+      "file": "primary_large_pressed.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "7ec85260863c251b25725278f59e4cb412c1db10768cb514b13d7e398d27f17e"
+    },
+    {
+      "file": "primary_middle_default.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "0eeee66c7ce076d0e25c764e61563ce8f3c36f041a5792a27d5cb834d70f3aba"
+    },
+    {
+      "file": "primary_middle_disabled.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "a055253e34ad2f5390b412db0cc6c3535def73ea3647fcd7de5baaa0be6db925"
+    },
+    {
+      "file": "primary_middle_hover.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "b44634a7a63ab18eb0044ff19cb49b9db50408c1ad3c89dd703d0480005f81cb"
+    },
+    {
+      "file": "primary_middle_pressed.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "464a0ccc27c574678a8d910ba599447b3febcb5ff3c82295d11b1fb19ebb6162"
+    },
+    {
+      "file": "primary_tab_default.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "05d29bf86d9e8d2b245541e2d254b95634a536a4aae50324634ae931a3a5059f"
+    },
+    {
+      "file": "primary_tab_disabled.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "45fe77f610434a0e5d2f2e00e500f59e4daf372c6a51543aeec861a2ed684a93"
+    },
+    {
+      "file": "primary_tab_hover.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "e7de0afb898fb4a25ab983d3d545f6cd10cfc366362935244a1350dca62be4d8"
+    },
+    {
+      "file": "primary_tab_pressed.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "3f40e262df748c44330eabd49dca7a9f077e433c9711771d1d4c93fd19a1209c"
+    },
+    {
+      "file": "secondary_compact_default.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "cb0e32ceafbf0d8aef00b37d1d0a2cbd9744d539b0d073a9176fc5c570e2e0fc"
+    },
+    {
+      "file": "secondary_compact_disabled.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "507732691cfc739fdb9f215b80420184a4eb9da3012efe45426ac21cac03e7a0"
+    },
+    {
+      "file": "secondary_compact_hover.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "4546e0e0162865a5418c283facc47952caf6246b370666c6c03142fde7ca5f7d"
+    },
+    {
+      "file": "secondary_compact_pressed.tga",
+      "width": 72,
+      "height": 24,
+      "bytes": 6930,
+      "sha256": "4cf80108df8c954b3da2d1fd304c1113cc4b3c41cd8a13ec4ac3e183d04d4fc4"
+    },
+    {
+      "file": "secondary_large_default.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "e3871f176d4b0fee0773218f3a7a862ff09669510bcb0bb52fb9f9ce19ef726e"
+    },
+    {
+      "file": "secondary_large_disabled.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "1b82180592fb285c0077a893af18d106a11f96da42a1c70bfa1513f5c8858fd9"
+    },
+    {
+      "file": "secondary_large_hover.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "c1cfe4cba5401462e1db9f3dc1f7b41e7d4760603410431f9b9c54cea1747750"
+    },
+    {
+      "file": "secondary_large_pressed.tga",
+      "width": 112,
+      "height": 24,
+      "bytes": 10770,
+      "sha256": "8fd58ae0123347cbf116d1fbb38c62176535395ae1732792b63edfa438314ecd"
+    },
+    {
+      "file": "secondary_middle_default.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "3d1e4a0218bba7e681c0eab6fd16270911116afd90616cb2e09d5a37f5cbd0ac"
+    },
+    {
+      "file": "secondary_middle_disabled.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "a055253e34ad2f5390b412db0cc6c3535def73ea3647fcd7de5baaa0be6db925"
+    },
+    {
+      "file": "secondary_middle_hover.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "76d3d61756e77733454e0443c938cd9b78dae3138aebb482a8ef29a0a8919455"
+    },
+    {
+      "file": "secondary_middle_pressed.tga",
+      "width": 96,
+      "height": 24,
+      "bytes": 9234,
+      "sha256": "cb6db6363d277e86ed6c3f4d6c95b435589ad9abcd06114a8e29a3074974bc2f"
+    },
+    {
+      "file": "secondary_tab_default.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "559892ebf60e10d512d8281e176cecdd6aab07cd2bf82481be2c9658ff080473"
+    },
+    {
+      "file": "secondary_tab_disabled.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "45fe77f610434a0e5d2f2e00e500f59e4daf372c6a51543aeec861a2ed684a93"
+    },
+    {
+      "file": "secondary_tab_hover.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "3394a5975f088f31c59884e8658962d5d6454017ea2612814261be45f88765ff"
+    },
+    {
+      "file": "secondary_tab_pressed.tga",
+      "width": 160,
+      "height": 24,
+      "bytes": 15378,
+      "sha256": "bb49e88a6e06f3caa043f87e66b047129f6a4f84561e71ce4c0dcbe10815294a"
+    },
+    {
+      "file": "slot_base.tga",
+      "width": 32,
+      "height": 32,
+      "bytes": 4114,
+      "sha256": "2556a7743c293d957451a48f8f180184de3c81197564ead87e72fc6e7a26e484"
+    },
+    {
+      "file": "system_180x25_danger_default.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "b83b0b7e0a8cc4fa1efca676600afd9b6abba1f6f3d549242b675f5b3f17aad2"
+    },
+    {
+      "file": "system_180x25_danger_disabled.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "2c7919bd5655e6c4ba7dca6ac0e20b6e191fc1f856ce330b14d93f308d00b5e1"
+    },
+    {
+      "file": "system_180x25_danger_hover.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "5e5c6477d4dff47e5067ad73cfc9c5ed46bfccf221eedaaa84615e04916da1e3"
+    },
+    {
+      "file": "system_180x25_danger_pressed.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "b4f38bc7a137683dcd43acf766797ea4ac7b2a4b79751c84452df1e2213d88b6"
+    },
+    {
+      "file": "system_180x25_primary_default.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "3aa87249c1f28aac9feb9e59afb71eb5f810b362f63708a2b808d9309751094e"
+    },
+    {
+      "file": "system_180x25_primary_disabled.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "2c7919bd5655e6c4ba7dca6ac0e20b6e191fc1f856ce330b14d93f308d00b5e1"
+    },
+    {
+      "file": "system_180x25_primary_hover.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "f5d5bce5f0047602f720132c9ddbdea994ab3722b207fb51b21b533fe6ec9d8e"
+    },
+    {
+      "file": "system_180x25_primary_pressed.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "2dad0147e0b996520475cf131dcd961b1069da7eaeb90b2070994593eb77dbdc"
+    },
+    {
+      "file": "system_180x25_secondary_default.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "2b0c526cba8618bf39290f8647396f7e38e0e1d6dbf5ca25ca395cc24563986a"
+    },
+    {
+      "file": "system_180x25_secondary_disabled.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "2c7919bd5655e6c4ba7dca6ac0e20b6e191fc1f856ce330b14d93f308d00b5e1"
+    },
+    {
+      "file": "system_180x25_secondary_hover.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "0b38a55a468bb0bd64e23c07cdf9eeb98fa4fc8928cf1ce76bf034f29d178dd1"
+    },
+    {
+      "file": "system_180x25_secondary_pressed.tga",
+      "width": 180,
+      "height": 25,
+      "bytes": 18018,
+      "sha256": "de99b27f2c2048b4df6916d18e72d8d361f79b96e33a38305976f3a4bc4ab5b7"
+    },
+    {
+      "file": "system_38x19_danger_default.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "393de62cfa32caea7a0c2c4796cf4a015bd83e04756bae3af5502704b9f67883"
+    },
+    {
+      "file": "system_38x19_danger_disabled.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "752e83cbab00381d6b4f6a28235e5bf1ccd95e33717b5eb9c2d301540e994d54"
+    },
+    {
+      "file": "system_38x19_danger_hover.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "7872ae38b68450f22ff017de06c55a85d403bc54855a9333435995edec27ea73"
+    },
+    {
+      "file": "system_38x19_danger_pressed.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "4e20dfaaa2e3e971b2f99b6c7b18813eb056f47f666be46ed296f457c0c949c4"
+    },
+    {
+      "file": "system_38x19_primary_default.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "19e3e662160971c31f77bafe90ef5ce828d9c5366514fe0f0387024147d82565"
+    },
+    {
+      "file": "system_38x19_primary_disabled.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "752e83cbab00381d6b4f6a28235e5bf1ccd95e33717b5eb9c2d301540e994d54"
+    },
+    {
+      "file": "system_38x19_primary_hover.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "37122f2f19bd5510bc18c0cb9b6b65076ce5c95e995a7eebc6029868e7218b1c"
+    },
+    {
+      "file": "system_38x19_primary_pressed.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "c43f346261a91ae695e2de7f67c1a36beb0422ec7e2ad478a2027efa0d6a9e9b"
+    },
+    {
+      "file": "system_38x19_secondary_default.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "96ecdce83d36ce16a5a604cb5f7ffa52a9b2e8393eb0b06b240d1b6293043d4e"
+    },
+    {
+      "file": "system_38x19_secondary_disabled.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "752e83cbab00381d6b4f6a28235e5bf1ccd95e33717b5eb9c2d301540e994d54"
+    },
+    {
+      "file": "system_38x19_secondary_hover.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "ca1ceded5f9b8a0c3c10d0d52a9fea821886e3910d153bfbdf0fcde762cac848"
+    },
+    {
+      "file": "system_38x19_secondary_pressed.tga",
+      "width": 38,
+      "height": 19,
+      "bytes": 2906,
+      "sha256": "4d75543d1536a466ba131b98678b620f6d0c67540cd1cfedb32dfce8d9097279"
+    },
+    {
+      "file": "system_43x21_danger_default.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "565812c552c888ef556bdc31189e7481ab34c1451853573a2cf3cc3622bff650"
+    },
+    {
+      "file": "system_43x21_danger_disabled.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "1dde0883b37e8b5fc8080953bd764e0335713fe03fc61b81e9252c9579a63828"
+    },
+    {
+      "file": "system_43x21_danger_hover.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "2e93cb07313184a535d43037a064d76dc2a533b5663f3a2622d1890d92c9f75e"
+    },
+    {
+      "file": "system_43x21_danger_pressed.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "a1250e44cd637886156715cc782771c878f461845f1f794f421af28e9ea5ba04"
+    },
+    {
+      "file": "system_43x21_primary_default.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "35aee96ba079f7eb3d1eb5d20765a848f69720f0b448d5345322e32df68d91bd"
+    },
+    {
+      "file": "system_43x21_primary_disabled.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "1dde0883b37e8b5fc8080953bd764e0335713fe03fc61b81e9252c9579a63828"
+    },
+    {
+      "file": "system_43x21_primary_hover.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "9373d7fc3620f00400cb821a3d795fef38d6367c37bf405714a05c72cb7bd422"
+    },
+    {
+      "file": "system_43x21_primary_pressed.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "1812b2f28201167675b1eb0a62259bc384951a2a5ef02f5225b8d3c2b74ecd1c"
+    },
+    {
+      "file": "system_43x21_secondary_default.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "b8cb29b1f827d380b5b6d6bae22c0e1fc045e664fe89fffe2dab194e2cb019da"
+    },
+    {
+      "file": "system_43x21_secondary_disabled.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "1dde0883b37e8b5fc8080953bd764e0335713fe03fc61b81e9252c9579a63828"
+    },
+    {
+      "file": "system_43x21_secondary_hover.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "dc45aeb05582176b625b6c92ad76760014865bd27e942cf42f144ecbd557e78a"
+    },
+    {
+      "file": "system_43x21_secondary_pressed.tga",
+      "width": 43,
+      "height": 21,
+      "bytes": 3630,
+      "sha256": "b35ad9517c63e0b45ee536f69687d41ddd951631571b94b783aff2199278072e"
+    },
+    {
+      "file": "system_53x39_danger_default.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "ccccd9488b1f57ed4a0a50430d4a91006181417fd9ea1e5096f47080b5d582ec"
+    },
+    {
+      "file": "system_53x39_danger_disabled.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "749db48a0a8909c9eb5f9c88f0e82d7e2430c1a9548607615c0c8a00c89bcf55"
+    },
+    {
+      "file": "system_53x39_danger_hover.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "59aeed08593027d2dafb3f1a216183a2fcdffdb29b890ee02124526ad36326b6"
+    },
+    {
+      "file": "system_53x39_danger_pressed.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "0bdfe56e7fc863c373594f69282e0498abb4fb459d114030584853265b2b6eb2"
+    },
+    {
+      "file": "system_53x39_primary_default.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "85b590792f95068974ca903e40a05318bf860e6bc9d3cae5068b104f1798c33b"
+    },
+    {
+      "file": "system_53x39_primary_disabled.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "749db48a0a8909c9eb5f9c88f0e82d7e2430c1a9548607615c0c8a00c89bcf55"
+    },
+    {
+      "file": "system_53x39_primary_hover.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "aaae6fe22a7350a2c7cbd93e0b2209a5af647ae65f8be1ce682f5363cc9f0329"
+    },
+    {
+      "file": "system_53x39_primary_pressed.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "ffc047cb52b4fd79489968954f9bfc1531def792f8f62a00d6eb259a6a513ec9"
+    },
+    {
+      "file": "system_53x39_secondary_default.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "5bfb8280b3df9b4d6822546c4336f10ad2dda38d84e166ac1094dd67b12f20b1"
+    },
+    {
+      "file": "system_53x39_secondary_disabled.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "749db48a0a8909c9eb5f9c88f0e82d7e2430c1a9548607615c0c8a00c89bcf55"
+    },
+    {
+      "file": "system_53x39_secondary_hover.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "c606d96b6f497f712fcc47a26840a7bc28ac6f5792211436a9da4fc669313cc4"
+    },
+    {
+      "file": "system_53x39_secondary_pressed.tga",
+      "width": 53,
+      "height": 39,
+      "bytes": 8286,
+      "sha256": "bfc018d50b84e8e47d65fd90e6859184db805f81bedfd2b6c1ca2eb933ee9340"
+    },
+    {
+      "file": "system_57x30_danger_default.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "118d1b7c6598c16bdb71717398ca758844eafaaf19a65b401b370abe7bab9cd5"
+    },
+    {
+      "file": "system_57x30_danger_disabled.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "8aeef46eabe8de5c0ac2ed437eec3ff61c44a36debc12be94c86a2115768e036"
+    },
+    {
+      "file": "system_57x30_danger_hover.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "b6995fa4602f934c72ae19165ab1a222bed3a8e279d70d0f37f799a4471b020e"
+    },
+    {
+      "file": "system_57x30_danger_pressed.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "185815734b66e7b32a7bed70b74a5534b796c0c2edcf59d04e40860d2a946ce4"
+    },
+    {
+      "file": "system_57x30_primary_default.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "d83a94b7e5e97af8cac4bf0cc8e92df9732a41421f124580b1ef271ea0aac8f3"
+    },
+    {
+      "file": "system_57x30_primary_disabled.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "8aeef46eabe8de5c0ac2ed437eec3ff61c44a36debc12be94c86a2115768e036"
+    },
+    {
+      "file": "system_57x30_primary_hover.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "d5b209ad17aa5b07baea64c8ef752fa9973ecc7964f16db6bdacc5a7ee04146a"
+    },
+    {
+      "file": "system_57x30_primary_pressed.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "3428f17b4559e0d7620106722de37d02a458325fd9f9e6dc2f98cea3dd6c7244"
+    },
+    {
+      "file": "system_57x30_secondary_default.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "806d24cbd0756ee1713fbd5ecb3c1a93e4b570499f302c82d84e12ef37f0d8cb"
+    },
+    {
+      "file": "system_57x30_secondary_disabled.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "8aeef46eabe8de5c0ac2ed437eec3ff61c44a36debc12be94c86a2115768e036"
+    },
+    {
+      "file": "system_57x30_secondary_hover.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "b52a36c510c7c42598a12020fcf634705d0e1730cdce51b6c7929ed78a574642"
+    },
+    {
+      "file": "system_57x30_secondary_pressed.tga",
+      "width": 57,
+      "height": 30,
+      "bytes": 6858,
+      "sha256": "f9ce664d92d76d694418fa6e44e876a3421bc91dab6fd9cdc249b77a5048f343"
+    },
+    {
+      "file": "system_60x20_danger_default.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "01345936679750509dd545736bcf52a33e6323abd3c86b0a71caf522cd6b8c9c"
+    },
+    {
+      "file": "system_60x20_danger_disabled.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "ed824dd91a0381acada9c699edaf1ca303202b7fb6a66433487072b46ac709be"
+    },
+    {
+      "file": "system_60x20_danger_hover.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "2d43cc071115da7f6124f946b04e944d1839c143bbcefb6d4322769d190fa57a"
+    },
+    {
+      "file": "system_60x20_danger_pressed.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "7190bda21a38ce12e97b0ddbfa29bd6fb0d0aee22b11fd25fd0453eb4c11af42"
+    },
+    {
+      "file": "system_60x20_primary_default.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "ee1cdcf61284422d432e18720c40cb56ec006c62c6382587427f2631b33ee5e3"
+    },
+    {
+      "file": "system_60x20_primary_disabled.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "ed824dd91a0381acada9c699edaf1ca303202b7fb6a66433487072b46ac709be"
+    },
+    {
+      "file": "system_60x20_primary_hover.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "ec543a69f1ca189bacf6396da19b84c6a14a1872366958e283a39d28e76050cd"
+    },
+    {
+      "file": "system_60x20_primary_pressed.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "6f6c3ff32a4f0a8b4c2b8064e5103203e2206969c8cb1ffaa8e9e749287717e9"
+    },
+    {
+      "file": "system_60x20_secondary_default.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "675ba07abb51deb1ebdbd39865b64bcb16caa62b1bd5bc41482beef822d57d0e"
+    },
+    {
+      "file": "system_60x20_secondary_disabled.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "ed824dd91a0381acada9c699edaf1ca303202b7fb6a66433487072b46ac709be"
+    },
+    {
+      "file": "system_60x20_secondary_hover.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "ab90d3b2dba3cb0a9fc1654683c987528375304374fdbc507f19090eb0a0bdf8"
+    },
+    {
+      "file": "system_60x20_secondary_pressed.tga",
+      "width": 60,
+      "height": 20,
+      "bytes": 4818,
+      "sha256": "7eea96f938a541b6e7571ffc7b496dc87e76a72235710c85b47f88d5a67c3b3e"
+    },
+    {
+      "file": "system_61x21_danger_default.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "91e9a9867e8af89821cd745f76ec45cbf9e959ad71b72358bbe79be611f51486"
+    },
+    {
+      "file": "system_61x21_danger_disabled.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "c29960d9f2ccee198db40cd0050b4b33d9a50f02b023303b72ad782c15221f4a"
+    },
+    {
+      "file": "system_61x21_danger_hover.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "3ef1e216dd50d196e8be038dad32d4950525f949c64ecc7e8d58521b31251667"
+    },
+    {
+      "file": "system_61x21_danger_pressed.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "2f88e0710140b97fd8862fdf67062556908bbb12060b51397ab0291f200331bb"
+    },
+    {
+      "file": "system_61x21_primary_default.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "90264643a92e7e9a8132e37b4620fef8b7af4440eef1ad005a765b42251a65ab"
+    },
+    {
+      "file": "system_61x21_primary_disabled.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "c29960d9f2ccee198db40cd0050b4b33d9a50f02b023303b72ad782c15221f4a"
+    },
+    {
+      "file": "system_61x21_primary_hover.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "735ab7e67d240abc16aa19277710784c0f4f4cd15dd81b60a63988e4d86663de"
+    },
+    {
+      "file": "system_61x21_primary_pressed.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "352eb819a5b75fcdb4ce2ce048e9141a6d89e5be09cfaac9f4e02000b53dae03"
+    },
+    {
+      "file": "system_61x21_secondary_default.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "c94c2731515cfa4702d88f8667ff48d503d79fe1407d7366b0f74326fc4ac236"
+    },
+    {
+      "file": "system_61x21_secondary_disabled.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "c29960d9f2ccee198db40cd0050b4b33d9a50f02b023303b72ad782c15221f4a"
+    },
+    {
+      "file": "system_61x21_secondary_hover.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "d0e3bcf91773ee9dd6af0d2b9305289a16e19eb740fc1653febc8280a232f544"
+    },
+    {
+      "file": "system_61x21_secondary_pressed.tga",
+      "width": 61,
+      "height": 21,
+      "bytes": 5142,
+      "sha256": "ccd5d2f1594ad7e173248a57245beb9105fdafeba59da1591b8adf4903fdbddc"
+    },
+    {
+      "file": "system_88x21_danger_default.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "aab1aa5de3814275c9673266956d8aa2c3d94ab6f8ff0ca7bd41337c272e6f65"
+    },
+    {
+      "file": "system_88x21_danger_disabled.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "67cc8d0f3cfa13dac53407a9c968298ea58612270dabbeabe3a5f3d12c82cc6e"
+    },
+    {
+      "file": "system_88x21_danger_hover.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "4e6be3eb88948b06c046ef280f85796e2bb041152474ee8ca6c14cffec511ac2"
+    },
+    {
+      "file": "system_88x21_danger_pressed.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "18eb5b63184bf7fbda1af15e475229d5d46df0eee0eefad699476931add7a4c1"
+    },
+    {
+      "file": "system_88x21_primary_default.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "b1a0a3d6f3cf47b7f540899f8b1b7495bfb43788380092d79e4d4d778c73e623"
+    },
+    {
+      "file": "system_88x21_primary_disabled.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "67cc8d0f3cfa13dac53407a9c968298ea58612270dabbeabe3a5f3d12c82cc6e"
+    },
+    {
+      "file": "system_88x21_primary_hover.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "c79d851c8cc3e542efd21207bfab056a8de71802f2864a1b8d639e831c1e4d75"
+    },
+    {
+      "file": "system_88x21_primary_pressed.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "8936ec818c7b5a9de495295e39b53b0d98d9b098c34ccb2a23de8e8113cd7055"
+    },
+    {
+      "file": "system_88x21_secondary_default.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "cb2b50610cdb2398191744c1c597b98def91eb2e8845690af5ae8b677ed030c6"
+    },
+    {
+      "file": "system_88x21_secondary_disabled.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "67cc8d0f3cfa13dac53407a9c968298ea58612270dabbeabe3a5f3d12c82cc6e"
+    },
+    {
+      "file": "system_88x21_secondary_hover.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "b000ef8dd6ec25b1a130118d0d8c72b084703f7bb11186275f0eb0b6f77dd7d3"
+    },
+    {
+      "file": "system_88x21_secondary_pressed.tga",
+      "width": 88,
+      "height": 21,
+      "bytes": 7410,
+      "sha256": "4ba3c8085041cdf03b166a881ee221932e6a1accdfc35dbb219f981e44845ffc"
+    }
+  ],
+  "file_count": 161,
+  "disk_bytes": 1494630,
+  "base_level_rgba_bytes": 1491732,
+  "memory_note": "Sum of all base levels only; not measured residency, mipmaps, driver overhead or FPS."
+}

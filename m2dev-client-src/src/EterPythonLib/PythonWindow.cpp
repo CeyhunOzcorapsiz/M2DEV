@@ -1961,7 +1961,12 @@ namespace UI
 	void CButton::OnMouseOverIn()
 	{
 		if (!IsEnable())
+		{
+#ifdef ENABLE_MODERN_UI
+			PyCallClassMemberFunc(m_poHandler, "ShowToolTip", BuildEmptyTuple());
+#endif
 			return;
+		}
 
 		Over();
 		PyCallClassMemberFunc(m_poHandler, "ShowToolTip", BuildEmptyTuple());
@@ -1969,7 +1974,12 @@ namespace UI
 	void CButton::OnMouseOverOut()
 	{
 		if (!IsEnable())
+		{
+#ifdef ENABLE_MODERN_UI
+			PyCallClassMemberFunc(m_poHandler, "HideToolTip", BuildEmptyTuple());
+#endif
 			return;
+		}
 
 		SetUp();
 		PyCallClassMemberFunc(m_poHandler, "HideToolTip", BuildEmptyTuple());

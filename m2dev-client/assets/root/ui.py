@@ -560,8 +560,8 @@ class TextLine(Window):
 			wndMgr.SetText(self.hWnd, "")
 			return
 
-		if "\\n" in text or "/n" in text:
-			parts = text.replace("\\n", "\n").replace("/n", "\n").split("\n")
+		if "\\n" in text:
+			parts = text.replace("\\n", "\n").split("\n")
 			parts = [p.strip(" ") for p in parts]
 
 			wndMgr.SetText(self.hWnd, parts[0])
@@ -1027,6 +1027,8 @@ class Button(Window):
 		self.hWnd = wndMgr.RegisterButton(self, layer)
 
 	def SetUpVisual(self, filename):
+		self._modernTextButton = bool(getattr(app, "ENABLE_MODERN_UI", False) and
+			filename.lower().startswith("d:/ymir work/ui/modern/"))
 		wndMgr.SetUpVisual(self.hWnd, filename)
 
 	def SetOverVisual(self, filename):
@@ -1076,6 +1078,20 @@ class Button(Window):
 		self.ButtonText.SetPackedFontColor(color)
 
 	def SetText(self, text, height = 4):
+		if getattr(self, "_modernTextButton", False):
+			import uimodern
+			self._captionSource = text
+			fitted = uimodern.FitText(text, max(0, self.GetWidth() - 8))
+			if not getattr(self, "_explicitToolTip", False):
+				if fitted != text:
+					self.SetFormToolTipText("TEXT", text, 0, -19)
+					self._captionToolTip = True
+				elif getattr(self, "_captionToolTip", False):
+					self.ToolTipText.Hide()
+					self.ToolTipText = None
+					self._captionToolTip = False
+					self._modernWrappedTip = False
+			text = fitted
 
 		if not self.ButtonText:
 			textLine = TextLine()
@@ -1089,6 +1105,19 @@ class Button(Window):
 		self.ButtonText.SetText(text)
 
 	def SetFormToolTipText(self, type, text, x, y):
+		if type == "TEXT" and getattr(self, "_modernTextButton", False):
+			import uiToolTip
+			if not getattr(self, "_modernWrappedTip", False):
+				if self.ToolTipText:
+					self.ToolTipText.Hide()
+				self.ToolTipText = uiToolTip.ToolTip()
+				self.ToolTipText.SetParentProxy(self)
+				self._modernWrappedTip = True
+			self.ToolTipText.ClearToolTip()
+			for line in text.splitlines() or [text]:
+				self.ToolTipText.AppendDescription(line)
+			self.ToolTipText.Hide()
+			return
 		if not self.ToolTipText:		
 			toolTip=createToolTipWindowDict[type]()
 			toolTip.SetParent(self)
@@ -1102,6 +1131,10 @@ class Button(Window):
 		self.ToolTipText.SetText(text)
 
 	def SetToolTipWindow(self, toolTip):		
+		self._explicitToolTip = True
+		self._modernWrappedTip = False
+		if getattr(app, "ENABLE_MODERN_UI", False) and self.ToolTipText:
+			self.ToolTipText.Hide()
 		self.ToolTipText=toolTip		
 		self.ToolTipText.SetParentProxy(self)
 
@@ -1109,6 +1142,7 @@ class Button(Window):
 		self.SetToolTipWindow(toolTip)
 
 	def SetToolTipText(self, text, x=0, y = -19):
+		self._explicitToolTip = True
 		self.SetFormToolTipText("TEXT", text, x, y)
 
 	def CallEvent(self):
@@ -1119,7 +1153,10 @@ class Button(Window):
 
 	def ShowToolTip(self):
 		if self.ToolTipText:
-			self.ToolTipText.Show()
+			if getattr(self, "_modernWrappedTip", False):
+				self.ToolTipText.ShowToolTip()
+			else:
+				self.ToolTipText.Show()
 
 	def HideToolTip(self):
 		if self.ToolTipText:
