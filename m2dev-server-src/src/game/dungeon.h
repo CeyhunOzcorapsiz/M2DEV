@@ -20,6 +20,9 @@ class CDungeon
 
 	// <Factor>
 	IdType GetId() const { return m_id; }
+#ifdef ENABLE_AUTO_RECONNECT
+    void HoldForReconnect(int seconds);
+#endif
 
 	// DUNGEON_NOTICE
 	void	Notice(const char* msg);
@@ -202,6 +205,7 @@ class CDungeonManager : public singleton<CDungeonManager>
 #ifdef ENABLE_AUTO_RECONNECT
     void RememberReconnect(LPCHARACTER ch);
     bool RestoreReconnect(uint32_t account, uint32_t pid, int32_t& map, int32_t& x, int32_t& y);
+    void FinishReconnect(uint32_t account, uint32_t pid);
     int ReconnectRemaining(CDungeon::IdType instance) const;
 #endif
 

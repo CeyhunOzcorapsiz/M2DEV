@@ -42,7 +42,10 @@ Taban: #26 merge, `933c1435`. Aynı fazın üçüncü dilimi; Envanter içermez.
    yalnız bellekte tutulan kayıt oluşturur. En çok 4096 kayıt; süresi dolanlar
    temizlenir. Son üyenin çıkışı yalnız geçerli kayıt süresince zindanı tutar.
    PlayerLoad ayrıca hesap tablosundaki PID sahipliğini kontrol eder. Dönüş
-   kaydı tek kez tüketilir ve instance ID/map eşleşmesi zorunludur; geri kullanılan
+   kaydı başarılı `Show`/harita girişinde tek kez tüketilir; yükleme sırasında tekrar
+   kopuş özgün 90 saniyelik başvuru süresini uzatmaz. Başvuru geçerliyken yükleme
+   için instance'a en az 45 saniye yaşam süresi tanınır (son başvurudan en fazla
+   45 saniye ek tutma). Instance ID/map eşleşmesi zorunludur; geri kullanılan
    özel map numarası başka zindana erişim sağlamaz. Destroy kayıtları iptal eder.
 5. Süre aşımı, instance destroy, farklı çekirdek veya sunucu restart'ı için mevcut
    güvenli çıkış/valid-location yolu geçerlidir. Bu uygulama zindanı restart

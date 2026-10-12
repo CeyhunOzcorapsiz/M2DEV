@@ -212,6 +212,17 @@ void CDungeon::IncMember(LPCHARACTER ch)
 	event_cancel(&deadEvent);
 }
 
+#ifdef ENABLE_AUTO_RECONNECT
+void CDungeon::HoldForReconnect(int seconds)
+{
+    if (!m_set_pkCharacter.empty()) return;
+    auto info = AllocEventInfo<dungeon_id_info>();
+    info->dungeon_id = m_id;
+    event_cancel(&deadEvent);
+    deadEvent = event_create(dungeon_dead_event, info, PASSES_PER_SEC(seconds));
+}
+#endif
+
 void CDungeon::DecMember(LPCHARACTER ch)
 {
 	itertype(m_set_pkCharacter) it = m_set_pkCharacter.find(ch);
@@ -432,13 +443,23 @@ bool CDungeonManager::RestoreReconnect(uint32_t account, uint32_t pid, int32_t& 
     const auto found = m_reconnect.Find(account, pid, get_global_time());
     if (!found) return false;
     const auto record = *found;
-    m_reconnect.Consume(pid); // one authenticated restore, including invalid/destroyed instances
     const auto dungeon = FindByMapIndex(record.map);
-    if (!dungeon || dungeon->GetId() != record.instance) return false;
+    if (!dungeon || dungeon->GetId() != record.instance) {
+        m_reconnect.Consume(pid);
+        return false;
+    }
+    // Admission is bounded by the original 90s TTL. An authenticated loader gets
+    // at most 45s beyond admission to finish before the empty instance is removed.
+    dungeon->HoldForReconnect(std::max(45, m_reconnect.Remaining(record.instance, get_global_time())));
     map = record.map;
     x = record.x;
     y = record.y;
     return true;
+}
+
+void CDungeonManager::FinishReconnect(uint32_t account, uint32_t pid)
+{
+    if (m_reconnect.Find(account, pid, get_global_time())) m_reconnect.Consume(pid);
 }
 
 int CDungeonManager::ReconnectRemaining(CDungeon::IdType instance) const
