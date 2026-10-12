@@ -218,12 +218,6 @@ float CalcAttackRating(LPCHARACTER pkAttacker, LPCHARACTER pkVictim, bool bIgnor
 	int iARSrc;
 	int iERSrc;
 
-	if (LC_IsYMIR()) // 천마
-	{
-		iARSrc = MIN(90, pkAttacker->GetPolymorphPoint(POINT_DX));
-		iERSrc = MIN(90, pkVictim->GetPolymorphPoint(POINT_DX));
-	}
-	else 
 	{
 		int attacker_dx = pkAttacker->GetPolymorphPoint(POINT_DX);
 		int attacker_lv = pkAttacker->GetLevel();
@@ -248,16 +242,8 @@ float CalcAttackRating(LPCHARACTER pkAttacker, LPCHARACTER pkVictim, bool bIgnor
 
 int CalcAttBonus(LPCHARACTER pkAttacker, LPCHARACTER pkVictim, int iAtk)
 {
-	// PvP에는 적용하지않음
-	if (!pkVictim->IsPC())
-		iAtk += pkAttacker->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_ATTACK_BONUS);
 
-	// PvP에는 적용하지않음
-	if (!pkAttacker->IsPC())
-	{
-		int iReduceDamagePct = pkVictim->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_TRANSFER_DAMAGE);
-		iAtk = iAtk * (100 + iReduceDamagePct) / 100;
-	}
+
 
 	if (pkAttacker->IsNPC() && pkVictim->IsPC())
 	{
@@ -497,8 +483,6 @@ int CalcMeleeDamage(LPCHARACTER pkAttacker, LPCHARACTER pkVictim, bool bIgnoreDe
 	{
 		iDef = (pkVictim->GetPoint(POINT_DEF_GRADE) * (100 + pkVictim->GetPoint(POINT_DEF_BONUS)) / 100);
 
-		if (!pkAttacker->IsPC())
-			iDef += pkVictim->GetMarriageBonus(UNIQUE_ITEM_MARRIAGE_DEFENSE_BONUS);
 	}
 
 	if (pkAttacker->IsNPC())

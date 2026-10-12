@@ -43,7 +43,6 @@
 #include "xmas_event.h"
 #include "banword.h"
 #include "target.h"
-#include "wedding.h"
 #include "mob_manager.h"
 #include "mining.h"
 #include "castle.h"
@@ -144,7 +143,7 @@ void CHARACTER::Initialize()
 
 	CountDrops    = 0;
 	LastDropTime  = 0;
-	
+
 	m_iLastPMPulse = 0;
 	m_iPMCounter = 0;
 
@@ -295,7 +294,6 @@ void CHARACTER::Initialize()
 	m_chRider = NULL;
 
 	m_pWarMap = NULL;
-	m_pWeddingMap = NULL;
 	m_bChatCounter = 0;
 
 	ResetStopTime();
@@ -309,7 +307,6 @@ void CHARACTER::Initialize()
 
 	m_dwLoginPlayTime = 0;
 
-	m_pkChrMarried = NULL;
 
 	m_posSafeboxOpen.x = -1000;
 	m_posSafeboxOpen.y = -1000;
@@ -635,7 +632,6 @@ void CHARACTER::OpenMyShop(const char * c_pszSign, TShopItemTable * pTable, BYTE
 	if (m_stShopSign.length() == 0)
 		return;
 
-	if (LC_IsCanada() == false)
 	{
 		if (CBanwordManager::instance().CheckString(m_stShopSign.c_str(), m_stShopSign.length()))
 		{
@@ -790,7 +786,7 @@ void CHARACTER::OpenMyShop(const char * c_pszSign, TShopItemTable * pTable, BYTE
 		RemoveAffect(AFFECT_MOUNT);
 		RemoveAffect(AFFECT_MOUNT_BONUS);
 	}
-	//if (!LC_IsNewCIBN())
+	//if (true)
 		SetPolymorph(30000, true);
 
 }
@@ -812,7 +808,7 @@ void CHARACTER::CloseMyShop()
 
 		PacketAround(&p, sizeof(p));
 		
-		//if (!LC_IsNewCIBN())
+		//if (true)
 			SetPolymorph(GetJob(), true);
 	}
 }
@@ -941,7 +937,7 @@ void CHARACTER::EncodeInsertPacket(LPENTITY entity)
 		addPacket.dwMountVnum = GetMountVnum();
 		addPacket.bEmpire = m_bEmpire;
 
-		if (IsPC() == true && (LC_IsEurope() == true || LC_IsCanada() == true || LC_IsSingapore() == true))
+		if (IsPC())
 		{
 			addPacket.dwLevel = GetLevel();
 		}
@@ -950,22 +946,6 @@ void CHARACTER::EncodeInsertPacket(LPENTITY entity)
 			addPacket.dwLevel = 0;
 		}
 
-		if (false)
-		{
-			LPCHARACTER ch = (LPCHARACTER) entity;
-
-			if (GetEmpire() == ch->GetEmpire() || ch->GetGMLevel() > GM_PLAYER || m_bCharType == CHAR_TYPE_NPC)
-			{
-				goto show_all_info;
-			}
-			else
-			{
-				memset(addPacket.name, 0, CHARACTER_NAME_MAX_LEN);
-				addPacket.dwGuildID = 0;
-				addPacket.sAlignment = 0;
-			}
-		}
-		else
 		{
 		show_all_info:
 			strlcpy(addPacket.name, GetName(), sizeof(addPacket.name));
@@ -1092,49 +1072,6 @@ void CHARACTER::UpdatePacket()
 	pack2.dwGuildID = 0;
 	pack2.sAlignment = 0;
 
-	if (false)
-	{
-		if (m_bIsObserver != true)
-		{
-			for (ENTITY_MAP::iterator iter = m_map_view.begin(); iter != m_map_view.end(); iter++)
-			{
-				LPENTITY pEntity = iter->first;
-
-				if (pEntity != NULL)
-				{
-					if (pEntity->IsType(ENTITY_CHARACTER) == true)
-					{
-						if (pEntity->GetDesc() != NULL)
-						{
-							LPCHARACTER pChar = (LPCHARACTER)pEntity;
-
-							if (GetEmpire() == pChar->GetEmpire() || pChar->GetGMLevel() > GM_PLAYER)
-							{
-								pEntity->GetDesc()->Packet(&pack, sizeof(pack));
-							}
-							else
-							{
-								pEntity->GetDesc()->Packet(&pack2, sizeof(pack2));
-							}
-						}
-					}
-					else
-					{
-						if (pEntity->GetDesc() != NULL)
-						{
-							pEntity->GetDesc()->Packet(&pack, sizeof(pack));
-						}
-					}
-				}
-			}
-		}
-
-		if (GetDesc() != NULL)
-		{
-			GetDesc()->Packet(&pack, sizeof(pack));
-		}
-	}
-	else
 	{
 		PacketAround(&pack, sizeof(pack));
 	}
@@ -1346,9 +1283,7 @@ void CHARACTER::SaveReal()
 		pkQuestPC->Save();
 	}
 
-	marriage::TMarriage* pMarriage = marriage::CManager::instance().Get(GetPlayerID());
-	if (pMarriage)
-		pMarriage->Save();
+
 }
 
 void CHARACTER::FlushDelayedSaveItem()
@@ -1383,7 +1318,6 @@ void CHARACTER::Disconnect(const char * c_pszReason)
 		GetParty()->UpdateOfflineState(GetPlayerID());
 	}
 
-	marriage::CManager::instance().Logout(this);
 
 	// P2P Logout
 	TPacketGGLogout p;
@@ -1397,19 +1331,12 @@ void CHARACTER::Disconnect(const char * c_pszReason)
 
 	LogManager::instance().CharLog(this, 0, "LOGOUT", buf);
 
-	if (LC_IsYMIR() || LC_IsKorea() || LC_IsBrazil())
-	{
-		long playTime = GetRealPoint(POINT_PLAYTIME) - m_dwLoginPlayTime;
-		LogManager::instance().LoginLog(false, GetDesc()->GetAccountTable().id, GetPlayerID(), GetLevel(), GetJob(), playTime);
-	}
+	{}
 
 	if (m_pWarMap)
 		SetWarMap(NULL);
 
-	if (m_pWeddingMap)
-	{
-		SetWeddingMap(NULL);
-	}
+
 
 	if (GetGuild())
 		GetGuild()->LogoutMember(this);
@@ -2235,11 +2162,6 @@ void CHARACTER::ComputeBattlePoints()
 		iArmor += GetPoint(POINT_PARTY_DEFENDER_BONUS);
 
 		// INTERNATIONAL_VERSION
-		if (LC_IsYMIR())
-		{
-			PointChange(POINT_DEF_GRADE, iShowDef + iArmor);
-		}
-		else
 		{
 			PointChange(POINT_DEF_GRADE, iDef + iArmor);
 			PointChange(POINT_CLIENT_DEF_GRADE, (iShowDef + iArmor) - GetPoint(POINT_DEF_GRADE));
@@ -3198,23 +3120,7 @@ void CHARACTER::PointChange(BYTE type, int amount, bool bAmount, bool bBroadcast
 				DWORD next_exp = GetNextExp();
 
 				// 청소년보호
-				if (LC_IsNewCIBN())
-				{
-					if (IsOverTime(OT_NONE))
-					{
-						sys_log(1, "<EXP_LOG> %s = NONE", GetName());
-					}
-					else if (IsOverTime(OT_3HOUR))
-					{
-						amount = (amount / 2);
-						sys_log(1, "<EXP_LOG> %s = 3HOUR", GetName());
-					}
-					else if (IsOverTime(OT_5HOUR))
-					{
-						amount = 0;
-						sys_log(1, "<EXP_LOG> %s = 5HOUR", GetName());
-					}
-				}
+				{}
 
 				// exp가 0 이하로 가지 않도록 한다
 				if (amount < 0 && exp < -amount)
@@ -3394,7 +3300,7 @@ void CHARACTER::PointChange(BYTE type, int amount, bool bAmount, bool bBroadcast
 				amount = MIN(GetMaxStamina() - GetStamina(), amount);
 				SetStamina(GetStamina() + amount);
 				val = GetStamina();
-				
+
 				if (val == 0)
 				{
 					// Stamina가 없으니 걷자!
@@ -3494,23 +3400,7 @@ void CHARACTER::PointChange(BYTE type, int amount, bool bAmount, bool bBroadcast
 				}
 
 				// 청소년보호
-				if (LC_IsNewCIBN() && amount > 0)
-				{
-					if (IsOverTime(OT_NONE))
-					{
-						sys_log(1, "<GOLD_LOG> %s = NONE", GetName());
-					}
-					else if (IsOverTime(OT_3HOUR))
-					{
-						amount = (amount / 2);
-						sys_log(1, "<GOLD_LOG> %s = 3HOUR", GetName());
-					}
-					else if (IsOverTime(OT_5HOUR))
-					{
-						amount = 0;
-						sys_log(1, "<GOLD_LOG> %s = 5HOUR", GetName());
-					}
-				}
+
 
 				SetGold(GetGold() + amount);
 				val = GetGold();
@@ -4914,14 +4804,7 @@ static bool __party_can_join_by_level(LPCHARACTER leader, LPCHARACTER quest)
 {
 	int	level_limit = 30;
 
-	if (LC_IsCanada())
-		level_limit = 15;
-	else if (LC_IsBrazil() == true)
-	{
-		level_limit = 10;
-	}
-	else
-		level_limit = 30;
+	level_limit = 30;
 
 	return (abs(leader->GetLevel() - quest->GetLevel()) <= level_limit);
 }
@@ -5003,16 +4886,7 @@ void CHARACTER::SetWarMap(CWarMap * pWarMap)
 		m_pWarMap->IncMember(this);
 }
 
-void CHARACTER::SetWeddingMap(marriage::WeddingMap* pMap)
-{
-	if (m_pWeddingMap)
-		m_pWeddingMap->DecMember(this);
 
-	m_pWeddingMap = pMap;
-
-	if (m_pWeddingMap)
-		m_pWeddingMap->IncMember(this);
-}
 
 void CHARACTER::SetRegen(LPREGEN pkRegen)
 {
@@ -5149,19 +5023,7 @@ void CHARACTER::OnClick(LPCHARACTER pkChrCauser)
 	}
 
 	// 청소년은 퀘스트 못함
-	if (LC_IsNewCIBN())
-	{
-		if (pkChrCauser->IsOverTime(OT_3HOUR))
-		{
-			sys_log(0, "Teen OverTime : name = %s, hour = %d)", pkChrCauser->GetName(), 3);
-			return;
-		}
-		else if (pkChrCauser->IsOverTime(OT_5HOUR))
-		{
-			sys_log(0, "Teen OverTime : name = %s, hour = %d)", pkChrCauser->GetName(), 5);
-			return;
-		}
-	}
+	{}
 
 
 	pkChrCauser->SetQuestNPCID(GetVID());
@@ -5494,7 +5356,7 @@ bool CHARACTER::WarpSet(long x, long y, long lPrivateMapIndex)
 
 	GetDesc()->Packet(&p, sizeof(TPacketGCWarp));
 
-	//if (!LC_IsNewCIBN())
+	//if (true)
 	{
 		char buf[256];
 		snprintf(buf, sizeof(buf), "%s MapIdx %ld DestMapIdx%ld DestX%ld DestY%ld Empire%d", GetName(), GetMapIndex(), lPrivateMapIndex, x, y, GetEmpire());
@@ -6697,28 +6559,7 @@ void CHARACTER::SyncPacket()
 	PacketAround(buf.read_peek(), buf.size());
 }
 
-LPCHARACTER CHARACTER::GetMarryPartner() const
-{
-	return m_pkChrMarried;
-}
 
-void CHARACTER::SetMarryPartner(LPCHARACTER ch)
-{
-	m_pkChrMarried = ch;
-}
-
-int CHARACTER::GetMarriageBonus(DWORD dwItemVnum, bool bSum)
-{
-	if (IsNPC())
-		return 0;
-
-	marriage::TMarriage* pMarriage = marriage::CManager::instance().Get(GetPlayerID());
-
-	if (!pMarriage)
-		return 0;
-
-	return pMarriage->GetBonus(dwItemVnum, bSum, this);
-}
 
 void CHARACTER::ConfirmWithMsg(const char* szMsg, int iTimeout, DWORD dwRequestPID)
 {
@@ -7205,17 +7046,7 @@ EVENTFUNC(check_speedhack_event)
 		// write hack log
 		LogManager::instance().SpeedHackLog(ch->GetPlayerID(), ch->GetX(), ch->GetY(), ch->m_speed_hack_count);
 
-		if (false == LC_IsEurope())
-		{
-			// close connection
-			LPDESC desc = ch->GetDesc();
-
-			if (desc)
-			{
-				DESC_MANAGER::instance().DestroyDesc(desc);
-				return 0;
-			}
-		}
+		{}
 	}
 
 	ch->m_speed_hack_count = 0;

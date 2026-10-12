@@ -28,22 +28,7 @@ import wndMgr
 
 # Available locales configuration
 AVAILABLE_LOCALES = [
-	{"code": "ae", "name": "Arabic", "flag": "ae"},
-	{"code": "br", "name": "Português Brasileiro", "flag": "br"},
 	{"code": "en", "name": "English", "flag": "en"},
-	{"code": "cz", "name": "Čeština", "flag": "cz"},
-	{"code": "de", "name": "Deutsch", "flag": "de"},
-	{"code": "dk", "name": "Dansk", "flag": "dk"},
-	{"code": "es", "name": "Español", "flag": "es"},
-	{"code": "fr", "name": "Français", "flag": "fr"},
-	{"code": "gr", "name": "Ελληνικά", "flag": "gr"},
-	{"code": "hu", "name": "Magyar", "flag": "hu"},
-	{"code": "it", "name": "Italiano", "flag": "it"},
-	{"code": "nl", "name": "Nederlands", "flag": "nl"},
-	{"code": "pl", "name": "Polski", "flag": "pl"},
-	{"code": "pt", "name": "Português", "flag": "pt"},
-	{"code": "ro", "name": "Română", "flag": "ro"},
-	{"code": "ru", "name": "Русский", "flag": "ru"},
 	{"code": "tr", "name": "Türkçe", "flag": "tr"},
 ]
 

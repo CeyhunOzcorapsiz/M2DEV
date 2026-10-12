@@ -13,7 +13,6 @@ namespace quest
 	extern void RegisterTargetFunctionTable();
 	extern void RegisterAffectFunctionTable();
 	extern void RegisterBuildingFunctionTable();
-	extern void RegisterMarriageFunctionTable();
 	extern void RegisterITEMFunctionTable();
 	extern void RegisterDungeonFunctionTable();
 	extern void RegisterQuestFunctionTable();

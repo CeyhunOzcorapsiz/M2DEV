@@ -3312,11 +3312,6 @@ ACMD(do_duel)
 	if (!str_to_number(minute, szMinute))
 	{
 		// 캐나다는 기본 10분.
-		if (LC_IsCanada() == true)
-		{
-			minute = 10;
-		}
-		else
 		{
 			minute = 5;
 		}
@@ -3470,19 +3465,7 @@ struct tTwoPID
 	int pid2;
 };
 
-ACMD(do_break_marriage)
-{
-	char arg1[256], arg2[256];
-	two_arguments(argument, arg1, sizeof(arg1), arg2, sizeof(arg2));
 
-	tTwoPID pids = { 0, 0 };
-
-	str_to_number(pids.pid1, arg1);
-	str_to_number(pids.pid2, arg2);
-	
-	ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("플레이어 %d 와 플레이어  %d를 파혼시킵니다.."), pids.pid1, pids.pid2);
-	db_clientdesc->DBPacket(GD::BREAK_MARRIAGE, 0, &pids, sizeof(pids));
-}
 
 ACMD(do_effect)
 {

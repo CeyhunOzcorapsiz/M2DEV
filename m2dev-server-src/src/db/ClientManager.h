@@ -339,13 +339,7 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
 	void		SendEventFlagsOnSetup(CPeer* peer);
 
 	// 결혼
-	void		MarriageAdd(TPacketMarriageAdd * p);
-	void		MarriageUpdate(TPacketMarriageUpdate * p);
-	void		MarriageRemove(TPacketMarriageRemove * p);
 
-	void		WeddingRequest(TPacketWeddingRequest * p);
-	void		WeddingReady(TPacketWeddingReady * p);
-	void		WeddingEnd(TPacketWeddingEnd * p);
 
 	// MYSHOP_PRICE_LIST
 	// 개인상점 가격정보
@@ -485,7 +479,6 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
 	//RELOAD_ADMIN
 	void ReloadAdmin(CPeer * peer, TPacketReloadAdmin * p);
 	//END_RELOAD_ADMIN
-	void BreakMarriage(CPeer * peer, const char * data);
 
 	struct TLogoutPlayer
 	{

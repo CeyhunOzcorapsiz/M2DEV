@@ -103,11 +103,6 @@ bool CHARACTER::UpdateAffect()
 		{
 			int iVal = 0;
 
-			if (LC_IsYMIR())
-			{
-				iVal = MIN(GetPoint(POINT_HP_RECOVERY), GetMaxHP() * 9 / 100);
-			}
-			else
 			{
 				iVal = MIN(GetPoint(POINT_HP_RECOVERY), GetMaxHP() * 7 / 100);
 			}

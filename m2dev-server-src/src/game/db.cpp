@@ -345,8 +345,7 @@ void DBManager::AnalyzeReturnQuery(SQLMsg * pMsg)
 						str_to_number(aiPremiumTimes[PREMIUM_MARRIAGE_FAST], row[col++]);
 						str_to_number(aiPremiumTimes[PREMIUM_GOLD], row[col++]);
 
-						if (LC_IsEurope() || test_server)
-						{
+												{
 							long retValue = 0;
 							str_to_number(retValue, row[col]);
 
@@ -389,7 +388,6 @@ void DBManager::AnalyzeReturnQuery(SQLMsg * pMsg)
 					}
 					else
 					{
-						if (LC_IsEurope())
 						{
 							//stBlockData >= 0 == 날짜가 BlockDate 보다 미래 
 							if (strncmp(szCreateDate, g_stBlockDate.c_str(), 8) >= 0)
@@ -437,38 +435,6 @@ void DBManager::AnalyzeReturnQuery(SQLMsg * pMsg)
 						ch->SetSafeboxSize(SAFEBOX_PAGE_SIZE * size);
 					}
 				}
-			}
-			break;
-
-		case QID_LOTTO:
-			{
-				LPCHARACTER ch = CHARACTER_MANAGER::instance().FindByPID(qi->dwIdent);
-				DWORD * pdw = (DWORD *) qi->pvData;
-
-				if (ch)
-				{
-					if (pMsg->Get()->uiAffectedRows == 0 || pMsg->Get()->uiAffectedRows == (uint32_t)-1)
-					{
-						sys_log(0, "GIVE LOTTO FAIL TO pid %u", ch->GetPlayerID());
-					}
-					else
-					{
-						LPITEM pkItem = ch->AutoGiveItem(pdw[0], pdw[1]);
-
-						if (pkItem)
-						{
-							sys_log(0, "GIVE LOTTO SUCCESS TO %s (pid %u)", ch->GetName(), qi->dwIdent);
-							//ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("아이템 획득: %s"), pkItem->GetName());
-
-							pkItem->SetSocket(0, pMsg->Get()->uiInsertID);
-							pkItem->SetSocket(1, pdw[2]);
-						}
-						else
-							sys_log(0, "GIVE LOTTO FAIL2 TO pid %u", ch->GetPlayerID());
-					}
-				}
-
-				M2_DELETE_ARRAY(pdw);
 			}
 			break;
 

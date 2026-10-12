@@ -80,6 +80,10 @@ def main():
         print(f"Imported baseline {name}", flush=True)
 
     for path in files:
+        if path.name == "007_retire_legacy_systems.sql":
+            from check_legacy_retirement import seed, snapshot, verify
+            seed(sql)
+            retirement_before = snapshot(sql)
         if path.name == "006_offline_shop_transactions.sql":
             sql("INSERT INTO player.player (id,name,gold) VALUES (2000000301,'ci_v2_preserve',123456); "
                 "INSERT INTO player.offline_shop_item (id,owner_id,pos,vnum,count,price) "
@@ -90,6 +94,8 @@ def main():
                 "(2000000002, 'ci_valid_blob', 1, UNHEX(REPEAT('01', 160)));")
         print(f"Applying {path.name}", flush=True)
         sql(path.read_bytes())
+        if path.name == "007_retire_legacy_systems.sql":
+            verify(sql, retirement_before, path.read_bytes())
         if path.name == "005_starmap_sanitize.sql":
             result = sql("SELECT id, OCTET_LENGTH(starmap), HEX(LEFT(starmap, 1)) "
                          "FROM player.player WHERE id IN (2000000001, 2000000002) ORDER BY id;")

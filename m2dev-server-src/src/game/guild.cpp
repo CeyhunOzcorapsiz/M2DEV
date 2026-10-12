@@ -242,10 +242,7 @@ bool CGuild::RemoveMember(DWORD pid)
 		ch->SetGuild(NULL);
 	}
 
-	if ( LC_IsBrazil() == true )
-	{
-		DBManager::instance().Query("REPLACE INTO guild_invite_limit VALUES(%d, %d)", GetID(), get_global_time());
-	}
+	{}
 
 	return true;
 }
@@ -1499,11 +1496,6 @@ void CGuild::UpdateSkill(BYTE skill_point, BYTE* skill_levels)
 
 static DWORD __guild_levelup_exp(int level)
 {
-	if (LC_IsYMIR())
-	{
-		return guild_exp_table[level];
-	}
-	else
 	{
 		return guild_exp_table2[level];
 	}
@@ -1809,18 +1801,7 @@ int CGuild::GetMaxMemberCount()
 		m_iMemberCountBonus = 0;
 	// END_GUILD_IS_FULL_BUG_FIX
 
-	if ( LC_IsHongKong() == true )
-	{
-		quest::PC* pPC = quest::CQuestManager::instance().GetPC(GetMasterPID());
-
-		if ( pPC != NULL )
-		{
-			if ( pPC->GetFlag("guild.is_unlimit_member") == 1 )
-			{
-				return INT_MAX;
-			}
-		}
-	}
+	{}
 
 	return 32 + 2 * (m_data.level-1) + m_iMemberCountBonus;
 }
@@ -2120,28 +2101,7 @@ CGuild::GuildJoinErrCode CGuild::VerifyGuildJoinableCondition( const LPCHARACTER
 	{
 		return GERR_GUILD_IS_IN_WAR;
 	}
-	else if ( LC_IsBrazil() == true )
-	{
-		auto pMsg = DBManager::instance().DirectQuery("SELECT value FROM guild_invite_limit WHERE id=%d", GetID());
-
-		if ( pMsg->Get()->uiNumRows > 0 )
-		{
-			MYSQL_ROW row = mysql_fetch_row(pMsg->Get()->pSQLResult);
-			time_t limit_time=0;
-			str_to_number( limit_time, row[0] );
-
-			if (test_server)
-			{
-				limit_time += quest::CQuestManager::instance().GetEventFlag("guild_invite_limit") * 60;
-			}
-			else
-			{
-				limit_time += quest::CQuestManager::instance().GetEventFlag("guild_invite_limit") * 24 * 60 * 60;
-			}
-
-			if ( get_global_time() < limit_time ) return GERR_INVITE_LIMIT;
-		}
-	}
+	else {}
 
 	return GERR_NONE;
 }

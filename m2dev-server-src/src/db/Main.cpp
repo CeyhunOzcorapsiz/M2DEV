@@ -8,7 +8,6 @@
 #include "HB.h"
 #include "PrivManager.h"
 #include "MoneyLog.h"
-#include "Marriage.h"
 #include "ItemIDRangeManager.h"
 #include <signal.h>
 #undef OS_FREEBSD
@@ -75,14 +74,12 @@ int main()
 	CPrivManager PrivManager;
 	CMoneyLog MoneyLog;
 	ItemAwardManager ItemAwardManager;
-	marriage::CManager MarriageManager;
 	CItemIDRangeManager ItemIDRangeManager;
 
 	if (!Start())
 		return 1;
 
 	GuildManager.Initialize();
-	MarriageManager.Initialize();
 	ItemIDRangeManager.Build();
 	
 	sys_log(0, "Metin2DBCacheServer Start\n");

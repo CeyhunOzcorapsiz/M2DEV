@@ -175,4 +175,4 @@ for flag in (False,True):
         for win in (battle,loot,emblem):
             assert win.GetWidth()>0
     windows.clear()
-print('30 layouts at three resolutions/LTR/RTL: IDs/data/slot geometry and atlas button sizes preserved; real loader, battlepass, loot and emblem callbacks passed in both flag modes.')
+print('27 shipped layouts at three resolutions/LTR/RTL: IDs/data/slot geometry and atlas button sizes preserved; real loader, battlepass, loot and emblem callbacks passed in both flag modes.')

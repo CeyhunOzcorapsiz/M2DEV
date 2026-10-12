@@ -154,28 +154,7 @@ LPITEM ITEM_MANAGER::CreateItem(DWORD vnum, DWORD count, DWORD id, bool bTryMagi
 		dwMaskVnum = GetMaskVnum(vnum);
 	}
 
-	if (LC_IsKorea() || LC_IsYMIR())
-	{
-		if (vnum == 50300 && bTryMagic)
-		{
-			// 수련서를 아이템 번호를 다르게 만들어 준다.
-			DWORD dwSkillVnum;
-
-			do
-			{
-				dwSkillVnum = number(1, 111);
-
-				CSkillProto * pkSk = CSkillManager::instance().Get(dwSkillVnum);
-
-				if (!pkSk)
-					continue;
-
-				break;
-			} while (1);
-
-			vnum = 50400 + dwSkillVnum;
-		}
-	}
+	{}
 
 	const TItemTable* table = GetTable(vnum);
 
@@ -689,67 +668,8 @@ bool ITEM_MANAGER::GetVnumByOriginalName(const char * c_pszName, DWORD & r_dwVnu
 	return false;
 }
 
-std::set<DWORD> g_set_lotto;
 
-void load_lotto()
-{
-	static int bLoaded = false;
 
-	if (bLoaded)
-		return;
-
-	bLoaded = true;
-	FILE * fp = fopen("lotto.txt", "r");
-
-	if (!fp)
-		return;
-
-	char buf[256];
-
-	while (fgets(buf, 256, fp))
-	{
-		char * psz = strchr(buf, '\n');
-
-		if (NULL != psz)
-			*psz = '\0';
-
-		DWORD dw = 0;
-		str_to_number(dw, buf);
-		g_set_lotto.insert(dw);
-	}
-
-	fclose(fp);
-}
-
-DWORD lotto()
-{
-	load_lotto();
-
-	char szBuf[6 + 1];
-
-	do
-	{
-		for (int i = 0; i < 6; ++i)
-			szBuf[i] = 48 + number(1, 9);
-
-		szBuf[6] = '\0';
-
-		DWORD dw = 0;
-		str_to_number(dw, szBuf);
-
-		if (g_set_lotto.end() == g_set_lotto.find(dw))
-		{
-			FILE * fp = fopen("lotto.txt", "a+");
-			if (fp)
-			{
-				fprintf(fp, "%u\n", dw);
-				fclose(fp);
-			}
-			return dw;
-		}
-	}
-	while (1);
-}
 
 
 class CItemDropInfo
@@ -782,7 +702,7 @@ int GetDropPerKillPct(int iMinimum, int iDefault, int iDeltaPercent, const char 
 
 	if ((iVal = quest::CQuestManager::instance().GetEventFlag(c_pszFlag)))
 	{
-		if (!test_server && !LC_IsJapan())
+		if (!test_server && true)
 		{
 			if (iVal < iMinimum)
 				iVal = iDefault;
@@ -970,7 +890,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 			}
 		}
 	}
-	
+
 	// BuyerTheitGloves Item Group
 	{
 		if (pkKiller->GetPremiumRemainSeconds(PREMIUM_ITEM) > 0 ||
@@ -1036,19 +956,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 	}
 
 
-	if (GetDropPerKillPct(100, 1000, iDeltaPercent, "lotto_drop") >= number(1, iRandRange))
-	{
-		DWORD * pdw = M2_NEW DWORD[3];
 
-		pdw[0] = 50001;
-		pdw[1] = 1;
-		pdw[2] = quest::CQuestManager::instance().GetEventFlag("lotto_round");
-
-		// 행운의 서는 소켓을 설정한다
-		DBManager::instance().ReturnQuery(QID_LOTTO, pkKiller->GetPlayerID(), pdw,
-				"INSERT INTO lotto_list VALUES(0, 'server%s', %u, NOW())",
-				get_table_postfix(), pkKiller->GetPlayerID());
-	}
 
 	//
 	// 스페셜 드롭 아이템
@@ -1064,51 +972,12 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 	//
 	// 승룡곡 천의동굴 2층에서만 수룡방 입장권
 	//
-	if (LC_IsYMIR() || LC_IsKorea())
-	{
-		if (73 == pkKiller->GetMapIndex())
-		{
-			int per = 25;	// 0.25%
-			if (number(1, 10000) <= per)
-			{
-				LPITEM item = 0;
-				if ((item = CreateItem(71122, 1, 0, true)))
-					vec_item.push_back(item);
-			}
-		}
-	}
+	{}
 
 	//
 	// 승룡곡 1층, 2층에서만 7,8 스킬입문서 드롭
 	//
-	if (LC_IsYMIR() || LC_IsKorea())
-	{
-		switch (pkKiller->GetMapIndex())
-		{
-			case 72:	// 천의동굴 1층
-			case 73:	// 천의동굴 2층
-				{
-					int vnum = 0;
-
-					if (2403 == pkChr->GetRaceNum())	// 천의법사
-						vnum = 69200;	// 7스킬 입문서
-					else if (2411 == pkChr->GetRaceNum())	// 진천의병사
-						vnum = 69201;	// 8스킬 입문서
-					else
-						break;
-
-					int per = 5;	// 0.05%
-					if (number(1, 10000) <= per)
-					{
-						LPITEM item = 0;
-						item = CreateItem(vnum, 1, 0, true);
-						if (item)
-							vec_item.push_back(item);
-					}
-				}
-				break;
-		}
-	}
+	{}
 
 	return vec_item.size();
 }
@@ -1181,8 +1050,7 @@ static void __DropEvent_CharStone_DropItem(CHARACTER & killer, CHARACTER & victi
 
 	int MaxRange = 10000;
 
-	if (LC_IsCanada() == true)
-		MaxRange = 20000;
+	{}
 
 	if (number(1, MaxRange) <= dropPercent)
 	{
@@ -1398,11 +1266,6 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		//const DWORD SOCK_ITEM_VNUM = 50010;
 		DWORD	SOCK_ITEM_VNUM	= 0;
-		if (LC_IsKorea() || LC_IsYMIR())
-		{
-			SOCK_ITEM_VNUM = (number(1,100)<=50) ? 50010 : 71111;
-		}
-		else
 		{
 			SOCK_ITEM_VNUM = 50010;
 		}
@@ -1421,10 +1284,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		{
 			int iPercent = 40000 * iDeltaPercent / iDropPerKill[pkChr->GetMobRank()];
 
-			if ( LC_IsHongKong() )
-			{
-				iPercent *= 10;
-			}
+			{}
 
 			sys_log(0, "SOCK DROP %d %d", iPercent, iRandRange);
 			if (iPercent >= number(1, iRandRange))
@@ -1462,7 +1322,6 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		}
 	}
 
-	if (LC_IsEurope())
 	{
 		if (pkKiller->GetLevel() >= 15 && abs(pkKiller->GetLevel() - pkChr->GetLevel()) <= 5)
 		{

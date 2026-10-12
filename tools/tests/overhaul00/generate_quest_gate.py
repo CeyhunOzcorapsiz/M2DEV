@@ -16,6 +16,7 @@ harness = r'''
 #include "HEADER"
 using namespace std;
 using quest::IsRetiredBiologistQuest;
+using quest::IsRetiredLegacyQuest;
 bool test_server = false;
 template<class... T> void sys_log(T...) {}
 struct CQuestManager {
@@ -39,6 +40,12 @@ int main() {
         "collect_quest_lv90", "collect_quest_lv92", "collect_quest_lv94",
         "collect_quest_reset", "check_collect_reward"};
     auto& flags = CQuestManager::instance().flags;
+    for (const int enabled : {0, 1}) {
+        flags.clear();
+        flags["quest_marriage_manage_enabled"] = enabled;
+        flags["quests_global_enabled"] = 1;
+        if (ReachesLua("marriage_manage")) return 6;
+    }
     for (const auto* name : retired) {
         flags.clear();
         if (ReachesLua(name) != legacyAllowed) return 1;

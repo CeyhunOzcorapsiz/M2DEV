@@ -35,8 +35,6 @@
 #include "war_map.h"
 #include "building.h"
 #include "target.h"
-#include "marriage.h"
-#include "wedding.h"
 #include "fishing.h"
 #include "item_addon.h"
 #include "locale_service.h"
@@ -357,8 +355,6 @@ int main(int argc, char **argv)
 	CWarMapManager	war_map_manager;
 	building::CManager	building_manager;
 	CTargetManager	target_manager;
-	marriage::CManager	marriage_manager;
-	marriage::WeddingManager wedding_manager;
 	CItemAddonManager	item_addon_manager;
 	CArenaManager arena_manager;
 	COXEventManager OXEvent_manager;
@@ -630,7 +626,7 @@ int start(int argc, char **argv)
 		}
 		else
 		{
-			fprintf(stderr, "MasterAuth %d", LC_GetLocalType());
+			fprintf(stderr, "MasterAuth TR/EN");
 		}
 	}
 	else

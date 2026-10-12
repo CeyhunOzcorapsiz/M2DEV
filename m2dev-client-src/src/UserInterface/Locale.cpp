@@ -23,7 +23,8 @@ void LoadConfig(const char* fileName)
 	if (fgets(line, sizeof(line) - 1, fp))
 	{
 		char name[256] = {};
-		if (sscanf(line, "%255s", name) == 1)
+		if (sscanf(line, "%255s", name) == 1 &&
+            (strcmp(name, "en") == 0 || strcmp(name, "tr") == 0))
 		{
 			strncpy_s(MULTI_LOCALE_NAME, name, _TRUNCATE);
 			_snprintf_s(MULTI_LOCALE_PATH, _countof(MULTI_LOCALE_PATH), _TRUNCATE, "locale/%s", MULTI_LOCALE_NAME);
@@ -111,7 +112,7 @@ const char* GetLocalePathCommon()
 
 bool IsRTL()
 {
-	return (0 == _stricmp(MULTI_LOCALE_NAME, "ae"));
+	return false; // Shipped TR/EN languages are left-to-right.
 }
 
 int StringCompareCI(LPCSTR szStringLeft, LPCSTR szStringRight, size_t sizeLength)

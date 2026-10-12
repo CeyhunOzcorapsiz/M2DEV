@@ -14,7 +14,6 @@
 #include "PrivManager.h"
 #include "MoneyLog.h"
 #include "ItemAwardManager.h"
-#include "Marriage.h"
 #include "ItemIDRangeManager.h"
 #include "Cache.h"
 #include "OfflineShopSearch.h"
@@ -1216,7 +1215,6 @@ void CClientManager::QUERY_SETUP(CPeer * peer, DWORD dwHandle, const char * c_pD
 	CGuildManager::instance().OnSetup(peer);
 	CPrivManager::instance().SendPrivOnSetup(peer);
 	SendEventFlagsOnSetup(peer);
-	marriage::CManager::instance().OnSetup(peer);
 }
 
 void CClientManager::QUERY_ITEM_FLUSH(CPeer * pkPeer, const char * c_pData)
@@ -1886,43 +1884,7 @@ void CClientManager::BlockChat(TPacketBlockChat* p)
 }
 // END_OF_BLOCK_CHAT
 
-void CClientManager::MarriageAdd(TPacketMarriageAdd * p)
-{
-	sys_log(0, "MarriageAdd %u %u %s %s", p->dwPID1, p->dwPID2, p->szName1, p->szName2);
-	marriage::CManager::instance().Add(p->dwPID1, p->dwPID2, p->szName1, p->szName2);
-}
 
-void CClientManager::MarriageUpdate(TPacketMarriageUpdate * p)
-{
-	sys_log(0, "MarriageUpdate PID:%u %u LP:%d ST:%d", p->dwPID1, p->dwPID2, p->iLovePoint, p->byMarried);
-	marriage::CManager::instance().Update(p->dwPID1, p->dwPID2, p->iLovePoint, p->byMarried);
-}
-
-void CClientManager::MarriageRemove(TPacketMarriageRemove * p)
-{
-	sys_log(0, "MarriageRemove %u %u", p->dwPID1, p->dwPID2);
-	marriage::CManager::instance().Remove(p->dwPID1, p->dwPID2);
-}
-
-void CClientManager::WeddingRequest(TPacketWeddingRequest * p)
-{
-	sys_log(0, "WeddingRequest %u %u", p->dwPID1, p->dwPID2);
-	ForwardPacket(DG::WEDDING_REQUEST, p, sizeof(TPacketWeddingRequest));
-	//marriage::CManager::instance().RegisterWedding(p->dwPID1, p->szName1, p->dwPID2, p->szName2);
-}
-
-void CClientManager::WeddingReady(TPacketWeddingReady * p)
-{
-	sys_log(0, "WeddingReady %u %u", p->dwPID1, p->dwPID2);
-	ForwardPacket(DG::WEDDING_READY, p, sizeof(TPacketWeddingReady));
-	marriage::CManager::instance().ReadyWedding(p->dwMapIndex, p->dwPID1, p->dwPID2);
-}
-
-void CClientManager::WeddingEnd(TPacketWeddingEnd * p)
-{
-	sys_log(0, "WeddingEnd %u %u", p->dwPID1, p->dwPID2);
-	marriage::CManager::instance().EndWedding(p->dwPID1, p->dwPID2);
-}
 
 //
 // 캐시에 가격정보가 있으면 캐시를 업데이트 하고 캐시에 가격정보가 없다면
@@ -2336,27 +2298,27 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				break;
 
 			case GD::MARRIAGE_ADD:
-				MarriageAdd((TPacketMarriageAdd *) data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 			case GD::MARRIAGE_UPDATE:
-				MarriageUpdate((TPacketMarriageUpdate *) data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 			case GD::MARRIAGE_REMOVE:
-				MarriageRemove((TPacketMarriageRemove *) data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 			case GD::WEDDING_REQUEST:
-				WeddingRequest((TPacketWeddingRequest *) data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 			case GD::WEDDING_READY:
-				WeddingReady((TPacketWeddingReady *) data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 			case GD::WEDDING_END:
-				WeddingEnd((TPacketWeddingEnd *) data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 				// BLOCK_CHAT
@@ -2383,7 +2345,7 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				//END_RELOAD_ADMIN
 
 			case GD::BREAK_MARRIAGE:
-				BreakMarriage(peer, data);
+				sys_err("retired marriage/wedding request rejected");
 				break;
 
 			case GD::REQ_SPARE_ITEM_ID_RANGE :
@@ -2740,7 +2702,6 @@ int CClientManager::Process()
 
 			CGuildManager::instance().Update();
 			CPrivManager::instance().Update();
-			marriage::CManager::instance().Update();
 		}
 
 		if (!(thecore_heart->pulse % (thecore_heart->passes_per_sec * 5)))
@@ -3498,19 +3459,8 @@ void CClientManager::ReloadAdmin(CPeer*, TPacketReloadAdmin* p)
 }
 
 //BREAK_MARRIAGE
-void CClientManager::BreakMarriage(CPeer * peer, const char * data)
-{
-	DWORD pid1, pid2;
 
-	pid1 = *(int *) data;
-	data += sizeof(int);
 
-	pid2 = *(int *) data;
-	data += sizeof(int);
-
-	sys_log(0, "Breaking off a marriage engagement! pid %d and pid %d", pid1, pid2);
-	marriage::CManager::instance().Remove(pid1, pid2);
-}
 //END_BREAK_MARIIAGE
 
 void CClientManager::UpdateItemCacheSet(DWORD pid)

@@ -36,11 +36,7 @@ bool CHARACTER::StartRiding()
 		return false;
 	}
 
-	if (LC_IsCanada() == true)
-	{
-		if (CArenaManager::instance().IsArenaMap(GetMapIndex()) == true)
-			return false;
-	}
+	{}
 
 	// MR-8: Prevent mounting in Nemere's Watchtower
 	long lMapIndex = GetMapIndex();

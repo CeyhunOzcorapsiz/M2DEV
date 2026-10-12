@@ -65,6 +65,14 @@ int main(int argc, char* argv[])
 			continue;
 
 		std::filesystem::path relative_path = std::filesystem::relative(entry.path(), input);
+		// Legacy language sources may remain in a checkout; never ship them.
+		auto component = relative_path.begin();
+		if (component != relative_path.end() && *component == "locale") {
+			++component;
+			if (component != relative_path.end() && *component != "en" &&
+				*component != "tr" && *component != "common")
+				continue;
+		}
 
 		TPackFileEntry& file_entry = entries[relative_path];
 		memset(&file_entry, 0, sizeof(file_entry));
