@@ -14,6 +14,7 @@ class NativeStub(Window):
     def GetText(self): return getattr(self, 'text', '')
     def SetFocus(self): self.focused=True
     def KillFocus(self): self.focused=False
+    def SetEscapeEvent(self, event): self.escapeEvent=event
     def Show(self): self.visible = True
     def Hide(self): self.visible = False
     def IsShow(self): return getattr(self, 'visible', False)
@@ -94,7 +95,7 @@ for isRTL in (False,True):
     assert values == original and dialog.pending['camera']==1 and dialog.deadline is None
     dialog.Preview(); dialog.Change('music',.25)
     assert values == original and dialog.deadline is None
-    dialog.Preview(); dialog.search.SetFocus(); dialog.Close(); assert values==original
+    dialog.Preview(); dialog.search.SetFocus(); dialog.search.escapeEvent(); assert values==original
     assert not dialog.search.focused # closing settings must release keyboard/IME ownership
     dialog.Show(); assert dialog.pending['camera']==original['camera']
     dialog.Profile('Düşük'); dialog.Change('tiling',0)

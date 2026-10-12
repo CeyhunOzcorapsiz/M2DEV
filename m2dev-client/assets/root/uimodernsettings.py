@@ -176,7 +176,7 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.search.SetText("")
         self.search.SetMax(80)
         self.search.SetReturnEvent(self.UpdateSearch)
-        self.search.SetEscapeEvent(self.ClearSearch)
+        self.search.SetEscapeEvent(self.Close)
         self.search.Show()
         self.Text(self, 16, 78, "Ayarlarda ara:")
         self.Button(self, 456, 74, "Temizle", self.ClearSearch)
