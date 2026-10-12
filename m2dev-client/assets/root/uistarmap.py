@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import ui
+import uimodern as uimodern
 import net
 import app
 import chat
@@ -49,7 +50,7 @@ class StarMapWindow(ui.ScriptWindow):
 		self.AddFlag("float")
 
 		# Background Board
-		self.board = ui.BoardWithTitleBar()
+		self.board = uimodern.SystemBoardClass()()
 		self.board.SetParent(self)
 		self.board.SetSize(760, 560)
 		self.board.SetPosition(0, 0)
@@ -63,9 +64,10 @@ class StarMapWindow(ui.ScriptWindow):
 		for idx, name in enumerate(tabNames):
 			btn = ui.Button()
 			btn.SetParent(self.board)
-			btn.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-			btn.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-			btn.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+			btn.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_01.sub"))
+			btn.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_02.sub"))
+			btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_03.sub"))
+			uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/large_button_03.sub")
 			btn.SetPosition(20 + idx * 180, 36)
 			btn.SetText(name)
 			btn.SetEvent(lambda i=idx: self.SelectConstellation(i))
@@ -145,9 +147,10 @@ class StarMapWindow(ui.ScriptWindow):
 
 			btnSave = ui.Button()
 			btnSave.SetParent(self.bottomPanel)
-			btnSave.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-			btnSave.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-			btnSave.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			btnSave.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+			btnSave.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+			btnSave.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+			uimodern.SetSystemDisabledVisual(btnSave, "d:/ymir work/ui/public/small_button_03.sub")
 			btnSave.SetPosition(startSlotX + slot * 115, 26)
 			btnSave.SetText("Kaydet")
 			btnSave.SetEvent(lambda s=slot: self.SaveBuild(s))
@@ -155,9 +158,10 @@ class StarMapWindow(ui.ScriptWindow):
 
 			btnLoad = ui.Button()
 			btnLoad.SetParent(self.bottomPanel)
-			btnLoad.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-			btnLoad.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-			btnLoad.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+			btnLoad.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+			btnLoad.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+			btnLoad.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+			uimodern.SetSystemDisabledVisual(btnLoad, "d:/ymir work/ui/public/small_button_03.sub")
 			btnLoad.SetPosition(startSlotX + slot * 115 + 50, 26)
 			btnLoad.SetText("Yükle")
 			btnLoad.SetEvent(lambda s=slot: self.LoadBuild(s))
@@ -168,9 +172,10 @@ class StarMapWindow(ui.ScriptWindow):
 		# Respec Button
 		self.btnRespec = ui.Button()
 		self.btnRespec.SetParent(self.bottomPanel)
-		self.btnRespec.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-		self.btnRespec.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-		self.btnRespec.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+		self.btnRespec.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_01.sub"))
+		self.btnRespec.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_02.sub"))
+		self.btnRespec.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_03.sub"))
+		uimodern.SetSystemDisabledVisual(self.btnRespec, "d:/ymir work/ui/public/large_button_03.sub")
 		self.btnRespec.SetPosition(610, 14)
 		self.btnRespec.SetText("Sıfırla")
 		self.btnRespec.SetEvent(ui.__mem_func__(self.OnRespecClicked))
@@ -200,17 +205,20 @@ class StarMapWindow(ui.ScriptWindow):
 			# Visual style based on tier
 			tier = data["tier"]
 			if tier == 3: # Keystone
-				btn.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-				btn.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-				btn.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+				btn.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_01.sub"))
+				btn.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_02.sub"))
+				btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/large_button_03.sub"))
+				uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/large_button_03.sub")
 			elif tier == 2: # Major
-				btn.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-				btn.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-				btn.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
+				btn.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_01.sub"))
+				btn.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_02.sub"))
+				btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/middle_button_03.sub"))
+				uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/middle_button_03.sub")
 			else: # Minor
-				btn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-				btn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-				btn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+				btn.SetUpVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_01.sub"))
+				btn.SetOverVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_02.sub"))
+				btn.SetDownVisual(uimodern.SystemImage("d:/ymir work/ui/public/small_button_03.sub"))
+				uimodern.SetSystemDisabledVisual(btn, "d:/ymir work/ui/public/small_button_03.sub")
 
 			btn.SetPosition(data["x"], data["y"])
 			btn.SetText(str(data["id"]))

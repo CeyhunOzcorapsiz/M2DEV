@@ -438,3 +438,6 @@ window = {
 		},
 	),
 }
+
+import uimodern as uimodern
+uimodern.ModernizeSystemLayout(window)
