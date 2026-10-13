@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.19)
+project(craft_route_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(craft_route_tests "${CMAKE_CURRENT_SOURCE_DIR}/craft_tests.cpp")
+target_compile_features(craft_route_tests PRIVATE cxx_std_17)
+target_compile_definitions(craft_route_tests PRIVATE ENABLE_CRAFT_ROUTE)
+target_include_directories(craft_route_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME craft_route COMMAND craft_route_tests)
