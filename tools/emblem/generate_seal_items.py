@@ -9,6 +9,8 @@ vnum layout:  205000 + school*10 + role  (role 0 = core, 1..5 = support)  -> 96 
 values:       school seal: v0=school v1=role(1 core,2 support) v2=job v3=skill group
               oath:        v0=index  v1=heavy(1/0)
               companion:   v0=role index
+              205500 + family             (Hüner Damgası drafts, K12/K21: tradable materials)
+              205510                      (Hüner Mürekkebi: changing a mark)
 Memories (K10) are an account collection, not items.
 """
 import json, pathlib, sys
@@ -52,6 +54,17 @@ def rows():
                         tr=f"Yoldaş Rolü: {role['name_tr']}", en=f"Companion Role: {COMPANION_EN[role['key']]}", icon=160200,
                         desc_tr="Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.",
                         desc_en="Sets the companion's active role ability. Grants no stat or EXP multiplier."))
+    drafts = [("Güç", "Power", "Keskin Damga veya Kan Bedeli"), ("Ritim", "Rhythm", "Tasarruf veya Kısa Nefes"),
+              ("Alan", "Area", "Çoklu Damga"), ("Odak", "Focus", "Ekol Damgası")]
+    for index, (tr, en, options) in enumerate(drafts):
+        out.append(dict(vnum=LO + 500 + index, type="ITEM_MATERIAL", sub="MATERIAL_LEATHER", flags="ITEM_STACKABLE", gold=20000,
+                        values=[0, 0, 0, 0], tr=f"Damga Taslağı: {tr}", en=f"Mark Draft: {en}", icon=50513,
+                        desc_tr=f"Hüner Ağacı'nda {tr} ailesinden bir damga basar ({options}). Basınca tükenir; satılabilir.",
+                        desc_en=f"Stamps one {en} family mark in a Skill Tree. Consumed on use; tradable."))
+    out.append(dict(vnum=LO + 510, type="ITEM_MATERIAL", sub="MATERIAL_LEATHER", flags="ITEM_STACKABLE", gold=50000,
+                    values=[0, 0, 0, 0], tr="Hüner Mürekkebi", en="Mark Ink", icon=50512,
+                    desc_tr="Basılmış bir damgayı değiştirmek için gerekir. Eski taslağın yarısı kesin olarak Mühür Tozu olarak döner.",
+                    desc_en="Needed to change a stamped mark. Exactly half of the old draft returns as Seal Dust."))
     return out
 
 def rewrite(path, lines_for_vnum, encoding, template_vnum=None):
@@ -83,8 +96,8 @@ def main():
     proto = []
     for it in items:
         cols = list(template)
-        cols[0] = str(it["vnum"]); cols[1] = it["en"].encode("ascii", "replace").decode(); cols[2] = "ITEM_EMBLEM"; cols[3] = it["sub"]
-        cols[5] = "NONE"; cols[6] = "NONE"; cols[9] = "0"; cols[10] = "0"
+        cols[0] = str(it["vnum"]); cols[1] = it["en"].encode("ascii", "replace").decode(); cols[2] = it.get("type", "ITEM_EMBLEM"); cols[3] = it["sub"]
+        cols[5] = "NONE"; cols[6] = it.get("flags", "NONE"); cols[9] = str(it.get("gold", 0)); cols[10] = "0"
         for k in range(4): cols[24 + k] = str(it["values"][k])
         proto.append((it["vnum"], "\t".join(cols)))
     rewrite(conf / "item_proto.txt", proto, "latin-1")

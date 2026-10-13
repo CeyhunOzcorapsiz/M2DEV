@@ -565,6 +565,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 #ifdef ENABLE_EMBLEM_V2
 	CEmblemEngine::instance().Refresh(ch);
 #endif
+#ifdef ENABLE_SKILL_MARKS
+	ch->LoadSkillMarks();
+#endif
 
 	CPVPManager::instance().Connect(ch);
 	CPVPManager::instance().SendList(d);

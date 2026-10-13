@@ -3551,6 +3551,16 @@ int CInputMain::HandleEmblemInput(LPDESC desc,const char* data){
     return 0;
 }
 #endif
+#ifdef ENABLE_SKILL_MARKS
+int CInputMain::HandleSkillMark(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(SkillMark::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    SkillMark::Request request;memcpy(&request,data,sizeof(request));
+    if(!SkillMark::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->SkillMarkRequest(request);
+    return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
@@ -3565,6 +3575,9 @@ void CInputMain::RegisterHandlers()
     reg(SealVault::LoadoutHeader,&CInputMain::HandleSealLoadout,true);
 #ifdef ENABLE_EMBLEM_V2
     reg(EmblemNet::CGInput,&CInputMain::HandleEmblemInput,true);
+#endif
+#ifdef ENABLE_SKILL_MARKS
+    reg(SkillMark::CGHeader,&CInputMain::HandleSkillMark,true);
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

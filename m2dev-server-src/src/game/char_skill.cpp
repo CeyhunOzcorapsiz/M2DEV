@@ -2530,7 +2530,12 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		return true;
 	};
 	int iNeededSP = 0;
-	const BYTE costPoint = IS_SET(pkSk->dwFlag, SKILL_FLAG_USE_HP_AS_COST) ? POINT_HP : POINT_SP;
+	BYTE costPoint = IS_SET(pkSk->dwFlag, SKILL_FLAG_USE_HP_AS_COST) ? POINT_HP : POINT_SP;
+#ifdef ENABLE_SKILL_MARKS
+	const bool bloodPrice = costPoint == POINT_SP && IsPC() && SkillMark::Has(GetSkillMarks(dwVnum), SkillMark::BloodPrice);
+#else
+	const bool bloodPrice = false;
+#endif
 
 	if (IS_SET(pkSk->dwFlag, SKILL_FLAG_USE_HP_AS_COST))
 	{
@@ -2575,13 +2580,25 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 			CEmblemEngine::instance().ModifyCast(this, dwVnum, ignoredCooldown, iNeededSP);
 		}
 #endif
-		if (GetSP() < iNeededSP)
+		if (!bloodPrice && GetSP() < iNeededSP)
 			return false;
 
 		if (test_server)
 			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("%s SP소모: %d"), pkSk->szName, iNeededSP);
 
 	}
+
+	if (bloodPrice)
+	{
+		// Kan Bedeli: the cast is paid with HP and can never take the caster below 20% max HP.
+		costPoint = POINT_HP;
+		if (int64_t(GetHP()) - iNeededSP < int64_t(GetMaxHP()) * SkillMark::BloodHpFloorPercent / 100)
+			return false;
+	}
+#ifdef ENABLE_SKILL_MARKS
+	if (lMaxHit > 0 && IsPC() && SkillMark::Has(GetSkillMarks(dwVnum), SkillMark::Multi))
+		lMaxHit += SkillMark::MultiTargets;
+#endif
 
 	if (IS_SET(pkSk->dwFlag, SKILL_FLAG_SELFONLY))
 		pkVictim = this;

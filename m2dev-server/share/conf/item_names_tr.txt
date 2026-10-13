@@ -6004,3 +6004,8 @@ VNUM	LOCALE_NAME
 205301	Yoldaş Rolü: Kâşif
 205302	Yoldaş Rolü: Muhafız
 205303	Yoldaş Rolü: Avcı
+205500	Damga Taslağı: Güç
+205501	Damga Taslağı: Ritim
+205502	Damga Taslağı: Alan
+205503	Damga Taslağı: Odak
+205510	Hüner Mürekkebi

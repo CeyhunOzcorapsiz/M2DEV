@@ -368,6 +368,9 @@ class Interface(object):
 		if getattr(self,"wndEmblemHud",None):
 			self.wndEmblemHud.Destroy()
 			self.wndEmblemHud=None
+		if getattr(self,"wndSkillMark",None):
+			self.wndSkillMark.Destroy()
+			self.wndSkillMark=None
 		if getattr(self,"wndMailbox",None):
 			self.wndMailbox.Destroy()
 			self.wndMailbox=None
@@ -1105,6 +1108,21 @@ class Interface(object):
 			import uiemblemhud
 			self.wndEmblemHud=uiemblemhud.EmblemHud()
 		self.wndEmblemHud.SetState(*args)
+
+	def _SkillMarkWindow(self):
+		if not getattr(self,"wndSkillMark",None):
+			import uiskillmark
+			self.wndSkillMark=uiskillmark.SkillMarkWindow()
+		return self.wndSkillMark
+
+	def ToggleSkillMarkWindow(self):
+		if not getattr(app,"ENABLE_SKILL_MARKS",False) or player.IsObserverMode():return
+		window=self._SkillMarkWindow()
+		if window.IsShow():window.Close()
+		else:window.Open()
+
+	def OnSkillMark(self,*args):
+		if getattr(app,"ENABLE_SKILL_MARKS",False):self._SkillMarkWindow().Receive(*args)
 
 	def TryEmblemTempo(self,localSlot):
 		hud=getattr(self,"wndEmblemHud",None)
@@ -2022,6 +2040,10 @@ class Interface(object):
 		self.wndOfflineShop.AddSearchResult(itemId, ownerId, ownerName, shopName, vnum, count, price)
 
 	def ToggleAlternativeArtsHUD(self):
+		# With the seal engine the old Arts HUD is gone; the key opens the Hüner Damgaları window.
+		if getattr(app,"ENABLE_SKILL_MARKS",False):
+			self.ToggleSkillMarkWindow()
+			return
 		if not hasattr(self, 'wndAlternativeArtsHUD') or not self.wndAlternativeArtsHUD:
 			try:
 				import uiAlternativeArts
@@ -2065,6 +2087,10 @@ class Interface(object):
 			self.wndLiveLoot.RecordYang(amount)
 
 	def ToggleEmblemWindow(self):
+		# The prototype emblem window had no server backing; the Seal Vault replaces it.
+		if getattr(app,"ENABLE_SEAL_VAULT",False):
+			self.ToggleSealVaultWindow()
+			return
 		if not hasattr(self, 'wndEmblem') or not self.wndEmblem:
 			try:
 				import uiEmblem

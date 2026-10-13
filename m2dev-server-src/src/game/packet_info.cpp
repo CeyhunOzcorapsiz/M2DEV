@@ -106,6 +106,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_EMBLEM_V2
     Set(EmblemNet::CGInput,sizeof(EmblemNet::Input),"EmblemInput");
 #endif
+#ifdef ENABLE_SKILL_MARKS
+    Set(SkillMark::CGHeader,sizeof(SkillMark::Request),"SkillMark");
+#endif
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MAILBOX

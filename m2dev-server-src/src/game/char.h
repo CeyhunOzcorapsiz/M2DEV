@@ -9,6 +9,7 @@
 #include "common/mailbox.h"
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
+#include "common/skill_marks.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -1251,6 +1252,14 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		void			SealCraftRequest(const SealVault::CraftRequest& request);
 		void			SealLoadoutRequest(const SealVault::LoadoutRequest& request);
 		uint32_t		m_sealSequence = 0;
+#endif
+#ifdef ENABLE_SKILL_MARKS
+		uint8_t			GetSkillMarks(uint32_t skill) const;
+		void			LoadSkillMarks();
+		void			SkillMarkRequest(const SkillMark::Request& request);
+		std::unordered_map<uint8_t, uint8_t> m_skillMarks;
+		bool			m_skillMarksLoaded = false;
+		uint32_t		m_skillMarkSequence = 0;
 #endif
 		void			CopyDragonSoulItemGrid(std::vector<WORD>& vDragonSoulItemGrid) const;
 
