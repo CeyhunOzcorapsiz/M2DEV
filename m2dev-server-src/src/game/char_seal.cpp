@@ -7,6 +7,9 @@
 #include "log.h"
 #include "questmanager.h"
 #include "common/seal_vault.h"
+#include <algorithm>
+#include <string>
+#include <vector>
 namespace {
 SealVault::Seal Describe(LPITEM item){
     SealVault::Seal s;
@@ -117,5 +120,72 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
         }
     }
     send(Invalid);
+}
+// Dizilimler (K20 slice 4): 3 server-side loadouts of item IDs, persisted as quest flags
+// "seal_loadout.<n>_<slot>" (int32 bit-cast of the uint32 item ID; 0 = empty slot).
+void CHARACTER::SealLoadoutRequest(const SealVault::LoadoutRequest& request){
+    using namespace SealVault;
+    if(!IsPC() || !GetDesc() || !Valid(request))return;
+    if(request.sequence<=m_sealSequence)return;
+    m_sealSequence=request.sequence;
+    Result reply{};reply.sequence=request.sequence;reply.action=uint8_t(20+request.action);reply.slot=request.index;
+    auto send=[&](uint8_t status){reply.status=status;GetDesc()->Packet(&reply,sizeof(reply));};
+    quest::PC* pc=quest::CQuestManager::instance().GetPCForce(GetPlayerID());
+    if(!pc || IsDead() || IsStun() || !CanHandleItem() || GetExchange() || IsOpenSafebox() || GetMyShop() || GetShopOwner() || pc->IsRunning() ||
+       (request.action==LoadoutApply && GetLastAttackTime() && uint32_t(get_dword_time()-GetLastAttackTime())<5000)){send(Busy);return;}
+    auto flag=[&](uint8_t slot){return std::string("seal_loadout.")+char('0'+request.index)+"_"+std::to_string(slot);};
+    if(request.action==LoadoutSave){
+        for(uint8_t i=0;i<SlotCount;++i){
+            LPITEM item=GetWear(WEAR_MAX_NUM+i);
+            pc->SetFlag(flag(i),item?int32_t(item->GetID()):0);
+        }
+        send(Ok);return;
+    }
+    // Apply: resolve every saved ID to a seal this character holds (equipped or in the vault).
+    std::array<LPITEM,SlotCount> target{};Slots set;uint8_t missing=0;
+    for(uint8_t i=0;i<SlotCount;++i){
+        const uint32_t id=uint32_t(pc->GetFlag(flag(i)));
+        if(!id)continue;
+        LPITEM item=ITEM_MANAGER::instance().Find(id);
+        bool equipped=false;
+        for(uint8_t w=0;w<SlotCount && item;++w)equipped|=GetWear(WEAR_MAX_NUM+w)==item;
+        const bool held=item && item->GetOwner()==this && item->IsSeal() && !item->IsExchanging() && !item->isLocked() &&
+            (item->GetWindow()==DRAGON_SOUL_INVENTORY || equipped);
+        // The same ID twice (edited flags) is treated as missing, never as two seals.
+        if(!held || std::find(target.begin(),target.end(),item)!=target.end()){++missing;continue;}
+        target[i]=item;set[i]=Describe(item);
+    }
+    const Status status=Check(set,GetJob(),GetSkillGroup());
+    if(status!=Ok){send(status);return;}
+    // Capacity: every equipped seal that is not part of the loadout goes back to the vault.
+    std::vector<LPITEM> leaving;uint8_t entering=0;
+    for(uint8_t i=0;i<SlotCount;++i){
+        LPITEM now=GetWear(WEAR_MAX_NUM+i);
+        if(now && std::find(target.begin(),target.end(),now)==target.end())leaving.push_back(now);
+        if(target[i] && target[i]->GetWindow()==DRAGON_SOUL_INVENTORY)++entering;
+    }
+    unsigned empty=0;
+    for(int cell=0;cell<DRAGON_SOUL_INVENTORY_MAX_NUM && empty<leaving.size();++cell)
+        if(IsEmptyItemGrid(TItemPos(DRAGON_SOUL_INVENTORY,cell),1))++empty;
+    if(empty+entering<leaving.size()){send(Full);return;}
+    // Everything validated; the moves below run in one call with no packet in between.
+    for(LPITEM item:target)if(item)item->RemoveFromCharacter();
+    for(LPITEM item:leaving)item->RemoveFromCharacter();
+    for(LPITEM item:leaving){
+        const int cell=GetEmptySealVaultCell();
+        if(cell<0 || !item->AddToCharacter(this,TItemPos(DRAGON_SOUL_INVENTORY,cell)))AutoGiveItem(item,true);
+    }
+    for(uint8_t i=0;i<SlotCount;++i){
+        LPITEM item=target[i];
+        if(!item)continue;
+        if((item->GetSubType()==SEAL_OATH || item->GetSubType()==SEAL_COMPANION) && !item->GetSocket(1))item->SetSocket(1,1);
+        if(!item->EquipTo(this,WEAR_MAX_NUM+i)){
+            sys_err("SEAL_LOADOUT %s could not equip %u into slot %u; returning it",GetName(),item->GetID(),i);
+            AutoGiveItem(item,true);
+        }
+    }
+    LogManager::instance().CharLog(this,request.index,"SEAL_LOADOUT","apply");
+    reply.slot=LoadoutReplySlot(request.index,missing);
+    send(Ok);
 }
 #endif

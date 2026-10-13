@@ -39,6 +39,10 @@ int main(){
     CHECK(SalvageDust(0,2,200,false)==SalvageDust(0,2,5,false)); // corrupt feed level clamps
     uint32_t spent=0;for(uint8_t i=0;i<MaxFeed;++i)spent+=FeedDust[i];
     CHECK(SalvageDust(0,2,5,false)<20+spent);              // salvage never refunds more than the feed cost (no dust loop)
-    std::puts("seal vault rules: categories, class lock, single core/heavy oath, duplicates, memory lock, packet, craft passed");
+    // Loadouts (slice 4).
+    LoadoutRequest lr;CHECK(!Valid(lr));lr.sequence=1;CHECK(Valid(lr));lr.index=3;CHECK(!Valid(lr));lr.index=2;lr.action=LoadoutSave;CHECK(Valid(lr));
+    lr.action=3;CHECK(!Valid(lr));lr.action=LoadoutApply;lr.length=12;CHECK(!Valid(lr));
+    CHECK(LoadoutReplySlot(2,0)==2 && LoadoutReplySlot(1,14)==(1|(14<<4)) && LoadoutReplySlot(0,40)==(15<<4));
+    std::puts("seal vault rules: categories, class lock, single core/heavy oath, duplicates, memory lock, packet, craft, loadout passed");
     return 0;
 }

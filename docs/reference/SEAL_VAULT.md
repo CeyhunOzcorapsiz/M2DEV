@@ -64,6 +64,19 @@ Mühür soketleri: `socket0` besleme seviyesi (0..5), `socket1` bağlı, `socket
 - Savaş, ölüm, ticaret, depo, dükkân, quest ve bekleyen aktarım sırasında reddedilir (`Busy`).
 - Arayüz: **Besle (+1)**, **Arındır**, **Kilitle/Kilidi Aç** düğmeleri. Tooltip; besleme seviyesini, bağlılığı, kilidi ve arındırma getirisini gösterir. Maliyeti istemci yalnız gösterir; sunucu yeniden hesaplar.
 
+## Dizilimler (4. dilim)
+
+Paket: CG `0x0363` `LoadoutRequest` (10 B: sequence, action, index). Cevap GC `0x0361`'de `action = 20 + işlem` ile gelir; `slot` alanı `index | (eksik << 4)` taşır.
+
+- 3 dizilim vardır. **Kaydet**, takılı 14 mühürün **item ID**'lerini sunucuda saklar (quest flag `seal_loadout.<n>_<yuva>`); kopya veya vnum saklanmaz. Relog ve kanal değişiminde korunur.
+- **Uygula** şu sırayla çalışır:
+  1. Her ID, bu karakterin kasasında ya da takılı yuvasında duran, ticarette olmayan bir mühüre çözülür. Satılan, arındırılan veya artık sahip olunmayan mühürler sayılır ve o yuva boş bırakılır. Aynı ID iki kez geçerse eksik sayılır.
+  2. Hedef set `Check` ile **tam olarak** doğrulanır (sınıf, tek çekirdek, tek Ağır Yemin, kopya). Hata varsa hiçbir şey değişmez.
+  3. Dizilimde olmayan takılı mühürler için kasada yer olup olmadığı önceden hesaplanır. Yer yoksa `Full` döner, hiçbir şey değişmez.
+  4. Bütün taşımalar tek çağrıda yapılır. Takılamayan mühür `AutoGiveItem` ile önce kasaya, sonra çantaya, sonra Posta Kutusu'na döner. Yemin ve Yoldaş takılınca bağlanır (K21).
+- Savaştan sonraki 5 sn içinde, ticaret, depo, dükkân, quest ve bekleyen aktarım sırasında uygulanamaz.
+- Dizilim adları istemcide yerel tutulur (`config/seal_loadouts.json`, karakter adına göre, en fazla 24 karakter). Ad yalnız görünümdür; sunucu yalnız indeks bilir.
+
 ## Stat güvenliği
 
 - Mühürler takıldığında `ModifyPoints` çağrılmaz. Roll satırları normal stat olarak **uygulanmaz**; etkiler mühür motorundan gelir (Revizyon 05). Çıkarırken de stat düşürülmez.
@@ -86,6 +99,7 @@ Mühür soketleri: `socket0` besleme seviyesi (0..5), `socket1` bağlı, `socket
 | `tools/tests/seal_vault`: kurallar (kategori, sınıf, çekirdek, Ağır Yemin, kopya, Hatıra kilidi, paket) | ✅ |
 | `tools/tests/seal_vault`: katalog satır sözleşmesi | ✅ |
 | `tools/tests/seal_vault`: craft paketi, arındırma tablosu, kırpma, toz döngüsü yok | ✅ |
+| `tools/tests/seal_vault`: dizilim paketi ve cevap kodlaması | ✅ |
 | MSVC game/db, flag açık ve kapalı | PR'da |
 | MSVC istemci ve DumpProto | PR'da |
 | CI | PR'da |
@@ -102,3 +116,7 @@ Mühür soketleri: `socket0` besleme seviyesi (0..5), `socket1` bağlı, `socket
 - [ ] Beslenen Ekol mühürü bağlanmalı; ticaret ve pazarda reddedilmeli.
 - [ ] Kilitli mühür arındırılamamalı, NPC'ye satılamamalı; kilit açılınca arındırılabilmeli.
 - [ ] Takılı mühür arındırılamamalı. Dolu çantada arındırma tozu Posta Kutusu'na gelmeli.
+- [ ] 3 dizilim kaydet; aralarında geçiş yap. Relog ve kanal değişiminden sonra dizilimler korunmalı.
+- [ ] Dizilimdeki bir mühürü arındır veya ticaretle ver; uygulamada o yuva boş kalmalı ve eksik sayısı gösterilmeli.
+- [ ] Kasa doluyken uygulama `Full` ile reddedilmeli; hiçbir mühür yer değiştirmemeli.
+- [ ] Alt sınıf değişince eski dizilim `WrongClass` ile reddedilmeli.
