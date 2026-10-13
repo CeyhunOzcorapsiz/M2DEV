@@ -26,6 +26,9 @@
 #include "InstanceBase.h"
 
 #include "ProcessCRC.h"
+#ifdef ENABLE_COMBAT_VFX
+#include "CombatVfx.h"
+#endif
 
 BOOL gs_bEmpireLanuageEnable = TRUE;
 
@@ -731,6 +734,9 @@ bool CPythonNetworkStream::SendCharacterStatePacket(const TPixelPosition& c_rkPP
 // NOTE : SlotIndex는 임시
 bool CPythonNetworkStream::SendUseSkillPacket(DWORD dwSkillIndex, DWORD dwTargetVID)
 {
+#ifdef ENABLE_COMBAT_VFX
+	CombatVfx::NoteSkillUse(dwSkillIndex);
+#endif
 	TPacketCGUseSkill UseSkillPacket;
 
 	UseSkillPacket.header = CG::USE_SKILL;
@@ -2199,6 +2205,11 @@ bool CPythonNetworkStream::RecvDamageInfoPacket()
 	{
 		if(DamageInfoPacket.damage >= 0)
 			pInstTarget->AddDamageEffect(DamageInfoPacket.damage,DamageInfoPacket.flag,bSelf,bTarget);
+#ifdef ENABLE_COMBAT_VFX
+		// The server sends damage info only to the attacker and the victim: not self = our hit.
+		if (!bSelf && DamageInfoPacket.damage > 0 && !pInstTarget->IsPC())
+			CombatVfx::OnOwnHit(pInstTarget, DamageInfoPacket.flag);
+#endif
 	}
 
 	return true;
@@ -4761,6 +4772,9 @@ bool CPythonNetworkStream::SendSkillMark(uint32_t sequence,uint8_t skill,uint8_t
 }
 bool CPythonNetworkStream::RecvSkillMark(){
     SkillMark::Info info{};if(!Recv(sizeof(info),&info))return false;
+#ifdef ENABLE_COMBAT_VFX
+    if(info.status==SkillMark::Ok)CombatVfx::SetSkillMarks(info.skill,info.choices);
+#endif
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_SkillMark",
         Py_BuildValue("(Iiii)",info.sequence,int(info.status),int(info.skill),int(info.choices)));
     return true;
@@ -4773,6 +4787,9 @@ bool CPythonNetworkStream::SendEmblemInput(uint8_t action,uint32_t sequence){
 }
 bool CPythonNetworkStream::RecvEmblemState(){
     EmblemNet::State st{};if(!Recv(sizeof(st),&st))return false;
+#ifdef ENABLE_COMBAT_VFX
+    CombatVfx::SetCoreSchool(st.resourceType);
+#endif
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_EmblemState",
         Py_BuildValue("(iiiiiiII)",int(st.resourceType),int(st.stacks),int(st.maxStacks),int(st.charges),int(st.maxCharges),int(st.flags),st.remainingMs,st.totalMs));
     return true;
