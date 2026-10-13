@@ -8,11 +8,13 @@
 #include "common/stl.h"
 #include "common/building.h"
 #include "common/player_save_session.h"
+#include "common/material_storage.h"
 
 #include "Peer.h"
 #include "DBManager.h"
 #include "LoginData.h"
 
+struct MaterialQueryContext { uint32_t handle=0; MaterialStorage::DBRequest request{}; TPlayerItem save{}; };
 class CPlayerTableCache;
 class CItemCache;
 class CItemPriceListTableCache;
@@ -168,6 +170,22 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
 	char*			GetCommand(char* str);					//독일선물기능에서 명령어 얻는 함수
 	void			ItemAward(CPeer * peer, char* login);	//독일 선물 기능
 
+    bool HasMaterialIDs() const {return m_hasMaterialIDs;}
+    bool m_hasMaterialIDs=false;
+#ifdef ENABLE_MATERIAL_STORAGE
+    void QueryMaterial(CPeer*,uint32_t,const MaterialStorage::DBRequest&);
+    void ResultMaterial(CPeer*,SQLMsg*);
+    void ResultMaterialSave(CPeer*,SQLMsg*);
+    bool InitializeMaterialCatalog();
+    void EraseMaterialItemCache(uint32_t);
+    bool MaterialItemFenced(uint32_t id) const {return m_materialItems.count(id)!=0;}
+    bool MaterialAccountBusy(uint32_t account) const {return m_materialAccounts.count(account)!=0 || m_materialSaveAccounts.count(account)!=0;}
+    std::unordered_set<uint32_t> m_materialItems,m_materialAccounts,m_materialReaders;
+    std::unordered_map<uint32_t,unsigned> m_materialSaveOwners,m_materialSaveAccounts,m_materialSaveItems;
+    std::unordered_map<uint32_t,TPlayerItem> m_materialPendingSave;
+    std::unordered_set<uint32_t> m_materialSaveDestroyed;
+    bool MaterialSaveBusy(uint32_t player)const{return m_materialSaveOwners.count(player)!=0;}
+#endif
     protected:
 	void	Destroy();
 
@@ -278,7 +296,7 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
 
 	void		QUERY_PLAYER_COUNT(CPeer * pkPeer, TPlayerCountPacket *);
 
-	void		QUERY_ITEM_SAVE(CPeer * pkPeer, const char * c_pData);
+	void		QUERY_ITEM_SAVE(CPeer * pkPeer, const char * c_pData, uint32_t handle=0);
 	void		QUERY_ITEM_DESTROY(CPeer * pkPeer, const char * c_pData);
 	void		QUERY_ITEM_FLUSH(CPeer * pkPeer, const char * c_pData);
 

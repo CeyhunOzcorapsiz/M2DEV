@@ -461,6 +461,7 @@ class InventoryWindow(ui.ScriptWindow):
 			self.categoryPanel.Hide()
 			self.categoryPanel = None
 		self.categoryButtons = []
+		self.materialStorageButton = None
 		self.ClearDictionary()
 
 		self.dlgPickMoney.Destroy()
@@ -551,7 +552,19 @@ class InventoryWindow(ui.ScriptWindow):
 			button.SetEvent(lambda value=key: self.SetInventoryCategory(value))
 			button.Show()
 			self.categoryButtons.append((key, button))
+		if getattr(app,"ENABLE_MATERIAL_STORAGE",False):
+			self.categoryPanel.SetSize(166,242)
+			button = uimodern.CreateButton(role="primary",size="large")
+			button.SetParent(self.categoryPanel)
+			button.SetPosition(25,200)
+			button.SetText("Malzeme Deposu")
+			button.SetEvent(ui.__mem_func__(self.ClickMaterialStorage))
+			button.Show()
+			self.materialStorageButton=button
 		self.categoryPanel.Show()
+
+	def ClickMaterialStorage(self):
+		if getattr(self,"interface",None): self.interface.ToggleMaterialStorageWindow()
 
 	def SetInventoryCategory(self, category):
 		import inventoryfilters

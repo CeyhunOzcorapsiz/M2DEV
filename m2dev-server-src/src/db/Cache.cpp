@@ -4,6 +4,9 @@
 
 #include "QID.h"
 #include "ClientManager.h"
+#ifdef ENABLE_MATERIAL_STORAGE
+#include "common/material_storage_rules.h"
+#endif
 #include "Main.h"
 
 extern CPacketInfo g_item_info;
@@ -35,6 +38,9 @@ CItemCache::~CItemCache()
 // by rtsummit
 void CItemCache::Delete()
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(CClientManager::instance().MaterialItemFenced(m_data.id))return;
+#endif
 	if (m_data.vnum == 0)
 		return;
 
@@ -54,6 +60,13 @@ void CItemCache::Delete()
 
 void CItemCache::OnFlush()
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(CClientManager::instance().MaterialItemFenced(m_data.id))return;
+    if(m_data.vnum) {
+        const auto query=MaterialStorage::ItemUpsert(m_data);
+        CDBManager::instance().ReturnQuery(query.c_str(),QID_ITEM_SAVE,0,nullptr);m_bNeedQuery=false;return;
+    }
+#endif
 	if (m_data.vnum == 0) // vnum이 0이면 삭제하라고 표시된 것이다.
 	{
 		char szQuery[QUERY_MAX_LEN];

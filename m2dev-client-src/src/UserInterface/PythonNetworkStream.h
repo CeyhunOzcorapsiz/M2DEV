@@ -169,7 +169,11 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendItemMovePacket(TItemPos pos, TItemPos change_pos, BYTE num);
 		bool SendItemPickUpPacket(DWORD vid);
 
-		bool SendQuickSlotAddPacket(BYTE wpos, BYTE type, uint16_t pos);
+#ifdef ENABLE_MATERIAL_STORAGE
+        bool SendMaterialStorage(const MaterialStorage::Request&);
+        bool RecvMaterialStorage();
+#endif
+        bool SendQuickSlotAddPacket(BYTE wpos, BYTE type, uint16_t pos);
 		bool SendQuickSlotDelPacket(BYTE wpos);
 		bool SendQuickSlotMovePacket(BYTE wpos, BYTE change_pos);
 

@@ -206,6 +206,9 @@ static bool FN_check_item_sex(LPCHARACTER ch, LPITEM item)
 /////////////////////////////////////////////////////////////////////////////
 bool CHARACTER::CanHandleItem(bool bSkipCheckRefine, bool bSkipObserver)
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(IsMaterialPending())return false;
+#endif
 	if (!bSkipObserver)
 		if (m_bIsObserver)
 			return false;
@@ -532,6 +535,9 @@ bool CHARACTER::IsEmptyItemGrid(TItemPos Cell, BYTE bSize, int iExceptionCell) c
 		case INVENTORY:
 			{
 				uint16_t bCell = Cell.cell;
+#ifdef ENABLE_MATERIAL_STORAGE
+                if(MaterialCellReserved(bCell,bSize))return false;
+#endif
 				if (bCell >= INVENTORY_AND_EQUIP_SLOT_MAX || !bSize) return false;
 				if (bCell < INVENTORY_MAX_NUM && !inventory_layout::Fits(bCell,bSize)) return false;
 

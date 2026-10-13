@@ -18,6 +18,9 @@
 #include "Cache.h"
 #include "OfflineShopSearch.h"
 #include "common/item_destroy_guard.h"
+#ifdef ENABLE_MATERIAL_STORAGE
+#include "common/material_storage_rules.h"
+#endif
 static_assert(INVENTORY == 1 && EQUIPMENT == 2 && SAFEBOX == 3 && MALL == 4 &&
     DRAGON_SOUL_INVENTORY == 5 && BELT_INVENTORY == 6, "Update item destroy SQL window mapping");
 
@@ -112,7 +115,15 @@ bool CClientManager::Initialize()
         }
     }
     //END_BOOT_LOCALIZATION
-	//ITEM_UNIQUE_ID
+    auto retired=CDBManager::instance().DirectQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='material_retired_item'");
+    if (!retired || retired->uiSQLErrno || !retired->Get() || !retired->Get()->pSQLResult) return false;
+    auto retiredRow=mysql_fetch_row(retired->Get()->pSQLResult);
+    unsigned retiredCount=0; if(retiredRow && retiredRow[0])str_to_number(retiredCount,retiredRow[0]);
+    m_hasMaterialIDs=retiredCount==1;
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(!m_hasMaterialIDs || *GetTablePostfix()) {sys_err("Material storage requires migration 009 and no postfix");return false;}
+#endif
+    //ITEM_UNIQUE_ID
 	
 	if (!InitializeNowItemID())
 	{
@@ -127,7 +138,10 @@ bool CClientManager::Initialize()
 		return false;
 	}
 
-	CGuildManager::instance().BootReserveWar();
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(!InitializeMaterialCatalog())return false;
+#endif
+    CGuildManager::instance().BootReserveWar();
 
 	if (!CConfig::instance().GetValue("BIND_PORT", &tmpValue))
 		tmpValue = 5300;
@@ -1218,11 +1232,17 @@ void CClientManager::QUERY_SETUP(CPeer * peer, DWORD dwHandle, const char * c_pD
 
 		if (InsertLogonAccount(pck->szLogin, peer->GetHandle(), pck->szHost))
 		{
-			sys_log(0, "SETUP: login %u %s login_key %u host %s", pck->dwID, pck->szLogin, pck->dwLoginKey, pck->szHost);
+			sys_log(0, "SETUP: login %u %s host %s", pck->dwID, pck->szLogin, pck->szHost);
 			pkLD->SetPlay(true);
+#ifdef ENABLE_MATERIAL_STORAGE
+            if(pck->dwPlayerID && pck->dwDescriptor) {
+                pkLD->SetLastPlayerID(pck->dwPlayerID);
+                if(!m_playerSaveSessions.Bind(pck->dwPlayerID,peer->GetHandle(),pck->dwDescriptor,pck->dwID)){peer->Close();return;}
+            }
+#endif
 		}
 		else
-			sys_log(0, "SETUP: login_fail %u %s login_key %u", pck->dwID, pck->szLogin, pck->dwLoginKey);
+			sys_log(0, "SETUP: login_fail %u %s", pck->dwID, pck->szLogin);
 	}
 
 	SendPartyOnSetup(peer);
@@ -1234,6 +1254,9 @@ void CClientManager::QUERY_SETUP(CPeer * peer, DWORD dwHandle, const char * c_pD
 void CClientManager::QUERY_ITEM_FLUSH(CPeer * pkPeer, const char * c_pData)
 {
 	DWORD dwID = *(DWORD *) c_pData;
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(MaterialItemFenced(dwID))return;
+#endif
 
 	if (g_log)
 		sys_log(0, "GD::ITEM_FLUSH: %u", dwID);
@@ -1244,9 +1267,27 @@ void CClientManager::QUERY_ITEM_FLUSH(CPeer * pkPeer, const char * c_pData)
 		c->Flush();
 }
 
-void CClientManager::QUERY_ITEM_SAVE(CPeer * pkPeer, const char * c_pData)
+void CClientManager::QUERY_ITEM_SAVE(CPeer * pkPeer, const char * c_pData, uint32_t handle)
 {
 	TPlayerItem * p = (TPlayerItem *) c_pData;
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(MaterialItemFenced(p->id))return;
+    uint32_t actor=p->owner;
+    if(p->window==SAFEBOX || p->window==MALL){auto* login=GetLoginDataByAID(p->owner);if(!login)return;actor=login->GetLastPlayerID();}
+    if(!m_playerSaveSessions.Bound(actor,pkPeer->GetHandle(),handle))return;
+    const auto account=m_playerSaveSessions.Account(actor);if(!account)return;
+    const bool accountWindow=p->window==SAFEBOX || p->window==MALL;
+    if(accountWindow && account!=p->owner)return;
+    if(!GetItemCache(p->id) || m_materialSaveItems.count(p->id) || accountWindow) {
+        if(accountWindow)EraseMaterialItemCache(p->id);
+        auto* context=new MaterialQueryContext; context->save=*p;
+        context->handle=handle;context->request.player=actor;context->request.account=account;
+        ++m_materialSaveOwners[actor];++m_materialSaveAccounts[account];++m_materialSaveItems[p->id];
+        m_materialPendingSave[p->id]=*p;
+        const auto query=MaterialStorage::ItemUpsert(*p);
+        CDBManager::instance().ReturnQuery(query.c_str(),QID_MATERIAL_SAVE_GUARD,pkPeer->GetHandle(),context);return;
+    }
+#endif
 
 	// 창고면 캐쉬하지 않고, 캐쉬에 있던 것도 빼버려야 한다.
 
@@ -1546,9 +1587,22 @@ void CClientManager::UpdateItemPriceListCache()
 void CClientManager::QUERY_ITEM_DESTROY(CPeer * pkPeer, const char * c_pData)
 {
 	DWORD dwID = *(DWORD *) c_pData;
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(MaterialItemFenced(dwID))return;
+#endif
 	c_pData += sizeof(DWORD);
 
 	DWORD dwPID = *(DWORD *) c_pData;
+
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(auto pending=m_materialPendingSave.find(dwID);pending!=m_materialPendingSave.end()) {
+        const auto& saved=pending->second;
+        const bool ownPlayer=ItemDestroyGuard::CachedRequest(saved.owner,saved.window,dwPID);
+        const bool ownAccount=dwPID && (saved.window==SAFEBOX || saved.window==MALL) && m_playerSaveSessions.Account(dwPID)==saved.owner;
+        if(!ownPlayer && !ownAccount)return;
+        m_materialSaveDestroyed.insert(dwID);
+    }
+#endif
 
 	if (CItemCache* cache = GetItemCache(dwID))
 	{
@@ -2150,13 +2204,22 @@ void CClientManager::ProcessPackets(CPeer * peer)
                 {
                     TPacketGDSetup setup;
                     memcpy(&setup,data,sizeof(setup));
-                    if (setup.inventoryPages != inventory_layout::PageCount ||
+                    if (setup.inventoryPages != inventory_layout::PageCount || setup.materialStorage != MaterialStorage::Enabled ||
                         (dwLength-sizeof(setup)) % sizeof(TPacketLoginOnSetup) != 0 ||
                         setup.dwLoginCount != (dwLength-sizeof(setup))/sizeof(TPacketLoginOnSetup)) {
                         sys_err("SETUP inventory layout/length mismatch; refusing peer");
                         peer->Close(); return;
                     }
                 }
+#ifdef ENABLE_MATERIAL_STORAGE
+                {
+                    TPacketGDSetup setup;memcpy(&setup,data,sizeof(setup));
+                    for(uint32_t index=0;index<setup.dwLoginCount;++index) {
+                        TPacketLoginOnSetup login;memcpy(&login,data+sizeof(setup)+index*sizeof(login),sizeof(login));
+                        if(!login.dwID || login.szLogin[LOGIN_MAX_LEN] || login.szSocialID[SOCIAL_ID_MAX_LEN] || login.szHost[MAX_HOST_LENGTH] || (!login.dwPlayerID != !login.dwDescriptor)) {peer->Close();return;}
+                    }
+                }
+#endif
                 QUERY_SETUP(peer, dwHandle, data);
 				break;
 
@@ -2212,8 +2275,13 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				QUERY_FLUSH_CACHE(peer, data);
 				break;
 
-			case GD::ITEM_SAVE:
-				QUERY_ITEM_SAVE(peer, data);
+#ifdef ENABLE_MATERIAL_STORAGE
+            case GD::MATERIAL_STORAGE:
+                if(dwLength!=sizeof(MaterialStorage::DBRequest)){peer->Close();return;}
+                {MaterialStorage::DBRequest request;memcpy(&request,data,sizeof(request));QueryMaterial(peer,dwHandle,request);}break;
+#endif
+            case GD::ITEM_SAVE:
+				QUERY_ITEM_SAVE(peer, data,dwHandle);
 				break;
 
 			case GD::ITEM_DESTROY:
@@ -2519,7 +2587,11 @@ int CClientManager::AnalyzeQueryResult(SQLMsg * msg)
             delete qi;
             return true;
 #endif
-		case QID_ITEM_AWARD_LOAD:
+#ifdef ENABLE_MATERIAL_STORAGE
+        case QID_MATERIAL_STORAGE: ResultMaterial(peer,msg);delete qi;return true;
+        case QID_MATERIAL_SAVE_GUARD: ResultMaterialSave(peer,msg);delete qi;return true;
+#endif
+        case QID_ITEM_AWARD_LOAD:
 			ItemAwardManager::instance().Load(msg);
 			delete qi;
 			return true;

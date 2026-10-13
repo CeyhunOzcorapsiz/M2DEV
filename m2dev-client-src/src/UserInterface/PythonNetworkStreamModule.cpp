@@ -338,6 +338,15 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
     Py_RETURN_NONE;
 }
 #endif
+#ifdef ENABLE_MATERIAL_STORAGE
+PyObject* netSendMaterialStorage(PyObject*,PyObject* args) {
+    int action;unsigned sequence,cell,vnum,amount,cursor;
+    if(!PyArg_ParseTuple(args,"iIIIII",&action,&sequence,&cell,&vnum,&amount,&cursor))return nullptr;
+    if(action<0 || action>MaterialStorage::Withdraw || cell>UINT16_MAX || amount>MaterialStorage::MaxStack)return PyBool_FromLong(0);
+    MaterialStorage::Request request{};request.action=action;request.sequence=sequence;request.cell=cell;request.vnum=vnum;request.amount=amount;request.cursor=cursor;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendMaterialStorage(request));
+}
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
 PyObject* netSetShopEditor(PyObject*,PyObject* args) {
     int active;
@@ -1851,6 +1860,9 @@ void initnet()
         {"CancelReconnectLogin", netCancelReconnectLogin, METH_VARARGS},
         {"ConnectReconnectGameServer", netConnectReconnectGameServer, METH_VARARGS},
         {"GetGameConnectionAddress", netGetGameConnectionAddress, METH_VARARGS},
+#endif
+#ifdef ENABLE_MATERIAL_STORAGE
+        {"SendMaterialStorage",netSendMaterialStorage,METH_VARARGS},
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         {"SendChannelTransfer",netSendChannelTransfer,METH_VARARGS},

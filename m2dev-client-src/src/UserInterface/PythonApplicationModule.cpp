@@ -1628,6 +1628,11 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_LOOT_FILTER",	0);
 #endif
 
+#ifdef ENABLE_MATERIAL_STORAGE
+    PyModule_AddIntConstant(poModule,"ENABLE_MATERIAL_STORAGE",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_MATERIAL_STORAGE",0);
+#endif
 #ifdef ENABLE_INVENTORY_OVERHAUL
     PyModule_AddIntConstant(poModule, "ENABLE_INVENTORY_OVERHAUL", 1);
 #else

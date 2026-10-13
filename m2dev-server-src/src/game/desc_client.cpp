@@ -149,6 +149,7 @@ void CLIENT_DESC::SetPhase(int iPhase)
 
 				memset(&p, 0, sizeof(p));
 				p.inventoryPages=inventory_layout::PageCount;
+				p.materialStorage=MaterialStorage::Enabled;
 				strlcpy(p.szPublicIP, g_szPublicIP, sizeof(p.szPublicIP));
 
 				if (!g_bAuthServer)
@@ -165,6 +166,9 @@ void CLIENT_DESC::SetPhase(int iPhase)
 					for (it = c_set.begin(); it != c_set.end(); ++it)
 					{
 						LPDESC d = *it;
+#ifdef ENABLE_MATERIAL_STORAGE
+                        if(d->IsPhase(PHASE_CLOSE) || (d->GetCharacter() && d->GetCharacter()->IsMaterialPending()))continue;
+#endif
 
 						if (d->GetAccountTable().id != 0)
 							++p.dwLoginCount;
@@ -179,6 +183,9 @@ void CLIENT_DESC::SetPhase(int iPhase)
 						for (it = c_set.begin(); it != c_set.end(); ++it)
 						{
 							LPDESC d = *it;
+#ifdef ENABLE_MATERIAL_STORAGE
+                        if(d->IsPhase(PHASE_CLOSE) || (d->GetCharacter() && d->GetCharacter()->IsMaterialPending()))continue;
+#endif
 
 							TAccountTable & r = d->GetAccountTable();
 
@@ -189,6 +196,10 @@ void CLIENT_DESC::SetPhase(int iPhase)
 								strlcpy(pck.szSocialID, r.social_id, sizeof(pck.szSocialID));
 								strlcpy(pck.szHost, d->GetHostName(), sizeof(pck.szHost));
 								pck.dwLoginKey = d->GetLoginKey();
+#ifdef ENABLE_MATERIAL_STORAGE
+                                pck.dwPlayerID=d->GetCharacter()?d->GetCharacter()->GetPlayerID():0;
+                                pck.dwDescriptor=pck.dwPlayerID?d->GetHandle():0;
+#endif
 
 								buf.write(&pck, sizeof(TPacketLoginOnSetup));
 							}
@@ -221,8 +232,15 @@ void CLIENT_DESC::SetPhase(int iPhase)
 			m_pInputProcessor = &m_inputP2P;
 			break;
 
-		case PHASE_CLOSE:
-			m_pInputProcessor = NULL;
+        case PHASE_CLOSE:
+#ifdef ENABLE_MATERIAL_STORAGE
+            if(this==db_clientdesc && !g_bAuthServer) {
+                // Unknown storage outcomes must reload durable SQL, never restore escrow.
+                for(auto* client:DESC_MANAGER::instance().GetClientSet())
+                    if(client->GetCharacter() && client->GetCharacter()->IsMaterialPending())client->SetPhase(PHASE_CLOSE);
+            }
+#endif
+            m_pInputProcessor = NULL;
 			break;
 
 	}

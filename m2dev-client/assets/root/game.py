@@ -2101,6 +2101,9 @@ class GameWindow(ui.ScriptWindow):
 			self.interface.OnBattlePassMission(int(mId), int(curProg), int(maxCount), int(expReward))
 
 	# OFFLINE SHOP
+	def BINARY_MaterialStorage(self,*args):
+		if self.interface: self.interface.OnMaterialStorage(*args)
+
 	def BINARY_OfflineShopInfo(self, status, hasShop, earnedGold, remainSec, shopTitle, rows):
 		if status:
 			chat.AppendChat(chat.CHAT_TYPE_INFO, "[Pazar] Pazar bilgisi su anda kullanilamiyor. Tekrar deneyin.")

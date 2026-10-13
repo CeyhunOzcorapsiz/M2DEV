@@ -105,6 +105,8 @@ def main():
 
     from check_inventory_layout import check_inventory_layout
     check_inventory_layout(sql)
+    from check_material_storage import check_material_storage
+    check_material_storage(sql)
 
     # Verify the historical schema guarantees after the complete migration chain.
     checks = [
