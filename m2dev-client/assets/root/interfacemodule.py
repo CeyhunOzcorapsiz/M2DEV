@@ -362,6 +362,9 @@ class Interface(object):
 	################################
 
 	def Close(self):
+		if getattr(self,"wndMailbox",None):
+			self.wndMailbox.Destroy()
+			self.wndMailbox=None
 		if getattr(self,"wndAccountStorage",None):
 			self.wndAccountStorage.Destroy()
 			self.wndAccountStorage=None
@@ -1010,6 +1013,17 @@ class Interface(object):
 
 	def ToggleCharacterWindowStatusPage(self):
 		self.ToggleCharacterWindow("STATUS")
+
+	def ToggleMailboxWindow(self):
+		if not getattr(app,"ENABLE_MAILBOX",False):return
+		if not getattr(self,"wndMailbox",None):
+			import uimailbox
+			self.wndMailbox=uimailbox.MailboxWindow()
+		if self.wndMailbox.IsShow():self.wndMailbox.Close()
+		else:self.wndMailbox.Open()
+
+	def OnMailbox(self,*args):
+		if getattr(self,"wndMailbox",None):self.wndMailbox.Receive(*args)
 
 	def ToggleAccountStorageWindow(self):
 		if not getattr(app,"ENABLE_ACCOUNT_STORAGE",False):return

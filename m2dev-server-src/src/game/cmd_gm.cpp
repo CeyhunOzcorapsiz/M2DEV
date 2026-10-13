@@ -34,6 +34,9 @@
 #include "threeway_war.h"
 #include "unique_item.h"
 #include "DragonSoul.h"
+#ifdef ENABLE_MAILBOX
+#include "common/mailbox_rules.h"
+#endif
 
 extern bool DropEvent_RefineBox_SetValue(const std::string& name, int value);
 
@@ -451,6 +454,63 @@ ACMD(do_warp)
 	ch->WarpSet(x, y);
 	ch->Stop();
 }
+
+#ifdef ENABLE_MAILBOX
+// /mail_item <character name> <vnum> [count]: GM delivery to any character, online or offline.
+ACMD(do_mail_item)
+{
+	char name[256], arg2[256], arg3[256];
+	argument = two_arguments(argument, name, sizeof(name), arg2, sizeof(arg2));
+	one_argument(argument, arg3, sizeof(arg3));
+	if (!*name || !*arg2)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, "Usage: /mail_item <name> <vnum> [count]");
+		return;
+	}
+	DWORD dwVnum = 0;
+	str_to_number(dwVnum, arg2);
+	int iCount = 1;
+	if (*arg3)
+		str_to_number(iCount, arg3);
+	iCount = MINMAX(1, iCount, ITEM_MAX_COUNT);
+	const TItemTable* proto = ITEM_MANAGER::instance().GetTable(dwVnum);
+	if (!proto || strlen(name) >= Mailbox::NameBytes || !db_clientdesc || db_clientdesc->GetPhase() != PHASE_DBCLIENT)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, "mail_item: unknown vnum, name too long or db unavailable.");
+		return;
+	}
+	LPITEM item = ITEM_MANAGER::instance().CreateItem(dwVnum, iCount, 0, true);
+	if (!item)
+		return;
+	if (item->IsDragonSoul() || !item->GetProto() || !Mailbox::Mailable(*item->GetProto()))
+	{
+		M2_DESTROY_ITEM(item);
+		ch->ChatPacket(CHAT_TYPE_INFO, "mail_item: this item type cannot be mailed.");
+		return;
+	}
+	Mailbox::Send mail{};
+	strlcpy(mail.name, name, sizeof(mail.name));
+	mail.kind = Mailbox::Gm;
+	mail.item.id = item->GetID();
+	mail.item.vnum = item->GetOriginalVnum();
+	mail.item.amount = item->GetCount();
+	mail.item.size = item->GetSize();
+	mail.item.kind = Mailbox::Gm;
+	for (int i = 0; i < 3; ++i)
+		mail.item.sockets[i] = item->GetSocket(i);
+	for (int i = 0; i < 7; ++i)
+	{
+		mail.item.attrs[i].type = item->GetAttributeType(i);
+		mail.item.attrs[i].value = item->GetAttributeValue(i);
+	}
+	if (Mailbox::Valid(mail))
+		db_clientdesc->DBPacket(Mailbox::GDSendHeader, 0, &mail, sizeof(mail));
+	LogManager::instance().ItemLog(ch, item, "GM_MAIL", name);
+	item->SetSkipSave(true);
+	M2_DESTROY_ITEM(item);
+	ch->ChatPacket(CHAT_TYPE_INFO, "mail_item: queued for %s (see db syslog for delivery).", name);
+}
+#endif
 
 ACMD(do_item)
 {

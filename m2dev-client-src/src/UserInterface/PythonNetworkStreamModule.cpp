@@ -339,6 +339,15 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
 }
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MAILBOX
+PyObject* netSendMailbox(PyObject*,PyObject* args){
+    int action;unsigned sequence,mail,cursor;
+    if(!PyArg_ParseTuple(args,"iIII",&action,&sequence,&mail,&cursor))return nullptr;
+    if(action<0 || action>Mailbox::Claim)return PyBool_FromLong(0);
+    Mailbox::Request request{};request.action=uint8_t(action);request.sequence=sequence;request.mail=mail;request.cursor=cursor;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendMailbox(request));
+}
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
 PyObject* netSendAccountStorage(PyObject*,PyObject* args){
     int action;unsigned sequence,cell,item,cursor;
@@ -1874,6 +1883,9 @@ void initnet()
         {"SendMaterialStorage",netSendMaterialStorage,METH_VARARGS},
 #ifdef ENABLE_ACCOUNT_STORAGE
         {"SendAccountStorage",netSendAccountStorage,METH_VARARGS},
+#endif
+#ifdef ENABLE_MAILBOX
+        {"SendMailbox",netSendMailbox,METH_VARARGS},
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

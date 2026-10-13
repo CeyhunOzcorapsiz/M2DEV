@@ -6,6 +6,7 @@
 #include "common/stl.h"
 #include "common/material_storage.h"
 #include "common/account_storage.h"
+#include "common/mailbox.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -831,8 +832,30 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #ifdef ENABLE_ACCOUNT_STORAGE
             if(IsAccountPending())return true;
 #endif
+#ifdef ENABLE_MAILBOX
+            if(IsMailPending())return true;
+#endif
             return IsMaterialPending();
         }
+#ifdef ENABLE_MAILBOX
+        bool IsMailPending()const {return m_mailRequest.sequence!=0;}
+        bool MailCellReserved(uint16_t cell,uint8_t size)const {
+            if(!IsMailPending())return false;
+            for(unsigned i=0;i<size;++i)for(unsigned j=0;j<m_mailRequest.size;++j)
+                if(cell+i*inventory_layout::Columns==m_mailRequest.cell+j*inventory_layout::Columns)return true;
+            return false;
+        }
+        void MailboxRequest(const Mailbox::Request&);
+        void MailboxResult(const Mailbox::DBResult&);
+        // Delivers a prepared, ownerless item to this character's mailbox and destroys the in-memory copy.
+        bool MailItem(LPITEM item,uint8_t kind);
+        // Inventory if it fits, otherwise the mailbox; never the ground.
+        void GiveItemOrMail(DWORD vnum,BYTE count,uint8_t kind);
+        Mailbox::DBRequest m_mailRequest{};
+        std::unordered_map<uint32_t,Mailbox::Row> m_mailRows;
+        uint32_t m_mailSequence=0,m_mailStarted=0,m_mailBurstStarted=0,m_mailListSequence=0,m_mailListStarted=0;
+        uint16_t m_mailBurst=0;
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
         bool IsAccountPending()const {return m_accountRequest.sequence!=0;}
         bool AccountCellReserved(uint16_t cell,uint8_t size)const {

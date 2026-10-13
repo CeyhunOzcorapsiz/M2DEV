@@ -191,7 +191,11 @@ void CBattlePassManager::ClaimReward(LPCHARACTER ch, BYTE bTier, bool bIsPremium
 			return;
 		}
 
+		#ifdef ENABLE_MAILBOX
+		ch->GiveItemOrMail(pTier->dwPremItemVnum, pTier->wPremItemCount, Mailbox::BattlePass);
+#else
 		ch->AutoGiveItem(pTier->dwPremItemVnum, pTier->wPremItemCount);
+#endif
 		maskPrem |= (1 << bTier);
 		ch->SetQuestFlag("bp.claim_prem", maskPrem);
 		ch->ChatPacket(CHAT_TYPE_INFO, "[Savas Bileti] Seviye %d Premium odulunuz verildi!", bTier);
@@ -205,7 +209,11 @@ void CBattlePassManager::ClaimReward(LPCHARACTER ch, BYTE bTier, bool bIsPremium
 			return;
 		}
 
+		#ifdef ENABLE_MAILBOX
+		ch->GiveItemOrMail(pTier->dwFreeItemVnum, pTier->wFreeItemCount, Mailbox::BattlePass);
+#else
 		ch->AutoGiveItem(pTier->dwFreeItemVnum, pTier->wFreeItemCount);
+#endif
 		maskFree |= (1 << bTier);
 		ch->SetQuestFlag("bp.claim_free", maskFree);
 		ch->ChatPacket(CHAT_TYPE_INFO, "[Savas Bileti] Seviye %d Ucretsiz odulunuz verildi!", bTier);
@@ -235,7 +243,11 @@ void CBattlePassManager::ClaimAllRewards(LPCHARACTER ch)
 		// Free
 		if ((maskFree & (1 << t)) == 0)
 		{
-			ch->AutoGiveItem(pTier->dwFreeItemVnum, pTier->wFreeItemCount);
+			#ifdef ENABLE_MAILBOX
+		ch->GiveItemOrMail(pTier->dwFreeItemVnum, pTier->wFreeItemCount, Mailbox::BattlePass);
+#else
+		ch->AutoGiveItem(pTier->dwFreeItemVnum, pTier->wFreeItemCount);
+#endif
 			maskFree |= (1 << t);
 			countClaimed++;
 		}
@@ -243,7 +255,11 @@ void CBattlePassManager::ClaimAllRewards(LPCHARACTER ch)
 		// Prem
 		if (isPrem && (maskPrem & (1 << t)) == 0)
 		{
-			ch->AutoGiveItem(pTier->dwPremItemVnum, pTier->wPremItemCount);
+			#ifdef ENABLE_MAILBOX
+		ch->GiveItemOrMail(pTier->dwPremItemVnum, pTier->wPremItemCount, Mailbox::BattlePass);
+#else
+		ch->AutoGiveItem(pTier->dwPremItemVnum, pTier->wPremItemCount);
+#endif
 			maskPrem |= (1 << t);
 			countClaimed++;
 		}

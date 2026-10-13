@@ -151,6 +151,7 @@ void CLIENT_DESC::SetPhase(int iPhase)
 				p.inventoryPages=inventory_layout::PageCount;
 				p.materialStorage=MaterialStorage::Enabled;
                 p.accountStorage=AccountStorage::Enabled;
+                p.mailbox=Mailbox::Enabled;
 				strlcpy(p.szPublicIP, g_szPublicIP, sizeof(p.szPublicIP));
 
 				if (!g_bAuthServer)

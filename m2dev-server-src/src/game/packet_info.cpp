@@ -97,6 +97,9 @@ void CPacketInfo::Log(const char * c_pszFileName)
 CPacketInfoCG::CPacketInfoCG()
 {
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MAILBOX
+    Set(Mailbox::CGHeader,sizeof(Mailbox::Request),"Mailbox");
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
     Set(AccountStorage::CGHeader,sizeof(AccountStorage::Request),"AccountStorage");
 #endif

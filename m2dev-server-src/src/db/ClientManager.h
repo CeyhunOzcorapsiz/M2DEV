@@ -10,6 +10,7 @@
 #include "common/player_save_session.h"
 #include "common/material_storage.h"
 #include "common/account_storage.h"
+#include "common/mailbox.h"
 
 #include "Peer.h"
 #include "DBManager.h"
@@ -17,6 +18,8 @@
 
 struct MaterialQueryContext { uint32_t handle=0; MaterialStorage::DBRequest request{}; TPlayerItem save{}; };
 struct AccountQueryContext {uint32_t handle=0;AccountStorage::DBRequest request{};};
+struct MailboxQueryContext {uint32_t handle=0;Mailbox::DBRequest request{};};
+struct MailboxSendContext {Mailbox::Send mail{};};
 class CPlayerTableCache;
 class CItemCache;
 class CItemPriceListTableCache;
@@ -176,6 +179,15 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
     bool m_hasMaterialIDs=false;
     bool HasAccountIDs()const {return m_hasAccountIDs;}
     bool m_hasAccountIDs=false;
+    bool HasMailboxIDs()const {return m_hasMailboxIDs;}
+    bool m_hasMailboxIDs=false;
+#ifdef ENABLE_MAILBOX
+    void QueryMailbox(CPeer*,uint32_t,const Mailbox::DBRequest&);
+    void ResultMailbox(CPeer*,SQLMsg*);
+    void SendMailbox(CPeer*,const Mailbox::Send&);
+    void ResultMailboxSend(SQLMsg*);
+    std::unordered_set<uint32_t> m_mailboxReaders;
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
     bool InitializeAccountCatalog();
     void QueryAccount(CPeer*,uint32_t,const AccountStorage::DBRequest&);

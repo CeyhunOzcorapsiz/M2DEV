@@ -176,6 +176,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
     bool SendAccountStorage(const AccountStorage::Request&);
     bool RecvAccountStorage();
 #endif
+#ifdef ENABLE_MAILBOX
+        bool SendMailbox(const Mailbox::Request&);
+        bool RecvMailbox();
+#endif
 #endif
         bool SendQuickSlotAddPacket(BYTE wpos, BYTE type, uint16_t pos);
 		bool SendQuickSlotDelPacket(BYTE wpos);

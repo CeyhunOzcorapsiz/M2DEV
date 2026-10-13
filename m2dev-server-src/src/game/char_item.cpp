@@ -540,6 +540,9 @@ bool CHARACTER::IsEmptyItemGrid(TItemPos Cell, BYTE bSize, int iExceptionCell) c
 #ifdef ENABLE_ACCOUNT_STORAGE
                 if(AccountCellReserved(bCell,bSize))return false;
 #endif
+#ifdef ENABLE_MAILBOX
+                if(MailCellReserved(bCell,bSize))return false;
+#endif
 #endif
 				if (bCell >= INVENTORY_AND_EQUIP_SLOT_MAX || !bSize) return false;
 				if (bCell < INVENTORY_MAX_NUM && !inventory_layout::Fits(bCell,bSize)) return false;
@@ -6474,6 +6477,11 @@ void CHARACTER::AutoGiveItem(LPITEM item, bool longOwnerShip)
 	}
 	else
 	{
+#ifdef ENABLE_MAILBOX
+		// Full inventory: a prepared item goes to the mailbox instead of the ground.
+		if (!item->IsDragonSoul() && MailItem(item, Mailbox::FullInventory))
+			return;
+#endif
 		item->AddToGround (GetMapIndex(), GetXYZ());
 		item->StartDestroyEvent();
 

@@ -3483,6 +3483,16 @@ int CInputMain::HandleMaterialStorage(LPDESC desc,const char* data) {
     return 0;
 }
 #endif
+#ifdef ENABLE_MAILBOX
+int CInputMain::HandleMailbox(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(Mailbox::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    Mailbox::Request request;memcpy(&request,data,sizeof(request));
+    if(!Mailbox::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->MailboxRequest(request);
+    return 0;
+}
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
 int CInputMain::HandleAccountStorage(LPDESC desc,const char* data){
     uint16_t length=0;memcpy(&length,data+2,sizeof(length));
@@ -3505,6 +3515,9 @@ void CInputMain::RegisterHandlers()
     reg(MaterialStorage::CGHeader,&CInputMain::HandleMaterialStorage);
 #ifdef ENABLE_ACCOUNT_STORAGE
     reg(AccountStorage::CGHeader,&CInputMain::HandleAccountStorage);
+#endif
+#ifdef ENABLE_MAILBOX
+    reg(Mailbox::CGHeader,&CInputMain::HandleMailbox);
 #endif
 #endif
 #ifdef ENABLE_DUNGEON_INFO

@@ -148,6 +148,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_ACCOUNT_STORAGE
     int HandleAccountStorage(LPDESC,const char*);
 #endif
+#ifdef ENABLE_MAILBOX
+        int HandleMailbox(LPDESC,const char*);
+#endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         int HandleChannelTransfer(LPDESC d, const char* p);
