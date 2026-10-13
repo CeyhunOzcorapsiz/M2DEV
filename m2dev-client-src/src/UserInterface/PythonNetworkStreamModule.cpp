@@ -346,6 +346,13 @@ PyObject* netSendSealVault(PyObject*,PyObject* args){
     if(action<SealVault::Equip || action>SealVault::Unequip || cell>UINT16_MAX || slot<0 || slot>=SealVault::SlotCount)return PyBool_FromLong(0);
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealVault(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
 }
+// slot = SealVault::NoSlot (255) targets the vault cell; otherwise the equipped slot.
+PyObject* netSendSealCraft(PyObject*,PyObject* args){
+    int action,slot;unsigned sequence,cell;
+    if(!PyArg_ParseTuple(args,"iIIi",&action,&sequence,&cell,&slot))return nullptr;
+    if(action<SealVault::Feed || action>SealVault::Unlock || cell>UINT16_MAX || slot<0 || (slot!=SealVault::NoSlot && slot>=SealVault::SlotCount))return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealCraft(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
+}
 #endif
 #ifdef ENABLE_INVENTORY_SORT
 PyObject* netSendInventorySort(PyObject*,PyObject* args){
@@ -1907,6 +1914,7 @@ void initnet()
 #endif
 #ifdef ENABLE_SEAL_VAULT
         {"SendSealVault",netSendSealVault,METH_VARARGS},
+        {"SendSealCraft",netSendSealCraft,METH_VARARGS},
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

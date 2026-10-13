@@ -17,13 +17,33 @@ constexpr uint8_t SlotCount=14;
 enum Category:uint8_t {School=0,Oath=1,Memory=2,Companion=3};
 constexpr Category SlotCategory(uint8_t slot){return slot<6?School:slot<9?Oath:slot<13?Memory:Companion;}
 enum Action:uint8_t {Equip=1,Unequip=2};
-enum Status:uint8_t {Ok=0,Busy,Invalid,WrongSlot,WrongClass,DuplicateSeal,SecondCore,SecondHeavyOath,SlotLocked,Full};
+enum Status:uint8_t {Ok=0,Busy,Invalid,WrongSlot,WrongClass,DuplicateSeal,SecondCore,SecondHeavyOath,SlotLocked,Full,MaxLevel,NoDust,NoYang,Locked};
 #pragma pack(push,1)
 struct Request {uint16_t header=CGHeader,length=sizeof(Request);uint32_t sequence=0;uint8_t action=Equip;uint16_t cell=0;uint8_t slot=0;};
 struct Result {uint16_t header=GCHeader,length=sizeof(Result);uint32_t sequence=0;uint8_t action=0,status=Invalid,slot=0;};
 #pragma pack(pop)
 static_assert(sizeof(Request)==12 && sizeof(Result)==11,"Seal vault wire layout");
 inline bool Valid(const Request& r){return r.header==CGHeader && r.length==sizeof(r) && r.sequence && (r.action==Equip || r.action==Unequip) && r.slot<SlotCount;}
+
+// Seal crafting (K20 slice 3, K14 deterministic, K21 binding). Sockets: 0=feed level, 1=bound, 2=locked.
+constexpr uint16_t CraftHeader=0x0362;
+constexpr uint32_t DustVnum=59000;
+constexpr uint8_t MaxFeed=5;
+enum CraftAction:uint8_t {Feed=1,Salvage=2,Lock=3,Unlock=4};
+constexpr uint16_t FeedDust[MaxFeed]={10,25,50,100,200};               // dust for level n -> n+1
+constexpr uint32_t FeedYang[MaxFeed]={50000,150000,400000,1000000,2500000};
+constexpr uint8_t NoSlot=0xFF;
+#pragma pack(push,1)
+struct CraftRequest {uint16_t header=CraftHeader,length=sizeof(CraftRequest);uint32_t sequence=0;uint8_t action=Feed;uint16_t cell=0;uint8_t slot=NoSlot;};
+#pragma pack(pop)
+static_assert(sizeof(CraftRequest)==12,"Seal craft wire layout");
+inline bool Valid(const CraftRequest& r){return r.header==CraftHeader && r.length==sizeof(r) && r.sequence && r.action>=Feed && r.action<=Unlock && (r.slot==NoSlot || r.slot<SlotCount);}
+// Base dust of a +0 seal; salvage also refunds half of the dust spent on feeding. Bound seals give half.
+inline uint32_t SalvageDust(uint8_t category,int32_t v1,uint8_t feed,bool bound){
+    uint32_t base=category==0?(v1==1?40u:20u):category==1?(v1==1?60u:30u):25u;
+    for(uint8_t i=0;i<feed && i<MaxFeed;++i)base+=FeedDust[i]/2;
+    return bound?base/2:base;
+}
 
 // Item values (tools/emblem/generate_seal_items.py): school v0=school v1=role(1 core) v2=job v3=group;
 // oath v0=index v1=heavy; companion v0=role. Subtype = Category.

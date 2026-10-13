@@ -17,7 +17,19 @@ STATUS = ("Tamamlandı.", "Savaş, ticaret, depo veya bekleyen bir aktarım vark
           "İstek geçersiz; kasayı yenileyin.", "Bu mühür bu yuvaya takılamaz.",
           "Bu mühür sınıfına veya alt sınıfına ait değil.", "Aynı mühür iki kez takılamaz.",
           "Yalnız bir çekirdek mühür takılabilir.", "Yalnız bir Ağır Yemin takılabilir.",
-          "Hatıra yuvaları Hatıra sistemiyle açılacak.", "Kasada boş yer yok.")
+          "Hatıra yuvaları Hatıra sistemiyle açılacak.", "Kasada boş yer yok.",
+          "Mühür en yüksek seviyede (+5).", "Çantada yeterli Mühür Tozu yok (önce Malzeme Deposu'ndan çekin).",
+          "Yeterli yang yok.", "Kilitli mühür arındırılamaz; önce kilidi açın.")
+# Mirrors SealVault::FeedDust/FeedYang/SalvageDust (common/seal_vault.h); the server recomputes everything.
+FEED_DUST = (10, 25, 50, 100, 200)
+FEED_YANG = (50000, 150000, 400000, 1000000, 2500000)
+NO_SLOT = 0xFF
+CRAFT_FEED, CRAFT_SALVAGE, CRAFT_LOCK, CRAFT_UNLOCK = 1, 2, 3, 4
+
+def SalvageDust(category, v1, feed, bound):
+    base = (40 if v1 == 1 else 20) if category == 0 else (60 if v1 == 1 else 30) if category == 1 else 25
+    base += sum(d // 2 for d in FEED_DUST[:max(0, min(5, feed))])
+    return base // 2 if bound else base
 SCHOOL_NAMES = ("Kızıl Tempo", "Rüzgâr Çemberi", "Fay Hattı", "Demir Nöbet", "Gölge Eş", "Toksin Simyası",
                 "Avcı Gözü", "Tuzakçı", "Hayalet Kılıç", "Borç Mührü", "Kor Halkası", "Ruh Kafesi",
                 "Ejderha Nefesi", "Muska Ağı", "Fırtına Yükü", "Yaşam Akımı")
@@ -79,6 +91,11 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
         self._button(right + 107, paging, "Sonraki", lambda: self.Page(1), "middle")
         self.equip = self._button(15, self._height - 72, "Tak", self.Equip, "large", role="primary")
         self.unequip = self._button(135, self._height - 72, "Çıkar", self.Unequip, "large")
+        craftX = 255 if self._width >= 520 else 15
+        craftY = self._height - 72 if self._width >= 520 else self._height - 98
+        self.feed = self._button(craftX, craftY, "Besle (+1)", self.Feed, "middle")
+        self.salvage = self._button(craftX + 82, craftY, "Arındır", self.Salvage, "middle")
+        self.lock = self._button(craftX + 164, craftY, "Kilitle", self.ToggleLock, "middle")
         self.resonance = self._text(15, self._height - 44, "")
         self.status = self._text(15, self._height - 26, "Mühür seçin; takma kurallarını sunucu doğrular.")
         self.tooltip = uitooltip.ItemToolTip()
@@ -149,13 +166,37 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
             else: button.Enable()
         if self._selectedCell is None or self._selectedSlot is None: self.equip.Disable()
         if self._selectedSlot is None or not self._equipped(self._selectedSlot): self.unequip.Disable()
+        target = self._target()
+        if target is None:
+            self.feed.Disable(); self.salvage.Disable(); self.lock.Disable()
+        else:
+            level, bound, locked = target[2]
+            self.lock.SetText("Kilidi Aç" if locked else "Kilitle")
+            if level >= 5: self.feed.Disable()
+            if locked or target[1] != NO_SLOT: self.salvage.Disable()
 
-    def _send(self, action, cell, slot):
+    def _sockets(self, window, cell):
+        return [player.GetItemMetinSocket(window, cell, i) for i in range(3)]
+
+    def _target(self):
+        """(cell, slot, (level, bound, locked), vnum) of the selected vault seal, else the selected equipped seal."""
+        if self._selectedCell is not None:
+            vnum = player.GetItemIndex(player.DRAGON_SOUL_INVENTORY, self._selectedCell)
+            if vnum:
+                return self._selectedCell, NO_SLOT, tuple(self._sockets(player.DRAGON_SOUL_INVENTORY, self._selectedCell)), vnum
+        if self._selectedSlot is not None:
+            vnum = self._equipped(self._selectedSlot)
+            if vnum:
+                return 0, self._selectedSlot, tuple(self._sockets(player.INVENTORY, SlotCell(self._selectedSlot))), vnum
+        return None
+
+    def _send(self, action, cell, slot, craft=False):
         if self._busy or self._sequence >= 0xFFFFFFFF:
             return
         self._sequence += 1
         self._busy = True
-        if not hasattr(net, "SendSealVault") or not net.SendSealVault(action, self._sequence, cell, slot):
+        sender = getattr(net, "SendSealCraft" if craft else "SendSealVault", None)
+        if not sender or not sender(action, self._sequence, cell, slot):
             self._busy = False
             uimodern.SetBoundedLabel(self.status, "Oyun bağlantısı hazır değil.", self._width - 30)
         self._draw()
@@ -184,7 +225,8 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
         self._selectedSlot = slot
         vnum = self._equipped(slot)
         if vnum:
-            self.tooltip.ClearToolTip(); self.tooltip.AddItemData(vnum, [0, 0, 0]); self.tooltip.ShowToolTip()
+            sockets = self._sockets(player.INVENTORY, SlotCell(slot))
+            self.tooltip.ClearToolTip(); self.tooltip.AddItemData(vnum, sockets); self._describeSockets(vnum, sockets); self.tooltip.ShowToolTip()
         self._draw()
 
     def SelectVault(self, row):
@@ -200,8 +242,8 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
             empty = [s for s in fitting if not self._equipped(s)]
             self._selectedSlot = (empty or fitting or [None])[0]
         self.tooltip.ClearToolTip()
-        sockets = [player.GetItemMetinSocket(player.DRAGON_SOUL_INVENTORY, cell, i) for i in range(3)]
-        self.tooltip.AddItemData(vnum, sockets); self.tooltip.ShowToolTip()
+        sockets = self._sockets(player.DRAGON_SOUL_INVENTORY, cell)
+        self.tooltip.AddItemData(vnum, sockets); self._describeSockets(vnum, sockets); self.tooltip.ShowToolTip()
         self._draw()
 
     def Equip(self):
@@ -212,11 +254,42 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
         if self._selectedSlot is not None:
             self._send(2, 0xFFFF, self._selectedSlot)
 
+    def Feed(self):
+        target = self._target()
+        if target is None or target[2][0] >= 5:
+            return
+        level = max(0, target[2][0])
+        uimodern.SetBoundedLabel(self.status, "+%d besleme: %d Mühür Tozu, %s yang%s" % (level + 1, FEED_DUST[level], "{:,}".format(FEED_YANG[level]).replace(",", "."),
+                                 "" if target[2][1] else " — mühür bağlanır"), self._width - 30)
+        self._send(CRAFT_FEED, target[0], target[1], True)
+
+    def Salvage(self):
+        target = self._target()
+        if target is None or target[1] != NO_SLOT or target[2][2]:
+            return
+        self._send(CRAFT_SALVAGE, target[0], NO_SLOT, True)
+
+    def ToggleLock(self):
+        target = self._target()
+        if target is not None:
+            self._send(CRAFT_UNLOCK if target[2][2] else CRAFT_LOCK, target[0], target[1], True)
+
+    def _describeSockets(self, vnum, sockets):
+        level, bound, locked = sockets
+        self.tooltip.AppendSpace(4)
+        self.tooltip.AppendTextLine("Besleme: +%d / +5" % max(0, level), self.tooltip.POSITIVE_COLOR)
+        if bound: self.tooltip.AppendTextLine("Karaktere bağlı (satılamaz, takas edilemez)", self.tooltip.NEGATIVE_COLOR)
+        else: self.tooltip.AppendTextLine("Satılabilir; beslenince veya yemin/yoldaş takılınca bağlanır")
+        if locked: self.tooltip.AppendTextLine("Kilitli: arındırılamaz, satılamaz")
+        name, category, values = Describe(vnum)
+        self.tooltip.AppendTextLine("Arındırma: %d Mühür Tozu" % SalvageDust(category, values[1], level, bool(bound)))
+        self.tooltip.ResizeToolTip()
+
     def Receive(self, sequence, action, status, slot):
         if sequence != self._sequence or not self._busy:
             return
         self._busy = False
         uimodern.SetBoundedLabel(self.status, STATUS[status] if 0 <= status < len(STATUS) else "İşlem doğrulanamadı.", self._width - 30)
-        if status == 0:
+        if status == 0 and action in (1, 10 + CRAFT_SALVAGE):
             self._selectedCell = None
         self._draw()

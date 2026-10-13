@@ -3521,6 +3521,14 @@ int CInputMain::HandleSealVault(LPDESC desc,const char* data){
     if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->SealVaultRequest(request);
     return 0;
 }
+int CInputMain::HandleSealCraft(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(SealVault::CraftRequest)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    SealVault::CraftRequest request;memcpy(&request,data,sizeof(request));
+    if(!SealVault::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->SealCraftRequest(request);
+    return 0;
+}
 #endif
 void CInputMain::RegisterHandlers()
 {
@@ -3532,6 +3540,7 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_SEAL_VAULT
     reg(SealVault::CGHeader,&CInputMain::HandleSealVault,true);
+    reg(SealVault::CraftHeader,&CInputMain::HandleSealCraft,true);
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
     reg(channel_transfer::CGHeader,&CInputMain::HandleChannelTransfer);

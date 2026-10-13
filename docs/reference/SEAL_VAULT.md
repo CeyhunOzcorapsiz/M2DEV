@@ -34,9 +34,35 @@ Karar kaynağı: [K20 #36](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/36),
 - **MoveItem:** Mühür yuvalarına giriş ve çıkış genel `MoveItem` ile yapılamaz.
   - Kasa ↔ çanta ve kasa içi taşımalarda kaynak hücre "kendi yeri" istisnası olarak **kullanılmaz** (iki pencerenin hücre numaraları bağımsızdır).
 - **Düşen mühür:** Önce kasaya gider. Kasa doluysa çantaya, çanta da doluysa Posta Kutusu'na gider.
-- **Bağlanma (K21):** Yemin ve Yoldaş mührü ilk takıldığında karaktere bağlanır (`socket1`). Ekol mühürü beslemede bağlanacak (3. dilim).
+- **Bağlanma (K21):** Yemin ve Yoldaş mührü ilk takıldığında karaktere bağlanır (`socket1`). Ekol mühürü ilk beslemede bağlanır (3. dilim).
   - Bağlı mühür `GetAntiFlag()` üzerinden GIVE/MYSHOP/SAFEBOX/DROP korumalı görünür. Bu yüzden ticaret, pazar, depo ve yere atma kontrollerine kendiliğinden takılır.
   - Hesap Deposu bu durumu açıkça ayrıca kontrol eder.
+
+## Besleme, Arındırma, Kilit (3. dilim)
+
+Paket: CG `0x0362` `CraftRequest` (12 B: sequence, action, cell, slot). `slot=255` kasa hücresini, `0..13` takılı yuvayı hedefler. Cevap, aynı GC `0x0361` paketinde `action = 10 + işlem` ile gelir. Durum kodları: `MaxLevel`, `NoDust`, `NoYang`, `Locked`.
+
+Mühür soketleri: `socket0` besleme seviyesi (0..5), `socket1` bağlı, `socket2` kilitli.
+
+| Besleme | +1 | +2 | +3 | +4 | +5 |
+|---|---|---|---|---|---|
+| Mühür Tozu (59000) | 10 | 25 | 50 | 100 | 200 |
+| Yang | 50.000 | 150.000 | 400.000 | 1.000.000 | 2.500.000 |
+
+- **Besleme deterministiktir (K14):** başarısızlık, kırılma veya seviye kaybı yoktur.
+  - Sunucu önce toz ve yang yeterliliğini kontrol eder, sonra ikisini düşer, en son seviyeyi yazar.
+  - Toz çantadan alınır. Malzeme Deposu'ndaki toz önce çantaya çekilir; doğrudan depodan tüketim Revizyon 07 Zanaat'ta gelecek.
+  - Ekol mühürü ilk beslemede bağlanır (K21). Yemin ve Yoldaş zaten takılınca bağlanır.
+  - Takılı mühür de beslenebilir.
+- **Arındırma** yalnız kasadaki, kilitsiz mühürde yapılır; takılı mühür asla yok edilmez.
+  - Taban toz: Ekol çekirdeği 40, Ekol desteği 20, Ağır Yemin 60, Yemin 30, Yoldaş 25.
+  - Besleme için harcanan tozun yarısı (tam sayı) da geri gelir. Bağlı mühür bunun yarısını verir (K21).
+  - Arındırma, beslemeye harcanandan fazla toz geri vermez; döngüyle toz üretilemez (birim testi).
+  - Toz çantaya, çanta doluysa Posta Kutusu'na gider.
+- **Kilit** yalnız sahibin kendi korumasıdır. Kilitli mühür arındırılamaz, NPC'ye satılamaz ve yere atılamaz (`GetAntiFlag` SELL|DROP ekler).
+- Her işlem `ItemLog`'a yazılır (`SEAL_FEED`, `SEAL_SALVAGE`).
+- Savaş, ölüm, ticaret, depo, dükkân, quest ve bekleyen aktarım sırasında reddedilir (`Busy`).
+- Arayüz: **Besle (+1)**, **Arındır**, **Kilitle/Kilidi Aç** düğmeleri. Tooltip; besleme seviyesini, bağlılığı, kilidi ve arındırma getirisini gösterir. Maliyeti istemci yalnız gösterir; sunucu yeniden hesaplar.
 
 ## Stat güvenliği
 
@@ -59,6 +85,7 @@ Karar kaynağı: [K20 #36](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/36),
 |---|---|
 | `tools/tests/seal_vault`: kurallar (kategori, sınıf, çekirdek, Ağır Yemin, kopya, Hatıra kilidi, paket) | ✅ |
 | `tools/tests/seal_vault`: katalog satır sözleşmesi | ✅ |
+| `tools/tests/seal_vault`: craft paketi, arındırma tablosu, kırpma, toz döngüsü yok | ✅ |
 | MSVC game/db, flag açık ve kapalı | PR'da |
 | MSVC istemci ve DumpProto | PR'da |
 | CI | PR'da |
@@ -70,3 +97,8 @@ Karar kaynağı: [K20 #36](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/36),
 - [ ] Takas ve dolu kasa; savaş içinde değiştirme reddi.
 - [ ] Bağlı yemin ticaret, pazar, depo, yere atma ve Hesap Deposu'nda reddedilmeli.
 - [ ] Mühür takılıyken karakter statları değişmemeli (ModifyPoints yok).
+- [ ] +0→+5 besle; her adımda toz ve yang tam düşmeli, seviye relog ve kanal değişiminden sonra korunmalı.
+- [ ] Eksik toz veya yang ile besleme reddedilmeli, hiçbir şey düşmemeli.
+- [ ] Beslenen Ekol mühürü bağlanmalı; ticaret ve pazarda reddedilmeli.
+- [ ] Kilitli mühür arındırılamamalı, NPC'ye satılamamalı; kilit açılınca arındırılabilmeli.
+- [ ] Takılı mühür arındırılamamalı. Dolu çantada arındırma tozu Posta Kutusu'na gelmeli.

@@ -30,6 +30,15 @@ int main(){
     Seal c;c.vnum=205300;c.category=Category::Companion;slots[13]=c;
     CHECK(Check(slots,0,1)==Ok);
     Request r;CHECK(!Valid(r));r.sequence=1;CHECK(Valid(r));r.slot=14;CHECK(!Valid(r));r.slot=13;r.action=3;CHECK(!Valid(r));
-    std::puts("seal vault rules: categories, class lock, single core/heavy oath, duplicates, memory lock, packet passed");
+    // Craft packet and economy (slice 3).
+    CraftRequest cr;CHECK(!Valid(cr));cr.sequence=1;CHECK(Valid(cr));cr.slot=14;CHECK(!Valid(cr));cr.slot=13;CHECK(Valid(cr));
+    cr.action=0;CHECK(!Valid(cr));cr.action=5;CHECK(!Valid(cr));cr.action=Unlock;cr.length=11;CHECK(!Valid(cr));
+    CHECK(SalvageDust(0,1,0,false)==40 && SalvageDust(0,2,0,false)==20 && SalvageDust(1,1,0,false)==60 && SalvageDust(3,0,0,false)==25);
+    CHECK(SalvageDust(0,2,5,false)==20+5+12+25+50+100);  // half of 10/25/50/100/200 (integer halves)
+    CHECK(SalvageDust(0,2,5,true)==(20+5+12+25+50+100)/2);
+    CHECK(SalvageDust(0,2,200,false)==SalvageDust(0,2,5,false)); // corrupt feed level clamps
+    uint32_t spent=0;for(uint8_t i=0;i<MaxFeed;++i)spent+=FeedDust[i];
+    CHECK(SalvageDust(0,2,5,false)<20+spent);              // salvage never refunds more than the feed cost (no dust loop)
+    std::puts("seal vault rules: categories, class lock, single core/heavy oath, duplicates, memory lock, packet, craft passed");
     return 0;
 }
