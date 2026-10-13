@@ -87,9 +87,9 @@ int main(){
  CHECK(!ch.IsEmptyItemGrid(TItemPos(INVENTORY,static_cast<uint16_t>(last+1)),1));
  TQuickslot slot{QUICKSLOT_TYPE_ITEM,last};
  CHECK(ch.SetQuickslot(0,slot)); CHECK(ch.m_quickslot[0].pos==last);
- TQuickslot invalid{QUICKSLOT_TYPE_ITEM,65535}; CHECK(!ch.SetQuickslot(1,invalid));
+ TQuickslot invalid{QUICKSLOT_TYPE_ITEM,static_cast<inventory_layout::GridCell>(inventory_layout::QuickslotDelete)}; CHECK(!ch.SetQuickslot(1,invalid));
  invalid.pos=INVENTORY_MAX_NUM; CHECK(!ch.SetQuickslot(1,invalid));
- invalid.type=QUICKSLOT_TYPE_SKILL; invalid.pos=65535; CHECK(!ch.SetQuickslot(1,invalid));
+ invalid.type=QUICKSLOT_TYPE_SKILL; invalid.pos=static_cast<inventory_layout::GridCell>(inventory_layout::QuickslotDelete); CHECK(!ch.SetQuickslot(1,invalid));
  ch.SyncQuickslot(QUICKSLOT_TYPE_ITEM,last,0); CHECK(ch.m_quickslot[0].pos==0);
  ch.SyncQuickslot(QUICKSLOT_TYPE_ITEM,0,inventory_layout::QuickslotDelete); CHECK(ch.m_quickslot[0].type==0);
  ch.m_pointsInstant.wDSItemGrid[8]=9;

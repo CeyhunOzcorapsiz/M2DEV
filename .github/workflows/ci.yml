@@ -22,6 +22,14 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /m2dev-server-src/
+            /tools/tests/overhaul03/
+            /m2dev-client/assets/root/uiinventory.py
+            /m2dev-client/assets/root/inventoryfilters.py
+            /m2dev-client/assets/uiscript/uiscript/inventorywindow.py
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -58,6 +66,15 @@ jobs:
         with:
           lfs: false
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /sql/migrations/
+            /m2dev-server/sql/
+            /tools/ci/
+            /m2dev-server-src/src/common/
+            /m2dev-server-src/src/db/OfflineShopTransactionWorker.cpp
+            /m2dev-server-src/src/db/OfflineShopTransactionWorker.h
+
       - name: Install MariaDB client
         run: |
           sudo apt-get update
