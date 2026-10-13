@@ -310,7 +310,7 @@ LPITEM CItem::RemoveFromCharacter()
 	{
 		if (GetWindow() != SAFEBOX && GetWindow() != MALL)
 		{
-			if (IsDragonSoul())
+			if (IsDragonSoul() || GetWindow() == DRAGON_SOUL_INVENTORY) // seals live in the vault window too
 			{
 				if (m_wCell >= DRAGON_SOUL_INVENTORY_MAX_NUM)
 					sys_err("CItem::RemoveFromCharacter: pos >= DRAGON_SOUL_INVENTORY_MAX_NUM");
@@ -839,7 +839,15 @@ bool CItem::EquipTo(LPCHARACTER ch, BYTE bWearCell)
 	}
 
 	// 용혼석 슬롯 index는 WEAR_MAX_NUM 보다 큼.
-	if (IsDragonSoul())
+	if (IsSeal())
+	{
+		if (bWearCell < WEAR_MAX_NUM || bWearCell >= WEAR_MAX_NUM + SealVault::SlotCount)
+		{
+			sys_err("EquipTo: invalid seal cell (this: #%d %s cell: %d)", GetOriginalVnum(), GetName(), bWearCell - WEAR_MAX_NUM);
+			return false;
+		}
+	}
+	else if (IsDragonSoul())
 	{
 		if (bWearCell < WEAR_MAX_NUM || bWearCell >= WEAR_MAX_NUM + (DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX)
 		{
@@ -906,7 +914,11 @@ bool CItem::EquipTo(LPCHARACTER ch, BYTE bWearCell)
 	m_pOwner->SetImmuneFlag(dwImmuneFlag);
 	//P3NG3R immun fix end
 
-	if (IsDragonSoul())
+	if (IsSeal())
+	{
+		// Seal effects come from the seal engine (Revizyon 05), never from attr lines as stats.
+	}
+	else if (IsDragonSoul())
 	{
 		DSManager::instance().ActivateDragonSoul(this);
 	}
@@ -954,7 +966,11 @@ bool CItem::Unequip()
 	if (IsRideItem())
 		ClearMountAttributeAndAffect();
 
-	if (IsDragonSoul())
+	if (IsSeal())
+	{
+		// Seals never applied attr lines as stats (see EquipTo).
+	}
+	else if (IsDragonSoul())
 	{
 		DSManager::instance().DeactivateDragonSoul(this);
 	}

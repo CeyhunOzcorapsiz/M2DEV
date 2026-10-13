@@ -1156,7 +1156,8 @@ bool DSManager::IsActiveDragonSoul(LPITEM pItem) const
 
 bool DSManager::ActivateDragonSoul(LPITEM pItem)
 {
-	if (NULL == pItem)
+	// Seal vault items share the old deck cells; only real Dragon Souls activate.
+	if (NULL == pItem || !pItem->IsDragonSoul())
 		return false;
 
 	LPCHARACTER pOwner = pItem->GetOwner();
@@ -1190,7 +1191,7 @@ bool DSManager::ActivateDragonSoul(LPITEM pItem)
 
 bool DSManager::DeactivateDragonSoul(LPITEM pItem, bool bSkipRefreshOwnerActiveState)
 {
-	if (NULL == pItem)
+	if (NULL == pItem || !pItem->IsDragonSoul())
 		return false;
 
 	LPCHARACTER pOwner = pItem->GetOwner();

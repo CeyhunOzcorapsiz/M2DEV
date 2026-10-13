@@ -362,6 +362,9 @@ class Interface(object):
 	################################
 
 	def Close(self):
+		if getattr(self,"wndSealVault",None):
+			self.wndSealVault.Destroy()
+			self.wndSealVault=None
 		if getattr(self,"wndMailbox",None):
 			self.wndMailbox.Destroy()
 			self.wndMailbox=None
@@ -1082,7 +1085,22 @@ class Interface(object):
 		self.DRAGON_SOUL_IS_QUALIFIED = True
 		self.wndExpandedTaskBar.SetToolTipText(uiTaskBar.ExpandedTaskBar.BUTTON_DRAGON_SOUL, uiScriptLocale.TASKBAR_DRAGON_SOUL)
 
+	def ToggleSealVaultWindow(self):
+		if not getattr(app,"ENABLE_SEAL_VAULT",False) or player.IsObserverMode():return
+		if not getattr(self,"wndSealVault",None):
+			import uisealvault
+			self.wndSealVault=uisealvault.SealVaultWindow()
+		if self.wndSealVault.IsShow():self.wndSealVault.Close()
+		else:self.wndSealVault.Open()
+
+	def OnSealVault(self,*args):
+		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
+
 	def ToggleDragonSoulWindow(self):
+		# K20: the Dragon Soul button opens the Seal Vault once Dragon Souls are retired.
+		if getattr(app,"ENABLE_SEAL_VAULT",False):
+			self.ToggleSealVaultWindow()
+			return
 		if False == player.IsObserverMode():
 			if app.ENABLE_DRAGON_SOUL_SYSTEM:
 				if False == self.wndDragonSoul.IsShow():
@@ -1100,6 +1118,9 @@ class Interface(object):
 					self.wndDragonSoul.Close()
 		
 	def ToggleDragonSoulWindowWithNoInfo(self):
+		if getattr(app,"ENABLE_SEAL_VAULT",False):
+			self.ToggleSealVaultWindow()
+			return
 		if False == player.IsObserverMode():
 			if app.ENABLE_DRAGON_SOUL_SYSTEM:
 				if False == self.wndDragonSoul.IsShow():

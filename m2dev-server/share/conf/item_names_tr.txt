@@ -5893,3 +5893,114 @@ VNUM	LOCALE_NAME
 51081	Zombi Krali Sandigi
 85119	Zombi Kani
 113120	Drachengoldschild+0
+205000	Kızıl Tempo Çekirdeği
+205001	Kızıl Tempo Odak
+205002	Kızıl Tempo Akış
+205003	Kızıl Tempo Ufuk
+205004	Kızıl Tempo İvme
+205005	Kızıl Tempo Siper
+205010	Rüzgâr Çemberi Çekirdeği
+205011	Rüzgâr Çemberi Odak
+205012	Rüzgâr Çemberi Akış
+205013	Rüzgâr Çemberi Ufuk
+205014	Rüzgâr Çemberi İvme
+205015	Rüzgâr Çemberi Siper
+205020	Fay Hattı Çekirdeği
+205021	Fay Hattı Odak
+205022	Fay Hattı Akış
+205023	Fay Hattı Ufuk
+205024	Fay Hattı İvme
+205025	Fay Hattı Siper
+205030	Demir Nöbet Çekirdeği
+205031	Demir Nöbet Odak
+205032	Demir Nöbet Akış
+205033	Demir Nöbet Ufuk
+205034	Demir Nöbet İvme
+205035	Demir Nöbet Siper
+205040	Gölge Eş Çekirdeği
+205041	Gölge Eş Odak
+205042	Gölge Eş Akış
+205043	Gölge Eş Ufuk
+205044	Gölge Eş İvme
+205045	Gölge Eş Siper
+205050	Toksin Simyası Çekirdeği
+205051	Toksin Simyası Odak
+205052	Toksin Simyası Akış
+205053	Toksin Simyası Ufuk
+205054	Toksin Simyası İvme
+205055	Toksin Simyası Siper
+205060	Avcı Gözü Çekirdeği
+205061	Avcı Gözü Odak
+205062	Avcı Gözü Akış
+205063	Avcı Gözü Ufuk
+205064	Avcı Gözü İvme
+205065	Avcı Gözü Siper
+205070	Tuzakçı Çekirdeği
+205071	Tuzakçı Odak
+205072	Tuzakçı Akış
+205073	Tuzakçı Ufuk
+205074	Tuzakçı İvme
+205075	Tuzakçı Siper
+205080	Hayalet Kılıç Çekirdeği
+205081	Hayalet Kılıç Odak
+205082	Hayalet Kılıç Akış
+205083	Hayalet Kılıç Ufuk
+205084	Hayalet Kılıç İvme
+205085	Hayalet Kılıç Siper
+205090	Borç Mührü Çekirdeği
+205091	Borç Mührü Odak
+205092	Borç Mührü Akış
+205093	Borç Mührü Ufuk
+205094	Borç Mührü İvme
+205095	Borç Mührü Siper
+205100	Kor Halkası Çekirdeği
+205101	Kor Halkası Odak
+205102	Kor Halkası Akış
+205103	Kor Halkası Ufuk
+205104	Kor Halkası İvme
+205105	Kor Halkası Siper
+205110	Ruh Kafesi Çekirdeği
+205111	Ruh Kafesi Odak
+205112	Ruh Kafesi Akış
+205113	Ruh Kafesi Ufuk
+205114	Ruh Kafesi İvme
+205115	Ruh Kafesi Siper
+205120	Ejderha Nefesi Çekirdeği
+205121	Ejderha Nefesi Odak
+205122	Ejderha Nefesi Akış
+205123	Ejderha Nefesi Ufuk
+205124	Ejderha Nefesi İvme
+205125	Ejderha Nefesi Siper
+205130	Muska Ağı Çekirdeği
+205131	Muska Ağı Odak
+205132	Muska Ağı Akış
+205133	Muska Ağı Ufuk
+205134	Muska Ağı İvme
+205135	Muska Ağı Siper
+205140	Fırtına Yükü Çekirdeği
+205141	Fırtına Yükü Odak
+205142	Fırtına Yükü Akış
+205143	Fırtına Yükü Ufuk
+205144	Fırtına Yükü İvme
+205145	Fırtına Yükü Siper
+205150	Yaşam Akımı Çekirdeği
+205151	Yaşam Akımı Odak
+205152	Yaşam Akımı Akış
+205153	Yaşam Akımı Ufuk
+205154	Yaşam Akımı İvme
+205155	Yaşam Akımı Siper
+205200	Yemin: Ahenk
+205201	Yemin: Ölçü
+205202	Yemin: Yol
+205203	Yemin: Sezgi
+205204	Yemin: Kardeşlik
+205205	Yemin: Siper Bağı
+205206	Yemin: Saat
+205207	Yemin: Sabır
+205208	Ağır Yemin: Tek Nefes
+205209	Ağır Yemin: Öncü
+205210	Ağır Yemin: Kusursuz
+205300	Yoldaş Rolü: Toplayıcı
+205301	Yoldaş Rolü: Kâşif
+205302	Yoldaş Rolü: Muhafız
+205303	Yoldaş Rolü: Avcı

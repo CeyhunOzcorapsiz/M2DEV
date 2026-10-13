@@ -49,7 +49,14 @@ class CItem : public CEntity
 		void		RemoveFlag(long bit);
 
 		DWORD		GetWearFlag()		{ return m_pProto ? m_pProto->dwWearFlags : 0; }
+#ifdef ENABLE_SEAL_VAULT
+		// K21: a bound seal (socket1) behaves like GIVE/MYSHOP/SAFEBOX/DROP-protected everywhere.
+		DWORD		GetAntiFlag()		{ return m_pProto ? (m_pProto->dwAntiFlags | (m_pProto->bType == ITEM_EMBLEM && m_alSockets[1] ? (ITEM_ANTIFLAG_GIVE | ITEM_ANTIFLAG_MYSHOP | ITEM_ANTIFLAG_SAFEBOX | ITEM_ANTIFLAG_DROP) : 0)) : 0; }
+		bool		IsSeal() const		{ return m_pProto && m_pProto->bType == ITEM_EMBLEM; }
+#else
 		DWORD		GetAntiFlag()		{ return m_pProto ? m_pProto->dwAntiFlags : 0; }
+		bool		IsSeal() const		{ return false; }
+#endif
 		DWORD		GetImmuneFlag()		{ return m_pProto ? m_pProto->dwImmuneFlag : 0; }
 
 		void		SetVID(DWORD vid)	{ m_dwVID = vid;	}

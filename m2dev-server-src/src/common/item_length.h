@@ -76,6 +76,16 @@ enum EItemTypes
 	ITEM_SECONDARY_COIN,	//32 ?? 명도전??
 	ITEM_RING,				//33 반지
 	ITEM_BELT,				//34 벨트
+	ITEM_EMBLEM,			//35 Kadim Muhur / seal (vault, K20)
+};
+
+enum ESealSubTypes
+{
+	SEAL_SCHOOL,
+	SEAL_OATH,
+	SEAL_MEMORY,
+	SEAL_COMPANION,
+	SEAL_SUBTYPE_MAX
 };
 
 enum EMetinSubTypes

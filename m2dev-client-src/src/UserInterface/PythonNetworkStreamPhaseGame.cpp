@@ -4731,3 +4731,18 @@ bool CPythonNetworkStream::SendInventorySort(uint32_t sequence){
     return m_strPhase=="Game" && inventory_sort::Valid(request) && Send(sizeof(request),&request);
 }
 #endif
+
+#ifdef ENABLE_SEAL_VAULT
+bool CPythonNetworkStream::SendSealVault(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot){
+    SealVault::Request request{};request.action=action;request.sequence=sequence;request.cell=cell;request.slot=slot;
+    return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvSealVault(){
+    uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
+    if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}
+    SealVault::Result result{};if(!Recv(sizeof(result),&result))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_SealVault",
+        Py_BuildValue("(Iiii)",result.sequence,int(result.action),int(result.status),int(result.slot)));
+    return true;
+}
+#endif
