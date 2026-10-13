@@ -7,6 +7,12 @@ Taban: güncel origin/main. Ön koşul: Revizyon 10 kabul/review ve merge; gerek
 
 Yedek/restore, izleme, ekonomi raporu, bot/GM araçları, sürümlü yamalayıcı ve beta/lansman.
 
+## Uygulama dilimleri
+
+1. `tools/ops/m2ops.py`: yedek, ölçülmüş geri yükleme provası, sağlık ve syserr alarmı, günlük ekonomi raporu ve enflasyon alarmı. [Teslim](../../reference/OPS.md).
+2. Bot ve hız tutarlılığı tespiti, GM araçları ve işlem günlüğü.
+3. Sürümlü yamalayıcı, yük testi, beta planı.
+
 ## Kabul kriterleri
 
 - [ ] Restore provası ölçülmüş; sağlık/ekonomi alarmı gerçek hata ile tetiklenir.
