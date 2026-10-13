@@ -19,6 +19,7 @@ prefix=r'''
 #include <vector>
 using BYTE=uint8_t;using WORD=uint16_t;using DWORD=uint32_t;using INT=int32_t;using LONG=int32_t;
 #include "common/material_storage_rules.h"
+#include "common/account_storage.h"
 #include "common/player_save_session.h"
 #include "common/item_destroy_guard.h"
 #define CHECK(v) do{if(!(v)){fprintf(stderr,"line %d: %s\n",__LINE__,#v);std::abort();}}while(false)
@@ -79,8 +80,10 @@ int main(){
  m.m_playerSaveSessions.Bind(1,7,5,10);result(INVENTORY);CHECK(m.puts==1); // stale descriptor cannot populate a new session cache
  result(INVENTORY,1644);CHECK(m.puts==1&&!peer.closed); // retired-ID trigger rejection
  result(INVENTORY,1146);CHECK(peer.closed); // missing schema fails closed
- peer={};TPacketGDSetup setup{};setup.inventoryPages=inventory_layout::PageCount;setup.materialStorage=MaterialStorage::Enabled;
+ peer={};TPacketGDSetup setup{};setup.inventoryPages=inventory_layout::PageCount;setup.materialStorage=MaterialStorage::Enabled;setup.accountStorage=AccountStorage::Enabled;
  m.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup));CHECK(!peer.closed && m.setups==1);
+ const auto accountCapability=setup.accountStorage;setup.accountStorage=accountCapability?0:1;peer={};
+ m.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup));CHECK(peer.closed&&m.setups==1);setup.accountStorage=accountCapability;
  setup.materialStorage=0;peer={};m.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup));CHECK(peer.closed&&m.setups==1);
  setup.materialStorage=1;setup.dwLoginCount=1;TPacketLoginOnSetup login{};login.dwID=10;login.dwPlayerID=1;login.dwDescriptor=4;
  std::vector<char> message(sizeof(setup)+sizeof(login));memcpy(message.data(),&setup,sizeof(setup));memcpy(message.data()+sizeof(setup),&login,sizeof(login));

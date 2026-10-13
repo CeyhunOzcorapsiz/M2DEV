@@ -150,6 +150,7 @@ void CLIENT_DESC::SetPhase(int iPhase)
 				memset(&p, 0, sizeof(p));
 				p.inventoryPages=inventory_layout::PageCount;
 				p.materialStorage=MaterialStorage::Enabled;
+                p.accountStorage=AccountStorage::Enabled;
 				strlcpy(p.szPublicIP, g_szPublicIP, sizeof(p.szPublicIP));
 
 				if (!g_bAuthServer)
@@ -167,7 +168,7 @@ void CLIENT_DESC::SetPhase(int iPhase)
 					{
 						LPDESC d = *it;
 #ifdef ENABLE_MATERIAL_STORAGE
-                        if(d->IsPhase(PHASE_CLOSE) || (d->GetCharacter() && d->GetCharacter()->IsMaterialPending()))continue;
+                        if(d->IsPhase(PHASE_CLOSE) || (d->GetCharacter() && d->GetCharacter()->IsStoragePending()))continue;
 #endif
 
 						if (d->GetAccountTable().id != 0)
@@ -184,7 +185,7 @@ void CLIENT_DESC::SetPhase(int iPhase)
 						{
 							LPDESC d = *it;
 #ifdef ENABLE_MATERIAL_STORAGE
-                        if(d->IsPhase(PHASE_CLOSE) || (d->GetCharacter() && d->GetCharacter()->IsMaterialPending()))continue;
+                        if(d->IsPhase(PHASE_CLOSE) || (d->GetCharacter() && d->GetCharacter()->IsStoragePending()))continue;
 #endif
 
 							TAccountTable & r = d->GetAccountTable();
@@ -237,7 +238,7 @@ void CLIENT_DESC::SetPhase(int iPhase)
             if(this==db_clientdesc && !g_bAuthServer) {
                 // Unknown storage outcomes must reload durable SQL, never restore escrow.
                 for(auto* client:DESC_MANAGER::instance().GetClientSet())
-                    if(client->GetCharacter() && client->GetCharacter()->IsMaterialPending())client->SetPhase(PHASE_CLOSE);
+                    if(client->GetCharacter() && client->GetCharacter()->IsStoragePending())client->SetPhase(PHASE_CLOSE);
             }
 #endif
             m_pInputProcessor = NULL;

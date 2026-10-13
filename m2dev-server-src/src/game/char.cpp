@@ -405,6 +405,9 @@ void CHARACTER::Destroy()
 {
 #ifdef ENABLE_MATERIAL_STORAGE
     DestroyMaterialEscrow();
+#ifdef ENABLE_ACCOUNT_STORAGE
+    DestroyAccountEscrow();
+#endif
 #endif
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (IsPC())
@@ -4193,6 +4196,10 @@ void CHARACTER::SetNextStatePulse(int iNextPulse)
 void CHARACTER::UpdateCharacter(DWORD dwPulse)
 {
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_ACCOUNT_STORAGE
+    if(m_accountListSequence && uint32_t(get_dword_time()-m_accountListStarted)>10000)m_accountListSequence=0;
+    if(IsAccountPending() && uint32_t(get_dword_time()-m_accountStarted)>10000 && GetDesc())GetDesc()->SetPhase(PHASE_CLOSE);
+#endif
     if(m_materialListSequence && uint32_t(get_dword_time()-m_materialListStarted)>10000)m_materialListSequence=0;
     if(IsMaterialPending() && uint32_t(get_dword_time()-m_materialStarted)>10000 && GetDesc())GetDesc()->SetPhase(PHASE_CLOSE);
 #endif

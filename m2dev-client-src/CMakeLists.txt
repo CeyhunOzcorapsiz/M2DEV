@@ -9,6 +9,14 @@ option(ENABLE_MATERIAL_STORAGE "Enable transactional account material storage (a
 if(ENABLE_MATERIAL_STORAGE)
     add_compile_definitions(ENABLE_MATERIAL_STORAGE)
 endif()
+option(ENABLE_ACCOUNT_STORAGE "Enable transactional account item vault (acceptance pending)" OFF)
+if(ENABLE_ACCOUNT_STORAGE)
+    if(NOT ENABLE_MATERIAL_STORAGE)
+        message(FATAL_ERROR "Account storage requires ENABLE_MATERIAL_STORAGE")
+    endif()
+    add_compile_definitions(ENABLE_ACCOUNT_STORAGE)
+endif()
+
 # ASan support
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(ENABLE_INVENTORY_OVERHAUL "Enable four-page inventory and wide cell positions" OFF)

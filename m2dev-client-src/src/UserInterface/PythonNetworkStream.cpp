@@ -789,6 +789,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 {
     auto& h = m_gameHandlers;
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_ACCOUNT_STORAGE
+    h[AccountStorage::GCHeader]={&CPythonNetworkStream::RecvAccountStorage,sizeof(AccountStorage::Result),false};
+#endif
     h[MaterialStorage::GCHeader]={&CPythonNetworkStream::RecvMaterialStorage,sizeof(MaterialStorage::Result),false};
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

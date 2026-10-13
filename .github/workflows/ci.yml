@@ -27,7 +27,9 @@ jobs:
             /m2dev-server-src/
             /tools/tests/overhaul03/
             /tools/tests/material_storage/
+            /tools/tests/account_storage/
             /m2dev-client/assets/root/uimaterialstorage.py
+            /m2dev-client/assets/root/uiaccountstorage.py
             /m2dev-client/assets/root/uiinventory.py
             /m2dev-client/assets/root/inventoryfilters.py
             /m2dev-client/assets/uiscript/uiscript/inventorywindow.py
@@ -37,7 +39,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake ninja-build g++ libssl-dev zlib1g-dev
       - name: Configure
-        run: cmake -S m2dev-server-src -B m2dev-server-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_OFFLINE_SHOP_TRANSACTIONS=ON -DENABLE_AUTO_RECONNECT=ON -DENABLE_CHANNEL_CHANGE=ON -DENABLE_INVENTORY_OVERHAUL=ON -DENABLE_MATERIAL_STORAGE=ON
+        run: cmake -S m2dev-server-src -B m2dev-server-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_OFFLINE_SHOP_TRANSACTIONS=ON -DENABLE_AUTO_RECONNECT=ON -DENABLE_CHANNEL_CHANGE=ON -DENABLE_INVENTORY_OVERHAUL=ON -DENABLE_MATERIAL_STORAGE=ON -DENABLE_ACCOUNT_STORAGE=ON
       - name: Build game and db
         run: cmake --build m2dev-server-src/build --target game db --parallel 2
       - name: Inventory placement regressions (feature on and off)
@@ -50,6 +52,11 @@ jobs:
           cmake -S tools/tests/material_storage -B /tmp/material-tests -G Ninja
           cmake --build /tmp/material-tests --parallel 2
           ctest --test-dir /tmp/material-tests --output-on-failure
+      - name: Account vault regressions
+        run: |
+          cmake -S tools/tests/account_storage -B /tmp/account-tests -G Ninja
+          cmake --build /tmp/account-tests --parallel 2
+          ctest --test-dir /tmp/account-tests --output-on-failure
 
   migrations:
     name: MariaDB migrations

@@ -17,8 +17,10 @@ Taban: güncel origin/main. Ön koşul: Revizyon 02 kabul/review ve merge; gerek
 2. Malzeme Deposu: hesap ortak ham malzeme bakiyesi, atomik yatır/çek,
    journal replay, tüketilen ID koruması, oturum/cache fence'leri ve aranabilir
    UI. [Teslim ve elle testler](../../reference/MATERIAL_STORAGE.md).
-3. Malzeme PR'ının review/merge'i sonrası hesap deposu: normal eşya nitelikleri
-   korunarak atomik taşıma; sahiplik/antiflag, dolu çanta ve eşzamanlı oturum testleri.
+   #30 Claude onayıyla merge edildi; canlı kabul listesi açık tutulur.
+3. Hesap deposu: orijinal ID/bonus/altı SQL socket'i korunarak atomik taşıma,
+   sahiplik/antiflag, çok hücreli/dolu çanta ve iki karakter yarışı; nonce replay
+   ve cache/oturum fence'leri. [Teslim ve elle testler](../../reference/ACCOUNT_STORAGE.md).
 4. Depo temeli sonrası: Posta Kutusu; tekrar/bağlantı kopması/ödül taleplerinde
    tek teslim, DB cache uyumu, atomik claim ve dolu çantada ödül koruması.
 5. Son olarak sıralama: çok hücreli eşya, filtre/hücre eşlemesi ve quickslot

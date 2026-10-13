@@ -9,12 +9,14 @@
 #include "common/building.h"
 #include "common/player_save_session.h"
 #include "common/material_storage.h"
+#include "common/account_storage.h"
 
 #include "Peer.h"
 #include "DBManager.h"
 #include "LoginData.h"
 
 struct MaterialQueryContext { uint32_t handle=0; MaterialStorage::DBRequest request{}; TPlayerItem save{}; };
+struct AccountQueryContext {uint32_t handle=0;AccountStorage::DBRequest request{};};
 class CPlayerTableCache;
 class CItemCache;
 class CItemPriceListTableCache;
@@ -172,6 +174,14 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
 
     bool HasMaterialIDs() const {return m_hasMaterialIDs;}
     bool m_hasMaterialIDs=false;
+    bool HasAccountIDs()const {return m_hasAccountIDs;}
+    bool m_hasAccountIDs=false;
+#ifdef ENABLE_ACCOUNT_STORAGE
+    bool InitializeAccountCatalog();
+    void QueryAccount(CPeer*,uint32_t,const AccountStorage::DBRequest&);
+    void ResultAccount(CPeer*,SQLMsg*);
+    std::unordered_set<uint32_t> m_accountReaders;
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
     void QueryMaterial(CPeer*,uint32_t,const MaterialStorage::DBRequest&);
     void ResultMaterial(CPeer*,SQLMsg*);

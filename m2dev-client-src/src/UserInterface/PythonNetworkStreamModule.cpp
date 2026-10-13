@@ -339,6 +339,15 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
 }
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_ACCOUNT_STORAGE
+PyObject* netSendAccountStorage(PyObject*,PyObject* args){
+    int action;unsigned sequence,cell,item,cursor;
+    if(!PyArg_ParseTuple(args,"iIIII",&action,&sequence,&cell,&item,&cursor))return nullptr;
+    if(action<0 || action>AccountStorage::Withdraw || cell>UINT16_MAX)return PyBool_FromLong(0);
+    AccountStorage::Request request{};request.action=action;request.sequence=sequence;request.cell=cell;request.item=item;request.cursor=cursor;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendAccountStorage(request));
+}
+#endif
 PyObject* netSendMaterialStorage(PyObject*,PyObject* args) {
     int action;unsigned sequence,cell,vnum,amount,cursor;
     if(!PyArg_ParseTuple(args,"iIIIII",&action,&sequence,&cell,&vnum,&amount,&cursor))return nullptr;
@@ -1863,6 +1872,9 @@ void initnet()
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
         {"SendMaterialStorage",netSendMaterialStorage,METH_VARARGS},
+#ifdef ENABLE_ACCOUNT_STORAGE
+        {"SendAccountStorage",netSendAccountStorage,METH_VARARGS},
+#endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         {"SendChannelTransfer",netSendChannelTransfer,METH_VARARGS},

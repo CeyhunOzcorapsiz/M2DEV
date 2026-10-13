@@ -3483,6 +3483,15 @@ int CInputMain::HandleMaterialStorage(LPDESC desc,const char* data) {
     return 0;
 }
 #endif
+#ifdef ENABLE_ACCOUNT_STORAGE
+int CInputMain::HandleAccountStorage(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(AccountStorage::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    AccountStorage::Request request;memcpy(&request,data,sizeof(request));
+    if(!AccountStorage::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->AccountRequest(request);return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
@@ -3494,6 +3503,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
     reg(MaterialStorage::CGHeader,&CInputMain::HandleMaterialStorage);
+#ifdef ENABLE_ACCOUNT_STORAGE
+    reg(AccountStorage::CGHeader,&CInputMain::HandleAccountStorage);
+#endif
 #endif
 #ifdef ENABLE_DUNGEON_INFO
     reg(DungeonJournal::CGHeader, &CInputMain::HandleDungeonJournal);
@@ -3589,7 +3601,7 @@ int CInputMain::Analyze(LPDESC d, uint16_t wHeader, const char * c_pData)
     if (ch->IsChannelChangePending() && wHeader!=CG::PONG) return 0;
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
-    if(ch->IsMaterialPending() && wHeader!=CG::PONG)return 0;
+    if(ch->IsStoragePending() && wHeader!=CG::PONG)return 0;
 #endif
     auto it = m_handlers.find(wHeader);
 	if (it == m_handlers.end())
@@ -3631,7 +3643,7 @@ int CInputDead::Analyze(LPDESC d, uint16_t wHeader, const char * c_pData)
 	}
 
 #ifdef ENABLE_MATERIAL_STORAGE
-    if(d->GetCharacter()->IsMaterialPending() && wHeader!=CG::PONG)return 0;
+    if(d->GetCharacter()->IsStoragePending() && wHeader!=CG::PONG)return 0;
 #endif
     auto it = m_handlers.find(wHeader);
 	if (it == m_handlers.end())

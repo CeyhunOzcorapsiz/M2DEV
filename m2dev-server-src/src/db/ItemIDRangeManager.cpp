@@ -90,12 +90,14 @@ bool CItemIDRangeManager::BuildRange(DWORD dwMin, DWORD dwMax, TItemIDRangeTable
 	DWORD dwItemMaxID = 0;
 	MYSQL_ROW row;
 
-	snprintf(szQuery, sizeof(szQuery), "SELECT MAX(id) FROM item%s WHERE id >= %u and id <= %u", GetTablePostfix(), dwMin, dwMax);
+	snprintf(szQuery, sizeof(szQuery), "SELECT MAX(id) AS id FROM item%s WHERE id >= %u and id <= %u", GetTablePostfix(), dwMin, dwMax);
 
 	if(CClientManager::instance().HasMaterialIDs()) {
-        snprintf(szQuery,sizeof(szQuery),"SELECT MAX(id) FROM (SELECT MAX(id) AS id FROM item%s WHERE id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_retired_item WHERE item_id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_storage_operation WHERE item_id BETWEEN %u AND %u) ids",GetTablePostfix(),dwMin,dwMax,dwMin,dwMax,dwMin,dwMax);
+        snprintf(szQuery,sizeof(szQuery),"SELECT MAX(id) AS id FROM (SELECT MAX(id) AS id FROM item%s WHERE id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_retired_item WHERE item_id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_storage_operation WHERE item_id BETWEEN %u AND %u) ids",GetTablePostfix(),dwMin,dwMax,dwMin,dwMax,dwMin,dwMax);
     }
-    auto pMsg = CDBManager::instance().DirectQuery(szQuery);
+    std::string idQuery=szQuery;
+    if(CClientManager::instance().HasAccountIDs())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM account_storage_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM account_storage_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") all_ids";
+    auto pMsg = CDBManager::instance().DirectQuery(idQuery.c_str());
     if(!pMsg || pMsg->uiSQLErrno || !pMsg->Get() || !pMsg->Get()->pSQLResult)return false;
 
 	if (pMsg != NULL)

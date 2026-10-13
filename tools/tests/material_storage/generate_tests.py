@@ -60,6 +60,7 @@ Desc desc;Item* bag[inventory_layout::Capacity]{};bool dead=false,failAdd=false;
 MaterialStorage::DBRequest m_materialRequest{};uint32_t m_materialSequence=0,m_materialStarted=0,m_materialBurstStarted=0,m_materialListSequence=0,m_materialListStarted=0;uint16_t m_materialBurst=0;
 Desc* GetDesc(){return &desc;}const char* GetName(){return "test";}bool IsPC(){return true;}bool IsItemLoaded(){return true;}uint32_t GetPlayerID(){return 1;}
 bool IsMaterialPending()const{return m_materialRequest.sequence!=0;}
+bool IsStoragePending()const{return IsMaterialPending();}
 bool IsDead(){return dead;}bool IsStun(){return false;}bool CanHandleItem(){return !IsMaterialPending();}bool CanWarp(){return true;}
 bool GetExchange(){return false;}bool IsOpenSafebox(){return false;}bool GetMyShop(){return false;}bool GetShopOwner(){return false;}uint32_t GetLastAttackTime(){return 0;}
 Item* GetInventoryItem(uint16_t cell){return cell<inventory_layout::Capacity?bag[cell]:nullptr;}
