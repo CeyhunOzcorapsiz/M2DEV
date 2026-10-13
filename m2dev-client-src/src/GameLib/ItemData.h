@@ -57,6 +57,7 @@ class CItemData
 			ITEM_TYPE_SECONDARY_COIN,			//32 명도전.
 			ITEM_TYPE_RING,						//33 반지 (유니크 슬롯이 아닌 순수 반지 슬롯)
 			ITEM_TYPE_BELT,						//34 벨트
+			ITEM_TYPE_EMBLEM,					//35 seal (K20)
 
 			ITEM_TYPE_MAX_NUM,				
 		};

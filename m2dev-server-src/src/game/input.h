@@ -146,6 +146,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_INVENTORY_SORT
         int HandleInventorySort(LPDESC,const char*);
 #endif
+#ifdef ENABLE_SEAL_VAULT
+        int HandleSealVault(LPDESC,const char*);
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
         int HandleMaterialStorage(LPDESC,const char*);
 #ifdef ENABLE_ACCOUNT_STORAGE

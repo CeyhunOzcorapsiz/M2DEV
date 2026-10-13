@@ -99,6 +99,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_INVENTORY_SORT
     Set(inventory_sort::CGHeader,sizeof(inventory_sort::Request),"InventorySort");
 #endif
+#ifdef ENABLE_SEAL_VAULT
+    Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MAILBOX
     Set(Mailbox::CGHeader,sizeof(Mailbox::Request),"Mailbox");

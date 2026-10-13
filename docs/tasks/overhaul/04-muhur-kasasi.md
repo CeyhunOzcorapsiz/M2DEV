@@ -12,7 +12,7 @@ DS pencere/ızgarasını mühür envanterine dönüştür; DS item telafisi ve m
 ## Uygulama dilimleri ([K20, #36](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/36))
 
 1. Mühür Tozu (59000) ve DS→Toz dönüşümü (013): item başına tek telafi, Malzeme Deposu'na yatırım, tam arşiv. [Teslim](../../reference/SEAL_DUST.md).
-2. ITEM_EMBLEM, 14 yuva (eski DS deste bölgesi 122–135), sunucu doğrulaması, Kasa penceresi (DS envanteri), DS UI/kutu kapatma.
+2. ITEM_EMBLEM (111 mühür), 14 yuva (eski DS deste bölgesi), tam-set sunucu doğrulaması, Kasa penceresi (DS envanteri), K21 ilk-takışta bağlanma, DS kapatma. [Teslim](../../reference/SEAL_VAULT.md).
 3. Besleme (+0→+5, deterministik), Arındırma (mühür→toz), Kilit.
 4. Dizilimler: 3 isimli Armory, item kimliği referanslı.
 

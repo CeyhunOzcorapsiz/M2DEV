@@ -8,6 +8,7 @@
 #include "common/account_storage.h"
 #include "common/mailbox.h"
 #include "common/inventory_sort.h"
+#include "common/seal_vault.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -1243,6 +1244,11 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		
 		int				GetEmptyInventory(BYTE size) const;
 		int				GetEmptyDragonSoulInventory(LPITEM pItem) const;
+#ifdef ENABLE_SEAL_VAULT
+		int				GetEmptySealVaultCell() const;
+		void			SealVaultRequest(const SealVault::Request& request);
+		uint32_t		m_sealSequence = 0;
+#endif
 		void			CopyDragonSoulItemGrid(std::vector<WORD>& vDragonSoulItemGrid) const;
 
 		int				CountEmptyInventory() const;

@@ -3,6 +3,7 @@
 #include "account_storage.h"
 #include "mailbox.h"
 #include "inventory_sort.h"
+#include "seal_vault.h"
 
 #include <cstdint>
 #include "channel_transfer.h"

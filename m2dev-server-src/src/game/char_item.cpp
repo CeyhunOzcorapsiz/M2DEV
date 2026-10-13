@@ -453,7 +453,7 @@ void CHARACTER::SetItem(TItemPos Cell, LPITEM pItem)
 LPITEM CHARACTER::GetWear(BYTE bCell) const
 {
 	// > WEAR_MAX_NUM : 용혼석 슬롯들.
-	if (bCell >= WEAR_MAX_NUM + (DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX)
+	if (bCell >= WEAR_MAX_NUM + MAX((DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX, (DWORD)(SealVault::Enabled ? SealVault::SlotCount : 0)))
 	{
 		sys_err("CHARACTER::GetWear: invalid wear cell %d", bCell);
 		return NULL;
@@ -465,7 +465,7 @@ LPITEM CHARACTER::GetWear(BYTE bCell) const
 void CHARACTER::SetWear(BYTE bCell, LPITEM item)
 {
 	// > WEAR_MAX_NUM : 용혼석 슬롯들.
-	if (bCell >= WEAR_MAX_NUM + (DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX)
+	if (bCell >= WEAR_MAX_NUM + MAX((DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX, (DWORD)(SealVault::Enabled ? SealVault::SlotCount : 0)))
 	{
 		sys_err("CHARACTER::SetItem: invalid item cell %d", bCell);
 		return;
@@ -5495,6 +5495,27 @@ bool CHARACTER::MoveItem(TItemPos Cell, TItemPos DestCell, BYTE count)
 	{
 		return false;
 	}
+#ifdef ENABLE_SEAL_VAULT
+	// Seal slots change only through the validated seal vault packet.
+	{
+		const auto sealSlot = [](const TItemPos& pos) {
+			return (pos.window_type == INVENTORY || pos.window_type == EQUIPMENT) && pos.cell >= INVENTORY_MAX_NUM + WEAR_MAX_NUM &&
+				pos.cell < INVENTORY_MAX_NUM + WEAR_MAX_NUM + SealVault::SlotCount;
+		};
+		if (sealSlot(Cell) || sealSlot(DestCell))
+			return false;
+		// Vault <-> bag and vault reordering: never reuse the source cell as a grid exception,
+		// the two windows number their cells independently.
+		if (item->IsSeal() && (DRAGON_SOUL_INVENTORY == DestCell.window_type || DRAGON_SOUL_INVENTORY == Cell.window_type))
+		{
+			if (!CanHandleItem() || (DestCell.window_type != DRAGON_SOUL_INVENTORY && !DestCell.IsDefaultInventoryPosition()) || !IsEmptyItemGrid(DestCell, 1))
+				return false;
+			item->RemoveFromCharacter();
+			SetItem(DestCell, item);
+			return true;
+		}
+	}
+#endif
 
 	if (!CanHandleItem())
 	{
@@ -6444,6 +6465,19 @@ void CHARACTER::AutoGiveItem(LPITEM item, bool longOwnerShip)
 	}
 	
 	int cell;
+#ifdef ENABLE_SEAL_VAULT
+	// New seals land in the vault (old DS window); a full vault falls back to the bag.
+	if (item->IsSeal())
+	{
+		const int vault = GetEmptySealVaultCell();
+		if (vault != -1)
+		{
+			item->AddToCharacter(this, TItemPos(DRAGON_SOUL_INVENTORY, vault));
+			LogManager::instance().ItemLog(this, item, "SYSTEM", item->GetName());
+			return;
+		}
+	}
+#endif
 	if (item->IsDragonSoul())
 	{
 		cell = GetEmptyDragonSoulInventory(item);

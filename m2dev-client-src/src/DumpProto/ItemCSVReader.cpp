@@ -74,7 +74,7 @@ int get_Item_Type_Value(string inputString)
 		
 		"ITEM_SECONDARY_COIN",						//33개
 		
-		"ITEM_RING", "ITEM_BELT"					//35개 (EItemTypes 값으로 치면 34)
+		"ITEM_RING", "ITEM_BELT", "ITEM_EMBLEM"		// +ITEM_EMBLEM (35, K20)
 	};
 
 	
@@ -121,6 +121,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 	string arSub28[] = { "COSTUME_BODY", "COSTUME_HAIR" };
 	string arSub29[] = { "DS_SLOT1", "DS_SLOT2", "DS_SLOT3", "DS_SLOT4", "DS_SLOT5", "DS_SLOT6" };
 	string arSub31[] = { "EXTRACT_DRAGON_SOUL", "EXTRACT_DRAGON_HEART" };
+	string arSub35[] = { "SEAL_SCHOOL", "SEAL_OATH", "SEAL_MEMORY", "SEAL_COMPANION" };
 
 	
 	string* arSubType[] = {0,	//0
@@ -158,8 +159,9 @@ int get_Item_SubType_Value(int type_value, string inputString)
 		0,			//32
 		0,			//33
 		0,			//34
+		arSub35,	//35 seal
 		};
-	int arNumberOfSubtype[35];
+	int arNumberOfSubtype[36];
 	arNumberOfSubtype[0] = 0;
 	arNumberOfSubtype[1] = sizeof(arSub1)/sizeof(arSub1[0]);
 	arNumberOfSubtype[2] = sizeof(arSub2)/sizeof(arSub2[0]);
@@ -195,6 +197,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 	arNumberOfSubtype[32] = 0;
 	arNumberOfSubtype[33] = 0;
 	arNumberOfSubtype[34] = 0;
+	arNumberOfSubtype[35] = sizeof(arSub35)/sizeof(arSub35[0]);
 	
 
 	//아이템 타입의 서브타입 어레이가 존재하는지 알아보고, 없으면 0 리턴

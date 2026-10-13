@@ -27,7 +27,7 @@ void CHARACTER::AccountRequest(const AccountStorage::Request& request){
         if(IsDead() || IsStun() || !CanHandleItem() || !CanWarp() || GetExchange() || IsOpenSafebox() || GetMyShop() || GetShopOwner() || quest::CQuestManager::instance().GetPCForce(GetPlayerID())->IsRunning() || (GetLastAttackTime() && uint32_t(get_dword_time()-GetLastAttackTime())<10000)){reject(Busy);return;}
         if(request.action==Deposit){
             auto* item=GetInventoryItem(request.cell);
-            if(!item || item->GetOwner()!=this || item->GetWindow()!=INVENTORY || item->GetCell()!=request.cell || item->IsExchanging() || !Eligible(*item->GetProto()) || !item->GetCount() || item->GetCount()>200){reject(Denied);return;}
+            if(!item || item->GetOwner()!=this || item->GetWindow()!=INVENTORY || item->GetCell()!=request.cell || item->IsExchanging() || !Eligible(*item->GetProto()) || IS_SET(item->GetAntiFlag(),ITEM_ANTIFLAG_GIVE|ITEM_ANTIFLAG_SAFEBOX) || !item->GetCount() || item->GetCount()>200){reject(Denied);return;}
             transfer.cell=request.cell;transfer.item=item->GetID();transfer.vnum=item->GetOriginalVnum();transfer.amount=item->GetCount();transfer.size=item->GetSize();
             ITEM_MANAGER::instance().SaveSingleItem(item);item->SetSkipSave(true);item->SetExchanging(true);
             m_accountRequest=transfer;m_accountStarted=get_dword_time();item->RemoveFromCharacter();

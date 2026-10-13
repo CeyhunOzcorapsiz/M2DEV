@@ -7,7 +7,7 @@ fixture=runpy.run_path(str(root/'tools/tests/material_storage/generate_tests.py'
 runpy.run_path(str(root/'tools/tests/material_storage/generate_cache_tests.py'))
 fixture=fixture[:fixture.index('int main(){')]
 fixture=fixture.replace('#include "common/material_storage_rules.h"','#include "common/account_storage_rules.h"')
-fixture=fixture.replace('void SetSkipSave(bool b)', 'uint8_t GetSize(){return proto.bSize;}void SetSockets(const int32_t* p){memcpy(sockets,p,sizeof(sockets));}void SetForceAttribute(unsigned i,uint8_t type,int16_t value){attributes[i].bType=type;attributes[i].sValue=value;}void SetSkipSave(bool b)')
+fixture=fixture.replace('void SetSkipSave(bool b)', 'uint32_t GetAntiFlag(){return proto.dwAntiFlags;}uint8_t GetSize(){return proto.bSize;}void SetSockets(const int32_t* p){memcpy(sockets,p,sizeof(sockets));}void SetForceAttribute(unsigned i,uint8_t type,int16_t value){attributes[i].bType=type;attributes[i].sValue=value;}void SetSkipSave(bool b)')
 fixture=fixture.replace('MaterialStorage::Result reply{};', 'AccountStorage::Result accountReply{};MaterialStorage::Result reply{};')
 fixture=fixture.replace('CHECK(size==sizeof(reply));memcpy(&reply,p,size);','if(size==sizeof(accountReply))memcpy(&accountReply,p,size);else{CHECK(size==sizeof(reply));memcpy(&reply,p,size);}')
 fixture=fixture.replace('MaterialStorage::DBRequest request{};unsigned packets=0;', 'AccountStorage::DBRequest accountRequest{};MaterialStorage::DBRequest request{};unsigned packets=0;')
@@ -17,6 +17,7 @@ members=header[header.index('        bool IsStoragePending()const'):header.index
 fixture=fixture.replace('bool IsStoragePending()const{return IsMaterialPending();}',members)
 fixture=fixture.replace('bool CanHandleItem(){return !IsMaterialPending();}', 'bool CanHandleItem(){return !IsStoragePending();}')
 fixture=fixture.replace('pos.cell<inventory_layout::Capacity && !bag[pos.cell] && (!IsMaterialPending() || m_materialRequest.cell!=pos.cell)', 'pos.cell<inventory_layout::Capacity && !bag[pos.cell] && !AccountCellReserved(pos.cell,1) && (!IsMaterialPending() || m_materialRequest.cell!=pos.cell)')
+fixture+='\n#ifndef IS_SET\n#define IS_SET(flag,bit) (((flag)&(bit))!=0)\n#endif\n'
 source=(root/'m2dev-server-src/src/game/char_account_storage.cpp').read_text(encoding='utf-8')
 fixture+=source[source.index('namespace {'):source.rfind('#endif')]
 fixture+=r'''

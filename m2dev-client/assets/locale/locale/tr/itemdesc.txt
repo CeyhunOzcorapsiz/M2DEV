@@ -2172,6 +2172,117 @@
 71110	At şekeri	Bu şeker parçası atına ad vermeyi sağlar. Ayrıca defans seviyesini arttırır.
 71113	İçgörü Küresi	Başka bir oyuncuya envanterinizdeki eşyaları göstermenize yarayan küre. İşlem sırasında küre kırılır.
 71114	Yaban Domuzu Mührü(sarı)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
+205000	Kızıl Tempo Çekirdeği	Kızıl Tempo ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205001	Kızıl Tempo Odak	Kızıl Tempo ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205002	Kızıl Tempo Akış	Kızıl Tempo ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205003	Kızıl Tempo Ufuk	Kızıl Tempo ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205004	Kızıl Tempo İvme	Kızıl Tempo ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205005	Kızıl Tempo Siper	Kızıl Tempo ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205010	Rüzgâr Çemberi Çekirdeği	Rüzgâr Çemberi ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205011	Rüzgâr Çemberi Odak	Rüzgâr Çemberi ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205012	Rüzgâr Çemberi Akış	Rüzgâr Çemberi ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205013	Rüzgâr Çemberi Ufuk	Rüzgâr Çemberi ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205014	Rüzgâr Çemberi İvme	Rüzgâr Çemberi ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205015	Rüzgâr Çemberi Siper	Rüzgâr Çemberi ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205020	Fay Hattı Çekirdeği	Fay Hattı ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205021	Fay Hattı Odak	Fay Hattı ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205022	Fay Hattı Akış	Fay Hattı ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205023	Fay Hattı Ufuk	Fay Hattı ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205024	Fay Hattı İvme	Fay Hattı ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205025	Fay Hattı Siper	Fay Hattı ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205030	Demir Nöbet Çekirdeği	Demir Nöbet ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205031	Demir Nöbet Odak	Demir Nöbet ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205032	Demir Nöbet Akış	Demir Nöbet ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205033	Demir Nöbet Ufuk	Demir Nöbet ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205034	Demir Nöbet İvme	Demir Nöbet ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205035	Demir Nöbet Siper	Demir Nöbet ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205040	Gölge Eş Çekirdeği	Gölge Eş ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205041	Gölge Eş Odak	Gölge Eş ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205042	Gölge Eş Akış	Gölge Eş ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205043	Gölge Eş Ufuk	Gölge Eş ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205044	Gölge Eş İvme	Gölge Eş ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205045	Gölge Eş Siper	Gölge Eş ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205050	Toksin Simyası Çekirdeği	Toksin Simyası ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205051	Toksin Simyası Odak	Toksin Simyası ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205052	Toksin Simyası Akış	Toksin Simyası ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205053	Toksin Simyası Ufuk	Toksin Simyası ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205054	Toksin Simyası İvme	Toksin Simyası ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205055	Toksin Simyası Siper	Toksin Simyası ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205060	Avcı Gözü Çekirdeği	Avcı Gözü ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205061	Avcı Gözü Odak	Avcı Gözü ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205062	Avcı Gözü Akış	Avcı Gözü ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205063	Avcı Gözü Ufuk	Avcı Gözü ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205064	Avcı Gözü İvme	Avcı Gözü ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205065	Avcı Gözü Siper	Avcı Gözü ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205070	Tuzakçı Çekirdeği	Tuzakçı ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205071	Tuzakçı Odak	Tuzakçı ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205072	Tuzakçı Akış	Tuzakçı ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205073	Tuzakçı Ufuk	Tuzakçı ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205074	Tuzakçı İvme	Tuzakçı ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205075	Tuzakçı Siper	Tuzakçı ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205080	Hayalet Kılıç Çekirdeği	Hayalet Kılıç ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205081	Hayalet Kılıç Odak	Hayalet Kılıç ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205082	Hayalet Kılıç Akış	Hayalet Kılıç ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205083	Hayalet Kılıç Ufuk	Hayalet Kılıç ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205084	Hayalet Kılıç İvme	Hayalet Kılıç ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205085	Hayalet Kılıç Siper	Hayalet Kılıç ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205090	Borç Mührü Çekirdeği	Borç Mührü ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205091	Borç Mührü Odak	Borç Mührü ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205092	Borç Mührü Akış	Borç Mührü ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205093	Borç Mührü Ufuk	Borç Mührü ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205094	Borç Mührü İvme	Borç Mührü ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205095	Borç Mührü Siper	Borç Mührü ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205100	Kor Halkası Çekirdeği	Kor Halkası ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205101	Kor Halkası Odak	Kor Halkası ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205102	Kor Halkası Akış	Kor Halkası ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205103	Kor Halkası Ufuk	Kor Halkası ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205104	Kor Halkası İvme	Kor Halkası ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205105	Kor Halkası Siper	Kor Halkası ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205110	Ruh Kafesi Çekirdeği	Ruh Kafesi ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205111	Ruh Kafesi Odak	Ruh Kafesi ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205112	Ruh Kafesi Akış	Ruh Kafesi ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205113	Ruh Kafesi Ufuk	Ruh Kafesi ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205114	Ruh Kafesi İvme	Ruh Kafesi ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205115	Ruh Kafesi Siper	Ruh Kafesi ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205120	Ejderha Nefesi Çekirdeği	Ejderha Nefesi ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205121	Ejderha Nefesi Odak	Ejderha Nefesi ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205122	Ejderha Nefesi Akış	Ejderha Nefesi ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205123	Ejderha Nefesi Ufuk	Ejderha Nefesi ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205124	Ejderha Nefesi İvme	Ejderha Nefesi ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205125	Ejderha Nefesi Siper	Ejderha Nefesi ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205130	Muska Ağı Çekirdeği	Muska Ağı ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205131	Muska Ağı Odak	Muska Ağı ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205132	Muska Ağı Akış	Muska Ağı ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205133	Muska Ağı Ufuk	Muska Ağı ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205134	Muska Ağı İvme	Muska Ağı ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205135	Muska Ağı Siper	Muska Ağı ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205140	Fırtına Yükü Çekirdeği	Fırtına Yükü ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205141	Fırtına Yükü Odak	Fırtına Yükü ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205142	Fırtına Yükü Akış	Fırtına Yükü ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205143	Fırtına Yükü Ufuk	Fırtına Yükü ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205144	Fırtına Yükü İvme	Fırtına Yükü ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205145	Fırtına Yükü Siper	Fırtına Yükü ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205150	Yaşam Akımı Çekirdeği	Yaşam Akımı ekolünün çekirdek mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205151	Yaşam Akımı Odak	Yaşam Akımı ekolünün destek (Odak) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205152	Yaşam Akımı Akış	Yaşam Akımı ekolünün destek (Akış) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205153	Yaşam Akımı Ufuk	Yaşam Akımı ekolünün destek (Ufuk) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205154	Yaşam Akımı İvme	Yaşam Akımı ekolünün destek (İvme) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205155	Yaşam Akımı Siper	Yaşam Akımı ekolünün destek (Siper) mührü. Mühür Kasası'nda Ekol yuvasına takılır.
+205200	Yemin: Ahenk	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205201	Yemin: Ölçü	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205202	Yemin: Yol	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205203	Yemin: Sezgi	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205204	Yemin: Kardeşlik	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205205	Yemin: Siper Bağı	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205206	Yemin: Saat	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205207	Yemin: Sabır	Yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205208	Ağır Yemin: Tek Nefes	Ağır yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205209	Ağır Yemin: Öncü	Ağır yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205210	Ağır Yemin: Kusursuz	Ağır yemin mührü. Koşulu tutuldukça lütfu etkindir; en fazla bir Ağır Yemin takılabilir.
+205300	Yoldaş Rolü: Toplayıcı	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
+205301	Yoldaş Rolü: Kâşif	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
+205302	Yoldaş Rolü: Muhafız	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
+205303	Yoldaş Rolü: Avcı	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
 711151	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711152	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711153	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.

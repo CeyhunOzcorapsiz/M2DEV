@@ -2007,6 +2007,117 @@
 71110	Horse Sugar	This piece of sugar allows you to give your mount a name. It also increases is defence value by 20.
 71113	Glass of Insight	Allows you to show another player items from your inventory. The glass breaks in the process.
 71114	Wild Boar Seal (yellow)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
+205000	Crimson Tempo Core	Core seal of the Crimson Tempo school. Equips into an Ekol slot of the Seal Vault.
+205001	Crimson Tempo Focus	Focus support seal of the Crimson Tempo school. Equips into an Ekol slot of the Seal Vault.
+205002	Crimson Tempo Flow	Flow support seal of the Crimson Tempo school. Equips into an Ekol slot of the Seal Vault.
+205003	Crimson Tempo Horizon	Horizon support seal of the Crimson Tempo school. Equips into an Ekol slot of the Seal Vault.
+205004	Crimson Tempo Momentum	Momentum support seal of the Crimson Tempo school. Equips into an Ekol slot of the Seal Vault.
+205005	Crimson Tempo Bulwark	Bulwark support seal of the Crimson Tempo school. Equips into an Ekol slot of the Seal Vault.
+205010	Wind Ring Core	Core seal of the Wind Ring school. Equips into an Ekol slot of the Seal Vault.
+205011	Wind Ring Focus	Focus support seal of the Wind Ring school. Equips into an Ekol slot of the Seal Vault.
+205012	Wind Ring Flow	Flow support seal of the Wind Ring school. Equips into an Ekol slot of the Seal Vault.
+205013	Wind Ring Horizon	Horizon support seal of the Wind Ring school. Equips into an Ekol slot of the Seal Vault.
+205014	Wind Ring Momentum	Momentum support seal of the Wind Ring school. Equips into an Ekol slot of the Seal Vault.
+205015	Wind Ring Bulwark	Bulwark support seal of the Wind Ring school. Equips into an Ekol slot of the Seal Vault.
+205020	Fault Line Core	Core seal of the Fault Line school. Equips into an Ekol slot of the Seal Vault.
+205021	Fault Line Focus	Focus support seal of the Fault Line school. Equips into an Ekol slot of the Seal Vault.
+205022	Fault Line Flow	Flow support seal of the Fault Line school. Equips into an Ekol slot of the Seal Vault.
+205023	Fault Line Horizon	Horizon support seal of the Fault Line school. Equips into an Ekol slot of the Seal Vault.
+205024	Fault Line Momentum	Momentum support seal of the Fault Line school. Equips into an Ekol slot of the Seal Vault.
+205025	Fault Line Bulwark	Bulwark support seal of the Fault Line school. Equips into an Ekol slot of the Seal Vault.
+205030	Iron Vigil Core	Core seal of the Iron Vigil school. Equips into an Ekol slot of the Seal Vault.
+205031	Iron Vigil Focus	Focus support seal of the Iron Vigil school. Equips into an Ekol slot of the Seal Vault.
+205032	Iron Vigil Flow	Flow support seal of the Iron Vigil school. Equips into an Ekol slot of the Seal Vault.
+205033	Iron Vigil Horizon	Horizon support seal of the Iron Vigil school. Equips into an Ekol slot of the Seal Vault.
+205034	Iron Vigil Momentum	Momentum support seal of the Iron Vigil school. Equips into an Ekol slot of the Seal Vault.
+205035	Iron Vigil Bulwark	Bulwark support seal of the Iron Vigil school. Equips into an Ekol slot of the Seal Vault.
+205040	Shadow Twin Core	Core seal of the Shadow Twin school. Equips into an Ekol slot of the Seal Vault.
+205041	Shadow Twin Focus	Focus support seal of the Shadow Twin school. Equips into an Ekol slot of the Seal Vault.
+205042	Shadow Twin Flow	Flow support seal of the Shadow Twin school. Equips into an Ekol slot of the Seal Vault.
+205043	Shadow Twin Horizon	Horizon support seal of the Shadow Twin school. Equips into an Ekol slot of the Seal Vault.
+205044	Shadow Twin Momentum	Momentum support seal of the Shadow Twin school. Equips into an Ekol slot of the Seal Vault.
+205045	Shadow Twin Bulwark	Bulwark support seal of the Shadow Twin school. Equips into an Ekol slot of the Seal Vault.
+205050	Toxin Alchemy Core	Core seal of the Toxin Alchemy school. Equips into an Ekol slot of the Seal Vault.
+205051	Toxin Alchemy Focus	Focus support seal of the Toxin Alchemy school. Equips into an Ekol slot of the Seal Vault.
+205052	Toxin Alchemy Flow	Flow support seal of the Toxin Alchemy school. Equips into an Ekol slot of the Seal Vault.
+205053	Toxin Alchemy Horizon	Horizon support seal of the Toxin Alchemy school. Equips into an Ekol slot of the Seal Vault.
+205054	Toxin Alchemy Momentum	Momentum support seal of the Toxin Alchemy school. Equips into an Ekol slot of the Seal Vault.
+205055	Toxin Alchemy Bulwark	Bulwark support seal of the Toxin Alchemy school. Equips into an Ekol slot of the Seal Vault.
+205060	Hunter's Eye Core	Core seal of the Hunter's Eye school. Equips into an Ekol slot of the Seal Vault.
+205061	Hunter's Eye Focus	Focus support seal of the Hunter's Eye school. Equips into an Ekol slot of the Seal Vault.
+205062	Hunter's Eye Flow	Flow support seal of the Hunter's Eye school. Equips into an Ekol slot of the Seal Vault.
+205063	Hunter's Eye Horizon	Horizon support seal of the Hunter's Eye school. Equips into an Ekol slot of the Seal Vault.
+205064	Hunter's Eye Momentum	Momentum support seal of the Hunter's Eye school. Equips into an Ekol slot of the Seal Vault.
+205065	Hunter's Eye Bulwark	Bulwark support seal of the Hunter's Eye school. Equips into an Ekol slot of the Seal Vault.
+205070	Trapper Core	Core seal of the Trapper school. Equips into an Ekol slot of the Seal Vault.
+205071	Trapper Focus	Focus support seal of the Trapper school. Equips into an Ekol slot of the Seal Vault.
+205072	Trapper Flow	Flow support seal of the Trapper school. Equips into an Ekol slot of the Seal Vault.
+205073	Trapper Horizon	Horizon support seal of the Trapper school. Equips into an Ekol slot of the Seal Vault.
+205074	Trapper Momentum	Momentum support seal of the Trapper school. Equips into an Ekol slot of the Seal Vault.
+205075	Trapper Bulwark	Bulwark support seal of the Trapper school. Equips into an Ekol slot of the Seal Vault.
+205080	Phantom Blade Core	Core seal of the Phantom Blade school. Equips into an Ekol slot of the Seal Vault.
+205081	Phantom Blade Focus	Focus support seal of the Phantom Blade school. Equips into an Ekol slot of the Seal Vault.
+205082	Phantom Blade Flow	Flow support seal of the Phantom Blade school. Equips into an Ekol slot of the Seal Vault.
+205083	Phantom Blade Horizon	Horizon support seal of the Phantom Blade school. Equips into an Ekol slot of the Seal Vault.
+205084	Phantom Blade Momentum	Momentum support seal of the Phantom Blade school. Equips into an Ekol slot of the Seal Vault.
+205085	Phantom Blade Bulwark	Bulwark support seal of the Phantom Blade school. Equips into an Ekol slot of the Seal Vault.
+205090	Debt Seal Core	Core seal of the Debt Seal school. Equips into an Ekol slot of the Seal Vault.
+205091	Debt Seal Focus	Focus support seal of the Debt Seal school. Equips into an Ekol slot of the Seal Vault.
+205092	Debt Seal Flow	Flow support seal of the Debt Seal school. Equips into an Ekol slot of the Seal Vault.
+205093	Debt Seal Horizon	Horizon support seal of the Debt Seal school. Equips into an Ekol slot of the Seal Vault.
+205094	Debt Seal Momentum	Momentum support seal of the Debt Seal school. Equips into an Ekol slot of the Seal Vault.
+205095	Debt Seal Bulwark	Bulwark support seal of the Debt Seal school. Equips into an Ekol slot of the Seal Vault.
+205100	Ember Ring Core	Core seal of the Ember Ring school. Equips into an Ekol slot of the Seal Vault.
+205101	Ember Ring Focus	Focus support seal of the Ember Ring school. Equips into an Ekol slot of the Seal Vault.
+205102	Ember Ring Flow	Flow support seal of the Ember Ring school. Equips into an Ekol slot of the Seal Vault.
+205103	Ember Ring Horizon	Horizon support seal of the Ember Ring school. Equips into an Ekol slot of the Seal Vault.
+205104	Ember Ring Momentum	Momentum support seal of the Ember Ring school. Equips into an Ekol slot of the Seal Vault.
+205105	Ember Ring Bulwark	Bulwark support seal of the Ember Ring school. Equips into an Ekol slot of the Seal Vault.
+205110	Soul Cage Core	Core seal of the Soul Cage school. Equips into an Ekol slot of the Seal Vault.
+205111	Soul Cage Focus	Focus support seal of the Soul Cage school. Equips into an Ekol slot of the Seal Vault.
+205112	Soul Cage Flow	Flow support seal of the Soul Cage school. Equips into an Ekol slot of the Seal Vault.
+205113	Soul Cage Horizon	Horizon support seal of the Soul Cage school. Equips into an Ekol slot of the Seal Vault.
+205114	Soul Cage Momentum	Momentum support seal of the Soul Cage school. Equips into an Ekol slot of the Seal Vault.
+205115	Soul Cage Bulwark	Bulwark support seal of the Soul Cage school. Equips into an Ekol slot of the Seal Vault.
+205120	Dragon Breath Core	Core seal of the Dragon Breath school. Equips into an Ekol slot of the Seal Vault.
+205121	Dragon Breath Focus	Focus support seal of the Dragon Breath school. Equips into an Ekol slot of the Seal Vault.
+205122	Dragon Breath Flow	Flow support seal of the Dragon Breath school. Equips into an Ekol slot of the Seal Vault.
+205123	Dragon Breath Horizon	Horizon support seal of the Dragon Breath school. Equips into an Ekol slot of the Seal Vault.
+205124	Dragon Breath Momentum	Momentum support seal of the Dragon Breath school. Equips into an Ekol slot of the Seal Vault.
+205125	Dragon Breath Bulwark	Bulwark support seal of the Dragon Breath school. Equips into an Ekol slot of the Seal Vault.
+205130	Charm Web Core	Core seal of the Charm Web school. Equips into an Ekol slot of the Seal Vault.
+205131	Charm Web Focus	Focus support seal of the Charm Web school. Equips into an Ekol slot of the Seal Vault.
+205132	Charm Web Flow	Flow support seal of the Charm Web school. Equips into an Ekol slot of the Seal Vault.
+205133	Charm Web Horizon	Horizon support seal of the Charm Web school. Equips into an Ekol slot of the Seal Vault.
+205134	Charm Web Momentum	Momentum support seal of the Charm Web school. Equips into an Ekol slot of the Seal Vault.
+205135	Charm Web Bulwark	Bulwark support seal of the Charm Web school. Equips into an Ekol slot of the Seal Vault.
+205140	Storm Charge Core	Core seal of the Storm Charge school. Equips into an Ekol slot of the Seal Vault.
+205141	Storm Charge Focus	Focus support seal of the Storm Charge school. Equips into an Ekol slot of the Seal Vault.
+205142	Storm Charge Flow	Flow support seal of the Storm Charge school. Equips into an Ekol slot of the Seal Vault.
+205143	Storm Charge Horizon	Horizon support seal of the Storm Charge school. Equips into an Ekol slot of the Seal Vault.
+205144	Storm Charge Momentum	Momentum support seal of the Storm Charge school. Equips into an Ekol slot of the Seal Vault.
+205145	Storm Charge Bulwark	Bulwark support seal of the Storm Charge school. Equips into an Ekol slot of the Seal Vault.
+205150	Life Current Core	Core seal of the Life Current school. Equips into an Ekol slot of the Seal Vault.
+205151	Life Current Focus	Focus support seal of the Life Current school. Equips into an Ekol slot of the Seal Vault.
+205152	Life Current Flow	Flow support seal of the Life Current school. Equips into an Ekol slot of the Seal Vault.
+205153	Life Current Horizon	Horizon support seal of the Life Current school. Equips into an Ekol slot of the Seal Vault.
+205154	Life Current Momentum	Momentum support seal of the Life Current school. Equips into an Ekol slot of the Seal Vault.
+205155	Life Current Bulwark	Bulwark support seal of the Life Current school. Equips into an Ekol slot of the Seal Vault.
+205200	Oath: Harmony	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205201	Oath: Measure	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205202	Oath: Road	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205203	Oath: Insight	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205204	Oath: Kinship	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205205	Oath: Shield Bond	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205206	Oath: Hour	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205207	Oath: Patience	Oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205208	Heavy Oath: Single Breath	Heavy oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205209	Heavy Oath: Vanguard	Heavy oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205210	Heavy Oath: Flawless	Heavy oath seal. Its boon is active while the vow is kept; at most one Heavy Oath can be worn.
+205300	Companion Role: Collector	Sets the companion's active role ability. Grants no stat or EXP multiplier.
+205301	Companion Role: Explorer	Sets the companion's active role ability. Grants no stat or EXP multiplier.
+205302	Companion Role: Guardian	Sets the companion's active role ability. Grants no stat or EXP multiplier.
+205303	Companion Role: Hunter	Sets the companion's active role ability. Grants no stat or EXP multiplier.
 711151	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711152	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711153	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.

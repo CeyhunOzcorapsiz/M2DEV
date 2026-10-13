@@ -49,6 +49,9 @@ bool CHARACTER::DragonSoul_IsQualified() const
 
 void CHARACTER::DragonSoul_GiveQualification()
 {
+#ifdef ENABLE_SEAL_VAULT
+	return; // K20: Dragon Souls are retired; the deck area holds seals.
+#endif
 	// MR-12: Check min level for Dragonsoul qualification
 	if (GetLevel() < 30)
 	{
@@ -69,6 +72,9 @@ void CHARACTER::DragonSoul_GiveQualification()
 
 bool CHARACTER::DragonSoul_ActivateDeck(int deck_idx)
 {
+#ifdef ENABLE_SEAL_VAULT
+	return false;
+#endif
 	if (deck_idx < DRAGON_SOUL_DECK_0 || deck_idx >= DRAGON_SOUL_DECK_MAX_NUM)
 	{
 		return false;
@@ -121,6 +127,9 @@ void CHARACTER::DragonSoul_CleanUp()
 
 bool CHARACTER::DragonSoul_RefineWindow_Open(LPENTITY pEntity)
 {
+#ifdef ENABLE_SEAL_VAULT
+	return false;
+#endif
 	if (NULL == m_pointsInstant.m_pDragonSoulRefineWindowOpener)
 	{
 		m_pointsInstant.m_pDragonSoulRefineWindowOpener = pEntity;

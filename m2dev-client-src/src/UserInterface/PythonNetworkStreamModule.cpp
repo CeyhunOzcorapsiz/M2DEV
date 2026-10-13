@@ -339,6 +339,14 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
 }
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_SEAL_VAULT
+PyObject* netSendSealVault(PyObject*,PyObject* args){
+    int action,slot;unsigned sequence,cell;
+    if(!PyArg_ParseTuple(args,"iIIi",&action,&sequence,&cell,&slot))return nullptr;
+    if(action<SealVault::Equip || action>SealVault::Unequip || cell>UINT16_MAX || slot<0 || slot>=SealVault::SlotCount)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealVault(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
+}
+#endif
 #ifdef ENABLE_INVENTORY_SORT
 PyObject* netSendInventorySort(PyObject*,PyObject* args){
     unsigned sequence;
@@ -1896,6 +1904,9 @@ void initnet()
 #endif
 #ifdef ENABLE_INVENTORY_SORT
         {"SendInventorySort",netSendInventorySort,METH_VARARGS},
+#endif
+#ifdef ENABLE_SEAL_VAULT
+        {"SendSealVault",netSendSealVault,METH_VARARGS},
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

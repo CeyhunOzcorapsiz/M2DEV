@@ -5893,3 +5893,114 @@ VNUM	LOCALE_NAME
 51081	Zombi Krali Sandigi
 85119	Zombi Kani
 113120	Drachengoldschild+0
+205000	Crimson Tempo Core
+205001	Crimson Tempo Focus
+205002	Crimson Tempo Flow
+205003	Crimson Tempo Horizon
+205004	Crimson Tempo Momentum
+205005	Crimson Tempo Bulwark
+205010	Wind Ring Core
+205011	Wind Ring Focus
+205012	Wind Ring Flow
+205013	Wind Ring Horizon
+205014	Wind Ring Momentum
+205015	Wind Ring Bulwark
+205020	Fault Line Core
+205021	Fault Line Focus
+205022	Fault Line Flow
+205023	Fault Line Horizon
+205024	Fault Line Momentum
+205025	Fault Line Bulwark
+205030	Iron Vigil Core
+205031	Iron Vigil Focus
+205032	Iron Vigil Flow
+205033	Iron Vigil Horizon
+205034	Iron Vigil Momentum
+205035	Iron Vigil Bulwark
+205040	Shadow Twin Core
+205041	Shadow Twin Focus
+205042	Shadow Twin Flow
+205043	Shadow Twin Horizon
+205044	Shadow Twin Momentum
+205045	Shadow Twin Bulwark
+205050	Toxin Alchemy Core
+205051	Toxin Alchemy Focus
+205052	Toxin Alchemy Flow
+205053	Toxin Alchemy Horizon
+205054	Toxin Alchemy Momentum
+205055	Toxin Alchemy Bulwark
+205060	Hunter's Eye Core
+205061	Hunter's Eye Focus
+205062	Hunter's Eye Flow
+205063	Hunter's Eye Horizon
+205064	Hunter's Eye Momentum
+205065	Hunter's Eye Bulwark
+205070	Trapper Core
+205071	Trapper Focus
+205072	Trapper Flow
+205073	Trapper Horizon
+205074	Trapper Momentum
+205075	Trapper Bulwark
+205080	Phantom Blade Core
+205081	Phantom Blade Focus
+205082	Phantom Blade Flow
+205083	Phantom Blade Horizon
+205084	Phantom Blade Momentum
+205085	Phantom Blade Bulwark
+205090	Debt Seal Core
+205091	Debt Seal Focus
+205092	Debt Seal Flow
+205093	Debt Seal Horizon
+205094	Debt Seal Momentum
+205095	Debt Seal Bulwark
+205100	Ember Ring Core
+205101	Ember Ring Focus
+205102	Ember Ring Flow
+205103	Ember Ring Horizon
+205104	Ember Ring Momentum
+205105	Ember Ring Bulwark
+205110	Soul Cage Core
+205111	Soul Cage Focus
+205112	Soul Cage Flow
+205113	Soul Cage Horizon
+205114	Soul Cage Momentum
+205115	Soul Cage Bulwark
+205120	Dragon Breath Core
+205121	Dragon Breath Focus
+205122	Dragon Breath Flow
+205123	Dragon Breath Horizon
+205124	Dragon Breath Momentum
+205125	Dragon Breath Bulwark
+205130	Charm Web Core
+205131	Charm Web Focus
+205132	Charm Web Flow
+205133	Charm Web Horizon
+205134	Charm Web Momentum
+205135	Charm Web Bulwark
+205140	Storm Charge Core
+205141	Storm Charge Focus
+205142	Storm Charge Flow
+205143	Storm Charge Horizon
+205144	Storm Charge Momentum
+205145	Storm Charge Bulwark
+205150	Life Current Core
+205151	Life Current Focus
+205152	Life Current Flow
+205153	Life Current Horizon
+205154	Life Current Momentum
+205155	Life Current Bulwark
+205200	Oath: Harmony
+205201	Oath: Measure
+205202	Oath: Road
+205203	Oath: Insight
+205204	Oath: Kinship
+205205	Oath: Shield Bond
+205206	Oath: Hour
+205207	Oath: Patience
+205208	Heavy Oath: Single Breath
+205209	Heavy Oath: Vanguard
+205210	Heavy Oath: Flawless
+205300	Companion Role: Collector
+205301	Companion Role: Explorer
+205302	Companion Role: Guardian
+205303	Companion Role: Hunter

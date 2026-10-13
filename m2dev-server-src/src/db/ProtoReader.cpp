@@ -78,7 +78,9 @@ int get_Item_Type_Value(string inputString)
 		"ITEM_SECONDARY_COIN",						//33개
 
 		"ITEM_RING",
-		"ITEM_BELT",								//35개 (EItemTypes 값으로 치면 34)
+		"ITEM_BELT",
+		"ITEM_EMBLEM",								//36 (EItemTypes 35, K20)
+		//35개 (EItemTypes 값으로 치면 34)
 	};
 
 	
@@ -125,6 +127,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 	static string arSub28[] = { "COSTUME_BODY", "COSTUME_HAIR" };
 	static string arSub29[] = { "DS_SLOT1", "DS_SLOT2", "DS_SLOT3", "DS_SLOT4", "DS_SLOT5", "DS_SLOT6" };
 	static string arSub31[] = { "EXTRACT_DRAGON_SOUL", "EXTRACT_DRAGON_HEART" };
+	static string arSub35[] = { "SEAL_SCHOOL", "SEAL_OATH", "SEAL_MEMORY", "SEAL_COMPANION" };
 	
 	static string* arSubType[] = {0,	//0
 		arSub1,		//1
@@ -161,6 +164,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 		0,			//32
 		0,			//33 반지
 		0,			//34 벨트
+		arSub35,	//35 seal
 	};
 	static int arNumberOfSubtype[_countof(arSubType)] = {
 		0,
@@ -198,6 +202,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 		0, // 32
 		0, // 33 반지
 		0, // 34 벨트
+		sizeof(arSub35)/sizeof(arSub35[0]), // 35 seal
 	};
 	
 
