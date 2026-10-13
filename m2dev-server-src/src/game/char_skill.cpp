@@ -26,6 +26,9 @@
 #ifdef ENABLE_ALTERNATIVE_ARTS
 #include "alternative_arts.h"
 #endif
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 
 
 extern int test_server;
@@ -2565,6 +2568,13 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		}
 		// END_OF_SKILL_FOMULA_REFACTORING
 
+#ifdef ENABLE_EMBLEM_V2
+		// Supports and Olcu change the computed integers only; the shared CSkillProto stays untouched.
+		{
+			int ignoredCooldown = 0;
+			CEmblemEngine::instance().ModifyCast(this, dwVnum, ignoredCooldown, iNeededSP);
+		}
+#endif
 		if (GetSP() < iNeededSP)
 			return false;
 
@@ -2583,6 +2593,13 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 	}
 
 	int iSplashCount = 1;
+	int iCooltimeMs = iCooltime * 1000;
+#ifdef ENABLE_EMBLEM_V2
+	{
+		int ignoredSP = 0;
+		CEmblemEngine::instance().ModifyCast(this, dwVnum, iCooltimeMs, ignoredSP);
+	}
+#endif
 
 	if (false == m_bDisableCooltime)
 	{
@@ -2590,7 +2607,7 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 				m_SkillUseInfo[dwVnum].UseSkill(
 					bUseGrandMaster,
 				   	(NULL != pkVictim && SKILL_HORSE_WILDATTACK != dwVnum) ? pkVictim->GetVID() : 0,
-				   	ComputeCooltime(iCooltime * 1000),
+				   	ComputeCooltime(iCooltimeMs),
 				   	iSplashCount,
 				   	lMaxHit))
 		{
@@ -2648,8 +2665,23 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 		ComputeSkill(dwVnum, pkVictim);
 
 	m_dwLastSkillTime = get_dword_time();
+#ifdef ENABLE_EMBLEM_V2
+	// The cast is accepted and paid: school cores react after the legacy skill resolved.
+	if (IsPC())
+		CEmblemEngine::instance().OnSkillCast(this, dwVnum, pkVictim);
+#endif
 
 	return true;
+}
+
+void CHARACTER::RefundSkillCooldown(DWORD dwVnum, uint32_t ms)
+{
+	auto it = m_SkillUseInfo.find(dwVnum);
+	if (it == m_SkillUseInfo.end() || !ms)
+		return;
+	const DWORD now = get_dword_time();
+	const DWORD left = it->second.dwNextSkillUsableTime > now ? it->second.dwNextSkillUsableTime - now : 0;
+	it->second.dwNextSkillUsableTime -= (left < ms ? left : ms);
 }
 
 int CHARACTER::GetUsedSkillMasterType(DWORD dwVnum)

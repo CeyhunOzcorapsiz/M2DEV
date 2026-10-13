@@ -4741,6 +4741,47 @@ bool CPythonNetworkStream::SendSealCraft(uint8_t action,uint32_t sequence,uint16
     SealVault::CraftRequest request{};request.action=action;request.sequence=sequence;request.cell=cell;request.slot=slot;
     return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
 }
+#ifdef ENABLE_EMBLEM_V2
+bool CPythonNetworkStream::SendEmblemInput(uint8_t action,uint32_t sequence){
+    EmblemNet::Input input{};input.action=action;input.sequence=sequence;
+    return m_strPhase=="Game" && EmblemNet::Valid(input) && Send(sizeof(input),&input);
+}
+bool CPythonNetworkStream::RecvEmblemState(){
+    EmblemNet::State st{};if(!Recv(sizeof(st),&st))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_EmblemState",
+        Py_BuildValue("(iiiiiiII)",int(st.resourceType),int(st.stacks),int(st.maxStacks),int(st.charges),int(st.maxCharges),int(st.flags),st.remainingMs,st.totalMs));
+    return true;
+}
+// K19 first pass: every engine effect reuses an existing hit effect; per-class profiles follow in Revizyon 09.
+bool CPythonNetworkStream::RecvEmblemVfx(){
+    EmblemNet::Vfx fx{};if(!Recv(sizeof(fx),&fx))return false;
+    static const char* files[EmblemNet::FxMax]={nullptr,
+        "d:/ymir work/effect/hit/critical.mse",                 // Tempo
+        "d:/ymir work/effect/hit/blow_3/15.mse",                // Wind ring
+        "d:/ymir work/effect/hit/blow_2/14.mse",                // Fault line
+        "d:/ymir work/effect/hit/gwantong.mse",                 // Iron guard
+        "d:/ymir work/effect/hit/critical.mse",                 // Pincer
+        "d:/ymir work/effect/hit/blow_poison/poison_blow_2.mse",  // Toxin
+        "d:/ymir work/effect/hit/gwantong.mse",                 // Hunter
+        "d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse",  // Trap
+        "d:/ymir work/effect/hit/blow_1/blow_1.mse",            // Phantom
+        "d:/ymir work/effect/hit/blow_electric/light_2_blow.mse",// Debt
+        "d:/ymir work/effect/hit/blow_flame/flame_3_blow.mse",  // Ember
+        "d:/ymir work/effect/hit/blow_flame/flame_1_blow.mse",  // Spirit
+        "d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse",  // Breath
+        "d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse",      // Charm
+        "d:/ymir work/effect/hit/blow_electric/light_2_blow.mse",// Overload
+        "d:/ymir work/effect/etc/recuperation/drugup_blue.mse", // Current
+        "d:/ymir work/effect/hit/blow_1/blow_1_low.mse"};       // Shadow
+    if(!fx.effectId || fx.effectId>=EmblemNet::FxMax || !files[fx.effectId])return true;
+    D3DXVECTOR3 pos;
+    CInstanceBase* inst=fx.vid?CPythonCharacterManager::Instance().GetInstancePtr(fx.vid):nullptr;
+    if(inst){TPixelPosition p;inst->NEW_GetPixelPosition(&p);pos=D3DXVECTOR3(p.x,p.y,p.z);}
+    else{const float x=float(fx.x),y=float(fx.y);pos=D3DXVECTOR3(x,-y,CPythonBackground::Instance().GetHeight(x,y)+10.0f);}
+    CEffectManager::Instance().CreateEffect(files[fx.effectId],pos,D3DXVECTOR3(0.0f,0.0f,0.0f));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::SendSealLoadout(uint8_t action,uint32_t sequence,uint8_t index){
     SealVault::LoadoutRequest request{};request.action=action;request.sequence=sequence;request.index=index;
     return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);

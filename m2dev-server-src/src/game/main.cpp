@@ -70,6 +70,9 @@
 #ifdef ENABLE_ALTERNATIVE_ARTS
 #include "alternative_arts.h"
 #endif
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 
 
 // #ifndef OS_WINDOWS
@@ -271,6 +274,11 @@ void heartbeat(LPHEART ht, int pulse)
 #endif
 
 
+#ifdef ENABLE_EMBLEM_V2
+	if (!(pulse % MAX(1, passes_per_sec / 4))) // 250 ms server tick (K13 timing windows)
+		CEmblemEngine::instance().Pulse();
+#endif
+
 	// 약 5.08초마다
 	if (!(pulse % (passes_per_sec * 5 + 2)))
 	{
@@ -387,6 +395,9 @@ int main(int argc, char **argv)
 #endif
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	CAlternativeArtsManager alternativeArtsManager;
+#endif
+#ifdef ENABLE_EMBLEM_V2
+	CEmblemEngine emblemEngine;
 #endif
 
 

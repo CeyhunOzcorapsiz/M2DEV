@@ -5,6 +5,9 @@
 #include "input.h"
 #include "desc_client.h"
 #include "desc_manager.h"
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 #include "char.h"
 #include "char_manager.h"
 #include "cmd.h"
@@ -559,6 +562,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	ch->StartSaveEvent();
 	ch->StartRecoveryEvent();
 	ch->StartCheckSpeedHackEvent();
+#ifdef ENABLE_EMBLEM_V2
+	CEmblemEngine::instance().Refresh(ch);
+#endif
 
 	CPVPManager::instance().Connect(ch);
 	CPVPManager::instance().SendList(d);

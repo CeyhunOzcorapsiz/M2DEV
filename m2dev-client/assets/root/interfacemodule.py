@@ -365,6 +365,9 @@ class Interface(object):
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
+		if getattr(self,"wndEmblemHud",None):
+			self.wndEmblemHud.Destroy()
+			self.wndEmblemHud=None
 		if getattr(self,"wndMailbox",None):
 			self.wndMailbox.Destroy()
 			self.wndMailbox=None
@@ -1095,6 +1098,17 @@ class Interface(object):
 
 	def OnSealVault(self,*args):
 		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
+
+	def OnEmblemState(self,*args):
+		if not getattr(app,"ENABLE_EMBLEM_V2",False):return
+		if not getattr(self,"wndEmblemHud",None):
+			import uiemblemhud
+			self.wndEmblemHud=uiemblemhud.EmblemHud()
+		self.wndEmblemHud.SetState(*args)
+
+	def TryEmblemTempo(self,localSlot):
+		hud=getattr(self,"wndEmblemHud",None)
+		return bool(hud) and hud.TryTempo(localSlot)
 
 	def ToggleDragonSoulWindow(self):
 		# K20: the Dragon Soul button opens the Seal Vault once Dragon Souls are retired.

@@ -791,6 +791,10 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_SEAL_VAULT
     h[SealVault::GCHeader]={&CPythonNetworkStream::RecvSealVault,sizeof(SealVault::Result),false};
+#ifdef ENABLE_EMBLEM_V2
+    h[EmblemNet::GCState]={&CPythonNetworkStream::RecvEmblemState,sizeof(EmblemNet::State),false};
+    h[EmblemNet::GCVfx]={&CPythonNetworkStream::RecvEmblemVfx,sizeof(EmblemNet::Vfx),false};
+#endif
 #endif
 #ifdef ENABLE_MAILBOX
     h[Mailbox::GCHeader]={&CPythonNetworkStream::RecvMailbox,sizeof(Mailbox::Result),false};

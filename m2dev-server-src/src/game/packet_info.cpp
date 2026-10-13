@@ -103,6 +103,9 @@ CPacketInfoCG::CPacketInfoCG()
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
     Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");
     Set(SealVault::LoadoutHeader,sizeof(SealVault::LoadoutRequest),"SealLoadout");
+#ifdef ENABLE_EMBLEM_V2
+    Set(EmblemNet::CGInput,sizeof(EmblemNet::Input),"EmblemInput");
+#endif
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MAILBOX
