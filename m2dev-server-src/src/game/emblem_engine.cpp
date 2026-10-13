@@ -162,7 +162,18 @@ uint8_t CEmblemEngine::Cap(const Player& p, uint8_t school) const
 {
 	if (school == 12) // K: Ejderha Nefesi burn cap stays 5
 		return BaseCap[school];
-	return uint8_t(BaseCap[school] + CapBonus(Res(p, school)));
+	uint8_t bonus = CapBonus(Res(p, school));
+#ifdef ENABLE_SKILL_MARKS
+	// Ekol Damgası (Odak family) on any skill of this school: main resource cap +1.
+	if (p.ch && school < SchoolCount)
+		for (uint32_t skill : Skills[JobOf(school)][GroupOf(school) - 1].skills)
+			if (skill && SkillMark::Has(p.ch->GetSkillMarks(skill), SkillMark::SchoolMark))
+			{
+				++bonus;
+				break;
+			}
+#endif
+	return uint8_t(BaseCap[school] + bonus);
 }
 
 template <class F>
@@ -271,10 +282,18 @@ void CEmblemEngine::SendState(Player& p, bool force)
 void CEmblemEngine::ModifyCast(LPCHARACTER ch, uint32_t skill, int& cooldownMs, int& sp)
 {
 	Player* p = Get(ch);
-	if (!p || p->build.Empty())
-		return;
+	if (!p)
+		return; // marks apply without seals, so an empty build is not an early exit here
 	const Supports s = SupportsFor(p->build, skill);
 	int32_t cdBps = s.cooldownBps;
+	int32_t spBps = s.spBps;
+#ifdef ENABLE_SKILL_MARKS
+	const uint8_t marks = ch->GetSkillMarks(skill);
+	if (SkillMark::Has(marks, SkillMark::ShortBreath))
+		cdBps += SkillMark::ShortBreathCooldownBps;
+	if (SkillMark::Has(marks, SkillMark::Thrift))
+		spBps = MIN(5000, spBps + SkillMark::ThriftSpBps);
+#endif
 	if (p->build.HasOath(Measure) && OathKept(*p, Measure, get_dword_time()))
 		cdBps += Lerp(OathGrace[Measure].lo, OathGrace[Measure].hi, p->build.OathFeed(Measure));
 	if (cdBps > 4000)
@@ -282,7 +301,7 @@ void CEmblemEngine::ModifyCast(LPCHARACTER ch, uint32_t skill, int& cooldownMs, 
 	if (cooldownMs > 0)
 		cooldownMs = ApplyReduction(cooldownMs, cdBps, MIN(cooldownMs, int(MinCooldownMs)));
 	if (sp > 0)
-		sp = ApplyReduction(sp, s.spBps, 0);
+		sp = ApplyReduction(sp, spBps, 0);
 	p->cooldownMs[skill] = cooldownMs;
 }
 
@@ -341,7 +360,7 @@ void CEmblemEngine::OnInput(LPCHARACTER ch, const EmblemNet::Input& input)
 void CEmblemEngine::OnSkillCast(LPCHARACTER ch, uint32_t skill, LPCHARACTER victim)
 {
 	Player* p = Get(ch);
-	if (!p || p->build.Empty() || ch->IsDead())
+	if (!p || ch->IsDead())
 		return;
 	const uint32_t now = get_dword_time();
 	if (victim == ch || (victim && victim->IsPC() && (skill != 109 && skill != 110)))
@@ -372,7 +391,11 @@ void CEmblemEngine::OnSkillCast(LPCHARACTER ch, uint32_t skill, LPCHARACTER vict
 	if (!SkillOfSchool(school, skill))
 		return;
 	const uint8_t feed = CoreFeed(*p);
-	const Supports sup = SupportsFor(p->build, skill);
+	Supports sup = SupportsFor(p->build, skill);
+#ifdef ENABLE_SKILL_MARKS
+	if (SkillMark::Has(ch->GetSkillMarks(skill), SkillMark::Multi))
+		sup.extraTargets = uint8_t(sup.extraTargets + SkillMark::MultiTargets);
+#endif
 	int32_t radiusBps = 10000 + sup.radiusBps;
 	if (p->roadBoostSteps && !Expired(now, p->roadBoostUntil))
 		radiusBps += p->roadBoostSteps * Lerp(OathGrace[Road].lo, OathGrace[Road].hi, p->build.OathFeed(Road));
@@ -863,7 +886,23 @@ int CEmblemEngine::OnDealDamage(LPCHARACTER ch, LPCHARACTER victim, int dam, int
 		}
 
 	Player* p = Get(ch);
-	if (!p || p->build.Empty())
+	if (!p)
+		return dam;
+#ifdef ENABLE_SKILL_MARKS
+	// Keskin Damga / Kan Bedeli: damage of the marked skill (attributed to the last accepted cast).
+	if (IsSkillDamage(type) && p->lastSkill && now - p->lastSkillAt < 1500)
+	{
+		const uint8_t marks = ch->GetSkillMarks(p->lastSkill);
+		int32_t markBps = 0;
+		if (SkillMark::Has(marks, SkillMark::Sharp))
+			markBps += SkillMark::SharpDamageBps;
+		if (SkillMark::Has(marks, SkillMark::BloodPrice))
+			markBps += SkillMark::BloodDamageBps;
+		if (markBps)
+			dam = Scale(dam, 10000 + markBps);
+	}
+#endif
+	if (p->build.Empty())
 		return dam;
 	if (Boss(victim))
 	{

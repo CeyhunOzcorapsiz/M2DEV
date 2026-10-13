@@ -2118,6 +2118,11 @@
 205301	Companion Role: Explorer	Sets the companion's active role ability. Grants no stat or EXP multiplier.
 205302	Companion Role: Guardian	Sets the companion's active role ability. Grants no stat or EXP multiplier.
 205303	Companion Role: Hunter	Sets the companion's active role ability. Grants no stat or EXP multiplier.
+205500	Mark Draft: Power	Stamps one Power family mark in a Skill Tree. Consumed on use; tradable.
+205501	Mark Draft: Rhythm	Stamps one Rhythm family mark in a Skill Tree. Consumed on use; tradable.
+205502	Mark Draft: Area	Stamps one Area family mark in a Skill Tree. Consumed on use; tradable.
+205503	Mark Draft: Focus	Stamps one Focus family mark in a Skill Tree. Consumed on use; tradable.
+205510	Mark Ink	Needed to change a stamped mark. Exactly half of the old draft returns as Seal Dust.
 711151	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711152	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711153	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.

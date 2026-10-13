@@ -4741,6 +4741,18 @@ bool CPythonNetworkStream::SendSealCraft(uint8_t action,uint32_t sequence,uint16
     SealVault::CraftRequest request{};request.action=action;request.sequence=sequence;request.cell=cell;request.slot=slot;
     return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
 }
+#ifdef ENABLE_SKILL_MARKS
+bool CPythonNetworkStream::SendSkillMark(uint32_t sequence,uint8_t skill,uint8_t stage,uint8_t choice){
+    SkillMark::Request request{};request.sequence=sequence;request.skill=skill;request.stage=stage;request.choice=choice;
+    return m_strPhase=="Game" && SkillMark::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvSkillMark(){
+    SkillMark::Info info{};if(!Recv(sizeof(info),&info))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_SkillMark",
+        Py_BuildValue("(Iiii)",info.sequence,int(info.status),int(info.skill),int(info.choices)));
+    return true;
+}
+#endif
 #ifdef ENABLE_EMBLEM_V2
 bool CPythonNetworkStream::SendEmblemInput(uint8_t action,uint32_t sequence){
     EmblemNet::Input input{};input.action=action;input.sequence=sequence;

@@ -2110,6 +2110,9 @@ class GameWindow(ui.ScriptWindow):
 	def BINARY_EmblemState(self,*args):
 		if self.interface: self.interface.OnEmblemState(*args)
 
+	def BINARY_SkillMark(self,*args):
+		if self.interface: self.interface.OnSkillMark(*args)
+
 	def BINARY_Mailbox(self,*args):
 		if self.interface: self.interface.OnMailbox(*args)
 

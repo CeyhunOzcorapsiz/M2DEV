@@ -6004,3 +6004,8 @@ VNUM	LOCALE_NAME
 205301	Companion Role: Explorer
 205302	Companion Role: Guardian
 205303	Companion Role: Hunter
+205500	Mark Draft: Power
+205501	Mark Draft: Rhythm
+205502	Mark Draft: Area
+205503	Mark Draft: Focus
+205510	Mark Ink

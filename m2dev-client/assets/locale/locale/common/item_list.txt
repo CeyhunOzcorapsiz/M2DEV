@@ -4691,6 +4691,11 @@
 205301	ETC	icon/item/160200.tga
 205302	ETC	icon/item/160200.tga
 205303	ETC	icon/item/160200.tga
+205500	ETC	icon/item/50513.tga
+205501	ETC	icon/item/50513.tga
+205502	ETC	icon/item/50513.tga
+205503	ETC	icon/item/50513.tga
+205510	ETC	icon/item/50512.tga
 711151	ETC	icon/item/71119.tga
 711152	ETC	icon/item/71119.tga
 711153	ETC	icon/item/71119.tga

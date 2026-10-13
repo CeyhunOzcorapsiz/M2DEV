@@ -153,6 +153,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_EMBLEM_V2
         int HandleEmblemInput(LPDESC,const char*);
 #endif
+#ifdef ENABLE_SKILL_MARKS
+        int HandleSkillMark(LPDESC,const char*);
+#endif
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
         int HandleMaterialStorage(LPDESC,const char*);

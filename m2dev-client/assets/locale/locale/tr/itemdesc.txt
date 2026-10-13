@@ -2283,6 +2283,11 @@
 205301	Yoldaş Rolü: Kâşif	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
 205302	Yoldaş Rolü: Muhafız	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
 205303	Yoldaş Rolü: Avcı	Yoldaşın aktif rol yeteneğini belirler. Stat veya EXP çarpanı vermez.
+205500	Damga Taslağı: Güç	Hüner Ağacı'nda Güç ailesinden bir damga basar (Keskin Damga veya Kan Bedeli). Basınca tükenir; satılabilir.
+205501	Damga Taslağı: Ritim	Hüner Ağacı'nda Ritim ailesinden bir damga basar (Tasarruf veya Kısa Nefes). Basınca tükenir; satılabilir.
+205502	Damga Taslağı: Alan	Hüner Ağacı'nda Alan ailesinden bir damga basar (Çoklu Damga). Basınca tükenir; satılabilir.
+205503	Damga Taslağı: Odak	Hüner Ağacı'nda Odak ailesinden bir damga basar (Ekol Damgası). Basınca tükenir; satılabilir.
+205510	Hüner Mürekkebi	Basılmış bir damgayı değiştirmek için gerekir. Eski taslağın yarısı kesin olarak Mühür Tozu olarak döner.
 711151	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711152	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711153	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
