@@ -149,6 +149,7 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_SEAL_VAULT
         int HandleSealVault(LPDESC,const char*);
         int HandleSealCraft(LPDESC,const char*);
+        int HandleSealLoadout(LPDESC,const char*);
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
         int HandleMaterialStorage(LPDESC,const char*);

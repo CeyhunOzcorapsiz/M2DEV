@@ -45,6 +45,19 @@ inline uint32_t SalvageDust(uint8_t category,int32_t v1,uint8_t feed,bool bound)
     return bound?base/2:base;
 }
 
+// Dizilimler (K20 slice 4): 3 named loadouts kept server-side as item IDs (quest flags
+// "seal_loadout.<n>_<slot>"), so a loadout follows the seals themselves, never copies of them.
+constexpr uint16_t LoadoutHeader=0x0363;
+constexpr uint8_t LoadoutCount=3;
+enum LoadoutAction:uint8_t {LoadoutSave=1,LoadoutApply=2};
+#pragma pack(push,1)
+struct LoadoutRequest {uint16_t header=LoadoutHeader,length=sizeof(LoadoutRequest);uint32_t sequence=0;uint8_t action=LoadoutApply,index=0;};
+#pragma pack(pop)
+static_assert(sizeof(LoadoutRequest)==10,"Seal loadout wire layout");
+inline bool Valid(const LoadoutRequest& r){return r.header==LoadoutHeader && r.length==sizeof(r) && r.sequence && (r.action==LoadoutSave || r.action==LoadoutApply) && r.index<LoadoutCount;}
+// Apply reply: Result.action=20+op, Result.slot = index | (missing seals << 4); missing <= 14.
+constexpr uint8_t LoadoutReplySlot(uint8_t index,uint8_t missing){return uint8_t((index&0x0F)|((missing>15?15:missing)<<4));}
+
 // Item values (tools/emblem/generate_seal_items.py): school v0=school v1=role(1 core) v2=job v3=group;
 // oath v0=index v1=heavy; companion v0=role. Subtype = Category.
 struct Seal {uint32_t vnum=0;uint8_t category=0;int32_t v0=0,v1=0,v2=0,v3=0;};

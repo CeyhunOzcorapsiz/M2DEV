@@ -1248,6 +1248,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		int				GetEmptySealVaultCell() const;
 		void			SealVaultRequest(const SealVault::Request& request);
 		void			SealCraftRequest(const SealVault::CraftRequest& request);
+		void			SealLoadoutRequest(const SealVault::LoadoutRequest& request);
 		uint32_t		m_sealSequence = 0;
 #endif
 		void			CopyDragonSoulItemGrid(std::vector<WORD>& vDragonSoulItemGrid) const;

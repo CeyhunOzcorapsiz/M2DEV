@@ -353,6 +353,12 @@ PyObject* netSendSealCraft(PyObject*,PyObject* args){
     if(action<SealVault::Feed || action>SealVault::Unlock || cell>UINT16_MAX || slot<0 || (slot!=SealVault::NoSlot && slot>=SealVault::SlotCount))return PyBool_FromLong(0);
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealCraft(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
 }
+PyObject* netSendSealLoadout(PyObject*,PyObject* args){
+    int action,index;unsigned sequence;
+    if(!PyArg_ParseTuple(args,"iIi",&action,&sequence,&index))return nullptr;
+    if(action<SealVault::LoadoutSave || action>SealVault::LoadoutApply || index<0 || index>=SealVault::LoadoutCount)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealLoadout(uint8_t(action),sequence,uint8_t(index)));
+}
 #endif
 #ifdef ENABLE_INVENTORY_SORT
 PyObject* netSendInventorySort(PyObject*,PyObject* args){
@@ -1915,6 +1921,7 @@ void initnet()
 #ifdef ENABLE_SEAL_VAULT
         {"SendSealVault",netSendSealVault,METH_VARARGS},
         {"SendSealCraft",netSendSealCraft,METH_VARARGS},
+        {"SendSealLoadout",netSendSealLoadout,METH_VARARGS},
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

@@ -4741,6 +4741,10 @@ bool CPythonNetworkStream::SendSealCraft(uint8_t action,uint32_t sequence,uint16
     SealVault::CraftRequest request{};request.action=action;request.sequence=sequence;request.cell=cell;request.slot=slot;
     return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
 }
+bool CPythonNetworkStream::SendSealLoadout(uint8_t action,uint32_t sequence,uint8_t index){
+    SealVault::LoadoutRequest request{};request.action=action;request.sequence=sequence;request.index=index;
+    return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
+}
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}
