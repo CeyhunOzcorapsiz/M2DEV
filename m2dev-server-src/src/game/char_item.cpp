@@ -5,6 +5,7 @@
 #include "utils.h"
 #include "config.h"
 #include "char.h"
+#include "common/craft_route.h"
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
@@ -945,6 +946,14 @@ bool CHARACTER::DoRefine(LPITEM item, bool bMoneyOnly, int iType)
 		prob -= 10;
 
 	// END_OF_REFINE_COST
+#ifdef ENABLE_CRAFT_ROUTE
+	// K14: a filled İlerleme Puanı bar makes this attempt a guaranteed success.
+	char pityFlag[32];
+	CraftRoute::FlagName(pityFlag, sizeof(pityFlag), MINMAX(0, item->GetRefineLevel(), CraftRoute::MaxStep - 1));
+	const int pity = GetQuestFlag(pityFlag);
+	if (CraftRoute::Guaranteed(pity))
+		prob = 0;
+#endif
 
 	if (prob <= prt->prob)
 	{
@@ -968,6 +977,9 @@ bool CHARACTER::DoRefine(LPITEM item, bool bMoneyOnly, int iType)
 			ITEM_MANAGER::instance().FlushDelayedSave(pkNewItem);
 
 			sys_log(0, "Refine Success %d", cost);
+#ifdef ENABLE_CRAFT_ROUTE
+			SetQuestFlag(pityFlag, 0);
+#endif
 			pkNewItem->AttrLog();
 			//PointChange(POINT_GOLD, -cost);
 			sys_log(0, "PayPee %d", cost);
@@ -985,6 +997,17 @@ bool CHARACTER::DoRefine(LPITEM item, bool bMoneyOnly, int iType)
 	}
 	else
 	{
+#ifdef ENABLE_CRAFT_ROUTE
+		// K14: the item is never destroyed or downgraded; the attempt adds İlerleme Puanı instead.
+		DBManager::instance().SendMoneyLog(MONEY_LOG_REFINE, item->GetVnum(), -cost);
+		NotifyRefineFail(this, item, IsRefineThroughGuild() ? "GUILD" : "POWER", iType);
+		const int next = CraftRoute::AfterFailure(pity, prt->prob);
+		SetQuestFlag(pityFlag, next);
+		LogManager::instance().ItemLog(this, item, "REFINE FAIL KEPT", item->GetName());
+		ChatPacket(CHAT_TYPE_INFO, CraftRoute::Guaranteed(next) ? "Yükseltme tutmadı, eşya korundu. İlerleme Puanı %d/100: sıradaki deneme garanti." :
+			"Yükseltme tutmadı, eşya korundu. İlerleme Puanı %d/100.", next);
+		PayRefineFee(cost);
+#else
 		// 실패! 모든 아이템이 사라짐.
 		DBManager::instance().SendMoneyLog(MONEY_LOG_REFINE, item->GetVnum(), -cost);
 		NotifyRefineFail(this, item, IsRefineThroughGuild() ? "GUILD" : "POWER", iType);
@@ -993,6 +1016,7 @@ bool CHARACTER::DoRefine(LPITEM item, bool bMoneyOnly, int iType)
 
 		//PointChange(POINT_GOLD, -cost);
 		PayRefineFee(cost);
+#endif
 	}
 
 	return true;
@@ -1212,6 +1236,13 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 	}
 
 	pkItemScroll->SetCount(pkItemScroll->GetCount() - 1);
+#ifdef ENABLE_CRAFT_ROUTE
+	char pityFlag[32];
+	CraftRoute::FlagName(pityFlag, sizeof(pityFlag), MINMAX(0, item->GetRefineLevel(), CraftRoute::MaxStep - 1));
+	const int pity = GetQuestFlag(pityFlag);
+	if (CraftRoute::Guaranteed(pity))
+		prob = 0;
+#endif
 
 	if (prob <= success_prob)
 	{
@@ -1227,6 +1258,9 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 
 			// MR-15: Include refine method type in upgrade result
 			NotifyRefineSuccess(this, item, szRefineType, iType);
+#ifdef ENABLE_CRAFT_ROUTE
+			SetQuestFlag(pityFlag, 0);
+#endif
 			// MR-15: -- END OF -- Include refine method type in upgrade result
 
 			DBManager::instance().SendMoneyLog(MONEY_LOG_REFINE, item->GetVnum(), -prt->cost);
@@ -1247,7 +1281,7 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 			// MR-15: -- END OF -- Include refine method type in upgrade result
 		}
 	}
-	else if (!bDestroyWhenFail && result_fail_vnum)
+	else if (!CraftRoute::Enabled && !bDestroyWhenFail && result_fail_vnum) // K14: no downgrade on the route
 	{
 		// 실패! 모든 아이템이 사라지고, 같은 속성의 낮은 등급의 아이템 획득
 		LPITEM pkNewItem = ITEM_MANAGER::instance().CreateItem(result_fail_vnum, 1, 0, false);
@@ -1287,6 +1321,12 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 		// MR-15: Include refine method type in upgrade result
 		NotifyRefineFail(this, item, szRefineType, iType); // 개량시 아이템 사라지지 않음
 		// MR-15: -- END OF -- Include refine method type in upgrade result
+#ifdef ENABLE_CRAFT_ROUTE
+		const int next = CraftRoute::AfterFailure(pity, success_prob);
+		SetQuestFlag(pityFlag, next);
+		ChatPacket(CHAT_TYPE_INFO, CraftRoute::Guaranteed(next) ? "Yükseltme tutmadı, eşya korundu. İlerleme Puanı %d/100: sıradaki deneme garanti." :
+			"Yükseltme tutmadı, eşya korundu. İlerleme Puanı %d/100.", next);
+#endif
 
 		PayRefineFee(prt->cost);
 	}

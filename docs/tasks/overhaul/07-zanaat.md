@@ -9,6 +9,12 @@ Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski
 
 Eşya bütçesi, tek satır inceltme, bozulma olmaması, kürler; tarif/eksik malzeme/kaynak bağlantısı.
 
+## Uygulama dilimleri
+
+1. `ENABLE_CRAFT_ROUTE`: yükseltmede kırılma ve düşme yok; İlerleme Puanı ve garanti (K14). [Teslim](../../reference/CRAFT_ROUTE.md).
+2. Isıl İşlem 0–10 ve T1–T7.
+3. Efsun inceltme bütçesi; tarif ve kaynak bağlantıları.
+
 ## Kabul kriterleri
 
 - [ ] Sonuç aralığı ve maliyet önceden görünür; eşya kalıcı bozulmaz.
