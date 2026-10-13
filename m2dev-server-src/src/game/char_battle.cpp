@@ -35,6 +35,9 @@
 #ifdef ENABLE_ALTERNATIVE_ARTS
 #include "alternative_arts.h"
 #endif
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 
 #include "questlua.h"
 #include "threeway_war.h"
@@ -1227,6 +1230,10 @@ class FPartyAlignmentCompute
 
 void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 {
+#ifdef ENABLE_EMBLEM_V2
+	if (IsPC())
+		CEmblemEngine::instance().Clear(this);
+#endif
 	if (IsDead())
 		return;
 
@@ -1694,6 +1701,12 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 	{
 		CAlternativeArtsManager::instance().OnAttackHit(pAttacker, this, dam);
 	}
+#endif
+#ifdef ENABLE_EMBLEM_V2
+	if (pAttacker->IsPC() && !IsPC())
+		dam = CEmblemEngine::instance().OnDealDamage(pAttacker, this, dam, type);
+	else if (IsPC() && pAttacker != this && !pAttacker->IsPC())
+		dam = CEmblemEngine::instance().OnTakeDamage(this, pAttacker, dam, type);
 #endif
 
 	if (DAMAGE_TYPE_MAGIC == type)

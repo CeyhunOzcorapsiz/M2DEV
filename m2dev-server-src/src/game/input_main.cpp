@@ -13,6 +13,9 @@
 #include "buffer_manager.h"
 #include "packet_structs.h"
 #include "protocol.h"
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 #include "char.h"
 #include "char_manager.h"
 #include "item.h"
@@ -3538,6 +3541,16 @@ int CInputMain::HandleSealLoadout(LPDESC desc,const char* data){
     return 0;
 }
 #endif
+#ifdef ENABLE_EMBLEM_V2
+int CInputMain::HandleEmblemInput(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(EmblemNet::Input)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    EmblemNet::Input input;memcpy(&input,data,sizeof(input));
+    if(!EmblemNet::Valid(input)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))CEmblemEngine::instance().OnInput(ch,input);
+    return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
@@ -3550,6 +3563,9 @@ void CInputMain::RegisterHandlers()
     reg(SealVault::CGHeader,&CInputMain::HandleSealVault,true);
     reg(SealVault::CraftHeader,&CInputMain::HandleSealCraft,true);
     reg(SealVault::LoadoutHeader,&CInputMain::HandleSealLoadout,true);
+#ifdef ENABLE_EMBLEM_V2
+    reg(EmblemNet::CGInput,&CInputMain::HandleEmblemInput,true);
+#endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
     reg(channel_transfer::CGHeader,&CInputMain::HandleChannelTransfer);

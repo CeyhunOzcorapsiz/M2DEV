@@ -61,6 +61,9 @@
 #ifdef ENABLE_ALTERNATIVE_ARTS
 #include "alternative_arts.h"
 #endif
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 
 
 extern const BYTE g_aBuffOnAttrPoints;
@@ -415,6 +418,10 @@ void CHARACTER::Destroy()
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (IsPC())
 		CAlternativeArtsManager::instance().RemoveCharacter(this);
+#endif
+#ifdef ENABLE_EMBLEM_V2
+	if (IsPC())
+		CEmblemEngine::instance().Remove(this);
 #endif
 
 	CloseMyShop();

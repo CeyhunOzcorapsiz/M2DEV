@@ -116,6 +116,9 @@ enum EAffectTypes
 	AFFECT_EARTHSHAKER      = 607,
 	AFFECT_EMBLEM_AURA      = 608,
 	AFFECT_MANA_ILLUSION    = 609,
+	AFFECT_EMBLEM_REACTION  = 610, // Toksin Simyasi T+C defence melt
+	AFFECT_EMBLEM_KINSHIP   = 611, // Kardeslik crit share
+	AFFECT_EMBLEM_BOND      = 612, // Siper Bagi defence
 
 	AFFECT_QUEST_START_IDX = 1000
 

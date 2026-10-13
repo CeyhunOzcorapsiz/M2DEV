@@ -7,10 +7,20 @@
 #include "log.h"
 #include "questmanager.h"
 #include "common/seal_vault.h"
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 #include <algorithm>
 #include <string>
 #include <vector>
 namespace {
+void RefreshEmblems(LPCHARACTER ch){
+#ifdef ENABLE_EMBLEM_V2
+    CEmblemEngine::instance().Refresh(ch);
+#else
+    (void)ch;
+#endif
+}
 SealVault::Seal Describe(LPITEM item){
     SealVault::Seal s;
     if(!item || !item->IsSeal())return s;
@@ -45,7 +55,7 @@ void CHARACTER::SealVaultRequest(const SealVault::Request& request){
         if(cell<0){send(Full);return;}
         equipped->RemoveFromCharacter();
         equipped->AddToCharacter(this,TItemPos(DRAGON_SOUL_INVENTORY,cell));
-        send(Ok);return;
+        {RefreshEmblems(this);send(Ok);}return;
     }
     if(request.cell>=DRAGON_SOUL_INVENTORY_MAX_NUM){send(Invalid);return;}
     LPITEM item=GetItem(TItemPos(DRAGON_SOUL_INVENTORY,request.cell));
@@ -67,7 +77,7 @@ void CHARACTER::SealVaultRequest(const SealVault::Request& request){
         send(Invalid);return;
     }
     LogManager::instance().ItemLog(this,item,"SEAL_EQUIP",item->GetName());
-    send(Ok);
+    {RefreshEmblems(this);send(Ok);}
 }
 void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
     using namespace SealVault;
@@ -86,7 +96,7 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
     switch(request.action){
         case Lock: case Unlock:
             item->SetSocket(2,request.action==Lock?1:0);
-            send(Ok);return;
+            {RefreshEmblems(this);send(Ok);}return;
         case Feed:{
             const int level=item->GetSocket(0);
             if(level<0 || level>=MaxFeed){send(MaxLevel);return;}
@@ -99,7 +109,7 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
             item->SetSocket(0,level+1);
             if(item->GetSubType()==SEAL_SCHOOL && !item->GetSocket(1))item->SetSocket(1,1); // K21: fed school seals bind
             LogManager::instance().ItemLog(this,item,"SEAL_FEED",item->GetName());
-            send(Ok);return;
+            {RefreshEmblems(this);send(Ok);}return;
         }
         case Salvage:{
             if(locked){send(Locked);return;}
@@ -116,7 +126,7 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
 #endif
                 left-=chunk;
             }
-            send(Ok);return;
+            {RefreshEmblems(this);send(Ok);}return;
         }
     }
     send(Invalid);
@@ -139,7 +149,7 @@ void CHARACTER::SealLoadoutRequest(const SealVault::LoadoutRequest& request){
             LPITEM item=GetWear(WEAR_MAX_NUM+i);
             pc->SetFlag(flag(i),item?int32_t(item->GetID()):0);
         }
-        send(Ok);return;
+        {RefreshEmblems(this);send(Ok);}return;
     }
     // Apply: resolve every saved ID to a seal this character holds (equipped or in the vault).
     std::array<LPITEM,SlotCount> target{};Slots set;uint8_t missing=0;
@@ -186,6 +196,6 @@ void CHARACTER::SealLoadoutRequest(const SealVault::LoadoutRequest& request){
     }
     LogManager::instance().CharLog(this,request.index,"SEAL_LOADOUT","apply");
     reply.slot=LoadoutReplySlot(request.index,missing);
-    send(Ok);
+    {RefreshEmblems(this);send(Ok);}
 }
 #endif

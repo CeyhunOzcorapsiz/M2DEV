@@ -1041,6 +1041,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		// PARTY_JOIN_BUG_FIX
 		void			SetParty(LPPARTY pkParty);
 		LPPARTY			GetParty() const	{ return m_pkParty; }
+		void			RefundSkillCooldown(DWORD dwVnum, uint32_t ms);
 
 		bool			RequestToParty(LPCHARACTER leader);
 		void			DenyToParty(LPCHARACTER member);

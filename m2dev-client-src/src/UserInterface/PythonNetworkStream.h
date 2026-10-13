@@ -183,6 +183,11 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
         bool SendSealVault(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot);
         bool SendSealCraft(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot);
         bool SendSealLoadout(uint8_t action,uint32_t sequence,uint8_t index);
+#ifdef ENABLE_EMBLEM_V2
+        bool SendEmblemInput(uint8_t action,uint32_t sequence);
+        bool RecvEmblemState();
+        bool RecvEmblemVfx();
+#endif
         bool RecvSealVault();
 #endif
 #ifdef ENABLE_MAILBOX

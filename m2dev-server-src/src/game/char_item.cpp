@@ -5,6 +5,9 @@
 #include "utils.h"
 #include "config.h"
 #include "char.h"
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 #include "char_manager.h"
 #include "item_manager.h"
 #include "desc.h"
@@ -1878,6 +1881,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							}
 						}
 
+#ifdef ENABLE_EMBLEM_V2
+						CEmblemEngine::instance().OnPotion(this);
+#endif
 						if (GetDungeon())
 							GetDungeon()->UsePotion(this);
 
@@ -2218,6 +2224,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 								}
 							}
 
+#ifdef ENABLE_EMBLEM_V2
+							CEmblemEngine::instance().OnPotion(this);
+#endif
 							if (GetDungeon())
 								GetDungeon()->UsePotion(this);
 
@@ -2324,6 +2333,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 										ChatPacket(CHAT_TYPE_INFO, LC_TEXT("월병 또는 종자 를 사용하였습니다"));
 									SetUseSeedOrMoonBottleTime();
 								}
+#ifdef ENABLE_EMBLEM_V2
+								CEmblemEngine::instance().OnPotion(this);
+#endif
 								if (GetDungeon())
 									GetDungeon()->UsePotion(this);
 
@@ -4103,6 +4115,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 										ChatPacket(CHAT_TYPE_INFO, LC_TEXT("월병 또는 종자 를 사용하였습니다"));
 									SetUseSeedOrMoonBottleTime();
 								}
+#ifdef ENABLE_EMBLEM_V2
+								CEmblemEngine::instance().OnPotion(this);
+#endif
 								if (GetDungeon())
 									GetDungeon()->UsePotion(this);
 
@@ -4175,6 +4190,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							EffectPacket(SE_HPUP_RED);
 						}
 
+#ifdef ENABLE_EMBLEM_V2
+						CEmblemEngine::instance().OnPotion(this);
+#endif
 						if (GetDungeon())
 							GetDungeon()->UsePotion(this);
 
@@ -4199,6 +4217,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 								return false;
 						}
 
+#ifdef ENABLE_EMBLEM_V2
+						CEmblemEngine::instance().OnPotion(this);
+#endif
 						if (GetDungeon())
 							GetDungeon()->UsePotion(this);
 
@@ -4254,6 +4275,9 @@ bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 							}
 						}
 
+#ifdef ENABLE_EMBLEM_V2
+						CEmblemEngine::instance().OnPotion(this);
+#endif
 						if (GetDungeon())
 							GetDungeon()->UsePotion(this);
 

@@ -534,6 +534,9 @@ class GameWindow(ui.ScriptWindow):
 		self.pressNumber=ui.__mem_func__(self.__SelectQuickPage)
 
 	def __PressQuickSlot(self, localSlotIndex):
+		# Seal engine: pressing Üç Yönlü Kesme again inside its timeline is a Tempo strike.
+		if self.interface and self.interface.TryEmblemTempo(localSlotIndex):
+			return
 		if app.IsRTL():
 			if 0 <= localSlotIndex and localSlotIndex < 4:
 				player.RequestUseLocalQuickSlot(3-localSlotIndex)
@@ -2103,6 +2106,9 @@ class GameWindow(ui.ScriptWindow):
 	# OFFLINE SHOP
 	def BINARY_SealVault(self,*args):
 		if self.interface: self.interface.OnSealVault(*args)
+
+	def BINARY_EmblemState(self,*args):
+		if self.interface: self.interface.OnEmblemState(*args)
 
 	def BINARY_Mailbox(self,*args):
 		if self.interface: self.interface.OnMailbox(*args)

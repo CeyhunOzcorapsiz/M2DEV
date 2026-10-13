@@ -353,6 +353,14 @@ PyObject* netSendSealCraft(PyObject*,PyObject* args){
     if(action<SealVault::Feed || action>SealVault::Unlock || cell>UINT16_MAX || slot<0 || (slot!=SealVault::NoSlot && slot>=SealVault::SlotCount))return PyBool_FromLong(0);
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealCraft(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
 }
+#ifdef ENABLE_EMBLEM_V2
+PyObject* netSendEmblemInput(PyObject*,PyObject* args){
+    int action;unsigned sequence;
+    if(!PyArg_ParseTuple(args,"iI",&action,&sequence))return nullptr;
+    if(action!=EmblemNet::TempoStrike && action!=EmblemNet::CurrentShieldMode)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendEmblemInput(uint8_t(action),sequence));
+}
+#endif
 PyObject* netSendSealLoadout(PyObject*,PyObject* args){
     int action,index;unsigned sequence;
     if(!PyArg_ParseTuple(args,"iIi",&action,&sequence,&index))return nullptr;
@@ -1922,6 +1930,9 @@ void initnet()
         {"SendSealVault",netSendSealVault,METH_VARARGS},
         {"SendSealCraft",netSendSealCraft,METH_VARARGS},
         {"SendSealLoadout",netSendSealLoadout,METH_VARARGS},
+#ifdef ENABLE_EMBLEM_V2
+        {"SendEmblemInput",netSendEmblemInput,METH_VARARGS},
+#endif
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

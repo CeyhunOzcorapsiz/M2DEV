@@ -10,7 +10,9 @@
 #define ENABLE_DUNGEON_INFO
 #define ENABLE_BATTLE_PASS
 #define ENABLE_OFFLINE_SHOP
+#ifndef ENABLE_EMBLEM_V2 // the seal engine replaces Alternative Arts (K3, Revizyon 05)
 #define ENABLE_ALTERNATIVE_ARTS
+#endif
 #define ENABLE_EMBLEM_SYSTEM
 #define ENABLE_LIVE_LOOT_ANALYZER
 

@@ -4,6 +4,7 @@
 #include "mailbox.h"
 #include "inventory_sort.h"
 #include "seal_vault.h"
+#include "emblem_packets.h"
 
 #include <cstdint>
 #include "channel_transfer.h"

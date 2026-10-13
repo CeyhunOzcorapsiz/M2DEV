@@ -1645,6 +1645,11 @@ void initapp()
     PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",0);
     PyModule_AddIntConstant(poModule,"ENABLE_MAILBOX",0);
 #endif
+#ifdef ENABLE_EMBLEM_V2
+    PyModule_AddIntConstant(poModule,"ENABLE_EMBLEM_V2",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_EMBLEM_V2",0);
+#endif
 #ifdef ENABLE_SEAL_VAULT
     PyModule_AddIntConstant(poModule,"ENABLE_SEAL_VAULT",1);
 #else
