@@ -123,6 +123,12 @@ bool CClientManager::Initialize()
 #ifdef ENABLE_MATERIAL_STORAGE
     if(!m_hasMaterialIDs || *GetTablePostfix()) {sys_err("Material storage requires migration 009 and no postfix");return false;}
 #endif
+    auto vault=CDBManager::instance().DirectQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='account_storage_item'");
+    if(!vault || vault->uiSQLErrno || !vault->Get() || !vault->Get()->pSQLResult)return false;
+    auto vaultRow=mysql_fetch_row(vault->Get()->pSQLResult);unsigned vaultCount=0;if(vaultRow&&vaultRow[0])str_to_number(vaultCount,vaultRow[0]);m_hasAccountIDs=vaultCount==1;
+#ifdef ENABLE_ACCOUNT_STORAGE
+    if(!m_hasAccountIDs){sys_err("Account storage requires migration 010");return false;}
+#endif
     //ITEM_UNIQUE_ID
 	
 	if (!InitializeNowItemID())
@@ -140,6 +146,9 @@ bool CClientManager::Initialize()
 
 #ifdef ENABLE_MATERIAL_STORAGE
     if(!InitializeMaterialCatalog())return false;
+#endif
+#ifdef ENABLE_ACCOUNT_STORAGE
+    if(!InitializeAccountCatalog())return false;
 #endif
     CGuildManager::instance().BootReserveWar();
 
@@ -2204,7 +2213,7 @@ void CClientManager::ProcessPackets(CPeer * peer)
                 {
                     TPacketGDSetup setup;
                     memcpy(&setup,data,sizeof(setup));
-                    if (setup.inventoryPages != inventory_layout::PageCount || setup.materialStorage != MaterialStorage::Enabled ||
+                    if (setup.inventoryPages != inventory_layout::PageCount || setup.materialStorage != MaterialStorage::Enabled || setup.accountStorage != AccountStorage::Enabled ||
                         (dwLength-sizeof(setup)) % sizeof(TPacketLoginOnSetup) != 0 ||
                         setup.dwLoginCount != (dwLength-sizeof(setup))/sizeof(TPacketLoginOnSetup)) {
                         sys_err("SETUP inventory layout/length mismatch; refusing peer");
@@ -2276,6 +2285,11 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				break;
 
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_ACCOUNT_STORAGE
+            case AccountStorage::GDHeader:
+                if(dwLength!=sizeof(AccountStorage::DBRequest)){peer->Close();return;}
+                {AccountStorage::DBRequest request;memcpy(&request,data,sizeof(request));QueryAccount(peer,dwHandle,request);}break;
+#endif
             case GD::MATERIAL_STORAGE:
                 if(dwLength!=sizeof(MaterialStorage::DBRequest)){peer->Close();return;}
                 {MaterialStorage::DBRequest request;memcpy(&request,data,sizeof(request));QueryMaterial(peer,dwHandle,request);}break;
@@ -2588,6 +2602,9 @@ int CClientManager::AnalyzeQueryResult(SQLMsg * msg)
             return true;
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_ACCOUNT_STORAGE
+        case QID_ACCOUNT_STORAGE: ResultAccount(peer,msg);delete qi;return true;
+#endif
         case QID_MATERIAL_STORAGE: ResultMaterial(peer,msg);delete qi;return true;
         case QID_MATERIAL_SAVE_GUARD: ResultMaterialSave(peer,msg);delete qi;return true;
 #endif

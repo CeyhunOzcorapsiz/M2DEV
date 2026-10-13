@@ -32,7 +32,11 @@ void CHARACTER::MaterialRequest(const MaterialStorage::Request& request) {
     if(!db_clientdesc || db_clientdesc->GetPhase()!=PHASE_DBCLIENT){reject(DatabaseError);return;}
     if(request.sequence<=m_materialSequence){reject(Invalid);return;}
     m_materialSequence=request.sequence;
-    if(IsMaterialPending() || m_materialListSequence){reject(Busy);return;}
+    if(IsStoragePending() || m_materialListSequence
+#ifdef ENABLE_ACCOUNT_STORAGE
+       || m_accountListSequence
+#endif
+    ){reject(Busy);return;}
     DBRequest transfer{};transfer.player=GetPlayerID();transfer.account=GetDesc()->GetAccountTable().id;
     transfer.sequence=request.sequence;transfer.action=request.action;transfer.cursor=request.cursor;
     if(request.action!=List) {

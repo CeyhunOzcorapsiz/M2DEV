@@ -145,6 +145,9 @@ class CInputMain : public CInputProcessor
 		int HandlePong(LPDESC d, const char* p);
 #ifdef ENABLE_MATERIAL_STORAGE
         int HandleMaterialStorage(LPDESC,const char*);
+#ifdef ENABLE_ACCOUNT_STORAGE
+    int HandleAccountStorage(LPDESC,const char*);
+#endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         int HandleChannelTransfer(LPDESC d, const char* p);

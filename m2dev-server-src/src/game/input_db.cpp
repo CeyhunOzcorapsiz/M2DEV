@@ -2120,6 +2120,14 @@ bool CInputDB::Process(LPDESC d, const void * orig, int bytes, int & r_iBytesPro
 		const char * pRealData = (c_pData + FRAME_SIZE);
 
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_ACCOUNT_STORAGE
+        if(wHeader==AccountStorage::DGHeader){
+            if(iSize==sizeof(AccountStorage::DBResult)){
+                AccountStorage::DBResult result;memcpy(&result,pRealData,sizeof(result));
+                if(auto* target=FindByHandle())if(auto* ch=target->GetCharacter())if(target->IsPhase(PHASE_GAME))ch->AccountResult(result);
+            }else{d->SetPhase(PHASE_CLOSE);return true;}
+        }else
+#endif
         if(wHeader==MaterialStorage::DGHeader) {
             if(iSize==sizeof(MaterialStorage::DBResult)) {
                 MaterialStorage::DBResult result;memcpy(&result,pRealData,sizeof(result));

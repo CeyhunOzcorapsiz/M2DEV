@@ -502,6 +502,7 @@ typedef struct SPacketGDSetup
 	uint8_t	bAuthServer;
 	uint8_t inventoryPages;
 	uint8_t materialStorage;
+    uint8_t accountStorage;
 } TPacketGDSetup;
 
 typedef struct SPacketDGMapLocations

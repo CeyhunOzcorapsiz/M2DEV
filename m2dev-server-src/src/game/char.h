@@ -5,6 +5,7 @@
 
 #include "common/stl.h"
 #include "common/material_storage.h"
+#include "common/account_storage.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -826,6 +827,27 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			IsWalking() const			{ return m_bNowWalking || GetStamina()<=0; }
 		void			SetWalking(bool bWalkFlag)	{ m_bWalking=bWalkFlag; }
 	#ifdef ENABLE_MATERIAL_STORAGE
+        bool IsStoragePending()const {
+#ifdef ENABLE_ACCOUNT_STORAGE
+            if(IsAccountPending())return true;
+#endif
+            return IsMaterialPending();
+        }
+#ifdef ENABLE_ACCOUNT_STORAGE
+        bool IsAccountPending()const {return m_accountRequest.sequence!=0;}
+        bool AccountCellReserved(uint16_t cell,uint8_t size)const {
+            if(!IsAccountPending())return false;
+            for(unsigned i=0;i<size;++i)for(unsigned j=0;j<m_accountRequest.size;++j)if(cell+i*5==m_accountRequest.cell+j*5)return true;
+            return false;
+        }
+        void AccountRequest(const AccountStorage::Request&);
+        void AccountResult(const AccountStorage::DBResult&);
+        void DestroyAccountEscrow();
+        AccountStorage::DBRequest m_accountRequest{};
+        std::unordered_map<uint32_t,AccountStorage::Row> m_accountRows;
+        uint32_t m_accountSequence=0,m_accountStarted=0,m_accountBurstStarted=0,m_accountListSequence=0,m_accountListStarted=0;
+        uint16_t m_accountBurst=0;
+#endif
         bool IsMaterialPending()const {return m_materialRequest.sequence!=0;}
         bool MaterialCellReserved(uint16_t cell,uint8_t size)const {
             if(!IsMaterialPending())return false;

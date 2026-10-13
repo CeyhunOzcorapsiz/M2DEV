@@ -4684,3 +4684,23 @@ bool CPythonNetworkStream::RecvMaterialStorage() {
     Py_DECREF(rows);return true;
 }
 #endif
+
+#ifdef ENABLE_ACCOUNT_STORAGE
+bool CPythonNetworkStream::SendAccountStorage(const AccountStorage::Request& request){return m_strPhase=="Game" && AccountStorage::Valid(request) && Send(sizeof(request),&request);}
+bool CPythonNetworkStream::RecvAccountStorage(){
+    uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
+    if(frame[0]!=AccountStorage::GCHeader || frame[1]!=sizeof(AccountStorage::Result)){ClearRecvBuffer();return false;}
+    AccountStorage::Result result{};if(!Recv(sizeof(result),&result))return false;const auto& data=result.data;
+    if(!AccountStorage::Valid(data)){ClearRecvBuffer();return false;}
+    PyObject* rows=PyList_New(data.count);if(!rows)return false;
+    for(unsigned i=0;i<data.count;++i){
+        const auto& r=data.rows[i];PyObject* sockets=Py_BuildValue("(iii)",r.sockets[0],r.sockets[1],r.sockets[2]);PyObject* attrs=PyList_New(7);
+        if(!sockets||!attrs){Py_XDECREF(sockets);Py_XDECREF(attrs);Py_DECREF(rows);return false;}
+        for(unsigned j=0;j<7;++j){auto* attr=Py_BuildValue("(ii)",int(r.attrs[j].type),int(r.attrs[j].value));if(!attr){Py_DECREF(sockets);Py_DECREF(attrs);Py_DECREF(rows);return false;}PyList_SET_ITEM(attrs,j,attr);}
+        auto* row=Py_BuildValue("(IIIiiOO)",r.id,r.vnum,r.amount,int(r.slot),int(r.size),sockets,attrs);Py_DECREF(sockets);Py_DECREF(attrs);
+        if(!row){Py_DECREF(rows);return false;}PyList_SET_ITEM(rows,i,row);
+    }
+    auto* args=Py_BuildValue("(IiiIiO)",data.sequence,int(data.action),int(data.status),data.cursor,int(data.more),rows);Py_DECREF(rows);if(!args)return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_AccountStorage",args);return true;
+}
+#endif

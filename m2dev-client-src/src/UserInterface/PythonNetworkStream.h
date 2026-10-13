@@ -172,6 +172,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #ifdef ENABLE_MATERIAL_STORAGE
         bool SendMaterialStorage(const MaterialStorage::Request&);
         bool RecvMaterialStorage();
+#ifdef ENABLE_ACCOUNT_STORAGE
+    bool SendAccountStorage(const AccountStorage::Request&);
+    bool RecvAccountStorage();
+#endif
 #endif
         bool SendQuickSlotAddPacket(BYTE wpos, BYTE type, uint16_t pos);
 		bool SendQuickSlotDelPacket(BYTE wpos);

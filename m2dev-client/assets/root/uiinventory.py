@@ -462,6 +462,7 @@ class InventoryWindow(ui.ScriptWindow):
 			self.categoryPanel = None
 		self.categoryButtons = []
 		self.materialStorageButton = None
+		self.accountStorageButton = None
 		self.ClearDictionary()
 
 		self.dlgPickMoney.Destroy()
@@ -561,7 +562,15 @@ class InventoryWindow(ui.ScriptWindow):
 			button.SetEvent(ui.__mem_func__(self.ClickMaterialStorage))
 			button.Show()
 			self.materialStorageButton=button
+		if getattr(app,"ENABLE_ACCOUNT_STORAGE",False):
+			self.categoryPanel.SetSize(166,272)
+			button=uimodern.CreateButton(role="primary",size="large")
+			button.SetParent(self.categoryPanel);button.SetPosition(25,230);button.SetText("Hesap Deposu")
+			button.SetEvent(ui.__mem_func__(self.ClickAccountStorage));button.Show();self.accountStorageButton=button
 		self.categoryPanel.Show()
+
+	def ClickAccountStorage(self):
+		if getattr(self,"interface",None):self.interface.ToggleAccountStorageWindow()
 
 	def ClickMaterialStorage(self):
 		if getattr(self,"interface",None): self.interface.ToggleMaterialStorageWindow()

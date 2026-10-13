@@ -1630,8 +1630,14 @@ void initapp()
 
 #ifdef ENABLE_MATERIAL_STORAGE
     PyModule_AddIntConstant(poModule,"ENABLE_MATERIAL_STORAGE",1);
+#ifdef ENABLE_ACCOUNT_STORAGE
+    PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",0);
+#endif
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_MATERIAL_STORAGE",0);
+    PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",0);
 #endif
 #ifdef ENABLE_INVENTORY_OVERHAUL
     PyModule_AddIntConstant(poModule, "ENABLE_INVENTORY_OVERHAUL", 1);

@@ -362,6 +362,9 @@ class Interface(object):
 	################################
 
 	def Close(self):
+		if getattr(self,"wndAccountStorage",None):
+			self.wndAccountStorage.Destroy()
+			self.wndAccountStorage=None
 		if getattr(self,"wndMaterialStorage",None):
 			self.wndMaterialStorage.Destroy()
 			self.wndMaterialStorage = None
@@ -1008,6 +1011,17 @@ class Interface(object):
 	def ToggleCharacterWindowStatusPage(self):
 		self.ToggleCharacterWindow("STATUS")
 
+	def ToggleAccountStorageWindow(self):
+		if not getattr(app,"ENABLE_ACCOUNT_STORAGE",False):return
+		if not getattr(self,"wndAccountStorage",None):
+			import uiaccountstorage
+			self.wndAccountStorage=uiaccountstorage.AccountWindow()
+		if self.wndAccountStorage.IsShow():self.wndAccountStorage.Close()
+		else:self.wndAccountStorage.Open()
+
+	def OnAccountStorage(self,*args):
+		if getattr(self,"wndAccountStorage",None):self.wndAccountStorage.Receive(*args)
+
 	def ToggleMaterialStorageWindow(self):
 		if not getattr(app,"ENABLE_MATERIAL_STORAGE",False): return
 		if not getattr(self,"wndMaterialStorage",None):
@@ -1017,6 +1031,9 @@ class Interface(object):
 		else: self.wndMaterialStorage.Open()
 
 	def OnMaterialStorage(self,*args):
+		if getattr(self,"wndAccountStorage",None):
+			self.wndAccountStorage.Destroy()
+			self.wndAccountStorage=None
 		if getattr(self,"wndMaterialStorage",None): self.wndMaterialStorage.Receive(*args)
 
 	def ToggleInventoryWindow(self):
