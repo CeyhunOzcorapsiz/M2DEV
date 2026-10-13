@@ -1262,6 +1262,9 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			m_skillMarksLoaded = false;
 		uint32_t		m_skillMarkSequence = 0;
 #endif
+#ifdef ENABLE_BASE_LOOT
+		bool			BaseLootItem(LPITEM item, LPCHARACTER victim);
+#endif
 #ifdef ENABLE_CONTRACTS
 		void			ContractRequest(const Contract::Request& request);
 		void			ContractProgress(uint8_t kind, uint16_t amount);

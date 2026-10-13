@@ -9,6 +9,13 @@ Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski
 
 Pazar sohbeti/flood; grup bulucu/loot; build profilleri; yoldaş rolleri; görev hedefleri; pazar alarmı/geçmiş; gardırop; başarımlar ve ücretsiz sezon.
 
+## Uygulama dilimleri
+
+1. `ENABLE_BASE_LOOT` (K18): herkese otomatik yang; sahip olunan malzeme ve mühür doğrudan çantaya. [Teslim](../../reference/BASE_LOOT.md).
+2. Malzemenin doğrudan Malzeme Deposu'na gitmesi; Ganimet sohbet sekmesi.
+3. Pazar Aynası+ (fiyat geçmişi, alarm, Alım Emri → Posta Kutusu), sohbet sekmeleri ve flood.
+4. Build profilleri, başarımlar, gardırop, ücretsiz sezon.
+
 ## Kabul kriterleri
 
 - [ ] Plan §7–8 maddeleri ayrı alt checklist ile kapanır; gösterilmeyen sistem hazır etiketi almaz.
