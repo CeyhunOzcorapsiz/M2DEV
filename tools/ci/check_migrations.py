@@ -73,6 +73,11 @@ def main():
     existing = sql(f"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ({names});")
     if existing != "0":
         raise RuntimeError("Refusing to import: target schemas contain tables; use an isolated empty instance")
+    version=sql("SELECT VERSION();")
+    snapshot=sql("SHOW VARIABLES LIKE 'innodb_snapshot_isolation';")
+    print(f"MariaDB {version}; {snapshot}",flush=True)
+    if version.startswith('11.8.') and snapshot!='innodb_snapshot_isolation\tON':
+        raise RuntimeError('MariaDB 11.8 regression must run with snapshot isolation ON')
     for name in DATABASES:
         sql(f"CREATE DATABASE IF NOT EXISTS `{name}`;")
         baseline = DEPLOY / ("hotbackup_(empty).sql" if name == "hotbackup" else f"{name}.sql")
