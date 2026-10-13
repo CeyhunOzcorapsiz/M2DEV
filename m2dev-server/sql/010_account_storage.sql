@@ -5,7 +5,7 @@ CREATE TABLE account_storage_catalog(vnum INT UNSIGNED NOT NULL PRIMARY KEY,size
 CREATE TABLE account_storage_item LIKE item;
 ALTER TABLE account_storage_item MODIFY id INT UNSIGNED NOT NULL,
  ADD account_id INT UNSIGNED NOT NULL, ADD slot SMALLINT UNSIGNED NOT NULL, ADD size TINYINT UNSIGNED NOT NULL,
- ADD UNIQUE KEY uq_account_storage_slot(account_id,slot), CHECK(account_id>0 AND slot<180 AND size BETWEEN 1 AND 3);
+ ADD UNIQUE KEY uq_account_storage_slot(account_id,slot), ADD CHECK(account_id>0 AND slot<180 AND size BETWEEN 1 AND 3);
 CREATE TABLE account_storage_operation LIKE item;
 ALTER TABLE account_storage_operation MODIFY id INT UNSIGNED NOT NULL, DROP PRIMARY KEY,
  ADD account_id INT UNSIGNED NOT NULL, ADD nonce VARBINARY(16) NOT NULL, ADD actor_id INT UNSIGNED NOT NULL,
@@ -13,7 +13,7 @@ ALTER TABLE account_storage_operation MODIFY id INT UNSIGNED NOT NULL, DROP PRIM
  ADD size TINYINT UNSIGNED NOT NULL, ADD status TINYINT UNSIGNED NOT NULL DEFAULT 3,
  ADD intent_vnum INT UNSIGNED NOT NULL, ADD intent_count INT UNSIGNED NOT NULL,
  ADD PRIMARY KEY(account_id,nonce), ADD KEY idx_account_operation_item(id),
- CHECK(account_id>0 AND actor_id>0 AND OCTET_LENGTH(nonce)=16 AND kind IN(1,2) AND cell<180 AND size BETWEEN 1 AND 3 AND status<=7);
+ ADD CHECK(account_id>0 AND actor_id>0 AND OCTET_LENGTH(nonce)=16 AND kind IN(1,2) AND cell<180 AND size BETWEEN 1 AND 3 AND status<=7);
 DELIMITER //
 CREATE TRIGGER account_storage_insert BEFORE INSERT ON item FOR EACH ROW
 BEGIN
