@@ -1,0 +1,32 @@
+# K19 layered hit effects (client, ENABLE_COMBAT_VFX). layer<TAB>index<TAB>effect file
+# base: subclass index = job*2 + skill group - 1. school: 0..15 (Emblem::SchoolCount). mark: SkillMark::Family. crit: critical accent.
+# Only existing game effects are used (GFX-05); recolouring and new particles come with Revizyon 09 assets.
+base	0	d:/ymir work/effect/hit/blow_1/blow_1.mse
+base	1	d:/ymir work/pc/warrior/effect/geompung_blow.mse
+base	2	d:/ymir work/pc/assassin/effect/amseup_blow.mse
+base	3	d:/ymir work/pc/assassin/effect/gungsintanyeong_blow.mse
+base	4	d:/ymir work/pc/sura/effect/geomhwangyeok_blow.mse
+base	5	d:/ymir work/pc/sura/effect/heukma_blow.mse
+base	6	d:/ymir work/pc/shaman/effect/1bipa_blow.mse
+base	7	d:/ymir work/pc/shaman/effect/noejeon_blow.mse
+school	0	d:/ymir work/effect/hit/blow_flame/flame_1_blow.mse
+school	1	d:/ymir work/effect/hit/blow_3/15.mse
+school	2	d:/ymir work/effect/hit/blow_2/14.mse
+school	3	d:/ymir work/effect/hit/gwantong.mse
+school	4	d:/ymir work/pc/assassin/effect/amseup_2_blow.mse
+school	5	d:/ymir work/effect/hit/blow_poison/poison_blow_1.mse
+school	6	d:/ymir work/pc/assassin/effect/beam_blow.mse
+school	7	d:/ymir work/pc/assassin/effect/hwajopa_blow.mse
+school	8	d:/ymir work/pc/sura/effect/geomhwangyeok_2_blow.mse
+school	9	d:/ymir work/pc/sura/effect/jeoju_blow.mse
+school	10	d:/ymir work/effect/hit/blow_flame/flame_3_blow.mse
+school	11	d:/ymir work/pc/sura/effect/maryeong_blow.mse
+school	12	d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse
+school	13	d:/ymir work/pc/shaman/effect/6gicheon_blow.mse
+school	14	d:/ymir work/effect/hit/blow_electric/light_2_blow.mse
+school	15	d:/ymir work/pc/shaman/effect/jeungsok_blow.mse
+mark	0	d:/ymir work/effect/hit/blow_1/blow_1_low_center.mse
+mark	1	d:/ymir work/effect/hit/blow_electric/light_1_blow.mse
+mark	2	d:/ymir work/pc/sura/effect/pabeopsul_blow.mse
+mark	3	d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse
+crit	0	d:/ymir work/effect/hit/critical.mse

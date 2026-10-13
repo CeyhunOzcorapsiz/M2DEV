@@ -9,6 +9,12 @@ Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski
 
 GFX-03 → 01 → 04 → 02 → 05; merkez şehir, kooperatif olaylar ve kamera; mevcut lisanslı asset dönüşümü.
 
+## Uygulama dilimleri
+
+1. `ENABLE_COMBAT_VFX` (K19): veri güdümlü 4 katmanlı isabet efekti (alt sınıf, ekol, damga, kritik) ve bütçe. [Teslim](../../reference/COMBAT_VFX.md).
+2. Hit-stop, kamera sarsıntısı ve hasar sayısı birleştirme (K16 kısaltma); diğer oyuncular için yayın ve Tam/Sade/Kapalı.
+3. GFX-03 performans, GFX-01 post-process, GFX-04 okunabilirlik, GFX-02 atmosfer, DÜNYA-01..03.
+
 ## Kabul kriterleri
 
 - [ ] Aynı sahne/donanımda önce/sonra FPS, frametime ve bellek kanıtı.
