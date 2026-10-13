@@ -1,6 +1,7 @@
 #pragma once
 #include "material_storage.h"
 #include "account_storage.h"
+#include "mailbox.h"
 
 #include <cstdint>
 #include "channel_transfer.h"

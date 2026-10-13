@@ -408,6 +408,9 @@ void CHARACTER::Destroy()
 #ifdef ENABLE_ACCOUNT_STORAGE
     DestroyAccountEscrow();
 #endif
+#ifdef ENABLE_MAILBOX
+    m_mailRequest={};
+#endif
 #endif
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (IsPC())
@@ -4196,6 +4199,10 @@ void CHARACTER::SetNextStatePulse(int iNextPulse)
 void CHARACTER::UpdateCharacter(DWORD dwPulse)
 {
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MAILBOX
+    if(m_mailListSequence && uint32_t(get_dword_time()-m_mailListStarted)>10000)m_mailListSequence=0;
+    if(IsMailPending() && uint32_t(get_dword_time()-m_mailStarted)>10000 && GetDesc())GetDesc()->SetPhase(PHASE_CLOSE);
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
     if(m_accountListSequence && uint32_t(get_dword_time()-m_accountListStarted)>10000)m_accountListSequence=0;
     if(IsAccountPending() && uint32_t(get_dword_time()-m_accountStarted)>10000 && GetDesc())GetDesc()->SetPhase(PHASE_CLOSE);

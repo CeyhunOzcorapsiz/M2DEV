@@ -2101,6 +2101,9 @@ class GameWindow(ui.ScriptWindow):
 			self.interface.OnBattlePassMission(int(mId), int(curProg), int(maxCount), int(expReward))
 
 	# OFFLINE SHOP
+	def BINARY_Mailbox(self,*args):
+		if self.interface: self.interface.OnMailbox(*args)
+
 	def BINARY_AccountStorage(self,*args):
 		self.interface.OnAccountStorage(*args)
 

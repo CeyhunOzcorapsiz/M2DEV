@@ -129,6 +129,12 @@ bool CClientManager::Initialize()
 #ifdef ENABLE_ACCOUNT_STORAGE
     if(!m_hasAccountIDs){sys_err("Account storage requires migration 010");return false;}
 #endif
+    auto mailbox=CDBManager::instance().DirectQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='mailbox_message'");
+    if(!mailbox || mailbox->uiSQLErrno || !mailbox->Get() || !mailbox->Get()->pSQLResult)return false;
+    auto mailboxRow=mysql_fetch_row(mailbox->Get()->pSQLResult);unsigned mailboxCount=0;if(mailboxRow&&mailboxRow[0])str_to_number(mailboxCount,mailboxRow[0]);m_hasMailboxIDs=mailboxCount==1;
+#ifdef ENABLE_MAILBOX
+    if(!m_hasMailboxIDs || !m_hasMaterialIDs){sys_err("Mailbox requires migrations 009 and 012");return false;}
+#endif
     //ITEM_UNIQUE_ID
 	
 	if (!InitializeNowItemID())
@@ -2213,7 +2219,7 @@ void CClientManager::ProcessPackets(CPeer * peer)
                 {
                     TPacketGDSetup setup;
                     memcpy(&setup,data,sizeof(setup));
-                    if (setup.inventoryPages != inventory_layout::PageCount || setup.materialStorage != MaterialStorage::Enabled || setup.accountStorage != AccountStorage::Enabled ||
+                    if (setup.inventoryPages != inventory_layout::PageCount || setup.materialStorage != MaterialStorage::Enabled || setup.accountStorage != AccountStorage::Enabled || setup.mailbox != Mailbox::Enabled ||
                         (dwLength-sizeof(setup)) % sizeof(TPacketLoginOnSetup) != 0 ||
                         setup.dwLoginCount != (dwLength-sizeof(setup))/sizeof(TPacketLoginOnSetup)) {
                         sys_err("SETUP inventory layout/length mismatch; refusing peer");
@@ -2285,6 +2291,14 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				break;
 
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MAILBOX
+            case Mailbox::GDHeader:
+                if(dwLength!=sizeof(Mailbox::DBRequest)){peer->Close();return;}
+                {Mailbox::DBRequest request;memcpy(&request,data,sizeof(request));QueryMailbox(peer,dwHandle,request);}break;
+            case Mailbox::GDSendHeader:
+                if(dwLength!=sizeof(Mailbox::Send)){peer->Close();return;}
+                {Mailbox::Send mail;memcpy(&mail,data,sizeof(mail));SendMailbox(peer,mail);}break;
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
             case AccountStorage::GDHeader:
                 if(dwLength!=sizeof(AccountStorage::DBRequest)){peer->Close();return;}
@@ -2602,6 +2616,10 @@ int CClientManager::AnalyzeQueryResult(SQLMsg * msg)
             return true;
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MAILBOX
+        case QID_MAILBOX: ResultMailbox(peer,msg);delete qi;return true;
+        case QID_MAILBOX_SEND: ResultMailboxSend(msg);delete qi;return true;
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
         case QID_ACCOUNT_STORAGE: ResultAccount(peer,msg);delete qi;return true;
 #endif

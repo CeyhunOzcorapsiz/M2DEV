@@ -789,6 +789,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 {
     auto& h = m_gameHandlers;
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MAILBOX
+    h[Mailbox::GCHeader]={&CPythonNetworkStream::RecvMailbox,sizeof(Mailbox::Result),false};
+#endif
 #ifdef ENABLE_ACCOUNT_STORAGE
     h[AccountStorage::GCHeader]={&CPythonNetworkStream::RecvAccountStorage,sizeof(AccountStorage::Result),false};
 #endif

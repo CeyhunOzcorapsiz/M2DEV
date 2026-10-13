@@ -1,6 +1,7 @@
 #pragma once
 #include "../../../m2dev-server-src/src/common/material_storage.h"
 #include "../../../m2dev-server-src/src/common/account_storage.h"
+#include "../../../m2dev-server-src/src/common/mailbox.h"
 #include "StdAfx.h"
 #include "GameType.h"
 

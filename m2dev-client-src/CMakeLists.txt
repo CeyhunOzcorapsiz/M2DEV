@@ -16,6 +16,13 @@ if(ENABLE_ACCOUNT_STORAGE)
     endif()
     add_compile_definitions(ENABLE_ACCOUNT_STORAGE)
 endif()
+option(ENABLE_MAILBOX "Enable identity-preserving mailbox delivery (acceptance pending)" OFF)
+if(ENABLE_MAILBOX)
+    if(NOT ENABLE_MATERIAL_STORAGE)
+        message(FATAL_ERROR "Mailbox requires ENABLE_MATERIAL_STORAGE (shared account lock and session fences)")
+    endif()
+    add_compile_definitions(ENABLE_MAILBOX)
+endif()
 
 # ASan support
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)

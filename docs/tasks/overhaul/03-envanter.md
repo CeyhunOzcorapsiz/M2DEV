@@ -21,8 +21,9 @@ Taban: güncel origin/main. Ön koşul: Revizyon 02 kabul/review ve merge; gerek
 3. Hesap deposu: orijinal ID/bonus/altı SQL socket'i korunarak atomik taşıma,
    sahiplik/antiflag, çok hücreli/dolu çanta ve iki karakter yarışı; nonce replay
    ve cache/oturum fence'leri. [Teslim ve elle testler](../../reference/ACCOUNT_STORAGE.md).
-4. Depo temeli sonrası: Posta Kutusu; tekrar/bağlantı kopması/ödül taleplerinde
-   tek teslim, DB cache uyumu, atomik claim ve dolu çantada ödül koruması.
+4. Posta Kutusu: kimlik/socket/bonus koruyan karakter postası, atomik ve nonce
+   replay'li tek teslim, DB cache uyumu, dolu çantada hazır eşya ve Savaş Bileti
+   ödüllerinin postaya gitmesi, GM `/mail_item`. [Teslim ve elle testler](../../reference/MAILBOX.md).
 5. Son olarak sıralama: çok hücreli eşya, filtre/hücre eşlemesi ve quickslot
    referansları korunur; transfer beklerken çalışmaz.
 

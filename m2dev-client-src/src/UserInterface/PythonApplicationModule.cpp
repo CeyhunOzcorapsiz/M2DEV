@@ -1635,9 +1635,15 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",0);
 #endif
+#ifdef ENABLE_MAILBOX
+    PyModule_AddIntConstant(poModule,"ENABLE_MAILBOX",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_MAILBOX",0);
+#endif
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_MATERIAL_STORAGE",0);
     PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",0);
+    PyModule_AddIntConstant(poModule,"ENABLE_MAILBOX",0);
 #endif
 #ifdef ENABLE_INVENTORY_OVERHAUL
     PyModule_AddIntConstant(poModule, "ENABLE_INVENTORY_OVERHAUL", 1);
