@@ -464,6 +464,7 @@ class InventoryWindow(ui.ScriptWindow):
 		self.materialStorageButton = None
 		self.accountStorageButton = None
 		self.mailboxButton = None
+		self.sortButton = None
 		self.ClearDictionary()
 
 		self.dlgPickMoney.Destroy()
@@ -574,7 +575,19 @@ class InventoryWindow(ui.ScriptWindow):
 			button=uimodern.CreateButton(role="primary",size="large")
 			button.SetParent(self.categoryPanel);button.SetPosition(25,height-42);button.SetText("Posta Kutusu")
 			button.SetEvent(ui.__mem_func__(self.ClickMailbox));button.Show();self.mailboxButton=button
+		if getattr(app,"ENABLE_INVENTORY_SORT",False):
+			height=self.categoryPanel.GetHeight()+30
+			self.categoryPanel.SetSize(166,height)
+			button=uimodern.CreateButton(role="secondary",size="large")
+			button.SetParent(self.categoryPanel);button.SetPosition(25,height-42);button.SetText("Sırala ve birleştir")
+			button.SetToolTipText("Aynı yığınları birleştirir ve eşyaları türüne göre dizer.")
+			button.SetEvent(ui.__mem_func__(self.ClickSort));button.Show();self.sortButton=button
 		self.categoryPanel.Show()
+
+	def ClickSort(self):
+		import net
+		self._sortSequence=getattr(self,"_sortSequence",0)+1
+		if hasattr(net,"SendInventorySort"):net.SendInventorySort(self._sortSequence)
 
 	def ClickMailbox(self):
 		if getattr(self,"interface",None):self.interface.ToggleMailboxWindow()

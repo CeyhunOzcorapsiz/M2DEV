@@ -1045,9 +1045,6 @@ class Interface(object):
 		else: self.wndMaterialStorage.Open()
 
 	def OnMaterialStorage(self,*args):
-		if getattr(self,"wndAccountStorage",None):
-			self.wndAccountStorage.Destroy()
-			self.wndAccountStorage=None
 		if getattr(self,"wndMaterialStorage",None): self.wndMaterialStorage.Receive(*args)
 
 	def ToggleInventoryWindow(self):

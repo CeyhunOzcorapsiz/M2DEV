@@ -339,6 +339,13 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
 }
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_INVENTORY_SORT
+PyObject* netSendInventorySort(PyObject*,PyObject* args){
+    unsigned sequence;
+    if(!PyArg_ParseTuple(args,"I",&sequence))return nullptr;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendInventorySort(sequence));
+}
+#endif
 #ifdef ENABLE_MAILBOX
 PyObject* netSendMailbox(PyObject*,PyObject* args){
     int action;unsigned sequence,mail,cursor;
@@ -1886,6 +1893,9 @@ void initnet()
 #endif
 #ifdef ENABLE_MAILBOX
         {"SendMailbox",netSendMailbox,METH_VARARGS},
+#endif
+#ifdef ENABLE_INVENTORY_SORT
+        {"SendInventorySort",netSendInventorySort,METH_VARARGS},
 #endif
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE

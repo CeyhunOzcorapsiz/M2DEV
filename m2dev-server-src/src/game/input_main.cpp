@@ -3502,11 +3502,24 @@ int CInputMain::HandleAccountStorage(LPDESC desc,const char* data){
     if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->AccountRequest(request);return 0;
 }
 #endif
+#ifdef ENABLE_INVENTORY_SORT
+int CInputMain::HandleInventorySort(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(inventory_sort::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    inventory_sort::Request request;memcpy(&request,data,sizeof(request));
+    if(!inventory_sort::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->SortInventory(request);
+    return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
 		m_handlers[h] = { fn, blockObs };
 	};
+#ifdef ENABLE_INVENTORY_SORT
+    reg(inventory_sort::CGHeader,&CInputMain::HandleInventorySort,true);
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
     reg(channel_transfer::CGHeader,&CInputMain::HandleChannelTransfer);
     reg(channel_transfer::EditorHeader,&CInputMain::HandleShopEditor);

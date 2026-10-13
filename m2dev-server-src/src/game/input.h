@@ -143,6 +143,9 @@ class CInputMain : public CInputProcessor
 		int SimpleHandlerV(LPDESC d, const char* p);
 
 		int HandlePong(LPDESC d, const char* p);
+#ifdef ENABLE_INVENTORY_SORT
+        int HandleInventorySort(LPDESC,const char*);
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
         int HandleMaterialStorage(LPDESC,const char*);
 #ifdef ENABLE_ACCOUNT_STORAGE

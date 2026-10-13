@@ -4724,3 +4724,10 @@ bool CPythonNetworkStream::RecvMailbox(){
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_Mailbox",args);return true;
 }
 #endif
+
+#ifdef ENABLE_INVENTORY_SORT
+bool CPythonNetworkStream::SendInventorySort(uint32_t sequence){
+    inventory_sort::Request request{};request.sequence=sequence;
+    return m_strPhase=="Game" && inventory_sort::Valid(request) && Send(sizeof(request),&request);
+}
+#endif

@@ -24,8 +24,9 @@ Taban: güncel origin/main. Ön koşul: Revizyon 02 kabul/review ve merge; gerek
 4. Posta Kutusu: kimlik/socket/bonus koruyan karakter postası, atomik ve nonce
    replay'li tek teslim, DB cache uyumu, dolu çantada hazır eşya ve Savaş Bileti
    ödüllerinin postaya gitmesi, GM `/mail_item`. [Teslim ve elle testler](../../reference/MAILBOX.md).
-5. Son olarak sıralama: çok hücreli eşya, filtre/hücre eşlemesi ve quickslot
-   referansları korunur; transfer beklerken çalışmaz.
+5. Sıralama ve birleştirme: önceden planlanan, çok hücreli/sayfa sınırlı düzen;
+   sığmazsa yer değişmez; quickslot permütasyonu korunur; transfer beklerken
+   çalışmaz. [Teslim ve elle testler](../../reference/INVENTORY_SORT.md).
 
 İlk dilim bütün fazın tamamlanması değildir. Bağımlı PR güncel main'e kurulur;
 stacked PR açılmaz. Depo/posta için yalnız pencere veya schema hazırlamak kabul
