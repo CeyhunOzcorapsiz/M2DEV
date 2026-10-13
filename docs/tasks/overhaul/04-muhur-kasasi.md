@@ -9,6 +9,13 @@ Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski
 
 DS pencere/ızgarasını mühür envanterine dönüştür; DS item telafisi ve mühür besleme alanları.
 
+## Uygulama dilimleri ([K20, #36](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/36))
+
+1. Mühür Tozu (59000) ve DS→Toz dönüşümü (013): item başına tek telafi, Malzeme Deposu'na yatırım, tam arşiv. [Teslim](../../reference/SEAL_DUST.md).
+2. ITEM_EMBLEM, 14 yuva (eski DS deste bölgesi 122–135), sunucu doğrulaması, Kasa penceresi (DS envanteri), DS UI/kutu kapatma.
+3. Besleme (+0→+5, deterministik), Arındırma (mühür→toz), Kilit.
+4. Dizilimler: 3 isimli Armory, item kimliği referanslı.
+
 ## Kabul kriterleri
 
 - [ ] Her DS item ID için tek telafi kaydı; tekrar migration/relog ödül çoğaltmaz.

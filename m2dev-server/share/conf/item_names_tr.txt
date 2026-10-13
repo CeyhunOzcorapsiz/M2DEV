@@ -4992,6 +4992,7 @@ VNUM	LOCALE_NAME
 53517	Yeşim Kafesi
 54702	Razadör'ün sandığı
 54703	Nemere sandığı
+59000	Mühür Tozu
 60001	Safra
 60002	Depo Bekçisinin Notu
 60003	Kahramanlık Sembolu

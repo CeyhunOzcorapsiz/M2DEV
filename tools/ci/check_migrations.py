@@ -116,6 +116,8 @@ def main():
     check_account_storage(sql)
     from check_mailbox import check_mailbox
     check_mailbox(sql)
+    from check_ds_dust import check_ds_dust
+    check_ds_dust(sql)
 
     # Verify the historical schema guarantees after the complete migration chain.
     checks = [

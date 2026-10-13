@@ -181,6 +181,9 @@ class CClientManager : public CNetBase, public singleton<CClientManager>
     bool m_hasAccountIDs=false;
     bool HasMailboxIDs()const {return m_hasMailboxIDs;}
     bool m_hasMailboxIDs=false;
+    // 013: converted Dragon Soul item IDs are archived and must never be reissued.
+    bool HasDsArchive()const {return m_hasDsArchive;}
+    bool m_hasDsArchive=false;
 #ifdef ENABLE_MAILBOX
     void QueryMailbox(CPeer*,uint32_t,const Mailbox::DBRequest&);
     void ResultMailbox(CPeer*,SQLMsg*);

@@ -1,3 +1,4 @@
+59000	Mühür Tozu	Emekli ejderha taşlarından ve istenmeyen mühürlerden elde edilir. Mühür Kasası'nda mühürleri başarısızlık olmadan besler.
 100000	Süre Özütü (K)	Bir ejderha taşının süresini doldurur.
 100001	Süre Özütü (O)	Bir ejderha taşının süresini doldurur.
 100002	Süre Özütü (B)	Bir ejderha taşının süresini doldurur.

@@ -290,3 +290,23 @@ Aynı beceride 3 damga birleşebilir; katmanlar üst üste biner. Bütçe sını
   katsayıları/pity ve gerçek damga seçenekleri tanımlanmadan runtime açılmaz.
 - Temizlik-2 ile bağımsız doküman/veri PR'ı paralel ilerleyebilir; Temizlik-2
   ve motor/grafik uygulamaları ayrı main tabanlı PR'lardır. Bu teslim canlı faz kabulü değildir.
+
+## 13 Ekim 2026 — K20 Mühür Kasası ve K21 Ekonomi
+
+### K20 — Mühür Kasası ([#36](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/36))
+- **Yuvalar:** Tek ekranda 14 yuva (6 Ekol, 3 Yemin, 4 Hatıra, 1 Yoldaş). Eski DS deste ekipman bölgesinde (122–135) tutulur. Kasa, `DRAGON_SOUL_INVENTORY` penceresini kullanır.
+- **Yönetim:**
+  - Arındırma: mühür → Mühür Tozu.
+  - Besleme: deterministik, +0→+5.
+  - Kilit: yanlışlıkla arındırma ve satışa karşı.
+  - Dizilim: 3 isimli Armory; item kimliğine referans verir.
+- **Vnum:** Mühürler 205000–205999, Mühür Tozu 59000 (#10'daki çakışma notu kapanır).
+- **DS dönüşümü:** Item başına tek telafi kaydı tutulur; toz Malzeme Deposu bakiyesine yatırılır; orijinal satırlar arşivlenir (013).
+
+### K21 — Ekonomi ve uzun ömür ([#37](https://github.com/CeyhunOzcorapsiz/M2DEV/issues/37))
+- **"Ham mal serbest, emek bağlı":** Ekol, Yemin ve Yoldaş mühürleri ile Hüner Damgası taslakları, mürekkep, toz ve malzemeler satılabilir. Mühür +1 beslemede, Yemin/Yoldaş mührü ilk takışta, ekipman Isıl İşlem 1+ ile bağlanır. Hatıra hesaba bağlıdır.
+- **K12 güncellemesi:** Her damga seçeneği satılabilir bir **Damga Taslağı** ile açılır ve basımda tüketilir. Etki deterministiktir. Değiştirme Hüner Mürekkebi ile yapılır ve eski taslağın yarısı kesin olarak toz olarak geri döner.
+- **Bağlı eşyayı çözme:** Bağlı eşya, pahalı ve oyunda kazanılan **Çözme Mührü** ile bir kez daha satılabilir hâle gelir. Mağaza güç satmaz.
+- **Yutaklar:** %3 pazar vergisi + ilan ücreti, besleme ve Isıl İşlem bedelleri, ışınlanma ücreti, Çözme Mührü. Kaynaklar saatlik bütçeye bağlıdır (K17). Telemetri enflasyon alarmı verirse kaynak bütçesi ayarlanır.
+- **Pazar Aynası+:** Fiyat geçmişi, **Alım Emri** (eşleşme atomik, teslim Posta Kutusu'na), alarm, kayıtlı arama, mühür/taslak filtreleri.
+- **Uzun ömür:** 3–4 aylık sezonlar (karakter silinmez), yetişme bonusu, yatay güç (yeni taslak ve yemin), bot/RMT izleme.
