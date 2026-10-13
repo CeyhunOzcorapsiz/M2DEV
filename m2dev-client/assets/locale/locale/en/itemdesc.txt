@@ -1,3 +1,4 @@
+59000	Seal Dust	Refined from retired Dragon Stones and unwanted seals. Feeds seals in the Seal Vault without any chance of failure.
 100000	Time Elixir (S)	Refills the duration of a Dragon Stone.
 100001	Time Elixir (M)	Refills the duration of a Dragon Stone.
 100002	Time Elixir (L)	Refills the duration of a Dragon Stone.

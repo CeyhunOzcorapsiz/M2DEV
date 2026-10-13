@@ -99,6 +99,7 @@ bool CItemIDRangeManager::BuildRange(DWORD dwMin, DWORD dwMax, TItemIDRangeTable
     if(CClientManager::instance().HasAccountIDs())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM account_storage_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM account_storage_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") all_ids";
     // Mail rows and claim receipts keep original item IDs out of the live table; never reissue them.
     if(CClientManager::instance().HasMailboxIDs())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM mailbox_message WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM mailbox_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") mail_ids";
+    if(CClientManager::instance().HasDsArchive())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM retired_ds_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") ds_ids";
     auto pMsg = CDBManager::instance().DirectQuery(idQuery.c_str());
     if(!pMsg || pMsg->uiSQLErrno || !pMsg->Get() || !pMsg->Get()->pSQLResult)return false;
 

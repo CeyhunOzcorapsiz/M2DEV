@@ -4176,6 +4176,7 @@
 30197	ETC	icon/item/30197.tga
 30198	ETC	icon/item/30198.tga
 30199	ETC	icon/item/30199.tga
+59000	ETC	icon/item/31077.tga
 71123	ETC	icon/item/71123.tga
 71129	ETC	icon/item/71129.tga
 50123	ETC	icon/item/50123.tga

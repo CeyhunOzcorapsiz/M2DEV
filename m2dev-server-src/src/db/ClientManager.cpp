@@ -135,6 +135,9 @@ bool CClientManager::Initialize()
 #ifdef ENABLE_MAILBOX
     if(!m_hasMailboxIDs || !m_hasMaterialIDs){sys_err("Mailbox requires migrations 009 and 012");return false;}
 #endif
+    auto dsArchive=CDBManager::instance().DirectQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='retired_ds_item'");
+    if(!dsArchive || dsArchive->uiSQLErrno || !dsArchive->Get() || !dsArchive->Get()->pSQLResult)return false;
+    auto dsRow=mysql_fetch_row(dsArchive->Get()->pSQLResult);unsigned dsCount=0;if(dsRow&&dsRow[0])str_to_number(dsCount,dsRow[0]);m_hasDsArchive=dsCount==1;
     //ITEM_UNIQUE_ID
 	
 	if (!InitializeNowItemID())
