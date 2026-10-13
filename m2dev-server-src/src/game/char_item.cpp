@@ -6,6 +6,7 @@
 #include "config.h"
 #include "char.h"
 #include "common/craft_route.h"
+#include "common/mastery_inscription.h"
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
@@ -1745,6 +1746,30 @@ int CalculateConsumeSP(LPCHARACTER lpChar)
 
 bool CHARACTER::UseItemEx(LPITEM item, TItemPos DestCell)
 {
+#ifdef ENABLE_MASTERY_INSCRIPTION
+	if (item->GetVnum() == Mastery::InscriptionVnum)
+	{
+		// Consumed once per subclass; the stored skill levels never change.
+		const char* flag = Mastery::FlagName(GetJob(), GetSkillGroup());
+		if (!flag)
+		{
+			ChatPacket(CHAT_TYPE_INFO, "Ustalık Yazıtı için önce bir beceri grubu seçmelisin.");
+			return false;
+		}
+		if (GetQuestFlag(flag) >= Mastery::Bonus)
+		{
+			ChatPacket(CHAT_TYPE_INFO, "Bu alt sınıfın Ustalık Yazıtı zaten basılı.");
+			return false;
+		}
+		if (item->IsExchanging() || item->isLocked())
+			return false;
+		SetQuestFlag(flag, Mastery::Bonus);
+		LogManager::instance().ItemLog(this, item, "MASTERY_INSCRIPTION", flag);
+		item->SetCount(item->GetCount() - 1);
+		ChatPacket(CHAT_TYPE_INFO, "Ustalık Yazıtı basıldı: alt sınıfının bütün becerileri +2 seviye güçte (etkin tavan 50).");
+		return true;
+	}
+#endif
 	int iLimitRealtimeStartFirstUseFlagIndex = -1;
 	int iLimitTimerBasedOnWearFlagIndex = -1;
 

@@ -2123,6 +2123,7 @@
 205502	Mark Draft: Area	Stamps one Area family mark in a Skill Tree. Consumed on use; tradable.
 205503	Mark Draft: Focus	Stamps one Focus family mark in a Skill Tree. Consumed on use; tradable.
 205510	Mark Ink	Needed to change a stamped mark. Exactly half of the old draft returns as Seal Dust.
+205520	Mastery Inscription	Use to give every skill of your subclass +2 effective levels (cap 50). Once per subclass. Drops in heroic dungeons.
 711151	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711152	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711153	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.

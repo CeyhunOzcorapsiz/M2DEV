@@ -6009,3 +6009,4 @@ VNUM	LOCALE_NAME
 205502	Damga Taslağı: Alan
 205503	Damga Taslağı: Odak
 205510	Hüner Mürekkebi
+205520	Ustalık Yazıtı

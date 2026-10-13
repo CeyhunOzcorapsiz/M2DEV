@@ -12,7 +12,7 @@ K12: saldırı becerisi başına üç kademe; her kademede iki deterministik se�
 ## Uygulama dilimleri
 
 1. `ENABLE_SKILL_MARKS`: 3×2 deterministik damga, `player_skill_mark` (014), taslak/mürekkep item'ları (K21), etkiler mühür motoru üzerinden, istemci penceresi. Kademe kilitleri şimdilik beceri seviyesi (20/30/40). [Teslim](../../reference/SKILL_MARKS.md).
-2. Beceri seviyesi 41–50 ve K6 Ustalık Yazıtı (+2, tavan 50) [KRİTİK].
+2. K6 Ustalık Yazıtı: +2 etkin seviye, tavan 50; kayıtlı seviyeler 40'ta kalır. [Teslim](../../reference/SKILL_MARKS.md#ustalık-yazıtı-k6-2-dilim).
 3. Yıldız Haritası mitik düğümleri ve K19 görsel katmanları.
 
 ## Kabul kriterleri

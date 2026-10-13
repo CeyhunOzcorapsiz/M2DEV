@@ -2288,6 +2288,7 @@
 205502	Damga Taslağı: Alan	Hüner Ağacı'nda Alan ailesinden bir damga basar (Çoklu Damga). Basınca tükenir; satılabilir.
 205503	Damga Taslağı: Odak	Hüner Ağacı'nda Odak ailesinden bir damga basar (Ekol Damgası). Basınca tükenir; satılabilir.
 205510	Hüner Mürekkebi	Basılmış bir damgayı değiştirmek için gerekir. Eski taslağın yarısı kesin olarak Mühür Tozu olarak döner.
+205520	Ustalık Yazıtı	Kullanınca alt sınıfının bütün becerileri +2 seviye güçte vurur (etkin tavan 50). Alt sınıf başına bir kez. Kahraman zindanında düşer.
 711151	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711152	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711153	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.

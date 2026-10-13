@@ -4696,6 +4696,7 @@
 205502	ETC	icon/item/50513.tga
 205503	ETC	icon/item/50513.tga
 205510	ETC	icon/item/50512.tga
+205520	ETC	icon/item/50512.tga
 711151	ETC	icon/item/71119.tga
 711152	ETC	icon/item/71119.tga
 711153	ETC	icon/item/71119.tga

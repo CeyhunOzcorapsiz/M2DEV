@@ -11,6 +11,7 @@ values:       school seal: v0=school v1=role(1 core,2 support) v2=job v3=skill g
               companion:   v0=role index
               205500 + family             (Hüner Damgası drafts, K12/K21: tradable materials)
               205510                      (Hüner Mürekkebi: changing a mark)
+              205520                      (Ustalık Yazıtı, K6: +2 effective skill levels per subclass)
 Memories (K10) are an account collection, not items.
 """
 import json, pathlib, sys
@@ -65,6 +66,10 @@ def rows():
                     values=[0, 0, 0, 0], tr="Hüner Mürekkebi", en="Mark Ink", icon=50512,
                     desc_tr="Basılmış bir damgayı değiştirmek için gerekir. Eski taslağın yarısı kesin olarak Mühür Tozu olarak döner.",
                     desc_en="Needed to change a stamped mark. Exactly half of the old draft returns as Seal Dust."))
+    out.append(dict(vnum=LO + 520, type="ITEM_USE", sub="USE_SPECIAL", flags="ITEM_STACKABLE", gold=0,
+                    values=[0, 0, 0, 0], tr="Ustalık Yazıtı", en="Mastery Inscription", icon=50512,
+                    desc_tr="Kullanınca alt sınıfının bütün becerileri +2 seviye güçte vurur (etkin tavan 50). Alt sınıf başına bir kez. Kahraman zindanında düşer.",
+                    desc_en="Use to give every skill of your subclass +2 effective levels (cap 50). Once per subclass. Drops in heroic dungeons."))
     return out
 
 def rewrite(path, lines_for_vnum, encoding, template_vnum=None):

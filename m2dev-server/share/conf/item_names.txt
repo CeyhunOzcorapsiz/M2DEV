@@ -6009,3 +6009,4 @@ VNUM	LOCALE_NAME
 205502	Mark Draft: Area
 205503	Mark Draft: Focus
 205510	Mark Ink
+205520	Mastery Inscription
