@@ -534,6 +534,9 @@ void CHARACTER::RewardGold(LPCHARACTER pkAttacker)
 		(pkAttacker->GetPremiumRemainSeconds(PREMIUM_AUTOLOOT) > 0 ||
 		 pkAttacker->IsEquipUniqueGroup(UNIQUE_GROUP_AUTOLOOT))
 		? true : false; // 제3의 손
+#ifdef ENABLE_BASE_LOOT
+	isAutoLoot = isAutoLoot || pkAttacker->IsPC(); // K18: yang is collected for everyone
+#endif
 	// END_OF_ADD_PREMIUM
 
 	PIXEL_POSITION pos;
@@ -836,6 +839,13 @@ void CHARACTER::Reward(bool bItemDrop)
 		else if (s_vec_item.size() == 1)
 		{
 			item = s_vec_item[0];
+#ifdef ENABLE_BASE_LOOT
+			if (CBattleArena::instance().IsBattleArenaMap(pkAttacker->GetMapIndex()) == false && pkAttacker->BaseLootItem(item, this))
+			{
+				m_map_kDamage.clear();
+				return;
+			}
+#endif
 			item->AddToGround(GetMapIndex(), pos);
 
 			if (CBattleArena::instance().IsBattleArenaMap(pkAttacker->GetMapIndex()) == false)
@@ -924,8 +934,6 @@ void CHARACTER::Reward(bool bItemDrop)
 						continue;
 					}
 
-					item->AddToGround(GetMapIndex(), pos);
-
 					LPCHARACTER ch = *it;
 
 					if (ch->GetParty())
@@ -935,6 +943,13 @@ void CHARACTER::Reward(bool bItemDrop)
 
 					if (it == v.end())
 						it = v.begin();
+
+#ifdef ENABLE_BASE_LOOT
+					// The item's owner is decided first; a material or seal then goes straight to that owner.
+					if (CBattleArena::instance().IsBattleArenaMap(ch->GetMapIndex()) == false && ch->BaseLootItem(item, this))
+						continue;
+#endif
+					item->AddToGround(GetMapIndex(), pos);
 
 					if (CBattleArena::instance().IsBattleArenaMap(ch->GetMapIndex()) == false)
 					{
