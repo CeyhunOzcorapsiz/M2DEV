@@ -66,4 +66,56 @@ void CHARACTER::SealVaultRequest(const SealVault::Request& request){
     LogManager::instance().ItemLog(this,item,"SEAL_EQUIP",item->GetName());
     send(Ok);
 }
+void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
+    using namespace SealVault;
+    if(!IsPC() || !GetDesc() || !Valid(request))return;
+    if(request.sequence<=m_sealSequence)return;
+    m_sealSequence=request.sequence;
+    // Craft replies use action 10+CraftAction so the client never confuses them with equip/unequip.
+    Result reply{};reply.sequence=request.sequence;reply.action=uint8_t(10+request.action);reply.slot=request.slot;
+    auto send=[&](uint8_t status){reply.status=status;GetDesc()->Packet(&reply,sizeof(reply));};
+    if(IsDead() || IsStun() || !CanHandleItem() || GetExchange() || IsOpenSafebox() || GetMyShop() || GetShopOwner() ||
+       quest::CQuestManager::instance().GetPCForce(GetPlayerID())->IsRunning()){send(Busy);return;}
+    LPITEM item=request.slot<SlotCount?GetWear(WEAR_MAX_NUM+request.slot):
+        (request.cell<DRAGON_SOUL_INVENTORY_MAX_NUM?GetItem(TItemPos(DRAGON_SOUL_INVENTORY,request.cell)):nullptr);
+    if(!item || !item->IsSeal() || item->IsExchanging() || item->isLocked()){send(Invalid);return;}
+    const bool locked=item->GetSocket(2)!=0;
+    switch(request.action){
+        case Lock: case Unlock:
+            item->SetSocket(2,request.action==Lock?1:0);
+            send(Ok);return;
+        case Feed:{
+            const int level=item->GetSocket(0);
+            if(level<0 || level>=MaxFeed){send(MaxLevel);return;}
+            const uint32_t dust=FeedDust[level];const uint32_t yang=FeedYang[level];
+            if(CountSpecifyItem(DustVnum)<int(dust)){send(NoDust);return;}
+            if(GetGold()<int64_t(yang)){send(NoYang);return;}
+            // Deterministic upgrade: costs are checked first, then taken, then the level is written (K14).
+            if(!RemoveSpecifyItem(DustVnum,dust)){send(NoDust);return;}
+            PointChange(POINT_GOLD,-int(yang),true);
+            item->SetSocket(0,level+1);
+            if(item->GetSubType()==SEAL_SCHOOL && !item->GetSocket(1))item->SetSocket(1,1); // K21: fed school seals bind
+            LogManager::instance().ItemLog(this,item,"SEAL_FEED",item->GetName());
+            send(Ok);return;
+        }
+        case Salvage:{
+            if(locked){send(Locked);return;}
+            if(request.slot<SlotCount){send(Invalid);return;} // unequip first; equipped seals are never destroyed
+            const uint32_t dust=SalvageDust(item->GetSubType(),item->GetValue(1),uint8_t(MINMAX(0,int(item->GetSocket(0)),int(MaxFeed))),item->GetSocket(1)!=0);
+            LogManager::instance().ItemLog(this,item,"SEAL_SALVAGE",item->GetName());
+            ITEM_MANAGER::instance().RemoveItem(item,"SEAL_SALVAGE");
+            for(uint32_t left=dust;left;){
+                const BYTE chunk=BYTE(MIN(left,uint32_t(ITEM_MAX_COUNT)));
+#ifdef ENABLE_MAILBOX
+                GiveItemOrMail(DustVnum,chunk,Mailbox::System);
+#else
+                AutoGiveItem(DustVnum,chunk);
+#endif
+                left-=chunk;
+            }
+            send(Ok);return;
+        }
+    }
+    send(Invalid);
+}
 #endif

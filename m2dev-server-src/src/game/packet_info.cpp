@@ -101,6 +101,7 @@ CPacketInfoCG::CPacketInfoCG()
 #endif
 #ifdef ENABLE_SEAL_VAULT
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
+    Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MAILBOX
