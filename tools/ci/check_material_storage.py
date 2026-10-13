@@ -37,9 +37,13 @@ def check_material_storage(sql):
         racers=[pool.submit(call,*spec) for spec in ((2,2,pid+10,100,10),(3,2,pid+11,100,11))]
         deadline=time.monotonic()+3
         # The instance is disposable and these are its only two waiting transactions.
-        while sql("SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_state='LOCK WAIT';")!='2':
-            if time.monotonic()>=deadline:raise RuntimeError('Both material CALLs must block on the account gate')
-            time.sleep(0.02)
+        while True:
+            waiting=sql("SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_state='LOCK WAIT';")
+            if waiting=='2':break
+            if time.monotonic()>=deadline:
+                raise RuntimeError(f'Both material CALLs must block on the account gate; observed {waiting} waiting transactions')
+            # Older InnoDB versions cache this view; allow its refresh interval.
+            time.sleep(0.25)
         replies=[race.result() for race in racers]
         gate.result()
     assert sorted(replies)==['0\t0','5\t0'],replies
