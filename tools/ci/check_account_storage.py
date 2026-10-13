@@ -26,9 +26,9 @@ def check_account_storage(sql):
     assert status(call(2,2,actor=foreign,account=foreign))=='3'
     # Same account, two real characters/connections: one delivery, one denial.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results=list(pool.map(lambda spec:call(*spec),((3,2,iid,pid,30),(4,2,iid,other,35))))
+        results=list(pool.map(lambda spec:call(*spec),((3,2,iid,pid,30),(4,2,iid,other,31))))
     assert sorted(map(status,results))==['0','3'],results
-    winner,cell,token=(pid,30,3) if status(results[0])=='0' else (other,35,4)
+    winner,cell,token=(pid,30,3) if status(results[0])=='0' else (other,31,4)
     expected=f'{iid}\t{winner}\t{cell}\t1\t4294967295\t12345\t7\t-123\t2'
     assert sql(f'SELECT id,owner_id,pos,count,socket0,socket3,attrtype0,attrvalue0,ownership_revision FROM player.item WHERE id={iid};')==expected
     receipt=call(token,2,actor=winner,cell=cell)
@@ -60,6 +60,15 @@ def check_account_storage(sql):
     assert status(call(9,1,identity=iid+500,cell=30))=='4'
     assert sql(f'SELECT COUNT(*) FROM player.item WHERE id={iid+500};')=='1'
     assert int(sql(f'SELECT MAX(id) FROM player.account_storage_operation WHERE account_id={aid};'))>=iid+500
+    # Boot allocation must stay above BOTH held and historical IDs after live rows disappear.
+    bounds=f'BETWEEN {iid} AND {iid+1000}'
+    high_water=(f'SELECT MAX(id) FROM (SELECT MAX(id) AS id FROM '
+                f'(SELECT MAX(id) AS id FROM player.item WHERE id {bounds} UNION ALL '
+                f'SELECT MAX(item_id) FROM player.material_retired_item WHERE item_id {bounds} UNION ALL '
+                f'SELECT MAX(item_id) FROM player.material_storage_operation WHERE item_id {bounds}) material_ids UNION ALL '
+                f'SELECT MAX(id) FROM player.account_storage_item WHERE id {bounds} UNION ALL '
+                f'SELECT MAX(id) FROM player.account_storage_operation WHERE id {bounds}) all_ids;')
+    assert int(sql(high_water))==iid+500
     sql(f'DELETE FROM player.account_storage_item WHERE account_id={aid}; DELETE FROM player.account_storage_operation WHERE account_id IN({aid},{foreign}); '
         f'DELETE FROM player.item WHERE owner_id IN({pid},{other}); DELETE FROM player.player WHERE id IN({pid},{other},{foreign}); '
         f'DELETE FROM player.account_storage_catalog WHERE vnum={vnum}; DELETE FROM player.item_proto WHERE vnum={vnum}; '

@@ -82,6 +82,8 @@ int main(){
  result(INVENTORY,1146);CHECK(peer.closed); // missing schema fails closed
  peer={};TPacketGDSetup setup{};setup.inventoryPages=inventory_layout::PageCount;setup.materialStorage=MaterialStorage::Enabled;setup.accountStorage=AccountStorage::Enabled;
  m.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup));CHECK(!peer.closed && m.setups==1);
+ const auto accountCapability=setup.accountStorage;setup.accountStorage=accountCapability?0:1;peer={};
+ m.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup));CHECK(peer.closed&&m.setups==1);setup.accountStorage=accountCapability;
  setup.materialStorage=0;peer={};m.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup));CHECK(peer.closed&&m.setups==1);
  setup.materialStorage=1;setup.dwLoginCount=1;TPacketLoginOnSetup login{};login.dwID=10;login.dwPlayerID=1;login.dwDescriptor=4;
  std::vector<char> message(sizeof(setup)+sizeof(login));memcpy(message.data(),&setup,sizeof(setup));memcpy(message.data()+sizeof(setup),&login,sizeof(login));
