@@ -2137,7 +2137,7 @@ void CInputMain::SafeboxCheckin(LPCHARACTER ch, const char * c_pData)
 
 	pkItem->RemoveFromCharacter();
 	if (!pkItem->IsDragonSoul())
-		ch->SyncQuickslot(QUICKSLOT_TYPE_ITEM, p->ItemPos.cell, 255);
+		ch->SyncQuickslot(QUICKSLOT_TYPE_ITEM, p->ItemPos.cell, inventory_layout::QuickslotDelete);
 	pkSafebox->Add(p->bSafePos, pkItem);
 	
 	char szHint[128];
@@ -3426,6 +3426,18 @@ int CInputMain::HandleDungeonJournal(LPDESC desc, const char* data)
 #endif
 
 #ifdef ENABLE_CHANNEL_CHANGE
+int CInputMain::HandleShopEditor(LPDESC desc,const char* data) {
+    uint16_t length=0;
+    memcpy(&length,data+2,sizeof(length));
+    if (length!=sizeof(channel_transfer::Editor)) { desc->SetPhase(PHASE_CLOSE); return 0; }
+    channel_transfer::Editor request{};
+    memcpy(&request,data,sizeof(request));
+    if (!channel_transfer::Valid(request)) { desc->SetPhase(PHASE_CLOSE); return 0; }
+    auto ch=desc->GetCharacter();
+    if (ch && ch->IsPC() && desc->IsPhase(PHASE_GAME) && !ch->IsChannelChangePending())
+        ch->SetOfflineShopEditing(request.active!=0);
+    return 0;
+}
 int CInputMain::HandleChannelTransfer(LPDESC desc,const char* data) {
     uint16_t length=0;
     memcpy(&length,data+2,sizeof(length));
@@ -3444,7 +3456,8 @@ int CInputMain::HandleChannelTransfer(LPDESC desc,const char* data) {
     else if (ch->GetParty()) result.status=channel_transfer::Party;
     else if (ch->IsDead() || ch->IsStun() || ch->IsObserverMode() || !ch->CanWarp() || !ch->CanHandleItem() ||
              quest::CQuestManager::instance().GetPCForce(ch->GetPlayerID())->IsRunning() ||
-             ch->m_pkTimedEvent || ch->IsChannelChangePending()) result.status=channel_transfer::Busy;
+             ch->GetExchange() || ch->IsOpenSafebox() || ch->GetMyShop() || ch->GetShopOwner() ||
+             ch->IsOfflineShopEditing() || ch->m_pkTimedEvent || ch->IsChannelChangePending()) result.status=channel_transfer::Busy;
     else if ((ch->GetLastAttackTime() && uint32_t(get_dword_time()-ch->GetLastAttackTime())<10000) ||
              (ch->GetChannelDamageTime() && uint32_t(get_dword_time()-ch->GetChannelDamageTime())<10000))
         result.status=channel_transfer::Combat;
@@ -3467,6 +3480,7 @@ void CInputMain::RegisterHandlers()
 	};
 #ifdef ENABLE_CHANNEL_CHANGE
     reg(channel_transfer::CGHeader,&CInputMain::HandleChannelTransfer);
+    reg(channel_transfer::EditorHeader,&CInputMain::HandleShopEditor);
 #endif
 #ifdef ENABLE_DUNGEON_INFO
     reg(DungeonJournal::CGHeader, &CInputMain::HandleDungeonJournal);

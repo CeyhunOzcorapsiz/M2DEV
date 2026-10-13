@@ -509,7 +509,7 @@ void CHARACTER::ClearItem()
 			item->RemoveFromCharacter();
 			M2_DESTROY_ITEM(item);
 
-			SyncQuickslot(QUICKSLOT_TYPE_ITEM, i, 255);
+			SyncQuickslot(QUICKSLOT_TYPE_ITEM, i, inventory_layout::QuickslotDelete);
 		}
 	}
 	for (i = 0; i < DRAGON_SOUL_INVENTORY_MAX_NUM; ++i)
@@ -531,7 +531,9 @@ bool CHARACTER::IsEmptyItemGrid(TItemPos Cell, BYTE bSize, int iExceptionCell) c
 	{
 		case INVENTORY:
 			{
-				BYTE bCell = Cell.cell;
+				uint16_t bCell = Cell.cell;
+				if (bCell >= INVENTORY_AND_EQUIP_SLOT_MAX || !bSize) return false;
+				if (bCell < INVENTORY_MAX_NUM && !inventory_layout::Fits(bCell,bSize)) return false;
 
 				// bItemCell은 0이 false임을 나타내기 위해 + 1 해서 처리한다.
 				// 따라서 iExceptionCell에 1을 더해 비교한다.
@@ -570,16 +572,16 @@ bool CHARACTER::IsEmptyItemGrid(TItemPos Cell, BYTE bSize, int iExceptionCell) c
 							return true;
 
 						int j = 1;
-						BYTE bPage = bCell / (INVENTORY_MAX_NUM / 2);
+						uint16_t bPage = bCell / inventory_layout::PageSize;
 
 						do
 						{
-							BYTE p = bCell + (5 * j);
+							uint16_t p = bCell + (5 * j);
 
 							if (p >= INVENTORY_MAX_NUM)
 								return false;
 
-							if (p / (INVENTORY_MAX_NUM / 2) != bPage)
+							if (p / inventory_layout::PageSize != bPage)
 								return false;
 
 							if (m_pointsInstant.bItemGrid[p])
@@ -600,16 +602,16 @@ bool CHARACTER::IsEmptyItemGrid(TItemPos Cell, BYTE bSize, int iExceptionCell) c
 				else
 				{
 					int j = 1;
-					BYTE bPage = bCell / (INVENTORY_MAX_NUM / 2);
+					uint16_t bPage = bCell / inventory_layout::PageSize;
 
 					do
 					{
-						BYTE p = bCell + (5 * j);
+						uint16_t p = bCell + (5 * j);
 
 						if (p >= INVENTORY_MAX_NUM)
 							return false;
 
-						if (p / (INVENTORY_MAX_NUM / 2) != bPage)
+						if (p / inventory_layout::PageSize != bPage)
 							return false;
 
 						if (m_pointsInstant.bItemGrid[p])
@@ -674,7 +676,7 @@ bool CHARACTER::IsEmptyItemGrid(TItemPos Cell, BYTE bSize, int iExceptionCell) c
 						if (p >= DRAGON_SOUL_INVENTORY_MAX_NUM)
 							return false;
 
-						if (m_pointsInstant.bItemGrid[p])
+						if (m_pointsInstant.wDSItemGrid[p])
 							if (m_pointsInstant.wDSItemGrid[p] != iExceptionCell)
 								return false;
 					}
@@ -939,7 +941,7 @@ bool CHARACTER::DoRefine(LPITEM item, bool bMoneyOnly, int iType)
 			ITEM_MANAGER::CopyAllAttrTo(item, pkNewItem);
 			LogManager::instance().ItemLog(this, pkNewItem, "REFINE SUCCESS", pkNewItem->GetName());
 
-			BYTE bCell = item->GetCell();
+			uint16_t bCell = item->GetCell();
 
 			// DETAIL_REFINE_LOG
 			NotifyRefineSuccess(this, item, IsRefineThroughGuild() ? "GUILD" : "POWER", iType);
@@ -1206,7 +1208,7 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 			ITEM_MANAGER::CopyAllAttrTo(item, pkNewItem);
 			LogManager::instance().ItemLog(this, pkNewItem, "REFINE SUCCESS", pkNewItem->GetName());
 
-			BYTE bCell = item->GetCell();
+			uint16_t bCell = item->GetCell();
 
 			// MR-15: Include refine method type in upgrade result
 			NotifyRefineSuccess(this, item, szRefineType, iType);
@@ -1240,7 +1242,7 @@ bool CHARACTER::DoRefineWithScroll(LPITEM item, int iType)
 			ITEM_MANAGER::CopyAllAttrTo(item, pkNewItem);
 			LogManager::instance().ItemLog(this, pkNewItem, "REFINE FAIL", pkNewItem->GetName());
 
-			BYTE bCell = item->GetCell();
+			uint16_t bCell = item->GetCell();
 
 			DBManager::instance().SendMoneyLog(MONEY_LOG_REFINE, item->GetVnum(), -prt->cost);
 			// MR-15: Include refine method type in upgrade result
@@ -5304,7 +5306,7 @@ bool CHARACTER::DropItem(TItemPos Cell, BYTE bCount)
 	if (bCount == 0 || bCount > item->GetCount())
 		bCount = item->GetCount();
 
-	SyncQuickslot(QUICKSLOT_TYPE_ITEM, Cell.cell, 255);	// Quickslot 에서 지움
+	SyncQuickslot(QUICKSLOT_TYPE_ITEM, Cell.cell, inventory_layout::QuickslotDelete);	// Quickslot 에서 지움
 
 	LPITEM pkItemToDrop;
 	
@@ -5912,7 +5914,7 @@ bool CHARACTER::PickupItem(DWORD dwVID)
 	return false;
 }
 
-bool CHARACTER::SwapItem(BYTE bCell, BYTE bDestCell)
+bool CHARACTER::SwapItem(uint16_t bCell, uint16_t bDestCell)
 {
 	if (!CanHandleItem())
 		return false;
@@ -5964,7 +5966,7 @@ bool CHARACTER::SwapItem(BYTE bCell, BYTE bDestCell)
 	if (TItemPos(EQUIPMENT, item2->GetCell()).IsEquipPosition())
 	{
 		BYTE bEquipCell = item2->GetCell() - INVENTORY_MAX_NUM;
-		BYTE bInvenCell = item1->GetCell();
+		uint16_t bInvenCell = item1->GetCell();
 
 		// Proceed only if the currently equipped item can be unequipped,
 		// and the item intended to be equipped is eligible for equipping.
@@ -5985,8 +5987,8 @@ bool CHARACTER::SwapItem(BYTE bCell, BYTE bDestCell)
 	}
 	else
 	{
-		BYTE bCell1 = item1->GetCell();
-		BYTE bCell2 = item2->GetCell();
+		uint16_t bCell1 = item1->GetCell();
+		uint16_t bCell2 = item2->GetCell();
 		
 		item1->RemoveFromCharacter();
 		item2->RemoveFromCharacter();
@@ -6115,7 +6117,7 @@ bool CHARACTER::EquipItem(LPITEM item, int iCandidateCell)
 		}
 		else
 		{
-			BYTE bOldCell = item->GetCell();
+			uint16_t bOldCell = item->GetCell();
 
 			if (item->EquipTo(this, iWearCell))
 			{

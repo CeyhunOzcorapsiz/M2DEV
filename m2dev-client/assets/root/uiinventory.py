@@ -300,6 +300,9 @@ class InventoryWindow(ui.ScriptWindow):
 
 		self.isOpenedBeltWindowWhenClosingInventory = 0		# Whether belt inventory was open when closing inventory
 
+		self.inventoryCategory = "all"
+		self.categoryPanel = None
+		self.categoryButtons = []
 		self.__LoadWindow()
 
 	def __del__(self):
@@ -309,6 +312,7 @@ class InventoryWindow(ui.ScriptWindow):
 		self.__LoadWindow()
 
 		ui.ScriptWindow.Show(self)
+		if self.categoryPanel: self.categoryPanel.Show()
 
 		# If costume window was open when closing inventory, open it again when opening inventory.
 		if self.isOpenedCostumeWindowWhenClosingInventory and self.wndCostume:
@@ -361,8 +365,8 @@ class InventoryWindow(ui.ScriptWindow):
 			self.costumeButton = self.GetChild2("CostumeButton")
 			
 			self.inventoryTab = []
-			self.inventoryTab.append(self.GetChild("Inventory_Tab_01"))
-			self.inventoryTab.append(self.GetChild("Inventory_Tab_02"))
+			for page in range(player.INVENTORY_PAGE_COUNT):
+				self.inventoryTab.append(self.GetChild("Inventory_Tab_%02d" % (page+1)))
 
 			self.equipmentTab = []
 			self.equipmentTab.append(self.GetChild("Equipment_Tab_01"))
@@ -415,8 +419,8 @@ class InventoryWindow(ui.ScriptWindow):
 		## MoneySlot
 		self.wndMoneySlot.SetEvent(ui.__mem_func__(self.OpenPickMoneyDialog))
 
-		self.inventoryTab[0].SetEvent(lambda arg=0: self.SetInventoryPage(arg))
-		self.inventoryTab[1].SetEvent(lambda arg=1: self.SetInventoryPage(arg))
+		for page, button in enumerate(self.inventoryTab):
+			button.SetEvent(lambda arg=page: self.SetInventoryPage(arg))
 		self.inventoryTab[0].Down()
 
 		self.equipmentTab[0].SetEvent(lambda arg=0: self.SetEquipmentPage(arg))
@@ -445,12 +449,18 @@ class InventoryWindow(ui.ScriptWindow):
  		#####
 
 		## Refresh
+		if getattr(app, "ENABLE_INVENTORY_OVERHAUL", False):
+			self.__BuildCategoryPanel()
 		self.SetInventoryPage(0)
 		self.SetEquipmentPage(0)
 		self.RefreshItemSlot()
 		self.RefreshStatus()
 
 	def Destroy(self):
+		if self.categoryPanel:
+			self.categoryPanel.Hide()
+			self.categoryPanel = None
+		self.categoryButtons = []
 		self.ClearDictionary()
 
 		self.dlgPickMoney.Destroy()
@@ -507,6 +517,7 @@ class InventoryWindow(ui.ScriptWindow):
 		if hasattr(self, 'sideToolbar') and self.sideToolbar:
 			self.sideToolbar.Hide()
 
+		if self.categoryPanel: self.categoryPanel.Hide()
 		wndMgr.Hide(self.hWnd)
 		
 	
@@ -514,9 +525,57 @@ class InventoryWindow(ui.ScriptWindow):
 		self.Hide()
 
 	def SetInventoryPage(self, page):
+		if page < 0 or page >= len(self.inventoryTab):
+			return
 		self.inventoryPageIndex = page
-		self.inventoryTab[1-page].SetUp()
+		for index, button in enumerate(self.inventoryTab):
+			if index == page: button.Down()
+			else: button.SetUp()
 		self.RefreshBagSlotWindow()
+
+	def __BuildCategoryPanel(self):
+		import inventoryfilters
+		import uimodern
+		self.categoryPanel = uimodern.SystemBoardClass()()
+		self.categoryPanel.SetParent(self)
+		self.categoryPanel.SetPosition(-174, 246)
+		self.categoryPanel.SetSize(166, 202)
+		self.categoryPanel.SetTitleName("Kategoriler")
+		self.categoryPanel.SetCloseEvent(ui.__mem_func__(self.categoryPanel.Hide))
+		for index, (key, caption) in enumerate(inventoryfilters.CATEGORIES):
+			button = uimodern.CreateButton(size="large")
+			button.SetParent(self.categoryPanel)
+			button.SetPosition(25, 35+index*30)
+			button.SetText(caption)
+			if hasattr(button, "SetSelected"): button.SetSelected(key == "all")
+			button.SetEvent(lambda value=key: self.SetInventoryCategory(value))
+			button.Show()
+			self.categoryButtons.append((key, button))
+		self.categoryPanel.Show()
+
+	def SetInventoryCategory(self, category):
+		import inventoryfilters
+		if category not in [entry[0] for entry in inventoryfilters.CATEGORIES]:
+			return
+		self.inventoryCategory = category
+		for key, button in self.categoryButtons:
+			if hasattr(button, "SetSelected"): button.SetSelected(key == category)
+		# Select the first matching physical page, without remapping cells.
+		if category != "all":
+			for cell in range(player.INVENTORY_PAGE_SIZE*player.INVENTORY_PAGE_COUNT):
+				if inventoryfilters.Matches(category, player.GetItemIndex(cell)):
+					self.SetInventoryPage(cell//player.INVENTORY_PAGE_SIZE)
+					return
+		self.RefreshBagSlotWindow()
+
+	def __CategoryAllowsSlot(self, local):
+		if not getattr(app, "ENABLE_INVENTORY_OVERHAUL", False) or self.inventoryCategory == "all":
+			return True
+		cell = self.__InventoryLocalSlotPosToGlobalSlotPos(local)
+		if cell >= player.INVENTORY_PAGE_SIZE*player.INVENTORY_PAGE_COUNT:
+			return True
+		import inventoryfilters
+		return inventoryfilters.Matches(self.inventoryCategory,player.GetItemIndex(cell))
 
 	def SetEquipmentPage(self, page):
 		self.equipmentPageIndex = page
@@ -607,6 +666,12 @@ class InventoryWindow(ui.ScriptWindow):
 		
 		for i in range(player.INVENTORY_PAGE_SIZE):
 			slotNumber = self.__InventoryLocalSlotPosToGlobalSlotPos(i)
+			if not self.__CategoryAllowsSlot(i):
+				self.wndItem.DeactivateSlot(i)
+				self.wndItem.ClearSlot(i)
+				self.wndItem.DisableSlot(i)
+				continue
+			self.wndItem.EnableSlot(i)
 			
 			itemCount = getItemCount(slotNumber)
 			# If itemCount == 0, clear the slot.
@@ -713,6 +778,8 @@ class InventoryWindow(ui.ScriptWindow):
 
 	## Slot Event
 	def SelectEmptySlot(self, selectedSlotPos):
+		if not self.__CategoryAllowsSlot(selectedSlotPos):
+			return
 		if constInfo.GET_ITEM_QUESTION_DIALOG_STATUS() == 1:
 			return
 
@@ -754,6 +821,8 @@ class InventoryWindow(ui.ScriptWindow):
 			mouseModule.mouseController.DeattachObject()
 
 	def SelectItemSlot(self, itemSlotIndex):
+		if not self.__CategoryAllowsSlot(itemSlotIndex):
+			return
 		if constInfo.GET_ITEM_QUESTION_DIALOG_STATUS() == 1:
 			return
 
@@ -989,6 +1058,8 @@ class InventoryWindow(ui.ScriptWindow):
 			self.tooltipItem.HideToolTip()
 
 	def OverInItem(self, overSlotPos):
+		if not self.__CategoryAllowsSlot(overSlotPos):
+			return
 		overSlotPos = self.__InventoryLocalSlotPosToGlobalSlotPos(overSlotPos)
 		self.wndItem.SetUsableItem(False)
 
@@ -1243,6 +1314,8 @@ class InventoryWindow(ui.ScriptWindow):
 		return True
 
 	def UseItemSlot(self, slotIndex):
+		if not self.__CategoryAllowsSlot(slotIndex):
+			return
 		curCursorNum = app.GetCursor()
 		if app.SELL == curCursorNum:
 			return

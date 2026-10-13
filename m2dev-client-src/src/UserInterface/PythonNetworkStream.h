@@ -169,7 +169,7 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendItemMovePacket(TItemPos pos, TItemPos change_pos, BYTE num);
 		bool SendItemPickUpPacket(DWORD vid);
 
-		bool SendQuickSlotAddPacket(BYTE wpos, BYTE type, BYTE pos);
+		bool SendQuickSlotAddPacket(BYTE wpos, BYTE type, uint16_t pos);
 		bool SendQuickSlotDelPacket(BYTE wpos);
 		bool SendQuickSlotMovePacket(BYTE wpos, BYTE change_pos);
 
@@ -336,6 +336,7 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         bool SendChannelTransfer(uint8_t channel,uint32_t id);
+    bool SendShopEditor(bool active);
         bool RecvChannelTransfer();
 #endif
 #ifdef ENABLE_OFFLINE_SHOP

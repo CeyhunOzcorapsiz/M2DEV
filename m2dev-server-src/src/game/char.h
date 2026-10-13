@@ -410,7 +410,7 @@ typedef struct character_point_instant
 	WORD			parts[PART_MAX_NUM];
 
 	LPITEM			pItems[INVENTORY_AND_EQUIP_SLOT_MAX];
-	BYTE			bItemGrid[INVENTORY_AND_EQUIP_SLOT_MAX];
+	inventory_layout::GridCell bItemGrid[INVENTORY_AND_EQUIP_SLOT_MAX];
 
 	// 용혼석 인벤토리.
 	LPITEM			pDSItems[DRAGON_SOUL_INVENTORY_MAX_NUM];
@@ -858,6 +858,8 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         bool IsChannelChangePending() const { return m_bChannelChangePending; }
+        bool IsOfflineShopEditing() const { return m_offlineShopEditing; }
+        void SetOfflineShopEditing(bool active) { m_offlineShopEditing=active; }
         uint32_t GetChannelDamageTime() const { return m_channelDamageTime; }
         void NoteChannelDamage(uint32_t now) { m_channelDamageTime=now; }
         void BeginChannelChange() { m_bChannelChangePending=true; SuppressReconnect(); }
@@ -899,6 +901,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         bool m_bChannelChangePending=false;
+        bool m_offlineShopEditing=false;
         uint32_t m_channelDamageTime=0;
         int64_t m_nextChannelRequest=0;
 #endif
@@ -922,12 +925,12 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 
 		// Quickslot 관련
 	public:
-		void			SyncQuickslot(BYTE bType, BYTE bOldPos, BYTE bNewPos);
+		void			SyncQuickslot(BYTE bType, uint16_t bOldPos, uint16_t bNewPos);
 		bool			GetQuickslot(BYTE pos, TQuickslot ** ppSlot);
 		bool			SetQuickslot(BYTE pos, TQuickslot & rSlot);
 		bool			DelQuickslot(BYTE pos);
 		bool			SwapQuickslot(BYTE a, BYTE b);
-		void			ChainQuickslotItem(LPITEM pItem, BYTE bType, BYTE bOldPos);
+		void			ChainQuickslotItem(LPITEM pItem, BYTE bType, uint16_t bOldPos);
 
 	protected:
 		TQuickslot		m_quickslot[QUICKSLOT_MAX_NUM];
@@ -1167,7 +1170,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		// 착용중인 item을 벗을 수 있는 지 확인하고, 불가능 하다면 캐릭터에게 이유를 알려주는 함수
 		bool			CanUnequipNow(const LPITEM item, const TItemPos& srcCell = NPOS, const TItemPos& destCell = NPOS);
 
-		bool			SwapItem(BYTE bCell, BYTE bDestCell);
+		bool			SwapItem(uint16_t bCell, uint16_t bDestCell);
 		LPITEM			AutoGiveItem(DWORD dwItemVnum, BYTE bCount=1, int iRarePct = -1, bool bMsg = true);
 		void			AutoGiveItem(LPITEM item, bool longOwnerShip = false);
 		

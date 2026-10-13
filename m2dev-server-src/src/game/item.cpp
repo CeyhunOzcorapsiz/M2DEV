@@ -263,7 +263,7 @@ bool CItem::SetCount(DWORD count)
 				}
 				else
 				{
-					pOwner->SyncQuickslot(QUICKSLOT_TYPE_ITEM, wCell, 255);
+					pOwner->SyncQuickslot(QUICKSLOT_TYPE_ITEM, wCell, inventory_layout::QuickslotDelete);
 				}
 			}
 
@@ -273,7 +273,7 @@ bool CItem::SetCount(DWORD count)
 		{
 			if (!IsDragonSoul())
 			{
-				m_pOwner->SyncQuickslot(QUICKSLOT_TYPE_ITEM, m_wCell, 255);
+				m_pOwner->SyncQuickslot(QUICKSLOT_TYPE_ITEM, m_wCell, inventory_layout::QuickslotDelete);
 			}
 			M2_DESTROY_ITEM(RemoveFromCharacter());
 		}

@@ -7,6 +7,21 @@ Taban: güncel origin/main. Ön koşul: Revizyon 02 kabul/review ve merge; gerek
 
 4 sayfa/uint16 grid; ekipman pos dönüşümü; kategori/sıralama; malzeme ve hesap deposu; Posta Kutusu.
 
+## Uygulama dilimleri
+
+1. Dört sayfa/kategori, uint16 hücre ve quickslot, geri alınabilir offline DB
+   dönüşümü; #28 kanal Busy notu. [Teslim ve açık canlı kontroller](../../reference/INVENTORY_LAYOUT.md).
+   EQUIPMENT.pos göreli kaydedildiğinden kendisi kaydırılmaz; kemer hücreleri ve
+   bunlara referans veren quickslot'lar birlikte dönüştürülür.
+2. İlk dilimin Claude review/merge'i sonrası: DB core işlemleriyle atomik malzeme/
+   hesap deposu; sahiplik/antiflag, dolu envanter ve eşzamanlı oturum testleri.
+3. Depo temeli sonrası: Posta Kutusu; tekrar/bağlantı kopması/ödül taleplerinde
+   tek teslim, DB cache uyumu, atomik claim ve dolu çantada ödül koruması; sıralama.
+
+İlk dilim bütün fazın tamamlanması değildir. Bağımlı PR güncel main'e kurulur;
+stacked PR açılmaz. Depo/posta için yalnız pencere veya schema hazırlamak kabul
+kriterlerini karşılamaz.
+
 ## Kabul kriterleri
 
 - [ ] Paket ve slot aralıkları iki uçta uyumlu; negatif/taşan/başkasına ait slot reddedilir.

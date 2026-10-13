@@ -57,6 +57,7 @@ for flag in (False, True):
         ("Window", "Button", "Bar", "TextLine", "ThinBoard", "Line")})
     sys.modules["uiScriptLocale"] = Constants("uiScriptLocale")
     sys.modules["item"] = Constants("item")
+    sys.modules["player"] = types.SimpleNamespace(INVENTORY_PAGE_COUNT=2,EQUIPMENT_SLOT_START=90)
     modern = load("uimodern", ASSETS / "root/uimodern.py")
     for path in paths:
         namespace = {"SCREEN_WIDTH": 1280, "SCREEN_HEIGHT": 720}

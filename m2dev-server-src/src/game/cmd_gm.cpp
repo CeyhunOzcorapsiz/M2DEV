@@ -899,7 +899,7 @@ ACMD(do_item_purge)
 		if ((item = ch->GetInventoryItem(i)))
 		{
 			ITEM_MANAGER::instance().RemoveItem(item, "PURGE");
-			ch->SyncQuickslot(QUICKSLOT_TYPE_ITEM, i, 255);
+			ch->SyncQuickslot(QUICKSLOT_TYPE_ITEM, i, inventory_layout::QuickslotDelete);
 		}
 	}   
 	for (i = 0; i < DRAGON_SOUL_INVENTORY_MAX_NUM; ++i)

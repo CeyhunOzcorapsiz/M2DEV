@@ -40,6 +40,9 @@ struct CQuestManager {
 struct Character {
 bool pc=true,dead=false,stun=false,observer=false,canWarp=true,suppressed=false,canHandle=true;
  bool m_bChannelChangePending=false; int64_t m_nextChannelRequest=0;
+ bool exchange=false,safebox=false,myShop=false,shopOwner=false,m_offlineShopEditing=false;
+ bool GetExchange() { return exchange; } bool IsOpenSafebox() { return safebox; }
+ bool GetMyShop() { return myShop; } bool GetShopOwner() { return shopOwner; }
  bool dungeon=false,party=false; long map=1; void* m_pkTimedEvent=nullptr; uint32_t attack=0,m_channelDamageTime=0; int stops=0;
  bool IsPC() { return pc; } bool IsDead() { return dead; } bool IsStun() { return stun; }
  bool IsObserverMode() { return observer; } bool CanWarp() { return canWarp; }
@@ -53,6 +56,8 @@ bool pc=true,dead=false,stun=false,observer=false,canWarp=true,suppressed=false,
  RATE_METHOD
  DAMAGE_GET_METHOD
  DAMAGE_SET_METHOD
+ EDIT_GET_METHOD
+ EDIT_SET_METHOD
 };
 using LPCHARACTER=Character*;
 struct Desc {
@@ -75,15 +80,19 @@ struct CInputMain {
  int calls=0;
  int Dummy(LPDESC,const char*) { return ++calls; }
  int HandleChannelTransfer(LPDESC,const char*);
+ int HandleShopEditor(LPDESC,const char*);
  int Analyze(LPDESC,uint16_t,const char*);
 };
 '''
 for marker,signature in [('PENDING_METHOD','bool IsChannelChangePending()'),
                          ('BEGIN_METHOD','void BeginChannelChange()'),('RATE_METHOD','bool AllowChannelRequest('),
                          ('DAMAGE_GET_METHOD','uint32_t GetChannelDamageTime()'),
-                         ('DAMAGE_SET_METHOD','void NoteChannelDamage(')]:
+                         ('DAMAGE_SET_METHOD','void NoteChannelDamage('),
+                         ('EDIT_GET_METHOD','bool IsOfflineShopEditing()'),
+                         ('EDIT_SET_METHOD','void SetOfflineShopEditing(')]:
     prefix=prefix.replace(marker,scope(header,signature))
 functions=scope(source,'int CInputMain::HandleChannelTransfer(')+'\n'+scope(source,'int CInputMain::Analyze(')
+functions+='\n'+scope(source,'int CInputMain::HandleShopEditor(')
 damage_source=(root/'m2dev-server-src/src/game/char_battle.cpp').read_text(encoding='utf-8')
 damage_head=damage_source[damage_source.index('bool CHARACTER::Damage('):]
 damage_head=damage_head[:damage_head.index('#ifdef ENABLE_ALTERNATIVE_ARTS')]
@@ -116,6 +125,11 @@ int main() {
  ch={}; ch.observer=true; run(ch,channel_transfer::Busy);
  ch={}; ch.canWarp=false; run(ch,channel_transfer::Busy); // production CanWarp carries trade/refine/storage/cube gates
  ch={}; ch.canHandle=false; run(ch,channel_transfer::Busy); // warp/refine/dragon soul window
+ ch={}; ch.exchange=true; run(ch,channel_transfer::Busy);
+ ch={}; ch.safebox=true; run(ch,channel_transfer::Busy);
+ ch={}; ch.myShop=true; run(ch,channel_transfer::Busy);
+ ch={}; ch.shopOwner=true; run(ch,channel_transfer::Busy);
+ ch={}; ch.SetOfflineShopEditing(true); run(ch,channel_transfer::Busy);
  quest::CQuestManager::instance().pc.running=true; run(Character{},channel_transfer::Busy);
  quest::CQuestManager::instance().pc.running=false;
  ch={}; ch.m_pkTimedEvent=&ch; run(ch,channel_transfer::Busy);
@@ -136,6 +150,11 @@ int main() {
   if (bad==0) p.id=0; if (bad==1) p.channel=33; if (bad==2) p.length=sizeof(p)+1;
   input.HandleChannelTransfer(&d,reinterpret_cast<const char*>(&p)); CHECK(d.phase==PHASE_CLOSE && !d.replies && !ch.suppressed);
  }
+ ch={}; d=Desc{&ch}; channel_transfer::Editor editor; editor.active=1;
+ input.HandleShopEditor(&d,reinterpret_cast<const char*>(&editor)); CHECK(ch.IsOfflineShopEditing());
+ editor.active=0; input.HandleShopEditor(&d,reinterpret_cast<const char*>(&editor)); CHECK(!ch.IsOfflineShopEditing());
+ ch.BeginChannelChange(); editor.active=1; input.HandleShopEditor(&d,reinterpret_cast<const char*>(&editor)); CHECK(!ch.IsOfflineShopEditing());
+ ch={}; d=Desc{&ch}; editor.active=2; input.HandleShopEditor(&d,reinterpret_cast<const char*>(&editor)); CHECK(d.phase==PHASE_CLOSE);
 }
 '''
 (Path(sys.argv[1])/'channel_server_tests.cpp').write_text(prefix+functions+tests,encoding='utf-8')

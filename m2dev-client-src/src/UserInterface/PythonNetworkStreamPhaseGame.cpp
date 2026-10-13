@@ -469,6 +469,11 @@ bool CPythonNetworkStream::RecvObserverMovePacket()
 
 
 #ifdef ENABLE_CHANNEL_CHANGE
+bool CPythonNetworkStream::SendShopEditor(bool active) {
+    channel_transfer::Editor request{};
+    request.active=active?1:0;
+    return m_strPhase=="Game" && Send(sizeof(request),&request);
+}
 bool CPythonNetworkStream::SendChannelTransfer(uint8_t channel,uint32_t id) {
     channel_transfer::Request request{};
     request.id=id; request.channel=channel;

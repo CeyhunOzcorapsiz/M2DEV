@@ -97,6 +97,7 @@ CPacketInfoCG::CPacketInfoCG()
 {
 #ifdef ENABLE_CHANNEL_CHANGE
     Set(channel_transfer::CGHeader,sizeof(channel_transfer::Request),"ChannelTransfer");
+    Set(channel_transfer::EditorHeader,sizeof(channel_transfer::Editor),"ShopEditor");
 #endif
 	Set(CG::TEXT, sizeof(TPacketCGText), "Text");
 	Set(CG::MARK_LOGIN, sizeof(TPacketCGMarkLogin), "MarkLogin");

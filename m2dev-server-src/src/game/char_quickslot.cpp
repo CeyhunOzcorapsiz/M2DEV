@@ -9,16 +9,16 @@
 /////////////////////////////////////////////////////////////////////////////
 // QUICKSLOT HANDLING
 /////////////////////////////////////////////////////////////////////////////
-void CHARACTER::SyncQuickslot(BYTE bType, BYTE bOldPos, BYTE bNewPos) // bNewPos == 255 면 DELETE
+void CHARACTER::SyncQuickslot(BYTE bType, uint16_t bOldPos, uint16_t bNewPos) // QuickslotDelete is the layout-specific deletion sentinel.
 {
-	if (bOldPos == bNewPos)
+	if (bOldPos >= inventory_layout::QuickslotDelete || bOldPos == bNewPos)
 		return;
 
 	for (int i = 0; i < QUICKSLOT_MAX_NUM; ++i)
 	{
 		if (m_quickslot[i].type == bType && m_quickslot[i].pos == bOldPos)
 		{
-			if (bNewPos == 255)
+			if (bNewPos >= inventory_layout::QuickslotDelete)
 				DelQuickslot(i);
 			else
 			{
@@ -138,7 +138,7 @@ bool CHARACTER::SwapQuickslot(BYTE a, BYTE b)
 	return true;
 }
 
-void CHARACTER::ChainQuickslotItem(LPITEM pItem, BYTE bType, BYTE bOldPos)
+void CHARACTER::ChainQuickslotItem(LPITEM pItem, BYTE bType, uint16_t bOldPos)
 {
 	if (pItem->IsDragonSoul())
 		return;

@@ -51,6 +51,7 @@ constexpr uint16_t PACKET_HEADER_SIZE = 4;
 namespace CG
 {
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
+    constexpr uint16_t SHOP_EDITOR = channel_transfer::EditorHeader;
     // Control (PONG, KEY_RESPONSE moved to EterLib/ControlPackets.h)
     constexpr uint16_t CLIENT_VERSION     = 0x000D;
     constexpr uint16_t STATE_CHECKER      = 0x000F;

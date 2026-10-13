@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include "inventory_layout.h"
 
 #define WORD_MAX 0xffff
 enum EMisc
@@ -12,7 +13,7 @@ enum EMisc
 	ACCOUNT_STATUS_MAX_LEN	= 8,
 	CHARACTER_NAME_MAX_LEN	= 64,
 	SHOP_SIGN_MAX_LEN		= 32,
-	INVENTORY_MAX_NUM		= 90,
+	INVENTORY_MAX_NUM		= inventory_layout::Capacity,
 	ABILITY_MAX_NUM			= 50,
 	EMPIRE_MAX_NUM			= 4,
 	BANWORD_MAX_LEN			= 24,

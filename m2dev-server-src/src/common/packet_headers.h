@@ -43,6 +43,7 @@ constexpr uint32_t GD_FRAME_HEADER_SIZE = 10;
 namespace CG
 {
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
+    constexpr uint16_t SHOP_EDITOR = channel_transfer::EditorHeader;
     // Control
     constexpr uint16_t PONG               = 0x0006;
     constexpr uint16_t KEY_RESPONSE       = 0x000A;

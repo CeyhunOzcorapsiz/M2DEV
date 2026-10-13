@@ -103,6 +103,9 @@ def main():
                 raise RuntimeError(f"005 cleanup regression: {result!r}")
             sql("DELETE FROM player.player WHERE id IN (2000000001, 2000000002);")
 
+    from check_inventory_layout import check_inventory_layout
+    check_inventory_layout(sql)
+
     # Verify the historical schema guarantees after the complete migration chain.
     checks = [
         ("SELECT COUNT(*) FROM information_schema.columns WHERE "

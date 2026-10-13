@@ -1,7 +1,8 @@
 import uiScriptLocale
 import item
 
-EQUIPMENT_START_INDEX = 90
+import player
+EQUIPMENT_START_INDEX = player.EQUIPMENT_SLOT_START
 
 window = {
 	"name" : "InventoryWindow",
@@ -313,3 +314,20 @@ window = {
 # Shared visual skin; original slot coordinates and IDs remain unchanged.
 import uimodern
 uimodern.ModernizeInventoryLayout(window)
+
+if player.INVENTORY_PAGE_COUNT > 2:
+    import copy
+    children = list(window["children"][0]["children"])
+    template = next(child for child in children if child.get("name") == "Inventory_Tab_01")
+    children = [child for child in children if not child.get("name", "").startswith("Inventory_Tab_")]
+    for page in range(player.INVENTORY_PAGE_COUNT):
+        button = copy.deepcopy(template)
+        button["name"] = "Inventory_Tab_%02d" % (page+1)
+        button["x"] = 10+page*40
+        button["tooltip_text"] = "%d / %d" % (page+1,player.INVENTORY_PAGE_COUNT)
+        for key in ("default_image","over_image","down_image"):
+            button[key] = button[key].replace("inventory_tab_","equipment_tab_").replace("tab_button_large_","tab_button_small_")
+        button["children"][0]["name"] = button["name"]+"_Print"
+        button["children"][0]["text"] = str(page+1)
+        children.append(button)
+    window["children"][0]["children"] = tuple(children)

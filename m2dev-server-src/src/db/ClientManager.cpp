@@ -97,7 +97,21 @@ bool CClientManager::Initialize()
 		return false;
 	}
 		
-	//END_BOOT_LOCALIZATION
+    auto layout=CDBManager::instance().DirectQuery("SELECT pages FROM inventory_layout WHERE id=1");
+    if (!layout || layout->uiSQLErrno) {
+        if (inventory_layout::PageCount!=2 || !layout || layout->uiSQLErrno!=1146) {
+            sys_err("Inventory layout metadata unavailable; apply migration 008 offline"); return false;
+        }
+    } else {
+        if (layout->Get()->uiNumRows!=1) { sys_err("Invalid inventory layout metadata"); return false; }
+        auto row=mysql_fetch_row(layout->Get()->pSQLResult);
+        unsigned pages=0;
+        if (row && row[0]) str_to_number(pages,row[0]);
+        if (pages!=inventory_layout::PageCount || (pages==4 && *GetTablePostfix())) {
+            sys_err("Inventory DB/build layout mismatch (DB=%u build=%u)",pages,inventory_layout::PageCount); return false;
+        }
+    }
+    //END_BOOT_LOCALIZATION
 	//ITEM_UNIQUE_ID
 	
 	if (!InitializeNowItemID())
@@ -2132,7 +2146,18 @@ void CClientManager::ProcessPackets(CPeer * peer)
 				break;
 
 			case GD::SETUP:
-				QUERY_SETUP(peer, dwHandle, data);
+                if (dwLength < sizeof(TPacketGDSetup)) { peer->Close(); return; }
+                {
+                    TPacketGDSetup setup;
+                    memcpy(&setup,data,sizeof(setup));
+                    if (setup.inventoryPages != inventory_layout::PageCount ||
+                        (dwLength-sizeof(setup)) % sizeof(TPacketLoginOnSetup) != 0 ||
+                        setup.dwLoginCount != (dwLength-sizeof(setup))/sizeof(TPacketLoginOnSetup)) {
+                        sys_err("SETUP inventory layout/length mismatch; refusing peer");
+                        peer->Close(); return;
+                    }
+                }
+                QUERY_SETUP(peer, dwHandle, data);
 				break;
 
 			case GD::GUILD_CREATE:

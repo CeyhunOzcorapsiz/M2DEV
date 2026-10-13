@@ -1,5 +1,6 @@
 #pragma once
 #include "GameLib/ItemData.h"
+#include "../../../m2dev-server-src/src/common/inventory_layout.h"
 
 struct SAffects
 {
@@ -38,7 +39,7 @@ const DWORD c_FileName_Max_Length = 128;
 const DWORD c_Short_Name_Max_Length = 32;
 
 const DWORD c_Inventory_Page_Size = 5*9; // x*y
-const DWORD c_Inventory_Page_Count = 2;
+const DWORD c_Inventory_Page_Count = inventory_layout::PageCount;
 const DWORD c_ItemSlot_Count = c_Inventory_Page_Size * c_Inventory_Page_Count;
 const DWORD c_Equipment_Count = 12;
 
@@ -308,8 +309,9 @@ enum
 typedef struct SQuickSlot
 {
 	uint8_t Type;
-	uint8_t Position;
+	inventory_layout::GridCell Position;
 } TQuickSlot;
+static_assert(sizeof(TQuickSlot)==1+sizeof(inventory_layout::GridCell), "Quickslot wire layout");
 
 typedef struct TPlayerItemAttribute
 {
