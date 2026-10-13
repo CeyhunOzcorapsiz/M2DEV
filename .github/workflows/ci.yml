@@ -59,12 +59,16 @@ jobs:
           ctest --test-dir /tmp/account-tests --output-on-failure
 
   migrations:
-    name: MariaDB migrations
+    name: MariaDB migrations (${{ matrix.mariadb }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mariadb: ['10.11', '11.8']
     services:
       mariadb:
-        image: mariadb:10.11
+        image: mariadb:${{ matrix.mariadb }}
         env:
           MARIADB_ROOT_PASSWORD: ci-migrations-only
           MARIADB_ROOT_HOST: '%'

@@ -1,6 +1,7 @@
 """Real InnoDB material transfers against check_migrations' disposable schemas only."""
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
+import time
 
 def check_material_storage(sql):
     pid,other=2000000901,2000000902
@@ -24,9 +25,23 @@ def check_material_storage(sql):
                       f"REPLACE INTO player.item(id,owner_id,count,vnum) VALUES({pid},{pid},100,{mat});"):
         fails(statement)
     assert sql(f'SELECT amount FROM player.material_storage_balance WHERE account_id={pid} AND vnum={mat};')=='100'
-    # Two DB connections race the same account. Only one debit/delivery can succeed.
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        replies=list(pool.map(lambda spec:call(*spec),((2,2,pid+10,100,10),(3,2,pid+11,100,11))))
+    # Force both CALLs to wait on the same account row before either can debit.
+    # With the old procedure, both would open their snapshots before this wait.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        gate=pool.submit(sql, f"START TRANSACTION; UPDATE player.material_storage_account SET account_id=account_id WHERE account_id={pid}; "
+                         "DO GET_LOCK('ci_material_race_gate',5); DO SLEEP(8); COMMIT; DO RELEASE_LOCK('ci_material_race_gate');")
+        deadline=time.monotonic()+3
+        while sql("SELECT IS_USED_LOCK('ci_material_race_gate');")=='NULL':
+            if time.monotonic()>=deadline:raise RuntimeError('Material race account gate did not acquire its lock')
+            time.sleep(0.02)
+        racers=[pool.submit(call,*spec) for spec in ((2,2,pid+10,100,10),(3,2,pid+11,100,11))]
+        deadline=time.monotonic()+3
+        # The instance is disposable and these are its only two waiting transactions.
+        while sql("SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_state='LOCK WAIT';")!='2':
+            if time.monotonic()>=deadline:raise RuntimeError('Both material CALLs must block on the account gate')
+            time.sleep(0.02)
+        replies=[race.result() for race in racers]
+        gate.result()
     assert sorted(replies)==['0\t0','5\t0'],replies
     assert sql(f'SELECT COUNT(*),SUM(count) FROM player.item WHERE id IN ({pid+10},{pid+11});')=='1\t100'
     winner=(2,pid+10,10) if replies[0].startswith('0') else (3,pid+11,11)

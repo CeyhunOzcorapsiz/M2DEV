@@ -90,3 +90,19 @@ Bu testler gerçek oyun oturumunun yerine geçmez. Claude review / elle kabul:
 
 Canlı kuruluma bu dilim kopyalanmadı ve özellik açılmadı. Kod kabulü [KRİTİK]
 PR'ın Claude review'ını ve kullanıcı merge kararını bekler.
+
+## #32 — Snapshot isolation kilit sırası düzeltmesi
+
+009 uygulanmış kurulumlarda, bütün yazarlar kapalı ve yedek doğrulanmışken
+`011_material_transfer_lock_first.sql` uygulanır. Bu migration yalnız
+`m2dev_material_transfer` prosedürünü DROP + CREATE ile değiştirir; hesap
+kilidi START TRANSACTION'dan sonraki ilk ifadedir. Böylece oyuncu/layout
+okuması kilit beklemesinden önce eski snapshot açmaz. 009 ve mevcut veri,
+trigger, journal/nonce sözleşmesi değiştirilmez. DDL otomatik commit yapar;
+başarısız uygulama halinde yazarlar tekrar açılmadan prosedür doğrulanmalıdır.
+
+CI, MariaDB 10.11 ve 11.8'de bütün migration ve iki depo yarış testlerini
+çalıştırır. 11.8 testi snapshot isolation ON doğrulaması yapar. Malzeme yarışı
+başlamadan hesap satırı üçüncü bir bağlantıyla tutulur; iki CALL'ın da kilitte
+beklediği doğrulanır. Sonuç tam olarak bir başarılı teslim ve bir yetersiz
+bakiye cevabı olmalıdır; 1020/Unknown veya bağlantı hatası başarı sayılmaz.
