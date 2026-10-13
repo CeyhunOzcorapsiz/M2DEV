@@ -72,8 +72,7 @@ jobs:
             /m2dev-server/sql/
             /tools/ci/
             /m2dev-server-src/src/common/
-            /m2dev-server-src/src/db/OfflineShopTransactionWorker.cpp
-            /m2dev-server-src/src/db/OfflineShopTransactionWorker.h
+            /m2dev-server-src/src/db/
 
       - name: Install MariaDB client
         run: |
