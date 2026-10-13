@@ -5897,6 +5897,10 @@ bool CHARACTER::PickupItem(DWORD dwVID)
 								M2_DESTROY_ITEM(item);
 								if (item2->GetType() == ITEM_QUEST)
 									quest::CQuestManager::instance().PickupItem (GetPlayerID(), item2);
+#ifdef ENABLE_CONTRACTS
+									if (item2->GetType() == ITEM_MATERIAL)
+										this->ContractProgress(Contract::PickMaterials, 1);
+#endif
 								return true;
 							}
 						}
@@ -5939,6 +5943,10 @@ bool CHARACTER::PickupItem(DWORD dwVID)
 
 				if (item->GetType() == ITEM_QUEST)
 					quest::CQuestManager::instance().PickupItem (GetPlayerID(), item);
+#ifdef ENABLE_CONTRACTS
+					if (item->GetType() == ITEM_MATERIAL)
+						this->ContractProgress(Contract::PickMaterials, 1);
+#endif
 			}
 
 			//Motion(MOTION_PICKUP);
@@ -6003,6 +6011,10 @@ bool CHARACTER::PickupItem(DWORD dwVID)
 
 			if (item->GetType() == ITEM_QUEST)
 				quest::CQuestManager::instance().PickupItem (owner->GetPlayerID(), item);
+#ifdef ENABLE_CONTRACTS
+				if (item->GetType() == ITEM_MATERIAL)
+					owner->ContractProgress(Contract::PickMaterials, 1);
+#endif
 
 			return true;
 		}

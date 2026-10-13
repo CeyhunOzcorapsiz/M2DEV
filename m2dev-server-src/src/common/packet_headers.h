@@ -6,6 +6,7 @@
 #include "seal_vault.h"
 #include "emblem_packets.h"
 #include "skill_marks.h"
+#include "contracts.h"
 
 #include <cstdint>
 #include "channel_transfer.h"

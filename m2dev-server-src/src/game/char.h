@@ -10,6 +10,7 @@
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
 #include "common/skill_marks.h"
+#include "common/contracts.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -1260,6 +1261,14 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		std::unordered_map<uint8_t, uint8_t> m_skillMarks;
 		bool			m_skillMarksLoaded = false;
 		uint32_t		m_skillMarkSequence = 0;
+#endif
+#ifdef ENABLE_CONTRACTS
+		void			ContractRequest(const Contract::Request& request);
+		void			ContractProgress(uint8_t kind, uint16_t amount);
+		void			ContractOnKill(LPCHARACTER victim);
+		void			SendActiveContract(uint32_t sequence, uint8_t status);
+		uint16_t		ContractDoneMask();
+		uint32_t		m_contractSequence = 0;
 #endif
 		void			CopyDragonSoulItemGrid(std::vector<WORD>& vDragonSoulItemGrid) const;
 

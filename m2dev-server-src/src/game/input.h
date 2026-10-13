@@ -156,6 +156,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_SKILL_MARKS
         int HandleSkillMark(LPDESC,const char*);
 #endif
+#ifdef ENABLE_CONTRACTS
+        int HandleContract(LPDESC,const char*);
+#endif
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
         int HandleMaterialStorage(LPDESC,const char*);

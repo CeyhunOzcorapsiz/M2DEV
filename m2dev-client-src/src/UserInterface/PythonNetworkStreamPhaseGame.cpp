@@ -4741,6 +4741,19 @@ bool CPythonNetworkStream::SendSealCraft(uint8_t action,uint32_t sequence,uint16
     SealVault::CraftRequest request{};request.action=action;request.sequence=sequence;request.cell=cell;request.slot=slot;
     return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
 }
+#ifdef ENABLE_CONTRACTS
+bool CPythonNetworkStream::SendContract(uint32_t sequence,uint8_t action,uint8_t family,uint8_t slot){
+    Contract::Request request{};request.sequence=sequence;request.action=action;request.family=family;request.slot=slot;
+    return m_strPhase=="Game" && Contract::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvContract(){
+    Contract::Info info{};if(!Recv(sizeof(info),&info))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_Contract",
+        Py_BuildValue("(IiiiiiiIiIi)",info.sequence,int(info.status),int(info.family),int(info.slot),int(info.kind),int(info.target),int(info.progress),
+            info.rewardVnum,int(info.rewardCount),info.remainingSec,int(info.done)));
+    return true;
+}
+#endif
 #ifdef ENABLE_SKILL_MARKS
 bool CPythonNetworkStream::SendSkillMark(uint32_t sequence,uint8_t skill,uint8_t stage,uint8_t choice){
     SkillMark::Request request{};request.sequence=sequence;request.skill=skill;request.stage=stage;request.choice=choice;

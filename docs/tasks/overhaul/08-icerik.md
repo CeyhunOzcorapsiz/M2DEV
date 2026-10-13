@@ -9,6 +9,13 @@ Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski
 
 1–300 rehberli rota; Paragon/mitik düğümler; Rota Sözleşmeleri; zorluklar; geçitler; lonca baskını ve dünya olayları.
 
+## Uygulama dilimleri
+
+1. `ENABLE_CONTRACTS`: Rota Sözleşmeleri; deterministik günlük teklif, yeniden çekiliş yok. [Teslim](../../reference/CONTRACTS.md).
+2. K17 kısa zindan akışı: aşama HUD'u, 1,5 sn geçiş, Tekrar gir, bilet ve bekleme süresi, saatlik verim bütçesi.
+3. Zorluk kademeleri, mutatörler, K15 Direnç Eşiği, K10 Hatıralar.
+4. Kadim Geçitler, Lonca Baskını, dünya olayları.
+
 ## Kabul kriterleri
 
 - [ ] İki kalıcı sözleşme teklifi, net hedef/süre/ödül; otomatik çekiliş yok.

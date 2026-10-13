@@ -371,6 +371,9 @@ class Interface(object):
 		if getattr(self,"wndSkillMark",None):
 			self.wndSkillMark.Destroy()
 			self.wndSkillMark=None
+		if getattr(self,"wndContract",None):
+			self.wndContract.Destroy()
+			self.wndContract=None
 		if getattr(self,"wndMailbox",None):
 			self.wndMailbox.Destroy()
 			self.wndMailbox=None
@@ -1123,6 +1126,21 @@ class Interface(object):
 
 	def OnSkillMark(self,*args):
 		if getattr(app,"ENABLE_SKILL_MARKS",False):self._SkillMarkWindow().Receive(*args)
+
+	def _ContractWindow(self):
+		if not getattr(self,"wndContract",None):
+			import uicontract
+			self.wndContract=uicontract.ContractWindow()
+		return self.wndContract
+
+	def ToggleContractWindow(self):
+		if not getattr(app,"ENABLE_CONTRACTS",False) or player.IsObserverMode():return
+		window=self._ContractWindow()
+		if window.IsShow():window.Close()
+		else:window.Open()
+
+	def OnContract(self,*args):
+		if getattr(app,"ENABLE_CONTRACTS",False):self._ContractWindow().Receive(*args)
 
 	def TryEmblemTempo(self,localSlot):
 		hud=getattr(self,"wndEmblemHud",None)

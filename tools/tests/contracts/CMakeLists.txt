@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.19)
+project(contract_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(contract_tests "${CMAKE_CURRENT_SOURCE_DIR}/contract_tests.cpp")
+target_compile_features(contract_tests PRIVATE cxx_std_17)
+target_compile_definitions(contract_tests PRIVATE ENABLE_CONTRACTS)
+target_include_directories(contract_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME contracts COMMAND contract_tests)

@@ -6,6 +6,7 @@
 #include "../../../m2dev-server-src/src/common/seal_vault.h"
 #include "../../../m2dev-server-src/src/common/emblem_packets.h"
 #include "../../../m2dev-server-src/src/common/skill_marks.h"
+#include "../../../m2dev-server-src/src/common/contracts.h"
 #include "StdAfx.h"
 #include "GameType.h"
 
