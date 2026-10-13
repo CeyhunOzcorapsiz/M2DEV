@@ -4,6 +4,7 @@
 #include <unordered_map>
 
 #include "common/stl.h"
+#include "common/material_storage.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -824,7 +825,21 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			IsStateIdle() const			{ return IsState((CState&)m_stateIdle); }
 		bool			IsWalking() const			{ return m_bNowWalking || GetStamina()<=0; }
 		void			SetWalking(bool bWalkFlag)	{ m_bWalking=bWalkFlag; }
-		void			SetNowWalking(bool bWalkFlag);	
+	#ifdef ENABLE_MATERIAL_STORAGE
+        bool IsMaterialPending()const {return m_materialRequest.sequence!=0;}
+        bool MaterialCellReserved(uint16_t cell,uint8_t size)const {
+            if(!IsMaterialPending())return false;
+            for(unsigned i=0;i<size;++i)if(cell+i*inventory_layout::Columns==m_materialRequest.cell)return true;
+            return false;
+        }
+        void MaterialRequest(const MaterialStorage::Request&);
+        void MaterialResult(const MaterialStorage::DBResult&);
+        void DestroyMaterialEscrow();
+        MaterialStorage::DBRequest m_materialRequest{};
+        uint32_t m_materialSequence=0,m_materialStarted=0,m_materialBurstStarted=0,m_materialListSequence=0,m_materialListStarted=0;
+        uint16_t m_materialBurst=0;
+#endif
+	void			SetNowWalking(bool bWalkFlag);
 		void			ResetWalking()			{ SetNowWalking(m_bWalking); }
 
 		bool			Goto(long x, long y);	// 바로 이동 시키지 않고 목표 위치로 BLENDING 시킨다.

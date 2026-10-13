@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../m2dev-server-src/src/common/material_storage.h"
 #include "StdAfx.h"
 #include "GameType.h"
 
@@ -50,6 +51,7 @@ constexpr uint16_t PACKET_HEADER_SIZE = 4;
 // ============================================================================
 namespace CG
 {
+    constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::CGHeader;
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
     constexpr uint16_t SHOP_EDITOR = channel_transfer::EditorHeader;
     // Control (PONG, KEY_RESPONSE moved to EterLib/ControlPackets.h)
@@ -158,6 +160,7 @@ namespace CG
 // ============================================================================
 namespace GC
 {
+    constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::GCHeader;
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::GCHeader;
     // Control (PING, PHASE, KEY_CHALLENGE, KEY_COMPLETE moved to EterLib/ControlPackets.h)
     constexpr uint16_t RESPOND_CHANNELSTATUS = 0x0010;

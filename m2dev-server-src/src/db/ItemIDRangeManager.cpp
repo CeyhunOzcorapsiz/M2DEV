@@ -92,7 +92,11 @@ bool CItemIDRangeManager::BuildRange(DWORD dwMin, DWORD dwMax, TItemIDRangeTable
 
 	snprintf(szQuery, sizeof(szQuery), "SELECT MAX(id) FROM item%s WHERE id >= %u and id <= %u", GetTablePostfix(), dwMin, dwMax);
 
-	auto pMsg = CDBManager::instance().DirectQuery(szQuery);
+	if(CClientManager::instance().HasMaterialIDs()) {
+        snprintf(szQuery,sizeof(szQuery),"SELECT MAX(id) FROM (SELECT MAX(id) AS id FROM item%s WHERE id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_retired_item WHERE item_id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_storage_operation WHERE item_id BETWEEN %u AND %u) ids",GetTablePostfix(),dwMin,dwMax,dwMin,dwMax,dwMin,dwMax);
+    }
+    auto pMsg = CDBManager::instance().DirectQuery(szQuery);
+    if(!pMsg || pMsg->uiSQLErrno || !pMsg->Get() || !pMsg->Get()->pSQLResult)return false;
 
 	if (pMsg != NULL)
 	{
@@ -103,6 +107,7 @@ bool CItemIDRangeManager::BuildRange(DWORD dwMin, DWORD dwMax, TItemIDRangeTable
 		}
 	}
 
+    if(dwItemMaxID==UINT32_MAX)return false;
 	if (dwItemMaxID == 0)
 		dwItemMaxID = dwMin;
 	else

@@ -787,7 +787,10 @@ void CPythonNetworkStream::RegisterSelectHandlers()
 
 void CPythonNetworkStream::RegisterGameHandlers()
 {
-	auto& h = m_gameHandlers;
+    auto& h = m_gameHandlers;
+#ifdef ENABLE_MATERIAL_STORAGE
+    h[MaterialStorage::GCHeader]={&CPythonNetworkStream::RecvMaterialStorage,sizeof(MaterialStorage::Result),false};
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
     h[channel_transfer::GCHeader]={ &CPythonNetworkStream::RecvChannelTransfer,sizeof(channel_transfer::Result),false };
 #endif

@@ -4668,3 +4668,19 @@ bool CPythonNetworkStream::RecvDungeonJournal()
     return true;
 }
 #endif
+
+#ifdef ENABLE_MATERIAL_STORAGE
+bool CPythonNetworkStream::SendMaterialStorage(const MaterialStorage::Request& request) {
+    return m_strPhase=="Game" && MaterialStorage::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvMaterialStorage() {
+    uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
+    if(frame[0]!=MaterialStorage::GCHeader || frame[1]!=sizeof(MaterialStorage::Result)){ClearRecvBuffer();return false;}
+    MaterialStorage::Result result{};if(!Recv(sizeof(result),&result))return false;
+    const auto& data=result.data;if(!MaterialStorage::Valid(data)){ClearRecvBuffer();return false;}
+    PyObject* rows=PyList_New(data.count);
+    for(unsigned i=0;i<data.count;++i)PyList_SET_ITEM(rows,i,Py_BuildValue("(IK)",data.rows[i].vnum,static_cast<unsigned long long>(data.rows[i].balance)));
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_MaterialStorage",Py_BuildValue("(IiiKIiO)",data.sequence,int(data.action),int(data.status),static_cast<unsigned long long>(data.balance),data.cursor,int(data.more),rows));
+    Py_DECREF(rows);return true;
+}
+#endif

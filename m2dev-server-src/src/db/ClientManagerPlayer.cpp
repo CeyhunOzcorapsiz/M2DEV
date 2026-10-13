@@ -212,6 +212,9 @@ void CClientManager::PutPlayerCache(TPlayerTable * pNew)
  */
 void CClientManager::QUERY_PLAYER_LOAD(CPeer * peer, DWORD dwHandle, TPlayerLoadPacket * packet)
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(MaterialAccountBusy(packet->account_id) || MaterialSaveBusy(packet->player_id)){peer->EncodeHeader(DG::PLAYER_LOAD_FAILED,dwHandle,0);return;}
+#endif
 	CPlayerTableCache * c;
 	TPlayerTable * pTab;
 	
@@ -249,7 +252,7 @@ void CClientManager::QUERY_PLAYER_LOAD(CPeer * peer, DWORD dwHandle, TPlayerLoad
 		pTab = c->Get();
 
 #ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
-		if (!m_playerSaveSessions.Bind(pTab->id, peer->GetHandle(), dwHandle))
+		if (!m_playerSaveSessions.Bind(pTab->id, peer->GetHandle(), dwHandle,packet->account_id))
 		{
 			peer->EncodeHeader(DG::PLAYER_LOAD_FAILED, dwHandle, 0);
 			return;
@@ -703,7 +706,7 @@ void CClientManager::RESULT_PLAYER_LOAD(CPeer * peer, MYSQL_RES * pRes, ClientHa
 	}
 
 #ifdef ENABLE_PLAYER_SAVE_SESSION_GUARD
-	if (!m_playerSaveSessions.Bind(tab.id, peer->GetHandle(), pkInfo->dwHandle))
+	if (!m_playerSaveSessions.Bind(tab.id, peer->GetHandle(), pkInfo->dwHandle,pkInfo->account_id))
 	{
 		peer->EncodeHeader(DG::PLAYER_LOAD_FAILED, pkInfo->dwHandle, 0);
 		return;
@@ -1042,6 +1045,9 @@ void CClientManager::__QUERY_PLAYER_DELETE(CPeer* peer, DWORD dwHandle, TPlayerD
 	}
 
 	TAccountTable & r = ld->GetAccountRef();
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(MaterialAccountBusy(r.id) || MaterialSaveBusy(packet->player_id)){peer->EncodeHeader(DG::PLAYER_DELETE_FAILED,dwHandle,1);peer->EncodeBYTE(packet->account_index);return;}
+#endif
 
 	// block for japan 
 	if (g_stLocale != "sjis")

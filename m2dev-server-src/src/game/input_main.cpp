@@ -3473,6 +3473,16 @@ int CInputMain::HandleChannelTransfer(LPDESC desc,const char* data) {
 }
 #endif
 
+#ifdef ENABLE_MATERIAL_STORAGE
+int CInputMain::HandleMaterialStorage(LPDESC desc,const char* data) {
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(MaterialStorage::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    MaterialStorage::Request request;memcpy(&request,data,sizeof(request));
+    if(!MaterialStorage::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->MaterialRequest(request);
+    return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
@@ -3481,6 +3491,9 @@ void CInputMain::RegisterHandlers()
 #ifdef ENABLE_CHANNEL_CHANGE
     reg(channel_transfer::CGHeader,&CInputMain::HandleChannelTransfer);
     reg(channel_transfer::EditorHeader,&CInputMain::HandleShopEditor);
+#endif
+#ifdef ENABLE_MATERIAL_STORAGE
+    reg(MaterialStorage::CGHeader,&CInputMain::HandleMaterialStorage);
 #endif
 #ifdef ENABLE_DUNGEON_INFO
     reg(DungeonJournal::CGHeader, &CInputMain::HandleDungeonJournal);
@@ -3575,7 +3588,10 @@ int CInputMain::Analyze(LPDESC d, uint16_t wHeader, const char * c_pData)
     // Approved transfer freezes all subsequent gameplay/economy requests until logout.
     if (ch->IsChannelChangePending() && wHeader!=CG::PONG) return 0;
 #endif
-	auto it = m_handlers.find(wHeader);
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(ch->IsMaterialPending() && wHeader!=CG::PONG)return 0;
+#endif
+    auto it = m_handlers.find(wHeader);
 	if (it == m_handlers.end())
 	{
 		sys_err("CInputMain::Analyze: unknown header %d (0x%04X) from %s", wHeader, wHeader, ch->GetName());
@@ -3614,7 +3630,10 @@ int CInputDead::Analyze(LPDESC d, uint16_t wHeader, const char * c_pData)
 		return 0;
 	}
 
-	auto it = m_handlers.find(wHeader);
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(d->GetCharacter()->IsMaterialPending() && wHeader!=CG::PONG)return 0;
+#endif
+    auto it = m_handlers.find(wHeader);
 	if (it == m_handlers.end())
 		return 0;
 

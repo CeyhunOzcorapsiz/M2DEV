@@ -13,10 +13,16 @@ Taban: güncel origin/main. Ön koşul: Revizyon 02 kabul/review ve merge; gerek
    dönüşümü; #28 kanal Busy notu. [Teslim ve açık canlı kontroller](../../reference/INVENTORY_LAYOUT.md).
    EQUIPMENT.pos göreli kaydedildiğinden kendisi kaydırılmaz; kemer hücreleri ve
    bunlara referans veren quickslot'lar birlikte dönüştürülür.
-2. İlk dilimin Claude review/merge'i sonrası: DB core işlemleriyle atomik malzeme/
-   hesap deposu; sahiplik/antiflag, dolu envanter ve eşzamanlı oturum testleri.
-3. Depo temeli sonrası: Posta Kutusu; tekrar/bağlantı kopması/ödül taleplerinde
-   tek teslim, DB cache uyumu, atomik claim ve dolu çantada ödül koruması; sıralama.
+   #29 merge edildi; kalan canlı kontroller referans dosyasında açık tutulur.
+2. Malzeme Deposu: hesap ortak ham malzeme bakiyesi, atomik yatır/çek,
+   journal replay, tüketilen ID koruması, oturum/cache fence'leri ve aranabilir
+   UI. [Teslim ve elle testler](../../reference/MATERIAL_STORAGE.md).
+3. Malzeme PR'ının review/merge'i sonrası hesap deposu: normal eşya nitelikleri
+   korunarak atomik taşıma; sahiplik/antiflag, dolu çanta ve eşzamanlı oturum testleri.
+4. Depo temeli sonrası: Posta Kutusu; tekrar/bağlantı kopması/ödül taleplerinde
+   tek teslim, DB cache uyumu, atomik claim ve dolu çantada ödül koruması.
+5. Son olarak sıralama: çok hücreli eşya, filtre/hücre eşlemesi ve quickslot
+   referansları korunur; transfer beklerken çalışmaz.
 
 İlk dilim bütün fazın tamamlanması değildir. Bağımlı PR güncel main'e kurulur;
 stacked PR açılmaz. Depo/posta için yalnız pencere veya schema hazırlamak kabul

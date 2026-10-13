@@ -414,6 +414,10 @@ void ITEM_MANAGER::FlushDelayedSave(LPITEM item)
 
 void ITEM_MANAGER::SaveSingleItem(LPITEM item)
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    // Escrow / SQL-created delivery must never enqueue an implicit DESTROY/SAVE.
+    if(item->GetSkipSave())return;
+#endif
 	if (!item->GetOwner())
 	{
 		DWORD dwID = item->GetID();
@@ -440,7 +444,11 @@ void ITEM_MANAGER::SaveSingleItem(LPITEM item)
 	thecore_memcpy(t.alSockets, item->GetSockets(), sizeof(t.alSockets));
 	thecore_memcpy(t.aAttr, item->GetAttributes(), sizeof(t.aAttr));
 
-	db_clientdesc->DBPacketHeader(GD::ITEM_SAVE, 0, sizeof(TPlayerItem));
+#ifdef ENABLE_MATERIAL_STORAGE
+    db_clientdesc->DBPacketHeader(GD::ITEM_SAVE,item->GetOwner() && item->GetOwner()->GetDesc()?item->GetOwner()->GetDesc()->GetHandle():0,sizeof(TPlayerItem));
+#else
+    db_clientdesc->DBPacketHeader(GD::ITEM_SAVE,0,sizeof(TPlayerItem));
+#endif
 	db_clientdesc->Packet(&t, sizeof(TPlayerItem));
 }
 

@@ -4,6 +4,7 @@
 #include "common/offline_shop_search.h"
 #include "common/offline_shop_info.h"
 #include "common/dungeon_journal.h"
+#include "common/material_storage.h"
 #include "packet_info.h"
 
 CPacketInfo::CPacketInfo()
@@ -95,6 +96,10 @@ void CPacketInfo::Log(const char * c_pszFileName)
 
 CPacketInfoCG::CPacketInfoCG()
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    Set(MaterialStorage::CGHeader,sizeof(MaterialStorage::Request),"MaterialStorage");
+#endif
+
 #ifdef ENABLE_CHANNEL_CHANGE
     Set(channel_transfer::CGHeader,sizeof(channel_transfer::Request),"ChannelTransfer");
     Set(channel_transfer::EditorHeader,sizeof(channel_transfer::Editor),"ShopEditor");

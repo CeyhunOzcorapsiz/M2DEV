@@ -2119,6 +2119,14 @@ bool CInputDB::Process(LPDESC d, const void * orig, int bytes, int & r_iBytesPro
 
 		const char * pRealData = (c_pData + FRAME_SIZE);
 
+#ifdef ENABLE_MATERIAL_STORAGE
+        if(wHeader==MaterialStorage::DGHeader) {
+            if(iSize==sizeof(MaterialStorage::DBResult)) {
+                MaterialStorage::DBResult result;memcpy(&result,pRealData,sizeof(result));
+                if(auto* target=FindByHandle())if(auto* ch=target->GetCharacter())if(target->IsPhase(PHASE_GAME))ch->MaterialResult(result);
+            } else {d->SetPhase(PHASE_CLOSE);return true;}
+        } else
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
         if (wHeader == OfflineShopInfo::DGHeader)
         {

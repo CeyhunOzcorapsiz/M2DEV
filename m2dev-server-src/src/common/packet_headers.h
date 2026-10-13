@@ -1,4 +1,5 @@
 #pragma once
+#include "material_storage.h"
 
 #include <cstdint>
 #include "channel_transfer.h"
@@ -42,6 +43,7 @@ constexpr uint32_t GD_FRAME_HEADER_SIZE = 10;
 // ============================================================================
 namespace CG
 {
+    constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::CGHeader;
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
     constexpr uint16_t SHOP_EDITOR = channel_transfer::EditorHeader;
     // Control
@@ -151,6 +153,7 @@ namespace CG
 // ============================================================================
 namespace GC
 {
+    constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::GCHeader;
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::GCHeader;
     // Control
     constexpr uint16_t PING               = 0x0007;
@@ -356,6 +359,7 @@ namespace GG
 // ============================================================================
 namespace GD
 {
+    constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::GDHeader;
     constexpr uint16_t LOGOUT               = 0x9001;
     constexpr uint16_t PLAYER_LOAD           = 0x9002;
     constexpr uint16_t PLAYER_SAVE           = 0x9003;
@@ -469,6 +473,7 @@ namespace GD
 // ============================================================================
 namespace DG
 {
+    constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::DGHeader;
     constexpr uint16_t NOTICE                = 0x9101;
 
     constexpr uint16_t LOGIN_SUCCESS         = 0x9102;

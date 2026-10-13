@@ -362,6 +362,9 @@ class Interface(object):
 	################################
 
 	def Close(self):
+		if getattr(self,"wndMaterialStorage",None):
+			self.wndMaterialStorage.Destroy()
+			self.wndMaterialStorage = None
 		if self.wndSystemHub:
 			self.wndSystemHub.Destroy()
 			self.wndSystemHub = None
@@ -1004,6 +1007,17 @@ class Interface(object):
 
 	def ToggleCharacterWindowStatusPage(self):
 		self.ToggleCharacterWindow("STATUS")
+
+	def ToggleMaterialStorageWindow(self):
+		if not getattr(app,"ENABLE_MATERIAL_STORAGE",False): return
+		if not getattr(self,"wndMaterialStorage",None):
+			import uimaterialstorage
+			self.wndMaterialStorage = uimaterialstorage.MaterialWindow()
+		if self.wndMaterialStorage.IsShow(): self.wndMaterialStorage.Close()
+		else: self.wndMaterialStorage.Open()
+
+	def OnMaterialStorage(self,*args):
+		if getattr(self,"wndMaterialStorage",None): self.wndMaterialStorage.Receive(*args)
 
 	def ToggleInventoryWindow(self):
 		if False == player.IsObserverMode():

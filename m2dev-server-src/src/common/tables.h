@@ -501,6 +501,7 @@ typedef struct SPacketGDSetup
 	uint32_t	dwLoginCount;
 	uint8_t	bAuthServer;
 	uint8_t inventoryPages;
+	uint8_t materialStorage;
 } TPacketGDSetup;
 
 typedef struct SPacketDGMapLocations
@@ -878,6 +879,10 @@ typedef struct SPacketLoginOnSetup
 	char    szSocialID[SOCIAL_ID_MAX_LEN + 1];
 	char    szHost[MAX_HOST_LENGTH + 1];
 	uint32_t   dwLoginKey;
+#ifdef ENABLE_MATERIAL_STORAGE
+    uint32_t dwPlayerID;
+    uint32_t dwDescriptor;
+#endif
 } TPacketLoginOnSetup;
 
 typedef struct SPacketGDCreateObject

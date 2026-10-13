@@ -403,6 +403,9 @@ void CHARACTER::Create(const char * c_pszName, DWORD vid, bool isPC)
 
 void CHARACTER::Destroy()
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    DestroyMaterialEscrow();
+#endif
 #ifdef ENABLE_ALTERNATIVE_ARTS
 	if (IsPC())
 		CAlternativeArtsManager::instance().RemoveCharacter(this);
@@ -4189,6 +4192,10 @@ void CHARACTER::SetNextStatePulse(int iNextPulse)
 // 캐릭터 인스턴스 업데이트 함수.
 void CHARACTER::UpdateCharacter(DWORD dwPulse)
 {
+#ifdef ENABLE_MATERIAL_STORAGE
+    if(m_materialListSequence && uint32_t(get_dword_time()-m_materialListStarted)>10000)m_materialListSequence=0;
+    if(IsMaterialPending() && uint32_t(get_dword_time()-m_materialStarted)>10000 && GetDesc())GetDesc()->SetPhase(PHASE_CLOSE);
+#endif
 	CFSM::Update();
 }
 
