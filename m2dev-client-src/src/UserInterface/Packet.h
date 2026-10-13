@@ -2,6 +2,7 @@
 #include "../../../m2dev-server-src/src/common/material_storage.h"
 #include "../../../m2dev-server-src/src/common/account_storage.h"
 #include "../../../m2dev-server-src/src/common/mailbox.h"
+#include "../../../m2dev-server-src/src/common/inventory_sort.h"
 #include "StdAfx.h"
 #include "GameType.h"
 

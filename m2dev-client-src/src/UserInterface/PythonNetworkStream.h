@@ -176,6 +176,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
     bool SendAccountStorage(const AccountStorage::Request&);
     bool RecvAccountStorage();
 #endif
+#ifdef ENABLE_INVENTORY_SORT
+        bool SendInventorySort(uint32_t sequence);
+#endif
 #ifdef ENABLE_MAILBOX
         bool SendMailbox(const Mailbox::Request&);
         bool RecvMailbox();

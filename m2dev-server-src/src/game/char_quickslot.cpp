@@ -157,3 +157,28 @@ void CHARACTER::ChainQuickslotItem(LPITEM pItem, BYTE bType, uint16_t bOldPos)
 	}
 }
 
+
+#ifdef ENABLE_INVENTORY_SORT
+// Applies a whole permutation at once; SetQuickslot would delete a slot that still points at a cell yet to move.
+void CHARACTER::RemapItemQuickslots(const std::unordered_map<uint16_t,uint16_t>& moves)
+{
+	for (int i = 0; i < QUICKSLOT_MAX_NUM; ++i)
+	{
+		if (m_quickslot[i].type != QUICKSLOT_TYPE_ITEM)
+			continue;
+		const auto found = moves.find(m_quickslot[i].pos);
+		if (found == moves.end())
+			continue;
+		m_quickslot[i].pos = found->second;
+		if (GetDesc())
+		{
+			struct packet_quickslot_add pack;
+			pack.header = GC::QUICKSLOT_ADD;
+			pack.length = sizeof(pack);
+			pack.pos = i;
+			pack.slot = m_quickslot[i];
+			GetDesc()->Packet(&pack, sizeof(pack));
+		}
+	}
+}
+#endif

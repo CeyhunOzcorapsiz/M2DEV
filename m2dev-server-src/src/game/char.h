@@ -7,6 +7,7 @@
 #include "common/material_storage.h"
 #include "common/account_storage.h"
 #include "common/mailbox.h"
+#include "common/inventory_sort.h"
 #include "entity.h"
 #include "FSM.h"
 #include "horse_rider.h"
@@ -991,6 +992,12 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			DelQuickslot(BYTE pos);
 		bool			SwapQuickslot(BYTE a, BYTE b);
 		void			ChainQuickslotItem(LPITEM pItem, BYTE bType, uint16_t bOldPos);
+#ifdef ENABLE_INVENTORY_SORT
+		void			RemapItemQuickslots(const std::unordered_map<uint16_t,uint16_t>& moves);
+		// Merge identical stacks and repack the main inventory by category; never drops or overlaps an item.
+		void			SortInventory(const inventory_sort::Request& request);
+		uint32_t		m_sortSequence = 0, m_lastSort = 0;
+#endif
 
 	protected:
 		TQuickslot		m_quickslot[QUICKSLOT_MAX_NUM];

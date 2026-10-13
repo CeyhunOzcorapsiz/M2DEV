@@ -2,6 +2,7 @@
 #include "material_storage.h"
 #include "account_storage.h"
 #include "mailbox.h"
+#include "inventory_sort.h"
 
 #include <cstdint>
 #include "channel_transfer.h"

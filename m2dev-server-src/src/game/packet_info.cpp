@@ -96,6 +96,9 @@ void CPacketInfo::Log(const char * c_pszFileName)
 
 CPacketInfoCG::CPacketInfoCG()
 {
+#ifdef ENABLE_INVENTORY_SORT
+    Set(inventory_sort::CGHeader,sizeof(inventory_sort::Request),"InventorySort");
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MAILBOX
     Set(Mailbox::CGHeader,sizeof(Mailbox::Request),"Mailbox");
