@@ -1254,6 +1254,10 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 
 	if (!pkKiller && m_dwKillerPID)
 		pkKiller = CHARACTER_MANAGER::instance().FindByPID(m_dwKillerPID);
+#ifdef ENABLE_CONTRACTS
+	if (!IsPC() && pkKiller && pkKiller->IsPC())
+		pkKiller->ContractOnKill(this);
+#endif
 
 	m_dwKillerPID = 0; // 반드시 초기화 해야함 DO NOT DELETE THIS LINE UNLESS YOU ARE 1000000% SURE
 

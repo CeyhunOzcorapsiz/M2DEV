@@ -353,6 +353,14 @@ PyObject* netSendSealCraft(PyObject*,PyObject* args){
     if(action<SealVault::Feed || action>SealVault::Unlock || cell>UINT16_MAX || slot<0 || (slot!=SealVault::NoSlot && slot>=SealVault::SlotCount))return PyBool_FromLong(0);
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendSealCraft(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
 }
+#ifdef ENABLE_CONTRACTS
+PyObject* netSendContract(PyObject*,PyObject* args){
+    unsigned sequence;int action,family,slot;
+    if(!PyArg_ParseTuple(args,"Iiii",&sequence,&action,&family,&slot))return nullptr;
+    if(action<Contract::List || action>Contract::Abandon || family<0 || family>=Contract::FamilyCount || slot<0 || slot>=Contract::SlotCount)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendContract(sequence,uint8_t(action),uint8_t(family),uint8_t(slot)));
+}
+#endif
 #ifdef ENABLE_SKILL_MARKS
 PyObject* netSendSkillMark(PyObject*,PyObject* args){
     unsigned sequence;int skill,stage,choice;
@@ -1943,6 +1951,9 @@ void initnet()
 #endif
 #ifdef ENABLE_SKILL_MARKS
         {"SendSkillMark",netSendSkillMark,METH_VARARGS},
+#endif
+#ifdef ENABLE_CONTRACTS
+        {"SendContract",netSendContract,METH_VARARGS},
 #endif
 #endif
 #endif

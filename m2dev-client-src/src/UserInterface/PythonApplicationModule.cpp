@@ -1645,6 +1645,11 @@ void initapp()
     PyModule_AddIntConstant(poModule,"ENABLE_ACCOUNT_STORAGE",0);
     PyModule_AddIntConstant(poModule,"ENABLE_MAILBOX",0);
 #endif
+#ifdef ENABLE_CONTRACTS
+    PyModule_AddIntConstant(poModule,"ENABLE_CONTRACTS",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_CONTRACTS",0);
+#endif
 #ifdef ENABLE_SKILL_MARKS
     PyModule_AddIntConstant(poModule,"ENABLE_SKILL_MARKS",1);
 #else

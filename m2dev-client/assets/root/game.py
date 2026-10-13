@@ -398,6 +398,7 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_LSHIFT]		= lambda: self.__SetQuickPageMode()
 
 		onPressKeyDict[app.DIK_J]			= lambda: self.__PressJKey()
+		onPressKeyDict[app.DIK_K]			= lambda: self.interface.ToggleContractWindow()
 		onPressKeyDict[app.DIK_H]			= lambda: self.__PressHKey()
 		onPressKeyDict[app.DIK_B]			= lambda: self.__PressBKey()
 		onPressKeyDict[app.DIK_F]			= lambda: self.__PressFKey()
@@ -2112,6 +2113,9 @@ class GameWindow(ui.ScriptWindow):
 
 	def BINARY_SkillMark(self,*args):
 		if self.interface: self.interface.OnSkillMark(*args)
+
+	def BINARY_Contract(self,*args):
+		if self.interface: self.interface.OnContract(*args)
 
 	def BINARY_Mailbox(self,*args):
 		if self.interface: self.interface.OnMailbox(*args)

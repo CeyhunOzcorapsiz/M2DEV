@@ -108,6 +108,9 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
             PointChange(POINT_GOLD,-int(yang),true);
             item->SetSocket(0,level+1);
             if(item->GetSubType()==SEAL_SCHOOL && !item->GetSocket(1))item->SetSocket(1,1); // K21: fed school seals bind
+#ifdef ENABLE_CONTRACTS
+            ContractProgress(Contract::SealCraft,1);
+#endif
             LogManager::instance().ItemLog(this,item,"SEAL_FEED",item->GetName());
             {RefreshEmblems(this);send(Ok);}return;
         }
@@ -115,6 +118,9 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
             if(locked){send(Locked);return;}
             if(request.slot<SlotCount){send(Invalid);return;} // unequip first; equipped seals are never destroyed
             const uint32_t dust=SalvageDust(item->GetSubType(),item->GetValue(1),uint8_t(MINMAX(0,int(item->GetSocket(0)),int(MaxFeed))),item->GetSocket(1)!=0);
+#ifdef ENABLE_CONTRACTS
+            ContractProgress(Contract::SealCraft,1);
+#endif
             LogManager::instance().ItemLog(this,item,"SEAL_SALVAGE",item->GetName());
             ITEM_MANAGER::instance().RemoveItem(item,"SEAL_SALVAGE");
             for(uint32_t left=dust;left;){

@@ -109,6 +109,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_SKILL_MARKS
     Set(SkillMark::CGHeader,sizeof(SkillMark::Request),"SkillMark");
 #endif
+#ifdef ENABLE_CONTRACTS
+    Set(Contract::CGHeader,sizeof(Contract::Request),"Contract");
+#endif
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MAILBOX
