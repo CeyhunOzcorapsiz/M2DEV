@@ -67,8 +67,27 @@ for src, functions in ((item,('bool CHARACTER::IsEmptyItemGrid(', 'int CHARACTER
                                'void CHARACTER::SyncQuickslot(', 'void CHARACTER::ChainQuickslotItem(')),
                        (exchange,('bool CExchange::CheckSpace(',))):
     code+='\n'.join(scope(src,signature) for signature in functions)
+manager=(root/'m2dev-server-src/src/db/ClientManager.cpp').read_text(encoding='utf-8')
+a=manager.index('case GD::SETUP:');b=manager.index('case GD::GUILD_CREATE:',a)
+code+=r'''
+struct Peer { bool closed=false; void Close(){closed=true;} };
+struct Manager { unsigned accepted=0; void QUERY_SETUP(Peer*,uint32_t,const char*){++accepted;}
+void Process(Peer* peer,uint32_t dwLength,const char* data){uint32_t dwHandle=0; switch(GD::SETUP){
+'''+manager[a:b]+r''' }} };
+'''
 code+=r'''
 int main(){
+ Manager manager; Peer peer; TPacketGDSetup setup{}; setup.inventoryPages=inventory_layout::PageCount;
+ manager.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup)); CHECK(!peer.closed && manager.accepted==1);
+ peer={}; manager.accepted=0; setup.inventoryPages=inventory_layout::PageCount==4?2:4;
+ manager.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup)); CHECK(peer.closed && !manager.accepted);
+ peer={}; setup.inventoryPages=inventory_layout::PageCount;
+ manager.Process(&peer,sizeof(setup)-1,""); CHECK(peer.closed && !manager.accepted);
+ peer={}; setup.dwLoginCount=1;
+ manager.Process(&peer,sizeof(setup),reinterpret_cast<const char*>(&setup)); CHECK(peer.closed && !manager.accepted);
+ std::vector<char> message(sizeof(setup)+sizeof(TPacketLoginOnSetup)); memcpy(message.data(),&setup,sizeof(setup));
+ peer={}; manager.Process(&peer,message.size(),message.data()); CHECK(!peer.closed && manager.accepted==1);
+ peer={}; manager.accepted=0; manager.Process(&peer,sizeof(setup)+1,message.data()); CHECK(peer.closed && !manager.accepted);
  CHARACTER ch;
  CHECK(sizeof(TQuickslot)==1+sizeof(inventory_layout::GridCell));
  for(uint16_t cell=0;cell<INVENTORY_MAX_NUM;++cell) {

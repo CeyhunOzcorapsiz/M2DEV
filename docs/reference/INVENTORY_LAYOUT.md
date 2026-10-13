@@ -69,7 +69,8 @@ sunucudadır. Editor kapatılması, sekme değişimi ve Destroy false gönderir.
 ## Doğrulama
 
 - `tools/tests/overhaul03`: üretim IsEmptyItemGrid/GetEmptyInventory/quickslot ve
-  CExchange::CheckSpace ile ON/OFF; son kemer hücreleri, 65535, boyut 0/255,
+  CExchange::CheckSpace ile ON/OFF; gerçek GD SETUP guard ile farklı sayfa sayısı,
+  eksik paket/login listesi ve yanlış boyut reddi; son kemer hücreleri, 65535, boyut 0/255,
   çok hücre/sayfa sınırı ve dolu takas. UI testinde gerçek Python yöntemleriyle
   dört sekme/konum/filtre ve gizli hücreye düşürme engeli çalışır.
 - `tools/tests/overhaul02`: önceki ayar/bağlantı regresyonları ve yeni Busy/editor
