@@ -339,6 +339,11 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
 }
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
+PyObject* netSetShopEditor(PyObject*,PyObject* args) {
+    int active;
+    if (!PyArg_ParseTuple(args,"p",&active)) return nullptr;
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendShopEditor(active!=0));
+}
 PyObject* netSendChannelTransfer(PyObject*,PyObject* args) {
     int channel;
     unsigned int id;
@@ -1849,6 +1854,7 @@ void initnet()
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         {"SendChannelTransfer",netSendChannelTransfer,METH_VARARGS},
+        {"SetShopEditor",netSetShopEditor,METH_VARARGS},
 #endif
 		{ "ConnectToAccountServer",				netConnectToAccountServer,				METH_VARARGS },
 

@@ -744,8 +744,9 @@ bool CPythonNetworkStream::SendItemPickUpPacket(DWORD vid)
 }
 
 
-bool CPythonNetworkStream::SendQuickSlotAddPacket(BYTE wpos, BYTE type, BYTE pos)
+bool CPythonNetworkStream::SendQuickSlotAddPacket(BYTE wpos, BYTE type, uint16_t pos)
 {
+	if (pos >= inventory_layout::QuickslotDelete) return false;
 	if (!__CanActMainInstance())
 		return true;
 

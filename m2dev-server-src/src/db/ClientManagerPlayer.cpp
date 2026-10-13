@@ -519,7 +519,11 @@ bool CreatePlayerTableFromRes(MYSQL_RES * res, TPlayerTable * pkTab)
 
 	col++;
 
-	if (row[col])
+	unsigned long* quickslotLengths = mysql_fetch_lengths(res);
+	if (row[col] && (!quickslotLengths || (quickslotLengths[col] && quickslotLengths[col] != sizeof(pkTab->quickslot)))) {
+		sys_err("Invalid quickslot blob length for player %u",pkTab->id); return false;
+	}
+	if (row[col] && quickslotLengths && quickslotLengths[col] == sizeof(pkTab->quickslot))
 		thecore_memcpy(pkTab->quickslot, row[col], sizeof(pkTab->quickslot));
 	else
 		memset(pkTab->quickslot, 0, sizeof(pkTab->quickslot));

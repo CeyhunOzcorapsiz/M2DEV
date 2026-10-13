@@ -85,8 +85,9 @@ typedef struct SPlayerItem
 typedef struct SQuickslot
 {
 	uint8_t	type;
-	uint8_t	pos;
+	inventory_layout::GridCell pos;
 } TQuickslot;
+static_assert(sizeof(TQuickslot)==1+sizeof(inventory_layout::GridCell), "Quickslot wire layout");
 
 typedef struct SPlayerSkill
 {
@@ -499,6 +500,7 @@ typedef struct SPacketGDSetup
 	int32_t	alMaps[32];
 	uint32_t	dwLoginCount;
 	uint8_t	bAuthServer;
+	uint8_t inventoryPages;
 } TPacketGDSetup;
 
 typedef struct SPacketDGMapLocations

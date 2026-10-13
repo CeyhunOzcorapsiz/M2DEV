@@ -7,6 +7,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ASan support
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(ENABLE_INVENTORY_OVERHAUL "Enable four-page inventory and wide cell positions" OFF)
+if(ENABLE_INVENTORY_OVERHAUL)
+    add_compile_definitions(ENABLE_INVENTORY_OVERHAUL)
+endif()
 option(ENABLE_OFFLINE_SHOP_TRANSACTIONS "Compile offline shop transaction worker foundation (no live integration)" OFF)
 option(ENABLE_PLAYER_SAVE_SESSION_GUARD "Reject stale player saves after successful character loads" ON)
 option(ENABLE_PVE_ONLY "Disable player combat, duels and guild war requests" ON)

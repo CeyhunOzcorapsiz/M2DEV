@@ -145,6 +145,7 @@ class CInputMain : public CInputProcessor
 		int HandlePong(LPDESC d, const char* p);
 #ifdef ENABLE_CHANNEL_CHANGE
         int HandleChannelTransfer(LPDESC d, const char* p);
+        int HandleShopEditor(LPDESC d, const char* p);
 #endif
 #ifdef ENABLE_DUNGEON_INFO
         int HandleDungeonJournal(LPDESC d, const char* p);

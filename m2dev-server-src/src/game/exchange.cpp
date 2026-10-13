@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <memory>
 #include "libgame/grid.h"
 #include "utils.h"
 #include "desc.h"
@@ -299,30 +300,15 @@ bool CExchange::Check(int * piItemCount)
 
 bool CExchange::CheckSpace()
 {
-	static CGrid s_grid1(5, INVENTORY_MAX_NUM/5 / 2); // inven page 1
-	static CGrid s_grid2(5, INVENTORY_MAX_NUM/5 / 2); // inven page 2
-
-	s_grid1.Clear();
-	s_grid2.Clear();
-
-	LPCHARACTER	victim = GetCompany()->GetOwner();
+	std::vector<std::unique_ptr<CGrid>> pages;
+	for (unsigned page=0;page<inventory_layout::PageCount;++page)
+		pages.emplace_back(std::make_unique<CGrid>(inventory_layout::Columns,inventory_layout::Rows));
+	LPCHARACTER victim=GetCompany()->GetOwner();
 	LPITEM item;
-
 	int i;
-
-	for (i = 0; i < INVENTORY_MAX_NUM / 2; ++i)
-	{
-		if (!(item = victim->GetInventoryItem(i)))
-			continue;
-
-		s_grid1.Put(i, 1, item->GetSize());
-	}
-	for (i = INVENTORY_MAX_NUM / 2; i < INVENTORY_MAX_NUM; ++i)
-	{
-		if (!(item = victim->GetInventoryItem(i)))
-			continue;
-
-		s_grid2.Put(i - INVENTORY_MAX_NUM / 2, 1, item->GetSize());
+	for (i=0;i<INVENTORY_MAX_NUM;++i) {
+		if (!(item=victim->GetInventoryItem(i))) continue;
+		if (!pages[i/inventory_layout::PageSize]->Put(i%inventory_layout::PageSize,1,item->GetSize())) return false;
 	}
 
 	// 아... 뭔가 개병신 같지만... 용혼석 인벤을 노멀 인벤 보고 따라 만든 내 잘못이다 ㅠㅠ
@@ -387,25 +373,12 @@ bool CExchange::CheckSpace()
 		}
 		else
 		{
-			int iPos = s_grid1.FindBlank(1, item->GetSize());
-
-			if (iPos >= 0)
-			{
-				s_grid1.Put(iPos, 1, item->GetSize());
+			bool placed=false;
+			for (auto& page:pages) {
+				const int slot=page->FindBlank(1,item->GetSize());
+				if (slot>=0) { page->Put(slot,1,item->GetSize()); placed=true; break; }
 			}
-			else
-			{
-				iPos = s_grid2.FindBlank(1, item->GetSize());
-
-				if (iPos >= 0)
-				{
-					s_grid2.Put(iPos, 1, item->GetSize());
-				}
-				else
-				{
-					return false;
-				}
-			}
+			if (!placed) return false;
 		}
 	}
 
@@ -439,7 +412,7 @@ bool CExchange::Done()
 
 		assert(empty_pos >= 0);
 
-		m_pOwner->SyncQuickslot(QUICKSLOT_TYPE_ITEM, item->GetCell(), 255);
+		m_pOwner->SyncQuickslot(QUICKSLOT_TYPE_ITEM, item->GetCell(), inventory_layout::QuickslotDelete);
 
 		item->RemoveFromCharacter();
 		if (item->IsDragonSoul())

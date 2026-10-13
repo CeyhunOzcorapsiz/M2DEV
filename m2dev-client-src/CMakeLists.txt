@@ -7,6 +7,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ASan support
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(ENABLE_INVENTORY_OVERHAUL "Enable four-page inventory and wide cell positions" OFF)
+if(ENABLE_INVENTORY_OVERHAUL)
+    add_compile_definitions(ENABLE_INVENTORY_OVERHAUL)
+endif()
 option(ENABLE_PVE_ONLY "Disable player combat controls for the PvE server" ON)
 option(ENABLE_UI_SCALE "Enable logical UI scale (acceptance pending)" OFF)
 option(ENABLE_AUTO_RECONNECT "Enable bounded fresh-auth reconnect" OFF)

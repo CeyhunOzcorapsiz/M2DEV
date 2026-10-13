@@ -1,7 +1,8 @@
 import uiScriptLocale
 import item
 
-EQUIPMENT_START_INDEX = 90
+import player
+EQUIPMENT_START_INDEX = player.EQUIPMENT_SLOT_START
 
 window = {
 	"name" : "BeltInventoryWindow",

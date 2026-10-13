@@ -317,7 +317,7 @@ int CShop::Buy(LPCHARACTER ch, BYTE pos)
 
 	if (m_pkPC)
 	{
-		m_pkPC->SyncQuickslot(QUICKSLOT_TYPE_ITEM, item->GetCell(), 255);
+		m_pkPC->SyncQuickslot(QUICKSLOT_TYPE_ITEM, item->GetCell(), inventory_layout::QuickslotDelete);
 
 		char buf[512];
 

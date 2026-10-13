@@ -464,6 +464,8 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
     # -------------------------------------------------------------
     def __SwitchTab(self, tabIdx):
         self.activeTab = tabIdx
+        if hasattr(net,"SetShopEditor") and self.IsShow():
+            net.SetShopEditor(tabIdx==0)
         if uimodern.ENABLED:
             active = self.tabBtnMyShop if tabIdx == 0 else self.tabBtnMarket
             inactive = self.tabBtnMarket if tabIdx == 0 else self.tabBtnMyShop
@@ -635,7 +637,13 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         self.__SwitchTab(self.activeTab)
 
     def Close(self):
+        if hasattr(net,"SetShopEditor"):
+            net.SetShopEditor(False)
         self.Hide()
+
+    def Destroy(self):
+        self.Close()
+        ui.BoardWithTitleBar.Destroy(self)
 
     def OnPressEscapeKey(self):
         self.Close()

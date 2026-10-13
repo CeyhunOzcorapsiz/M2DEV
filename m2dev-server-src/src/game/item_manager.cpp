@@ -497,7 +497,7 @@ void ITEM_MANAGER::RemoveItem(LPITEM item, const char * c_pszReason)
 		// END_OF_SAFEBOX_TIME_LIMIT_ITEM_BUG_FIX
 		else
 		{
-			o->SyncQuickslot(QUICKSLOT_TYPE_ITEM, item->GetCell(), 255);
+			o->SyncQuickslot(QUICKSLOT_TYPE_ITEM, item->GetCell(), inventory_layout::QuickslotDelete);
 			item->RemoveFromCharacter();
 		}
 	}

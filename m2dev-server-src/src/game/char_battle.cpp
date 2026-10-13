@@ -1081,7 +1081,7 @@ void CHARACTER::ItemDropPenalty(LPCHARACTER pkKiller)
 				}
 				// MR-3: -- END OF -- Auto-deactivate auto potions before dropping (death penalty)
 
-				SyncQuickslot(QUICKSLOT_TYPE_ITEM, vec_bSlots[i], 255);
+				SyncQuickslot(QUICKSLOT_TYPE_ITEM, vec_bSlots[i], inventory_layout::QuickslotDelete);
 				vec_item.push_back(std::make_pair(pkItem->RemoveFromCharacter(), INVENTORY));
 			}
 		}
@@ -1137,7 +1137,7 @@ void CHARACTER::ItemDropPenalty(LPCHARACTER pkKiller)
 						   break;
 				   }
 
-				   SyncQuickslot(QUICKSLOT_TYPE_ITEM, vec_bSlots[i], 255);
+				   SyncQuickslot(QUICKSLOT_TYPE_ITEM, vec_bSlots[i], inventory_layout::QuickslotDelete);
 				   vec_item.push_back(std::make_pair(pkItem->RemoveFromCharacter(), EQUIPMENT));
 			   }
 		}
@@ -1151,7 +1151,7 @@ void CHARACTER::ItemDropPenalty(LPCHARACTER pkKiller)
 
 		if (pkItem && pkItem->GetVnum() == UNIQUE_ITEM_SKIP_ITEM_DROP_PENALTY)
 		{
-			SyncQuickslot(QUICKSLOT_TYPE_ITEM, WEAR_UNIQUE1, 255);
+			SyncQuickslot(QUICKSLOT_TYPE_ITEM, WEAR_UNIQUE1, inventory_layout::QuickslotDelete);
 			vec_item.push_back(std::make_pair(pkItem->RemoveFromCharacter(), EQUIPMENT));
 		}
 
@@ -1159,7 +1159,7 @@ void CHARACTER::ItemDropPenalty(LPCHARACTER pkKiller)
 
 		if (pkItem && pkItem->GetVnum() == UNIQUE_ITEM_SKIP_ITEM_DROP_PENALTY)
 		{
-			SyncQuickslot(QUICKSLOT_TYPE_ITEM, WEAR_UNIQUE2, 255);
+			SyncQuickslot(QUICKSLOT_TYPE_ITEM, WEAR_UNIQUE2, inventory_layout::QuickslotDelete);
 			vec_item.push_back(std::make_pair(pkItem->RemoveFromCharacter(), EQUIPMENT));
 		}
 	}
