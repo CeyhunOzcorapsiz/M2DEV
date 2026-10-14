@@ -10,6 +10,9 @@
 #include "questmanager.h"
 #include "utils.h"
 #include "common/memories.h"
+#ifdef ENABLE_DUNGEON_FLOW
+#include "dungeon.h"
+#endif
 #include <string>
 // Hatıralar (K10/K22). Unlocks are account wide (player.account_memory, migration 017) and loaded
 // asynchronously at login; the four worn slots are per character (quest flags). The passives are
@@ -100,12 +103,18 @@ void CHARACTER::MemoryOnBossKill(LPCHARACTER victim)
 			if (CAffect* a = c->FindAffect(AFFECT_EMBLEM_MEMORY))
 				if (a->lDuration < 600)
 					c->ApplyMemories();
-			if (memory == Memory::NoMemory || !c->m_memoriesLoaded || Memory::TierOf(c->m_memoryTiers, memory) >= 1)
+			// The tier is the dungeon's difficulty (K25): Normal outside dungeons and in Normal ones.
+			uint8_t tier = 1;
+#ifdef ENABLE_DUNGEON_FLOW
+			if (victim->GetDungeon())
+				tier = victim->GetDungeon()->GetDifficulty();
+#endif
+			if (memory == Memory::NoMemory || !c->m_memoriesLoaded || Memory::TierOf(c->m_memoryTiers, memory) >= tier)
 				return;
-			// First kill of this boss family by the account: Normal tier (Usta/Efsane come with K17 difficulties).
-			c->m_memoryTiers = Memory::WithTier(c->m_memoryTiers, memory, 1);
-			DBManager::instance().Query("INSERT INTO player.account_memory (account_id, memory_id, tier, unlocked_at) VALUES (%u, %u, 1, UNIX_TIMESTAMP()) "
-				"ON DUPLICATE KEY UPDATE tier = GREATEST(tier, 1)", c->GetDesc()->GetAccountTable().id, unsigned(memory));
+			c->m_memoryTiers = Memory::WithTier(c->m_memoryTiers, memory, tier);
+			DBManager::instance().Query("INSERT INTO player.account_memory (account_id, memory_id, tier, unlocked_at) VALUES (%u, %u, %u, UNIX_TIMESTAMP()) "
+				"ON DUPLICATE KEY UPDATE tier = GREATEST(tier, %u)", c->GetDesc()->GetAccountTable().id, unsigned(memory), unsigned(tier), unsigned(tier));
+			c->ApplyMemories();
 			LogManager::instance().CharLog(c, memory, "MEMORY_UNLOCK", Memory::Table[memory].key);
 #ifdef ENABLE_ACHIEVEMENTS
 			{
@@ -115,7 +124,7 @@ void CHARACTER::MemoryOnBossKill(LPCHARACTER victim)
 				c->AchievementNote(Achievement::Memories, unlocked, true);
 			}
 #endif
-			c->ChatPacket(CHAT_TYPE_INFO, "Yeni Hatira acildi! Muhur Kasasi'ndaki Hatiralar panelinden takabilirsin.");
+			c->ChatPacket(CHAT_TYPE_INFO, tier > 1 ? "Hatira kademesi yukseldi!" : "Yeni Hatira acildi! Muhur Kasasi'ndaki Hatiralar panelinden takabilirsin.");
 			c->SendMemories(0, Memory::Ok);
 		}
 	} credit{victim, m};

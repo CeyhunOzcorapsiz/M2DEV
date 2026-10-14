@@ -132,6 +132,8 @@ class CDungeon
 	void	SetGoal(uint8_t stage, uint8_t kind, int target, const std::string& timer, int limitSec);
 	void	ClearGoal();
 	int		GetGoalProgress() const { return m_goal.progress; }
+	void	SetDifficulty(int d) { m_difficulty = DungeonFlow::ClampDifficulty(d); }
+	uint8_t	GetDifficulty() const { return m_difficulty; }
 	void	SendGoal(LPCHARACTER ch = nullptr);
 #endif
 
@@ -158,6 +160,7 @@ class CDungeon
 	int		m_iStoneKill;
 #ifdef ENABLE_DUNGEON_FLOW
 	DungeonFlow::Goal m_goal;
+	uint8_t	m_difficulty = DungeonFlow::Normal;
 	std::string	m_goalTimer;
 #endif
 	bool		m_bUsePotion;

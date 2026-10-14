@@ -77,6 +77,22 @@ namespace quest
 		return 0;
 	}
 
+	// d.set_difficulty(1 Normal | 2 Usta | 3 Efsane); d.get_difficulty()
+	int dungeon_set_difficulty(lua_State* L)
+	{
+		LPDUNGEON pDungeon = CQuestManager::instance().GetCurrentDungeon();
+		if (pDungeon && lua_isnumber(L, 1))
+			pDungeon->SetDifficulty(int(lua_tonumber(L, 1)));
+		return 0;
+	}
+
+	int dungeon_get_difficulty(lua_State* L)
+	{
+		LPDUNGEON pDungeon = CQuestManager::instance().GetCurrentDungeon();
+		lua_pushnumber(L, pDungeon ? pDungeon->GetDifficulty() : 1);
+		return 1;
+	}
+
 	int dungeon_clear_goal(lua_State* L)
 	{
 		if (LPDUNGEON pDungeon = CQuestManager::instance().GetCurrentDungeon())
@@ -1753,6 +1769,8 @@ namespace quest
 			{ "set_goal",				dungeon_set_goal	},
 			{ "clear_goal",				dungeon_clear_goal	},
 			{ "get_goal_progress",		dungeon_get_goal_progress	},
+			{ "set_difficulty",			dungeon_set_difficulty	},
+			{ "get_difficulty",			dungeon_get_difficulty	},
 #endif
 			{ "getf",					dungeon_get_flag	},
 			{ "getf_from_map_index",	dungeon_get_flag_from_map_index	},

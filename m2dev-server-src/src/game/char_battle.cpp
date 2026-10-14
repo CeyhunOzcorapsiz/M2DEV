@@ -1718,6 +1718,17 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 		return false;
 #endif
 
+#ifdef ENABLE_DUNGEON_FLOW
+	// K17/K25: Usta/Efsane dungeons — monsters hit harder and take less damage (effective HP).
+	if (GetDungeon() && GetDungeon()->GetDifficulty() > DungeonFlow::Normal && pAttacker != this)
+	{
+		const uint8_t difficulty = GetDungeon()->GetDifficulty();
+		if (IsPC() && !pAttacker->IsPC())
+			dam = DungeonFlow::ScaleDamage(dam, DungeonFlow::MonsterDamageBps[difficulty]);
+		else if (!IsPC() && pAttacker->IsPC())
+			dam = DungeonFlow::ScaleDamage(dam, DungeonFlow::MonsterTakenBps[difficulty]);
+	}
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
     // Being attacked (including a miss/immune hit) is combat, not just attacking.
     if (IsPC() && pAttacker!=this) NoteChannelDamage(uint32_t(get_dword_time()));
