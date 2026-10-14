@@ -43,6 +43,9 @@
 #include "locale_service.h"
 #include "gm.h"
 #include "spam.h"
+#ifdef ENABLE_SHOUT_GUARD
+#include "common/shout_guard.h"
+#endif
 #include "ani.h"
 #include "motion.h"
 #include "OXEvent.h"
@@ -769,6 +772,15 @@ int CInputMain::Chat(LPCHARACTER ch, const char * data, size_t uiBytes)
 
 		if (thecore_heart->pulse - (int) ch->GetLastShoutPulse() < passes_per_sec * 15)
 			return (iExtraLen);
+#ifdef ENABLE_SHOUT_GUARD
+		// SOSYAL-01: the same advert (case, spaces and digits ignored) cannot be shouted again for 2 minutes;
+		// repeated selling belongs on the market, not in everyone's chat.
+		if (!ShoutGuard::Allow(ch->GetPlayerID(), buf, buflen, get_dword_time()))
+		{
+			ch->ChatPacket(CHAT_TYPE_INFO, "Ayni ilani 2 dakika icinde tekrar bagiramazsin; satis icin Pazar'i kullan.");
+			return (iExtraLen);
+		}
+#endif
 
 		ch->SetLastShoutPulse(thecore_heart->pulse);
 
