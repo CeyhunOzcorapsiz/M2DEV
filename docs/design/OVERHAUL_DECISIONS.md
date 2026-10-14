@@ -361,3 +361,18 @@ Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi 
 ### K26 — Başarımlar
 - Sayaçlar sunucuda tutulur. Ödüller güç vermez: başarım puanı ve K21 ham malları (toz, taslak, mürekkep).
 - Unvan ve kozmetik ödüller, gardırop ve unvan sistemiyle birlikte eklenecek.
+
+### K27 — Düşme kaynakları (normal oynanış)
+- **Metin taşı:** her kesimde 3–8 Mühür Tozu; %10 ihtimalle bir Damga Taslağı.
+- **Normal canavar** (oyuncunun seviyesinin −15 ile +30 aralığında): %3 ihtimalle 1–2 toz.
+- **Boss:**
+  - 5–15 toz
+  - %25 oyuncunun **kendi alt sınıfından** bir mühür (1/6 çekirdek)
+  - %15 yemin, %15 taslak, %5 mürekkep, %5 yoldaş rolü
+- **Kral boss:**
+  - 10–30 toz
+  - %40 kendi alt sınıf mührü
+  - %20 yemin, %8 Ağır Yemin, %25 taslak, %10 mürekkep, %8 yoldaş rolü
+  - Yalnız Usta ve Efsane zindanlarında %5 **Ustalık Yazıtı** (K6 Kahraman kaynağı).
+- Bu item'lar normal düşme listesinden düşer: sahiplik, parti kuralları ve K18 temel ganimet aynen geçerlidir.
+- Kumar arayüzü yok; oranlar sabit ve yazılıdır. Ekonomi raporu (`m2ops economy`) ile izlenir.

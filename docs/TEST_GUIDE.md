@@ -78,6 +78,7 @@ Her maddenin ayrıntılı listesi ilgili `docs/reference/*.md` dosyasının "Aç
 - [ ] **Hatıralar:** boss kes → Hatıra açılmalı (hesap geneli); 4 yuvaya tak; bonuslar karakter penceresinde görünmeli (`MEMORIES.md`).
 - [ ] **Zorluk:** `d.set_difficulty(2)` kullanan bir zindanda canavarlar daha sert vurmalı ve daha geç ölmeli; boss Hatırası Usta kademesine yükselmeli.
 - [ ] **Başarımlar:** sayaçlar artmalı, ödül bir kez alınmalı (`ACHIEVEMENTS.md`).
+- [ ] **Düşmeler (K27):** metin taşından toz, boss'tan kendi alt sınıf mührü, yemin ve taslak düşmeli.
 - [ ] **Çatapat efektleri:** alt sınıf, ekol, damga ve kritik katmanları; efekt yağmuru olmamalı (`COMBAT_VFX.md`).
 - [ ] **Zindan HUD'u:** `d.set_goal` kullanan bir quest ile (`DUNGEON_FLOW.md`).
 - [ ] **Pencere ve ayarlar:** boyutlandırma, yeniden bağlanma, kanal değişimi, TR/EN.

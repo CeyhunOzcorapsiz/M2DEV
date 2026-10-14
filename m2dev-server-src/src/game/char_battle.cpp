@@ -723,6 +723,10 @@ void CHARACTER::RewardGold(LPCHARACTER pkAttacker)
 	DBManager::instance().SendMoneyLog(MONEY_LOG_MONSTER, GetRaceNum(), iTotalGold);
 }
 
+#ifdef ENABLE_SEAL_DROPS
+void AppendSealDrops(LPCHARACTER victim, LPCHARACTER killer, std::vector<LPITEM>& out);
+#endif
+
 void CHARACTER::Reward(bool bItemDrop)
 {
 	if (GetRaceNum() == 5001) // 왜구는 돈을 무조건 드롭
@@ -833,7 +837,12 @@ void CHARACTER::Reward(bool bItemDrop)
 	static std::vector<LPITEM> s_vec_item;
 	s_vec_item.clear();
 
-	if (ITEM_MANAGER::instance().CreateDropItem(this, pkAttacker, s_vec_item))
+	bool bDropped = ITEM_MANAGER::instance().CreateDropItem(this, pkAttacker, s_vec_item);
+#ifdef ENABLE_SEAL_DROPS
+	AppendSealDrops(this, pkAttacker, s_vec_item);
+	bDropped = bDropped || !s_vec_item.empty();
+#endif
+	if (bDropped)
 	{
 		if (s_vec_item.size() == 0);
 		else if (s_vec_item.size() == 1)
