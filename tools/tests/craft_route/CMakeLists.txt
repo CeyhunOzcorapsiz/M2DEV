@@ -1,6 +1,17 @@
 cmake_minimum_required(VERSION 3.19)
 project(craft_route_regressions LANGUAGES CXX)
 enable_testing()
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src/game/char_attr_refine.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/generate_refine_tests.py")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_refine_tests.py" "${CMAKE_CURRENT_BINARY_DIR}" COMMAND_ERROR_IS_FATAL ANY)
+add_executable(refine_callback_tests "${CMAKE_CURRENT_BINARY_DIR}/refine_callback_tests.cpp")
+target_compile_features(refine_callback_tests PRIVATE cxx_std_17)
+target_compile_definitions(refine_callback_tests PRIVATE ENABLE_ATTR_REFINE)
+target_include_directories(refine_callback_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME production_refine_callback COMMAND refine_callback_tests)
+add_test(NAME production_refine_client_bridge COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/refine_bridge_tests.py")
 add_executable(craft_route_tests "${CMAKE_CURRENT_SOURCE_DIR}/craft_tests.cpp")
 target_compile_features(craft_route_tests PRIVATE cxx_std_17)
 target_compile_definitions(craft_route_tests PRIVATE ENABLE_CRAFT_ROUTE)

@@ -33,6 +33,8 @@ jobs:
             /tools/tests/emblem_engine/
             /tools/emblem_sim.py
             /tools/tests/craft_route/
+            /m2dev-client-src/src/UserInterface/PythonNetworkStreamPhaseGame.cpp
+            /m2dev-client/assets/root/uiattrrefine.py
             /tools/tests/contracts/
             /tools/tests/achievements/
             /m2dev-client/assets/root/uiachievement.py
