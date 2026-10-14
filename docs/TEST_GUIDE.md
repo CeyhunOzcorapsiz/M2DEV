@@ -12,7 +12,7 @@ python tools/ops/m2ops.py --port 3306 backup --out D:/m2dev-backup --keep 5
 
 ## 2. Migration'lar
 
-`sql/migrations/` içindeki dosyaları, geliştirme DB'sine **eksik olanlardan başlayarak sırayla** uygula: 008 envanter, 009–011 depolar, 012 posta, 013 DS→toz, 014 damgalar.
+`sql/migrations/` içindeki dosyaları, geliştirme DB'sine **eksik olanlardan başlayarak sırayla** uygula: 008 envanter, 009–011 depolar, 012 posta, 013 DS→toz, 014 damgalar, 015 fiyat geçmişi, 016 efsun inceltme bütçesi.
 
 - Kopyaları `m2dev-server/sql/` altında da var.
 - Önce boş bir test instance'ında denemek için: `python tools/ci/check_migrations.py --port 33317 ...`
@@ -50,6 +50,8 @@ Ekol numaraları: savaşçı 0–3, ninja 4–7, sura 8–11, şaman 12–15. He
 | **U** | Mühür Kasası: tak/çıkar, besle, arındır, kilitle, dizilimler |
 | **Y** | Hüner Damgaları |
 | **K** | Rota Sözleşmeleri |
+| **P** | Efsun İnceltme |
+| Pazar (F11) | Arama satırında **Gecmis**: 7/30 gün medyan fiyat |
 | Envanter | "Sırala ve birleştir" düğmesi |
 | HUD (otomatik) | Mühür motoru kaynağı ve yeminler (ekranın altı); zindan aşama hedefi (ekranın üstü) |
 
@@ -67,6 +69,11 @@ Her maddenin ayrıntılı listesi ilgili `docs/reference/*.md` dosyasının "Aç
 - [ ] **Yükseltme (Zanaat Rotası):** başarısızlıkta eşya kalmalı; İlerleme Puanı 100'de garanti (`CRAFT_ROUTE.md`).
 - [ ] **Rota Sözleşmeleri:** teklif relog ile değişmemeli; ilerleme; ödül (`CONTRACTS.md`).
 - [ ] **Ganimet:** yang otomatik; malzeme ve mühür doğrudan çantaya; dolu çantada yere düşmeli (`BASE_LOOT.md`).
+- [ ] **Yoldaş rolü:** pet çağırıp Yoldaş mührü tak; Muhafız kalkanı, Avcı vuruşu, Toplayıcı menzili (`EMBLEM_ENGINE.md`).
+- [ ] **Efsun inceltme:** aralık, düşük sonuçta eski değer, 10 bütçe (`ATTR_REFINE.md`).
+- [ ] **Pazar fiyat geçmişi:** sat-al sonrası Geçmiş medyanı (`MARKET_HISTORY.md`).
+- [ ] **Bağırma:** aynı ilan 2 dk içinde reddedilmeli.
+- [ ] **Maymun Zindanı:** girişte HUD'da boss hedefi ve 20 dk sayacı.
 - [ ] **Çatapat efektleri:** alt sınıf, ekol, damga ve kritik katmanları; efekt yağmuru olmamalı (`COMBAT_VFX.md`).
 - [ ] **Zindan HUD'u:** `d.set_goal` kullanan bir quest ile (`DUNGEON_FLOW.md`).
 - [ ] **Pencere ve ayarlar:** boyutlandırma, yeniden bağlanma, kanal değişimi, TR/EN.
