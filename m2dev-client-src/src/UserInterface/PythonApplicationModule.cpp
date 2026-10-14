@@ -1675,6 +1675,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_ATTR_REFINE",0);
 #endif
+#ifdef ENABLE_MEMORIES
+    PyModule_AddIntConstant(poModule,"ENABLE_MEMORIES",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_MEMORIES",0);
+#endif
 #ifdef ENABLE_SEAL_VAULT
     PyModule_AddIntConstant(poModule,"ENABLE_SEAL_VAULT",1);
 #else

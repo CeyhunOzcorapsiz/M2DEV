@@ -365,6 +365,9 @@ class Interface(object):
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
+		if getattr(self,"wndMemory",None):
+			self.wndMemory.Destroy()
+			self.wndMemory=None
 		if getattr(self,"wndAttrRefine",None):
 			self.wndAttrRefine.Destroy()
 			self.wndAttrRefine=None
@@ -1105,11 +1108,27 @@ class Interface(object):
 		if not getattr(self,"wndSealVault",None):
 			import uisealvault
 			self.wndSealVault=uisealvault.SealVaultWindow()
+			self.wndSealVault.SetMemoryEvent(ui.__mem_func__(self.ToggleMemoryWindow))
 		if self.wndSealVault.IsShow():self.wndSealVault.Close()
 		else:self.wndSealVault.Open()
 
 	def OnSealVault(self,*args):
 		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
+
+	def _MemoryWindow(self):
+		if not getattr(self,"wndMemory",None):
+			import uimemory
+			self.wndMemory=uimemory.MemoryWindow()
+		return self.wndMemory
+
+	def ToggleMemoryWindow(self):
+		if not getattr(app,"ENABLE_MEMORIES",False) or player.IsObserverMode():return
+		window=self._MemoryWindow()
+		if window.IsShow():window.Close()
+		else:window.Open()
+
+	def OnMemory(self,*args):
+		if getattr(app,"ENABLE_MEMORIES",False):self._MemoryWindow().Receive(*args)
 
 	def _AttrRefineWindow(self):
 		if not getattr(self,"wndAttrRefine",None):
