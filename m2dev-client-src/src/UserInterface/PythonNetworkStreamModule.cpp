@@ -347,6 +347,14 @@ PyObject* netSendMarketHistory(PyObject*,PyObject* args){
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendMarketHistory(sequence,vnum,uint8_t(days)));
 }
 #endif
+#ifdef ENABLE_ATTR_REFINE
+PyObject* netSendAttrRefine(PyObject*,PyObject* args){
+    unsigned sequence;int action,cell,line;
+    if(!PyArg_ParseTuple(args,"Iiii",&sequence,&action,&cell,&line))return nullptr;
+    if((action!=AttrRefine::Preview && action!=AttrRefine::Refine) || cell<0 || cell>UINT16_MAX || line<0 || line>=AttrRefine::Lines)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendAttrRefine(sequence,uint8_t(action),uint16_t(cell),uint8_t(line)));
+}
+#endif
 #ifdef ENABLE_SEAL_VAULT
 PyObject* netSendSealVault(PyObject*,PyObject* args){
     int action,slot;unsigned sequence,cell;
@@ -1952,6 +1960,9 @@ void initnet()
 #endif
 #ifdef ENABLE_SEAL_VAULT
         {"SendSealVault",netSendSealVault,METH_VARARGS},
+#ifdef ENABLE_ATTR_REFINE
+        {"SendAttrRefine",netSendAttrRefine,METH_VARARGS},
+#endif
 #ifdef ENABLE_MARKET_HISTORY
         {"SendMarketHistory",netSendMarketHistory,METH_VARARGS},
 #endif

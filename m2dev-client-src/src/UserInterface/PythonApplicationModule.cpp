@@ -1670,6 +1670,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_DUNGEON_FLOW",0);
 #endif
+#ifdef ENABLE_ATTR_REFINE
+    PyModule_AddIntConstant(poModule,"ENABLE_ATTR_REFINE",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_ATTR_REFINE",0);
+#endif
 #ifdef ENABLE_SEAL_VAULT
     PyModule_AddIntConstant(poModule,"ENABLE_SEAL_VAULT",1);
 #else

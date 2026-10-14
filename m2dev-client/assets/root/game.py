@@ -398,6 +398,7 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_LSHIFT]		= lambda: self.__SetQuickPageMode()
 
 		onPressKeyDict[app.DIK_J]			= lambda: self.__PressJKey()
+		onPressKeyDict[app.DIK_P]			= lambda: self.interface.ToggleAttrRefineWindow()
 		onPressKeyDict[app.DIK_K]			= lambda: self.interface.ToggleContractWindow()
 		onPressKeyDict[app.DIK_H]			= lambda: self.__PressHKey()
 		onPressKeyDict[app.DIK_B]			= lambda: self.__PressBKey()
@@ -2107,6 +2108,9 @@ class GameWindow(ui.ScriptWindow):
 	# OFFLINE SHOP
 	def BINARY_SealVault(self,*args):
 		if self.interface: self.interface.OnSealVault(*args)
+
+	def BINARY_AttrRefine(self,*args):
+		if self.interface: self.interface.OnAttrRefine(*args)
 
 	def BINARY_DungeonHud(self,*args):
 		if self.interface: self.interface.OnDungeonHud(*args)

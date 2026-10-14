@@ -102,6 +102,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_MARKET_HISTORY
     Set(MarketHistory::CGHeader,sizeof(MarketHistory::Request),"MarketHistory");
 #endif
+#ifdef ENABLE_ATTR_REFINE
+    Set(AttrRefine::CGHeader,sizeof(AttrRefine::Request),"AttrRefine");
+#endif
 #ifdef ENABLE_SEAL_VAULT
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
     Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");

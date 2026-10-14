@@ -791,6 +791,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_SEAL_VAULT
     h[SealVault::GCHeader]={&CPythonNetworkStream::RecvSealVault,sizeof(SealVault::Result),false};
+#ifdef ENABLE_ATTR_REFINE
+    h[AttrRefine::GCHeader]={&CPythonNetworkStream::RecvAttrRefine,sizeof(AttrRefine::Result),false};
+#endif
 #ifdef ENABLE_MARKET_HISTORY
     h[MarketHistory::GCHeader]={&CPythonNetworkStream::RecvMarketHistory,sizeof(MarketHistory::Result),false};
 #endif
