@@ -166,6 +166,7 @@ def cmd_durum(_args):
         ensure_db()
         pending = pending_migrations()
         print("  Eksik migration: " + (", ".join(p.name for p in pending) if pending else "yok"))
+        print("  Envanter düzeni: DB %d sayfa, sunucu %d sayfa" % (db_pages(), build_pages()))
     print("  Eski binary: " + (", ".join(d.name for _, d in stale_binaries()) or "yok"))
     print("  Quest derlemesi: " + ("gerekli" if quests_stale() else "güncel"))
     print("  Yeniden paketlenecek: " + (", ".join(stale_packs()) or "yok"))
@@ -227,24 +228,63 @@ def repack():
             fail("PackMaker %s için başarısız." % name)
 
 
-def migrate(assume_yes):
-    ensure_db()
-    pending = pending_migrations()
-    if not pending:
-        say("DB güncel; eksik migration yok.")
-        return
-    say("Eksik migration'lar: " + ", ".join(p.name for p in pending))
-    if any(p.name.startswith("013_") for p in pending):
-        warn("013 ejderha taşlarını kalıcı olarak Mühür Tozu'na çevirir (eski satırlar arşivlenir).")
-    if not assume_yes and input("Önce yedek alınacak, sonra bunlar sırayla uygulanacak. Devam? (e/h) ").strip().lower() not in ("e", "evet", "y"):
-        warn("Migration atlandı. Sunucu eksik şemayla açılmamalı.")
-        return
+def backup():
     say("Yedek alınıyor: %s" % BACKUP_DIR)
     r = subprocess.run([sys.executable, str(ROOT / "tools/ops/m2ops.py"), "--client", str(MARIADB_BIN / "mariadb.exe"),
                         "--dump", str(MARIADB_BIN / "mariadb-dump.exe"), "--port", str(PORT),
                         "backup", "--out", BACKUP_DIR, "--keep", "3"])
     if r.returncode != 0:
-        fail("Yedek alınamadı; migration uygulanmadı.")
+        fail("Yedek alınamadı; DB'ye dokunulmadı.")
+
+
+def build_pages():
+    """Inventory pages the built db.exe expects (ENABLE_INVENTORY_OVERHAUL -> 4)."""
+    cache = BUILD / "server" / "CMakeCache.txt"
+    if cache.exists() and "ENABLE_INVENTORY_OVERHAUL:BOOL=ON" in cache.read_text(encoding="utf-8", errors="ignore"):
+        return 4
+    return 2
+
+
+def db_pages():
+    try:
+        return int(query("SELECT pages FROM player.inventory_layout WHERE id=1") or 0)
+    except RuntimeError:
+        return 0
+
+
+def convert_layout(assume_yes, backed_up):
+    """008 installs the 2-page layout; the 4-page build needs the explicit offline conversion."""
+    target, current = build_pages(), db_pages()
+    if not current or current == target:
+        return
+    say("Envanter düzeni: DB %d sayfa, derlenen sunucu %d sayfa bekliyor." % (current, target))
+    if not assume_yes and input("Yedek alınıp m2dev_set_inventory_pages(%d) çalıştırılacak. Devam? (e/h) " % target).strip().lower() not in ("e", "evet", "y"):
+        warn("Envanter dönüşümü atlandı; db çekirdeği bu durumda açılmaz.")
+        return
+    if not backed_up:
+        backup()
+    r = mariadb(["-e", "CALL player.m2dev_set_inventory_pages(%d)" % target])
+    if r.returncode != 0:
+        fail("Envanter dönüşümü yapılamadı (hiçbir satır değişmedi):\n%s\nAyrıntı: docs/reference/INVENTORY_LAYOUT.md" % r.stderr.strip())
+    if db_pages() != target:
+        fail("Dönüşüm sonrası sayfa sayısı beklenen değil; dur ve kontrol et.")
+    say("Envanter %d sayfaya çevrildi." % target)
+
+
+def migrate(assume_yes):
+    """Applies pending migrations; returns True when a backup was taken in this run."""
+    ensure_db()
+    pending = pending_migrations()
+    if not pending:
+        say("DB güncel; eksik migration yok.")
+        return False
+    say("Eksik migration'lar: " + ", ".join(p.name for p in pending))
+    if any(p.name.startswith("013_") for p in pending):
+        warn("013 ejderha taşlarını kalıcı olarak Mühür Tozu'na çevirir (eski satırlar arşivlenir).")
+    if not assume_yes and input("Önce yedek alınacak, sonra bunlar sırayla uygulanacak. Devam? (e/h) ").strip().lower() not in ("e", "evet", "y"):
+        warn("Migration atlandı. Sunucu eksik şemayla açılmamalı.")
+        return False
+    backup()
     for path in pending:
         say("Uygulanıyor: " + path.name)
         with open(path, "rb") as sql:
@@ -257,6 +297,7 @@ def migrate(assume_yes):
         if int(path.name[:3]) not in RERUN_SAFE and int(query(PROBES[int(path.name[:3])]) or 0) == 0:
             fail("%s çalıştı ama beklenen iz bulunamadı; dur ve kontrol et." % path.name)
     say("Migration'lar tamam.")
+    return True
 
 
 def cmd_guncelle(args):
@@ -266,7 +307,8 @@ def cmd_guncelle(args):
     install_binaries()
     compile_quests()
     repack()
-    migrate(args.evet)
+    backed_up = migrate(args.evet)
+    convert_layout(args.evet, backed_up)
     say("Hazır. Sunucuyu açmak için: _start_server.bat  (ya da: python tools/dev/m2dev.py baslat)")
     return 0
 
@@ -277,6 +319,8 @@ def cmd_baslat(_args):
         fail("Eksik migration var; önce: python tools/dev/m2dev.py guncelle")
     if stale_binaries():
         fail("share/bin'deki binary'ler eski; önce: python tools/dev/m2dev.py guncelle")
+    if db_pages() != build_pages():
+        fail("Envanter düzeni uyuşmuyor (DB %d, sunucu %d sayfa); önce: _guncelle.bat --derleme-yok" % (db_pages(), build_pages()))
     return subprocess.run([sys.executable, "start.py", "1"], cwd=SERVER).returncode
 
 
