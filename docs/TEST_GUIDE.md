@@ -7,7 +7,7 @@ Bu rehber, 13–14 Ekim 2026'da eklenen sistemleri tek oturumda denemek içindir
 Kodu çektikten sonra (`git pull`) ana klasörde **`_oyna.bat`** dosyasına çift tıkla. Sırayla şunları yapar:
 
 1. Sunucuyu durdurur.
-2. Kaynak kod değiştiyse tüm overhaul flag'leriyle derler (`tools/dev/build_overhaul.ps1`).
+2. Tüm overhaul flag'leriyle derler; yalnız değişen dosyalar derlenir (Ninja, `build-overhaul/ninja-server` ve `ninja-client`). Hiçbir şey değişmediyse birkaç saniye sürer. Her yerde kullanılan bir başlık (ör. `char.h`) değiştiyse ona bağlı dosyalar derlenir; ortak başlıklar önceden derlenmiştir (PCH). İlk derleme bir kez tam yapılır.
 3. Yeni `game.exe` ve `db.exe` dosyalarını `share/bin` altına kopyalar ve kanal klasörlerini yeniden kurar (`install.py`). `Metin2_Release.exe` dosyasını istemciye kopyalar.
 4. Değişen quest'leri derler.
 5. Değişen istemci klasörlerini paketler: `root`, `uiscript`, `locale`, `ETC`, `icon`, `item`.
