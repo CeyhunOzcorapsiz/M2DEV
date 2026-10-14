@@ -76,11 +76,11 @@ Her maddenin ayrıntılı listesi ilgili `docs/reference/*.md` dosyasının "Aç
 - [ ] **Bağırma:** aynı ilan 2 dk içinde reddedilmeli.
 - [ ] **Maymun Zindanı:** girişte HUD'da boss hedefi ve 20 dk sayacı.
 - [ ] **Hatıralar:** boss kes → Hatıra açılmalı (hesap geneli); 4 yuvaya tak; bonuslar karakter penceresinde görünmeli (`MEMORIES.md`).
-- [ ] **Zorluk:** `d.set_difficulty(2)` kullanan bir zindanda canavarlar daha sert vurmalı ve daha geç ölmeli; boss Hatırası Usta kademesine yükselmeli.
+- [ ] **Zorluk:** Alev/Kar/Katakomb/Kule/Maymun giriş NPC'sinde "Zindan zorlugu" → Usta seç, sonra gir. Zindan duyurusu görünmeli; canavarlar daha sert vurmalı ve daha geç ölmeli; boss Hatırası Usta kademesine yükselmeli. Grup üyesi seçim yapamamalı.
 - [ ] **Başarımlar:** sayaçlar artmalı, ödül bir kez alınmalı (`ACHIEVEMENTS.md`).
 - [ ] **Düşmeler (K27):** metin taşından toz, boss'tan kendi alt sınıf mührü, yemin ve taslak düşmeli.
 - [ ] **Çatapat efektleri:** alt sınıf, ekol, damga ve kritik katmanları; efekt yağmuru olmamalı (`COMBAT_VFX.md`).
-- [ ] **Zindan HUD'u:** `d.set_goal` kullanan bir quest ile (`DUNGEON_FLOW.md`).
+- [ ] **Zindan HUD'u:** Alev/Kar/Katakomb/Kule boss aşamasında ekranın üstünde boss hedefi ve süre (`DUNGEON_FLOW.md`).
 - [ ] **Pencere ve ayarlar:** boyutlandırma, yeniden bağlanma, kanal değişimi, TR/EN.
 - [ ] **syserr:** her senaryodan sonra yeni hata olmamalı. Kontrol için `python tools/ops/m2ops.py health --syserr <yol>`.
 

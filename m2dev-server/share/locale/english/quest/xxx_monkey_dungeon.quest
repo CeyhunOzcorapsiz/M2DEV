@@ -62,7 +62,7 @@ quest monkey_dungeon begin
 		end
 
 		when button begin
-			say("Du wurdest verflucht.")
+			say("Lanetlendin.")
 		end
 
 		when logout with pc.get_map_index() >= 1070000 and pc.get_map_index() < 1100000 begin
@@ -92,7 +92,7 @@ quest monkey_dungeon begin
 			end
 		end
 
-		when 20350.chat."Herausforderung im Affendungeon" begin
+		when 20350.chat."Maymun Zindani" begin
 
 			local delay = 3600
 
@@ -102,34 +102,30 @@ quest monkey_dungeon begin
 
 			if get_global_time() - pc.getqf("Zeit") < delay and pc.getqf("Zeit") != 0 then
 
-				say("Jetzt ist nicht der richtige Zeitpunkt, einzutreten.")
-				say("Du kannst nur jede Stunde einmal in den Dungeon")
-				say("gehen.")
+				say("Simdi giris zamani degil.")
+				say("Maymun Zindanina saatte bir kez girebilirsin.")
 			else
 				--Determine Easy Monkey Dungeon, Normal Monkey Dungeon, Hard Monkey Dungeon
 				local s = monkey_dungeon.determine_level() 
 				local msgs = { 
-					"Eingang zum leichten Affendungeon",
-					"Eingang zum normalen Affendungeon",
-					"Eingang zum schweren Affendungeon",
+					"Kolay Maymun Zindani girisi",
+					"Normal Maymun Zindani girisi",
+					"Zor Maymun Zindani girisi",
 				}
 				local maps = { 107, 108, 109 }
 
 --				say_title(msgs[s])
 				---                                                   l
 				say("")
-				say("1. Wenn Du den Affendungeon betretest, musst Du")
-				say("den obersten Affen in 20 Minuten erschlagen und")
-				say("dann entkommen.")
+				say("1. Iceri girdiginde Maymun Lordunu 20 dakika")
+				say("icinde yenmen gerekir.")
 				say("")
-				say("2. Du darfst keine Schriftrollen `Zurück´ ")
-				say("oder zu anderen Zielen verwenden.")
+				say("2. Iceride donus veya isinlanma parsomeni")
+				say("kullanamazsin.")
 				say("")
-				say("Viele, die sich nicht an diese Regeln halten,")
-				say("werden in Affen verwandelt, also nimm Dich in")
-				say("Acht.")
+				say("Kurallara uymayanlar maymuna donusur, dikkatli ol.")
 
-				local r = select("Betreten.", "Nicht betreten.")
+				local r = select("Gir", "Girme")
 
 				if r == 1 then
 --		pc.setqf("time", get_global_time())

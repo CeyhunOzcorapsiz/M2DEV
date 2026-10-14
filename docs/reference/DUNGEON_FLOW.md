@@ -49,9 +49,27 @@ end
 - Flag kapalıyken `d.set_goal` tanımsız (`nil`) olduğundan quest eskisi gibi çalışır.
 - Yeni fonksiyonlar `quest_functions` listesine eklendi; quest `qc.exe` ile derlendi.
 
+## Zorluk seçimi ve boss HUD'u (K25)
+
+`dungeon_difficulty.quest`, giriş NPC'lerine (20394 Alev, 20395 Kar, 20367 Şeytan Katakombu, 20348 Şeytan Kulesi, 20350 Maymun) "Zindan zorlugu" seçeneği ekler:
+
+- Seçim Normal / Usta / Efsane'dir ve `pc` quest flag'inde 15 dakika saklanır. Grupta yalnız lider seçebilir.
+- Seçim, lider (ya da tek oyuncu) desteklenen bir zindan örneğine girdiğinde bir kez `d.set_difficulty` ile uygulanır.
+- `d.setf("k25_set")` sayesinde bir koşu sırasında zorluk değişmez. Desteklenen haritalar: 351, 352, 216, 66, 107–109.
+- Boss aşamasında HUD:
+
+| Zindan | Aşama | Hedef | Süre |
+|---|---|---|---|
+| Alev | 17 | boss | 10 dk |
+| Kar | 10 | boss | 10 dk |
+| Şeytan Katakombu | 6 (Büyük Kral), 7 (İmparator) | boss | 10 dk |
+| Şeytan Kulesi | 9 | boss | 15 dk |
+
+- `xxx_monkey_dungeon.quest` `locale_list`'te yoktu; bu yüzden Maymun HUD'u hiç derlenmiyordu. Listeye eklendi ve metni Türkçeleştirildi.
+
 ## Henüz yok
 
-- Mevcut zindanların K17'ye göre yeniden yazılması: Normal 1–3 dk, Usta 3–5, Efsane 6–10.
+- Ara aşamaların K17'ye göre yeniden yazılması (şimdilik yalnız boss aşaması HUD'da): Normal 1–3 dk, Usta 3–5, Efsane 6–10.
 - "Bekle" partisi oylaması ve ayar menüsünden kapatma.
 - Tek ödül ekranı ve "Tekrar gir"; bilet ve bekleme süresinin sunucuda doğrulanması.
 - Saatlik verim bütçesi.

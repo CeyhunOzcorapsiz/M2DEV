@@ -1,0 +1,75 @@
+-- K25 (Revizyon 08): Normal / Usta / Efsane dungeon difficulty. The choice is made at the
+-- entrance NPC and applied once, when the party leader (or a solo player) logs into a supported
+-- dungeon instance; it never changes during a run. No reward multiplier: Usta and Efsane only
+-- unlock Memory tiers (K22) and the King boss inscription (K27).
+quest dungeon_difficulty begin
+	state start begin
+		function supported(idx)
+			if idx >= 10000 then
+				idx = math.floor(idx / 10000)
+			end
+			return idx == 351 or idx == 352 or idx == 216 or idx == 66 or idx == 107 or idx == 108 or idx == 109
+		end
+
+		function choose()
+			say_title("Zindan zorlugu")
+			if d.set_difficulty == nil then
+				say("Zorluk kademeleri bu sunucuda kapali.")
+				return
+			end
+			if party.is_party() and not party.is_leader() then
+				say("Zorlugu yalniz grup lideri secebilir.")
+				return
+			end
+			say("Zindana girmeden once zorlugu sec. Secim, sen")
+			say("zindana girdiginde bir kez uygulanir ve 15 dakika")
+			say("gecerlidir.")
+			say("")
+			say("Normal: klasik zindan.")
+			say("Usta: canavarlar 1,5 kat vurur, 2,5 kat dayanir.")
+			say("Efsane: canavarlar 2,5 kat vurur, 6 kat dayanir.")
+			say("")
+			say("Usta ve Efsane, Hatira kademelerini ve kral")
+			say("boss'larda Ustalik Yazitini acar. Ek odul carpani")
+			say("yoktur.")
+			local s = select("Normal", "Usta", "Efsane", "Vazgec")
+			if s >= 1 and s <= 3 then
+				pc.setqf("choice", s)
+				pc.setqf("chosen_at", get_global_time())
+				syschat(string.format("Zindan zorlugu secildi: %s.", ({"Normal", "Usta", "Efsane"})[s]))
+			end
+		end
+
+		when 20394.chat."Zindan zorlugu" begin dungeon_difficulty.choose() end
+		when 20395.chat."Zindan zorlugu" begin dungeon_difficulty.choose() end
+		when 20367.chat."Zindan zorlugu" begin dungeon_difficulty.choose() end
+		when 20348.chat."Zindan zorlugu" begin dungeon_difficulty.choose() end
+		when 20350.chat."Zindan zorlugu" begin dungeon_difficulty.choose() end
+
+		when login with pc.in_dungeon() begin
+			local s = pc.getqf("choice")
+			if s < 1 or s > 3 or d.set_difficulty == nil then
+				return
+			end
+			if get_global_time() - pc.getqf("chosen_at") > 900 then
+				pc.setqf("choice", 0)
+				return
+			end
+			if not dungeon_difficulty.supported(pc.get_map_index()) then
+				return
+			end
+			if party.is_party() and not party.is_leader() then
+				return
+			end
+			pc.setqf("choice", 0)
+			if d.getf("k25_set") ~= 0 then
+				return
+			end
+			d.setf("k25_set", 1)
+			d.set_difficulty(s)
+			if s > 1 then
+				d.notice(string.format("Zindan zorlugu: %s. Canavarlar daha guclu.", ({"Normal", "Usta", "Efsane"})[s]))
+			end
+		end
+	end
+end

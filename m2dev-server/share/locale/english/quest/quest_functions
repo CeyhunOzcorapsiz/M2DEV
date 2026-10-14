@@ -93,6 +93,8 @@ d.set_warp_location
 d.setf
 d.set_goal
 d.clear_goal
+d.set_difficulty
+d.get_difficulty
 d.get_goal_progress
 d.setqf
 d.setqf2
