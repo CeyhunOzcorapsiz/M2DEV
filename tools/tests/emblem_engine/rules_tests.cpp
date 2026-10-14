@@ -3,6 +3,7 @@
 #include "common/emblem_packets.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 using namespace Emblem;
 #define CHECK(x) do{if(!(x)){std::fprintf(stderr,"FAIL %s:%d %s\n",__FILE__,__LINE__,#x);std::exit(1);}}while(0)
 static bool Near(double a,double b){return a-b<1e-6 && b-a<1e-6;}
@@ -56,10 +57,13 @@ int main(){
     Build c;CHECK(c.Empty());c.companion=Guardian;CHECK(!c.Empty());
     CHECK(GuardianShieldBps(0)==200 && GuardianShieldBps(5)==400 && HunterDamageBps(5)==2500);
     CHECK(CollectorLootRange(0)==4000 && CollectorLootRange(5)==5000 && BaseLootRange==3000);
+    // Saat oath and Kâşif compass.
+    CHECK(HourInTime(100,180) && HourInTime(180,180) && !HourInTime(181,180) && !HourInTime(10,0));
+    CHECK(std::strcmp(Compass(0,-100),"kuzey")==0 && std::strcmp(Compass(100,0),"dogu")==0 && std::strcmp(Compass(0,100),"guney")==0 && std::strcmp(Compass(-100,-100),"kuzeybati")==0);
     // Typed packets (K3).
     EmblemNet::Input in;CHECK(!EmblemNet::Valid(in));in.sequence=1;in.action=EmblemNet::TempoStrike;CHECK(EmblemNet::Valid(in));
     in.action=3;CHECK(!EmblemNet::Valid(in));in.action=EmblemNet::CurrentShieldMode;in.length=10;CHECK(!EmblemNet::Valid(in));
     CHECK(sizeof(EmblemNet::State)==19 && sizeof(EmblemNet::Vfx)==20);
-    std::puts("emblem rules: feed scaling, resonance, school/skill map, supports+floors, bulwark cap, tempo windows, geometry, oaths, companion roles, packets passed");
+    std::puts("emblem rules: feed scaling, resonance, school/skill map, supports+floors, bulwark cap, tempo windows, geometry, oaths, companion roles, hour, compass, packets passed");
     return 0;
 }

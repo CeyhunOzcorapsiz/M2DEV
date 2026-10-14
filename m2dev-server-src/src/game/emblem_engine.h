@@ -41,7 +41,7 @@ public:
 		uint32_t patienceBoost=0,roadBoostUntil=0,nextTick=0,lastBossVid=0,insightGain=0;uint8_t roadBoostSteps=0,cycle=0;
 		int64_t bondTaken=0;uint8_t bondStacks=0;
 		std::unordered_map<uint32_t,int> cooldownMs; // last computed cooldown per skill (Wind ring refund)
-		uint32_t companionNext=0;
+		uint32_t companionNext=0,explorerNext=0,hourFrom=0,hourUntil=0;
 		uint32_t lastStateSig=0;
 	};
 
@@ -60,6 +60,7 @@ public:
 	void Pulse();                               // 250 ms server tick
 	bool CompanionActive(LPCHARACTER ch, int8_t role); // K11 role worn and a pet summoned
 	int  LootRange(LPCHARACTER ch);             // K18 base looting range (Toplayıcı extends it)
+	void OnStageCleared(LPCHARACTER ch, bool inTime); // K17 goal reached (Saat oath)
 
 private:
 	Player* Get(LPCHARACTER ch);

@@ -174,6 +174,18 @@ constexpr int32_t GuardianShieldBps(uint8_t feed){return Lerp(200,400,feed);}   
 constexpr int32_t HunterDamageBps(uint8_t feed){return Lerp(1500,2500,feed);}   // of the attack grade, every 2 s
 constexpr int32_t CollectorLootRange(uint8_t feed){return 3000+Lerp(1000,2000,feed);} // base looting range 3000
 constexpr int32_t BaseLootRange=3000;
+constexpr uint32_t ExplorerIntervalMs=30000;
+constexpr int32_t ExplorerRange=9000;                // about one sector ring around the owner
+// 8-way compass from the owner to a point (Metin2 map y grows southwards).
+inline const char* Compass(double dx,double dy){
+    static const char* names[8]={"kuzey","kuzeydogu","dogu","guneydogu","guney","guneybati","bati","kuzeybati"};
+    const double a=std::atan2(dx,-dy)*180.0/3.14159265358979323846;
+    const int i=int(((a<0?a+360.0:a)+22.5)/45.0)%8;
+    return names[i];
+}
+// Saat (K9-7): a stage cleared within its time limit gives the grace during the next stage's first 20 s.
+constexpr uint32_t HourDelayMs=1500,HourWindowMs=20000;
+constexpr bool HourInTime(uint32_t elapsedSec,uint32_t limitSec){return limitSec>0 && elapsedSec<=limitSec;}
 
 // --- Oaths (K9) ------------------------------------------------------------------------
 enum Oath:uint8_t {Harmony=0,Measure,Road,Insight,Kinship,ShieldBond,Hour,Patience,SingleBreath,Vanguard,Flawless};

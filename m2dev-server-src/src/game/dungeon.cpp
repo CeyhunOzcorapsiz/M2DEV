@@ -13,6 +13,9 @@
 #include "item_manager.h"
 #include "utils.h"
 #include "questmanager.h"
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 #include "questevent.h"
 
 CDungeon::CDungeon(IdType id, long lOriginalMapIndex, long lMapIndex)
@@ -1199,6 +1202,12 @@ void CDungeon::IncKillCount(LPCHARACTER pkKiller, LPCHARACTER pkVictim)
 	const uint16_t before = m_goal.progress;
 	if (DungeonFlow::Count(m_goal, pkVictim->IsStone(), boss))
 	{
+#ifdef ENABLE_EMBLEM_V2
+		const bool inTime = Emblem::HourInTime((get_dword_time() - m_goal.startedAt) / 1000, m_goal.limitSec);
+		for (LPCHARACTER member : m_set_pkCharacter)
+			if (member && member->IsPC())
+				CEmblemEngine::instance().OnStageCleared(member, inTime);
+#endif
 		// K17: 1.5 s after the goal the quest's server timer starts the next stage by itself.
 		if (!m_goalTimer.empty())
 		{

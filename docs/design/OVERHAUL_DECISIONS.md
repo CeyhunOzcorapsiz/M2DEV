@@ -361,3 +361,8 @@ Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi 
 ### K26 — Başarımlar
 - Sayaçlar sunucuda tutulur. Ödüller güç vermez: başarım puanı ve K21 ham malları (toz, taslak, mürekkep).
 - Unvan ve kozmetik ödüller, gardırop ve unvan sistemiyle birlikte eklenecek.
+
+### K28 — Sezgi, Saat ve Kâşif
+- **Sezgi:** Boss'la savaşırken 5 sn boyunca boss'tan hasar almamak bir yığın verir (en fazla 3, 8 sn). Boss telegraph sistemi (GFX-04) eklenince koşul, telegraph'tan kaçmaya genişletilir.
+- **Saat:** K17 aşama hedefi süre sınırı içinde biterse, sonraki aşamanın ilk 20 sn'sinde lütuf aktif olur.
+- **Kâşif:** Keşif seferi sistemi yerine "harita sırları": 30 sn'de bir, yakındaki metin taşının ya da boss'un yönü ve uzaklığı gösterilir.

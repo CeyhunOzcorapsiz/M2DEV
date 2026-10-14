@@ -91,9 +91,9 @@ Koşullar sunucuda izlenir; istemci hiçbir koşul bildirmez. Kefaret: lütuf 5 
 | Yemin | Durum |
 |---|---|
 | Ahenk, Ölçü, Yol, Sabır, Tek Nefes, Kusursuz, Kardeşlik, Siper Bağı | Uygulandı |
+| Saat | Uygulandı: süre sınırlı bir zindan aşaması (K17 `d.set_goal` limiti) zamanında bitirilirse, 1,5 sn sonra başlayan aşamanın ilk 20 sn'sinde hasar +%5 → +%8. |
 | Öncü | Uygulandı: boss'a en yakın parti üyesi olma koşulu ve alınan hasar azalması. Eksik: "boss seni hedeflerse partiye +%3" kısmı. |
-| Sezgi | **Geçici:** boss'la savaşırken 5 sn boss hasarı almamak. GFX-04 telegraph olay ID'leri gelince gerçek koşula geçer. |
-| Saat | **Beklemede:** K17 zindan aşama zamanlayıcısını bekliyor. Lütuf şimdilik hiç aktif olmaz. |
+| Sezgi | Uygulandı (K28): boss'la savaşırken 5 sn boyunca boss'tan hasar almamak bir yığın verir (en fazla 3, 8 sn). Boss telegraph sistemi eklenince koşul, telegraph'tan kaçmaya genişletilir. |
 
 Kusursuz'un kritik hasar lütfu, kritik bayrağı `Damage`'a ulaşmadığı için kendi kritik şansı üzerinden **beklenen değer** olarak uygulanır.
 
@@ -152,11 +152,10 @@ Tek yuva vardır. Rol, ancak **çağrılmış bir pet** varken etkindir. Stat ve
 | Toplayıcı | K18 temel ganimet menzili 30 m'den 40 → 50 m'ye çıkar. |
 | Muhafız | Her 10 sn'de sahibine max HP'nin %2 → %4'ü kadar kalkan verir. Motorun kalkan havuzuyla ortaktır; tavanı max HP'nin yarısıdır. |
 | Avcı | Sahibi savaşırken, 15 m içindeki seçili PvE hedefine her 2 sn'de bir saldırı gücünün %15 → %25'i kadar vurur. |
-| Kâşif | **Beklemede:** keşif seferi ve harita sırları sistemleri henüz yok. |
+| Kâşif | Her 30 sn'de yakındaki (~90 m) en yakın metin taşının ya da boss'un yönünü ve uzaklığını bildirir; hedefin üzerinde işaret efekti gösterir (harita sırları). |
 
 ## Henüz bu PR'da olmayanlar
 
-- K10 Hatıralar (hesap koleksiyonu) ve K11 Kâşif rolü: içerik sistemleriyle birlikte gelecek.
 - K19 sınıf ve ekol başına VFX profili: ilk geçişte mevcut vuruş efektleri kullanılıyor.
 - Hasar sayılarının kısaltılması (K16).
 

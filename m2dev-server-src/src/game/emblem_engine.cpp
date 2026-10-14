@@ -943,6 +943,8 @@ int CEmblemEngine::OnDealDamage(LPCHARACTER ch, LPCHARACTER victim, int dam, int
 		bps += Lerp(OathGrace[Patience].lo, OathGrace[Patience].hi, p->build.OathFeed(Patience));
 	if (Boss(victim) && p->insight && !Expired(now, p->insightExpire))
 		bps += p->insight * Lerp(OathGrace[Insight].lo, OathGrace[Insight].hi, p->build.OathFeed(Insight));
+	if (p->build.HasOath(Hour) && OathKept(*p, Hour, now))
+		bps += Lerp(OathGrace[Hour].lo, OathGrace[Hour].hi, p->build.OathFeed(Hour));
 	if (p->build.HasOath(SingleBreath) && OathKept(*p, SingleBreath, now))
 		bps += Lerp(OathGrace[SingleBreath].lo, OathGrace[SingleBreath].hi, p->build.OathFeed(SingleBreath));
 	// Flawless raises critical damage; applied as its expected value over the own crit chance.
@@ -1056,7 +1058,7 @@ bool CEmblemEngine::OathKept(const Player& p, uint8_t oath, uint32_t now) const
 		case Insight: return p.insight > 0 && !Expired(now, p.insightExpire);
 		case Kinship:
 		case ShieldBond: return ch->GetParty() != nullptr;
-		case Hour: return false; // waits for the K17 dungeon stage timer
+		case Hour: return p.hourUntil && !Expired(now, p.hourFrom) && !Expired(now, p.hourUntil);
 		case Patience: return PatienceReady(p.patience, now);
 		case SingleBreath: return SingleBreathKept(p.lastPotion, p.potionUsed, now);
 		case Vanguard:
@@ -1378,11 +1380,51 @@ int CEmblemEngine::LootRange(LPCHARACTER ch)
 	return CollectorLootRange(m_players[ch->GetPlayerID()].build.companionFeed);
 }
 
+void CEmblemEngine::OnStageCleared(LPCHARACTER ch, bool inTime)
+{
+	Player* p = Get(ch);
+	if (!p || !inTime || !p->build.HasOath(Hour))
+		return;
+	const uint32_t now = get_dword_time();
+	p->hourFrom = now + HourDelayMs;
+	p->hourUntil = now + HourDelayMs + HourWindowMs;
+	ch->ChatPacket(CHAT_TYPE_INFO, "Saat Yemini tutuldu: siradaki asamanin ilk 20 saniyesinde hasarin artti.");
+	SendState(*p, true);
+}
+
 void CEmblemEngine::ProcessCompanion(Player& p, uint32_t now)
 {
 	LPCHARACTER ch = p.ch;
 	if (p.build.companion < 0 || !CompanionActive(ch, p.build.companion))
 		return;
+	if (p.build.companion == Explorer && Expired(now, p.explorerNext))
+	{
+		// Kâşif: the pet scouts the nearest metin stone or boss around and tells its direction.
+		p.explorerNext = now + ExplorerIntervalMs;
+		struct Scout
+		{
+			LPCHARACTER ch; LPCHARACTER best = nullptr; int64_t bestD2 = int64_t(ExplorerRange) * ExplorerRange;
+			void operator()(LPENTITY ent)
+			{
+				if (!ent->IsType(ENTITY_CHARACTER))
+					return;
+				LPCHARACTER v = static_cast<LPCHARACTER>(ent);
+				if (v->IsPC() || v->IsDead() || !(v->IsStone() || v->GetMobRank() >= MOB_RANK_BOSS))
+					return;
+				const int64_t dx = int64_t(v->GetX()) - ch->GetX(), dy = int64_t(v->GetY()) - ch->GetY(), d2 = dx * dx + dy * dy;
+				if (d2 < bestD2) { bestD2 = d2; best = v; }
+			}
+		} scout{ch};
+		if (ch->GetSectree())
+			ch->GetSectree()->ForEachAround(scout);
+		if (scout.best)
+		{
+			const double dx = double(scout.best->GetX()) - ch->GetX(), dy = double(scout.best->GetY()) - ch->GetY();
+			ch->ChatPacket(CHAT_TYPE_INFO, "Kasif: %s yonunde yaklasik %d m uzakta bir %s var.", Compass(dx, dy),
+				int(std::sqrt(dx * dx + dy * dy) / 100.0), scout.best->IsStone() ? "metin tasi" : "boss");
+			Fx(ch, EmblemNet::FxCharm, scout.best->GetVID(), scout.best->GetX(), scout.best->GetY(), 0);
+		}
+	}
 	if (p.build.companion == Guardian && Expired(now, p.companionNext))
 	{
 		// Muhafız: a small owner shield every 10 s (shares the engine shield pool, capped at half max HP).
