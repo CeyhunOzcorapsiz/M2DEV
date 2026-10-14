@@ -197,8 +197,12 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
                 button.SetText(uimodern.FitText(name, 106)); button.SetToolTipText(name)
                 if category == 0 and 0 <= values[0] < 16:
                     counts[values[0]] += 1
+            elif CATEGORY_OF_SLOT[slot] == 2:
+                # Memory slots show the worn Hatıra (account-wide, server-owned); clicking opens the panel.
+                name, tip = self._memoryText(slot - CATEGORY_OF_SLOT.index(2))
+                button.SetText(uimodern.FitText(name, 106)); button.SetToolTipText(tip)
             else:
-                button.SetText("Boş" if CATEGORY_OF_SLOT[slot] != 2 else "Kilitli")
+                button.SetText("Boş")
             if hasattr(button, "SetSelected"):
                 button.SetSelected(slot == self._selectedSlot)
         rows = self._vault()
@@ -259,6 +263,22 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
     def SetMemoryEvent(self, event):
         self.memoryEvent = event
 
+    def SetMemoryState(self, tiers, slots):
+        self._memoryTiers, self._memorySlots = tiers, list(slots)
+        if self.IsShow():
+            self._draw()
+
+    def _memoryText(self, index):
+        import uimemory
+        slots = getattr(self, "_memorySlots", None)
+        if slots is None:
+            return "Hatıra", "Hatıralar paneli için tıkla."
+        memory = slots[index] if index < len(slots) else uimemory.NO_MEMORY
+        if memory == uimemory.NO_MEMORY or memory >= len(uimemory.MEMORIES):
+            return "Boş Hatıra", "Takmak için tıkla: Hatıralar paneli açılır."
+        tier = uimemory.Tier(self._memoryTiers, memory)
+        return uimemory.MEMORIES[memory][0], "%s (%s)" % (uimemory.Describe(memory, tier), uimemory.TIERS[tier])
+
     def OpenMemories(self):
         event = getattr(self, "memoryEvent", None)
         if event:
@@ -308,6 +328,9 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
         self._page = max(0, self._page + delta); self._draw()
 
     def SelectSlot(self, slot):
+        if CATEGORY_OF_SLOT[slot] == 2:
+            self.OpenMemories()
+            return
         self._selectedSlot = slot
         vnum = self._equipped(slot)
         if vnum:
