@@ -1112,6 +1112,7 @@ class Interface(object):
 			import uisealvault
 			self.wndSealVault=uisealvault.SealVaultWindow()
 			self.wndSealVault.SetMemoryEvent(ui.__mem_func__(self.ToggleMemoryWindow))
+			if getattr(self,"wndMemory",None):self.wndSealVault.SetMemoryState(self.wndMemory.tiers,self.wndMemory.slots)
 		if self.wndSealVault.IsShow():self.wndSealVault.Close()
 		else:self.wndSealVault.Open()
 
@@ -1146,7 +1147,9 @@ class Interface(object):
 		else:window.Open()
 
 	def OnMemory(self,*args):
-		if getattr(app,"ENABLE_MEMORIES",False):self._MemoryWindow().Receive(*args)
+		if not getattr(app,"ENABLE_MEMORIES",False):return
+		self._MemoryWindow().Receive(*args)
+		if len(args)>=7 and getattr(self,"wndSealVault",None):self.wndSealVault.SetMemoryState(args[2],args[3:7])
 
 	def _AttrRefineWindow(self):
 		if not getattr(self,"wndAttrRefine",None):

@@ -30,3 +30,21 @@ mark	1	d:/ymir work/effect/hit/blow_electric/light_1_blow.mse
 mark	2	d:/ymir work/pc/sura/effect/pabeopsul_blow.mse
 mark	3	d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse
 crit	0	d:/ymir work/effect/hit/critical.mse
+# engine: seal engine effects (GC 0x0372 effect id 1..17), one class skill effect per school theme.
+engine	1	d:/ymir work/pc/warrior/effect/geompung_blow.mse
+engine	2	d:/ymir work/effect/hit/blow_3/15.mse
+engine	3	d:/ymir work/effect/hit/blow_2/14.mse
+engine	4	d:/ymir work/effect/hit/gwantong.mse
+engine	5	d:/ymir work/pc/assassin/effect/amseup_2_blow.mse
+engine	6	d:/ymir work/effect/hit/blow_poison/poison_blow_2.mse
+engine	7	d:/ymir work/pc/assassin/effect/gungsintanyeong_blow.mse
+engine	8	d:/ymir work/pc/assassin/effect/hwajopa_blow.mse
+engine	9	d:/ymir work/pc/sura/effect/geomhwangyeok_blow.mse
+engine	10	d:/ymir work/pc/sura/effect/jeoju_blow.mse
+engine	11	d:/ymir work/pc/sura/effect/heukma_blow.mse
+engine	12	d:/ymir work/pc/sura/effect/maryeong_blow.mse
+engine	13	d:/ymir work/pc/shaman/effect/1bipa_blow.mse
+engine	14	d:/ymir work/pc/shaman/effect/6gicheon_blow.mse
+engine	15	d:/ymir work/pc/shaman/effect/noejeon_blow.mse
+engine	16	d:/ymir work/pc/shaman/effect/jeungsok_blow.mse
+engine	17	d:/ymir work/pc/assassin/effect/amseup_blow.mse

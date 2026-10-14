@@ -26,6 +26,8 @@
 #include "InstanceBase.h"
 
 #include "ProcessCRC.h"
+#include "PackLib/PackManager.h"
+#include "Locale.h"
 #ifdef ENABLE_COMBAT_VFX
 #include "CombatVfx.h"
 #endif
@@ -4794,33 +4796,41 @@ bool CPythonNetworkStream::RecvEmblemState(){
         Py_BuildValue("(iiiiiiII)",int(st.resourceType),int(st.stacks),int(st.maxStacks),int(st.charges),int(st.maxCharges),int(st.flags),st.remainingMs,st.totalMs));
     return true;
 }
-// K19 first pass: every engine effect reuses an existing hit effect; per-class profiles follow in Revizyon 09.
+// K19: engine effects come from locale/common/vfx_profile.txt ("engine <id> <file>"); the
+// built-in list is only the fallback when the profile is missing or lacks an id.
 bool CPythonNetworkStream::RecvEmblemVfx(){
     EmblemNet::Vfx fx{};if(!Recv(sizeof(fx),&fx))return false;
-    static const char* files[EmblemNet::FxMax]={nullptr,
-        "d:/ymir work/effect/hit/critical.mse",                 // Tempo
-        "d:/ymir work/effect/hit/blow_3/15.mse",                // Wind ring
-        "d:/ymir work/effect/hit/blow_2/14.mse",                // Fault line
-        "d:/ymir work/effect/hit/gwantong.mse",                 // Iron guard
-        "d:/ymir work/effect/hit/critical.mse",                 // Pincer
-        "d:/ymir work/effect/hit/blow_poison/poison_blow_2.mse",  // Toxin
-        "d:/ymir work/effect/hit/gwantong.mse",                 // Hunter
-        "d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse",  // Trap
-        "d:/ymir work/effect/hit/blow_1/blow_1.mse",            // Phantom
-        "d:/ymir work/effect/hit/blow_electric/light_2_blow.mse",// Debt
-        "d:/ymir work/effect/hit/blow_flame/flame_3_blow.mse",  // Ember
-        "d:/ymir work/effect/hit/blow_flame/flame_1_blow.mse",  // Spirit
-        "d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse",  // Breath
-        "d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse",      // Charm
-        "d:/ymir work/effect/hit/blow_electric/light_2_blow.mse",// Overload
-        "d:/ymir work/effect/etc/recuperation/drugup_blue.mse", // Current
-        "d:/ymir work/effect/hit/blow_1/blow_1_low.mse"};       // Shadow
-    if(!fx.effectId || fx.effectId>=EmblemNet::FxMax || !files[fx.effectId])return true;
+    static std::string files[EmblemNet::FxMax];
+    static bool loaded=false;
+    if(!loaded){
+        loaded=true;
+        static const char* fallback[EmblemNet::FxMax]={nullptr,
+            "d:/ymir work/effect/hit/critical.mse","d:/ymir work/effect/hit/blow_3/15.mse","d:/ymir work/effect/hit/blow_2/14.mse",
+            "d:/ymir work/effect/hit/gwantong.mse","d:/ymir work/effect/hit/critical.mse","d:/ymir work/effect/hit/blow_poison/poison_blow_2.mse",
+            "d:/ymir work/effect/hit/gwantong.mse","d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse","d:/ymir work/effect/hit/blow_1/blow_1.mse",
+            "d:/ymir work/effect/hit/blow_electric/light_2_blow.mse","d:/ymir work/effect/hit/blow_flame/flame_3_blow.mse",
+            "d:/ymir work/effect/hit/blow_flame/flame_1_blow.mse","d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse",
+            "d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse","d:/ymir work/effect/hit/blow_electric/light_2_blow.mse",
+            "d:/ymir work/effect/etc/recuperation/drugup_blue.mse","d:/ymir work/effect/hit/blow_1/blow_1_low.mse"};
+        for(int i=1;i<EmblemNet::FxMax;++i)files[i]=fallback[i];
+        char path[256];snprintf(path,sizeof(path),"%s/vfx_profile.txt",GetLocalePathCommon());
+        TPackFile file;
+        if(CPackManager::Instance().GetFile(path,file)){
+            CMemoryTextFileLoader loader;loader.Bind(file.size(),file.data());
+            CTokenVector tokens;
+            for(DWORD i=0;i<loader.GetLineCount();++i){
+                if(!loader.SplitLine(i,&tokens,"	") || tokens.size()<3 || tokens[0]!="engine")continue;
+                const int id=atoi(tokens[1].c_str());
+                if(id>0 && id<EmblemNet::FxMax && !tokens[2].empty())files[id]=tokens[2];
+            }
+        }
+    }
+    if(!fx.effectId || fx.effectId>=EmblemNet::FxMax || files[fx.effectId].empty())return true;
     D3DXVECTOR3 pos;
     CInstanceBase* inst=fx.vid?CPythonCharacterManager::Instance().GetInstancePtr(fx.vid):nullptr;
     if(inst){TPixelPosition p;inst->NEW_GetPixelPosition(&p);pos=D3DXVECTOR3(p.x,p.y,p.z);}
     else{const float x=float(fx.x),y=float(fx.y);pos=D3DXVECTOR3(x,-y,CPythonBackground::Instance().GetHeight(x,y)+10.0f);}
-    CEffectManager::Instance().CreateEffect(files[fx.effectId],pos,D3DXVECTOR3(0.0f,0.0f,0.0f));
+    CEffectManager::Instance().CreateEffect(files[fx.effectId].c_str(),pos,D3DXVECTOR3(0.0f,0.0f,0.0f));
     return true;
 }
 #endif
