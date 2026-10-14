@@ -13,6 +13,7 @@ extern int test_server;
 #include "sectree.h"
 #include "vector.h"
 #include "common/seal_vault.h"
+#include "PetSystem.h"
 #include <algorithm>
 #include <climits>
 #include <cmath>
@@ -102,8 +103,15 @@ void CEmblemEngine::Build(Player& p)
 				if (item->GetValue(0) >= 0 && item->GetValue(0) < OathCount)
 					p.build.oath[item->GetValue(0)] = uint8_t(feed + 1);
 				break;
+			case SEAL_COMPANION:
+				if (item->GetValue(0) >= Collector && item->GetValue(0) <= Hunter)
+				{
+					p.build.companion = int8_t(item->GetValue(0));
+					p.build.companionFeed = feed;
+				}
+				break;
 			default:
-				break; // Memory (K10) and companion roles (K11) are handled by their own systems.
+				break; // Memory (K10) arrives with its own collection system.
 		}
 	}
 	if (oldCore != p.build.core)
@@ -220,7 +228,7 @@ bool CEmblemEngine::Hit(LPCHARACTER ch, LPCHARACTER victim, int dam, uint8_t sch
 		if (p->build.Has(school, Focus))
 			dam = Scale(dam, 10000 + Lerp(800, 1500, p->build.Feed(school, Focus)));
 	++m_guard;
-	victim->Damage(ch, dam, KindOf(school) == Kind::Magic ? DAMAGE_TYPE_MAGIC : DAMAGE_TYPE_MELEE);
+	victim->Damage(ch, dam, school < SchoolCount && KindOf(school) == Kind::Magic ? DAMAGE_TYPE_MAGIC : DAMAGE_TYPE_MELEE);
 	--m_guard;
 	return true;
 }
@@ -1355,6 +1363,50 @@ void CEmblemEngine::ProcessFields(Player& p, uint32_t now)
 		Detonate(p, f, now);
 }
 
+bool CEmblemEngine::CompanionActive(LPCHARACTER ch, int8_t role)
+{
+	if (!ch || !ch->IsPC() || !ch->GetPetSystem() || ch->GetPetSystem()->CountSummoned() == 0)
+		return false;
+	auto it = m_players.find(ch->GetPlayerID());
+	return it != m_players.end() && it->second.build.companion == role;
+}
+
+int CEmblemEngine::LootRange(LPCHARACTER ch)
+{
+	if (!CompanionActive(ch, Collector))
+		return BaseLootRange;
+	return CollectorLootRange(m_players[ch->GetPlayerID()].build.companionFeed);
+}
+
+void CEmblemEngine::ProcessCompanion(Player& p, uint32_t now)
+{
+	LPCHARACTER ch = p.ch;
+	if (p.build.companion < 0 || !CompanionActive(ch, p.build.companion))
+		return;
+	if (p.build.companion == Guardian && Expired(now, p.companionNext))
+	{
+		// Muhafız: a small owner shield every 10 s (shares the engine shield pool, capped at half max HP).
+		p.companionNext = now + GuardianIntervalMs;
+		const int64_t add = std::max<int64_t>(1, int64_t(ch->GetMaxHP()) * GuardianShieldBps(p.build.companionFeed) / 10000);
+		p.shieldPool = std::min<int64_t>(int64_t(ch->GetMaxHP()) / 2, p.shieldPool + add);
+		p.shieldExpire = now + GuardianIntervalMs;
+		Fx(ch, EmblemNet::FxCurrent, ch->GetVID(), ch->GetX(), ch->GetY(), 1);
+	}
+	else if (p.build.companion == Hunter && Expired(now, p.companionNext))
+	{
+		// Avcı: the pet strikes the owner's selected PvE target while the owner is fighting it.
+		p.companionNext = now + HunterIntervalMs;
+		LPCHARACTER target = ch->GetTarget();
+		const bool fighting = ch->GetLastAttackTime() && now - ch->GetLastAttackTime() < 5000;
+		if (fighting && target && !target->IsPC() && !target->IsDead() && target->GetMapIndex() == ch->GetMapIndex() &&
+			DISTANCE_APPROX(target->GetX() - ch->GetX(), target->GetY() - ch->GetY()) <= 1500)
+		{
+			Hit(ch, target, Scale(ch->GetPoint(POINT_ATT_GRADE), HunterDamageBps(p.build.companionFeed)), SchoolCount);
+			Fx(ch, EmblemNet::FxSpirit, target->GetVID(), target->GetX(), target->GetY(), 0);
+		}
+	}
+}
+
 void CEmblemEngine::Pulse()
 {
 	const uint32_t now = get_dword_time();
@@ -1381,6 +1433,7 @@ void CEmblemEngine::Pulse()
 			ProcessEvent(p, e);
 		ProcessFields(p, now);
 		ProcessOaths(p, now);
+		ProcessCompanion(p, now);
 		for (auto l = p.links.begin(); l != p.links.end();)
 			if (Expired(now, l->second)) l = p.links.erase(l); else ++l;
 		if (p.shieldPool && Expired(now, p.shieldExpire))

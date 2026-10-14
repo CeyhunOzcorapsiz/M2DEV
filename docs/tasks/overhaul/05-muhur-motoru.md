@@ -13,7 +13,7 @@ ENABLE_EMBLEM_V2; önce savaşçı 24 mühür, sonra diğer 12 ekol; 16 çekirde
 
 1. Motor: `ENABLE_EMBLEM_V2`, 16 çekirdek, destekler, rezonans, 11 yeminden 9'u tam (Sezgi geçici, Saat K17'yi bekliyor), K3 tipli paketler, HUD, Arts'ın devreden çıkması. [Teslim](../../reference/EMBLEM_ENGINE.md).
 2. `tools/emblem_sim.py` ve denge ayarı: tam yapıda 16 ekolün hepsi en az bir senaryoda ilk 3'te. [Teslim](../../reference/EMBLEM_ENGINE.md#denge-simülasyonu-toolsemblem_simpy).
-3. K10 Hatıralar ve K11 Yoldaş rol yetenekleri (içerik ve pet ile).
+3. K11 Yoldaş rolleri: Toplayıcı, Muhafız, Avcı (Kâşif keşif sistemini bekliyor). [Teslim](../../reference/EMBLEM_ENGINE.md#yoldaş-rol-mührü-k11). Sırada: K10 Hatıralar.
 
 ## Kabul kriterleri
 
