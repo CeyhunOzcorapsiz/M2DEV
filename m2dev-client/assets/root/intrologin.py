@@ -29,6 +29,8 @@ FULL_BACK_IMAGE = False
 VIRTUAL_KEYBOARD_NUM_KEYS = 46
 VIRTUAL_KEYBOARD_RAND_KEY = True
 
+ACCOUNT_FILE = "config/account.cfg"
+
 def Suffle(src):
 	if VIRTUAL_KEYBOARD_RAND_KEY:
 		items = [item for item in src]
@@ -154,6 +156,12 @@ class LoginWindow(ui.ScriptWindow):
 		# Multi-language hot-reload system
 		self.localeSelector = None
 
+		self.showPasswordButton = None
+		self.rememberWindow = None
+		self.rememberMark = None
+		self.passwordVisible = False
+		self.rememberAccount = True
+
 	def __del__(self):
 		net.ClearPhaseWindow(net.PHASE_WINDOW_LOGIN, self)
 		net.SetAccountConnectorHandler(0)
@@ -268,6 +276,19 @@ class LoginWindow(ui.ScriptWindow):
 		self.idEditLine.SetReturnEvent(0)
 		self.pwdEditLine.SetReturnEvent(0)
 		self.pwdEditLine.SetTabEvent(0)
+
+		if self.showPasswordButton:
+			self.showPasswordButton.SetEvent(None)
+		if self.rememberWindow:
+			self.rememberWindow.SetOnMouseLeftButtonUpEvent(None)
+		for boxName in ("ID_Box", "Password_Box"):
+			box = self.GetChild2(boxName)
+			if box:
+				box.SetOnMouseLeftButtonUpEvent(None)
+		self.showPasswordButton = None
+		self.rememberWindow = None
+		self.rememberMark = None
+		self.passwordVisible = False
 
 		self.connectBoard = None
 		self.loginBoard = None
@@ -486,6 +507,7 @@ class LoginWindow(ui.ScriptWindow):
 			exception.Abort("LoginWindow.__LoadScript.BindObject")
 
 		self.selectConnectButton.SetEvent(ui.__mem_func__(self.__OnClickSelectConnectButton))
+		self.__BindModernControls()
 
 		self.serverBoard.OnKeyUp = ui.__mem_func__(self.__ServerBoard_OnKeyUp)
 		self.xServerBoard, self.yServerBoard = self.serverBoard.GetLocalPosition()
@@ -505,25 +527,85 @@ class LoginWindow(ui.ScriptWindow):
 		self.pwdEditLine.SetTabEvent(ui.__mem_func__(self.idEditLine.SetFocus))
 		self.pwdEditLine.SetSecretMode(1)
 
-		savedId = "admin"
-		savedPwd = "admin"
+		self.__FillSavedAccount()
+
+		return 1
+
+	# Modern login: the password is never written to disk; only the username is remembered,
+	# and only while "remember" is on. Older files that kept a password are rewritten
+	# without it on the next sign-in.
+	def __LoadSavedAccount(self):
 		try:
 			import os
-			if os.path.exists("config/account.cfg"):
-				with open("config/account.cfg", "r") as f:
-					parts = f.read().strip().split("\t")
-					if len(parts) >= 2:
-						savedId = parts[0]
-						savedPwd = parts[1]
+			if os.path.exists(ACCOUNT_FILE):
+				with open(ACCOUNT_FILE, "r", encoding="utf-8", errors="ignore") as f:
+					return f.read().strip().split("\t")[0][:19]
+		except:
+			pass
+		return ""
+
+	def __StoreSavedAccount(self, id):
+		try:
+			import os
+			if not self.rememberAccount:
+				if os.path.exists(ACCOUNT_FILE):
+					os.remove(ACCOUNT_FILE)
+				return
+			if not os.path.exists("config"):
+				os.makedirs("config")
+			with open(ACCOUNT_FILE, "w", encoding="utf-8") as f:
+				f.write(id)
 		except:
 			pass
 
+	def __FillSavedAccount(self):
+		savedId = self.__LoadSavedAccount()
 		if self.idEditLine:
 			self.idEditLine.SetText(savedId)
 		if self.pwdEditLine:
-			self.pwdEditLine.SetText(savedPwd)
+			self.pwdEditLine.SetText("")
+		self.__RefreshRemember()
 
-		return 1
+	def __BindModernControls(self):
+		self.showPasswordButton = self.GetChild2("ShowPasswordButton")
+		self.rememberWindow = self.GetChild2("RememberWindow")
+		self.rememberMark = self.GetChild2("RememberMark")
+		if self.showPasswordButton:
+			self.showPasswordButton.SetEvent(ui.__mem_func__(self.__TogglePasswordVisible))
+		if self.rememberWindow:
+			self.rememberWindow.SetOnMouseLeftButtonUpEvent(ui.__mem_func__(self.__ToggleRemember))
+		for boxName, line in (("ID_Box", self.idEditLine), ("Password_Box", self.pwdEditLine)):
+			box = self.GetChild2(boxName)
+			if box and line:
+				box.SetOnMouseLeftButtonUpEvent(ui.__mem_func__(line.SetFocus))
+		brand = self.GetChild2("BrandTitle")
+		if brand:
+			try:
+				names = [server.get("name", "") for server in serverInfo.REGION_DICT[0].values()]
+				if names and names[0]:
+					brand.SetText(names[0])
+			except:
+				pass
+
+	def __TogglePasswordVisible(self):
+		self.passwordVisible = not self.passwordVisible
+		self.pwdEditLine.SetSecret(not self.passwordVisible)
+		self.pwdEditLine.SetSecretMode(not self.passwordVisible)
+		if self.showPasswordButton:
+			key = "LOGIN_MODERN_HIDE" if self.passwordVisible else "LOGIN_MODERN_SHOW"
+			self.showPasswordButton.SetText(getattr(uiScriptLocale, key, ""))
+		self.pwdEditLine.SetFocus()
+
+	def __ToggleRemember(self):
+		self.rememberAccount = not self.rememberAccount
+		self.__RefreshRemember()
+
+	def __RefreshRemember(self):
+		if self.rememberMark:
+			if self.rememberAccount:
+				self.rememberMark.Show()
+			else:
+				self.rememberMark.Hide()
 
 	def __VirtualKeyboard_SetKeys(self, keyCodes):
 		uiDefFontBackup = localeInfo.UI_DEF_FONT
@@ -694,6 +776,15 @@ class LoginWindow(ui.ScriptWindow):
 				self.idText: "LOGIN_ID",
 				self.pwdText: "LOGIN_PASSWORD",
 			}
+			for childName, key in (("Heading", "LOGIN_MODERN_TITLE"), ("SubHeading", "LOGIN_MODERN_SUBTITLE"),
+					("BrandTagline", "LOGIN_MODERN_TAGLINE"), ("ConnectCaption", "LOGIN_MODERN_SERVER"),
+					("SelectConnectButton", "LOGIN_MODERN_CHANGE"), ("RememberText", "LOGIN_MODERN_REMEMBER"),
+					("ServersCaption", "LOGIN_MODERN_SERVERS"), ("ChannelsCaption", "LOGIN_MODERN_CHANNELS"),
+					("Footer", "LOGIN_MODERN_HINT"),
+					("ShowPasswordButton", "LOGIN_MODERN_HIDE" if self.passwordVisible else "LOGIN_MODERN_SHOW")):
+				child = self.GetChild2(childName)
+				if child:
+					elementMapping[child] = key
 			uiLocaleRefresh.RefreshByMapping(elementMapping)
 
 			# Refresh ServerBoard Title (special case - accessed via GetChild)
@@ -922,26 +1013,14 @@ class LoginWindow(ui.ScriptWindow):
 			self.connectBoard.Show()
 			self.loginBoard.Show()
 
-		## Auto-fill / Remember Account
-		savedId = "admin"
-		savedPwd = "admin"
-		try:
-			import os
-			if os.path.exists("config/account.cfg"):
-				with open("config/account.cfg", "r") as f:
-					parts = f.read().strip().split("\t")
-					if len(parts) >= 2:
-						savedId = parts[0]
-						savedPwd = parts[1]
-		except:
-			pass
+		## Remembered username only; focus goes where typing starts.
+		if self.idEditLine != None and not self.idEditLine.GetText():
+			self.__FillSavedAccount()
 
-		if self.idEditLine != None:
-			self.idEditLine.SetText(savedId)
-		if self.pwdEditLine != None:
-			self.pwdEditLine.SetText(savedPwd)
-
-		self.loginButton.SetFocus()
+		if self.idEditLine != None and self.idEditLine.GetText():
+			self.pwdEditLine.SetFocus()
+		elif self.idEditLine != None:
+			self.idEditLine.SetFocus()
 
 		global SKIP_LOGIN_PHASE
 		if SKIP_LOGIN_PHASE:
@@ -1172,14 +1251,7 @@ class LoginWindow(ui.ScriptWindow):
 			self.PopupNotifyMessage(localeInfo.LOGIN_INPUT_PASSWORD, self.SetPasswordEditLineFocus)
 			return
 
-		try:
-			import os
-			if not os.path.exists("config"):
-				os.makedirs("config")
-			with open("config/account.cfg", "w") as f:
-				f.write("%s\t%s" % (id, pwd))
-		except:
-			pass
+		self.__StoreSavedAccount(id)
 
 		self.Connect(id, pwd)
 	
