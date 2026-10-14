@@ -26,6 +26,18 @@ CLIENT = ROOT / "m2dev-client"
 MIGRATIONS = ROOT / "sql" / "migrations"
 QUESTS = SERVER / "share" / "locale" / "english" / "quest"
 BUILD = ROOT / "build-overhaul"
+# Ninja build trees (single-config Release); outputs land in <tree>/bin.
+SERVER_BUILD, CLIENT_BUILD = BUILD / "ninja-server", BUILD / "ninja-client"
+GAME_EXE, DB_EXE = SERVER_BUILD / "bin/game.exe", SERVER_BUILD / "bin/db.exe"
+CLIENT_EXE, PACKMAKER_EXE = CLIENT_BUILD / "bin/Metin2_Release.exe", CLIENT_BUILD / "bin/PackMaker.exe"
+VS = Path(os.environ.get("M2DEV_VS", r"C:\Program Files\Microsoft Visual Studio\2022\Community"))
+SERVER_FLAGS = ["OFFLINE_SHOP_TRANSACTIONS", "AUTO_RECONNECT", "CHANNEL_CHANGE", "INVENTORY_OVERHAUL", "MATERIAL_STORAGE",
+                "ACCOUNT_STORAGE", "MAILBOX", "INVENTORY_SORT", "SEAL_VAULT", "EMBLEM_V2", "SKILL_MARKS", "CRAFT_ROUTE",
+                "CONTRACTS", "BASE_LOOT", "MASTERY_INSCRIPTION", "DUNGEON_FLOW", "MARKET_HISTORY", "SHOUT_GUARD",
+                "ATTR_REFINE", "MEMORIES", "ACHIEVEMENTS", "SEAL_DROPS"]
+CLIENT_FLAGS = ["AUTO_RECONNECT", "CHANNEL_CHANGE", "WINDOW_RESIZE", "INPUT_CUSTOMIZATION", "INVENTORY_OVERHAUL",
+                "MATERIAL_STORAGE", "ACCOUNT_STORAGE", "MAILBOX", "INVENTORY_SORT", "SEAL_VAULT", "EMBLEM_V2", "SKILL_MARKS",
+                "CONTRACTS", "COMBAT_VFX", "DUNGEON_FLOW", "MARKET_HISTORY", "ATTR_REFINE", "MEMORIES", "ACHIEVEMENTS"]
 MARIADB_BIN = Path(os.environ.get("M2DEV_MARIADB_BIN", r"C:\Program Files\MariaDB 13.0\bin"))
 MARIADB_DATA = os.environ.get("M2DEV_MARIADB_DATA", "C:/Program Files/MariaDB 13.0/data")
 BACKUP_DIR = os.environ.get("M2DEV_BACKUP_DIR", r"C:\m2dev-yedek")
@@ -139,9 +151,8 @@ def newest(path, pattern="*"):
 
 
 def stale_binaries():
-    pairs = [(BUILD / "server/bin/Release/game.exe", SERVER / "share/bin/game.exe"),
-             (BUILD / "server/bin/Release/db.exe", SERVER / "share/bin/db.exe"),
-             (BUILD / "client/bin/Release/Metin2_Release.exe", CLIENT / "Metin2_Release.exe")]
+    pairs = [(GAME_EXE, SERVER / "share/bin/game.exe"), (DB_EXE, SERVER / "share/bin/db.exe"),
+             (CLIENT_EXE, CLIENT / "Metin2_Release.exe")]
     return [(src, dst) for src, dst in pairs if src.exists() and (not dst.exists() or src.stat().st_mtime > dst.stat().st_mtime)]
 
 
@@ -171,7 +182,7 @@ def cmd_durum(_args):
     print("  Eski binary: " + (", ".join(d.name for _, d in stale_binaries()) or "yok"))
     print("  Quest derlemesi: " + ("gerekli" if quests_stale() else "güncel"))
     print("  Yeniden paketlenecek: " + (", ".join(stale_packs()) or "yok"))
-    if not (BUILD / "server/bin/Release/game.exe").exists():
+    if not GAME_EXE.exists():
         warn("build-overhaul yok: _oyna.bat önce derler.")
     return 0
 
@@ -184,22 +195,48 @@ def stop_server():
         subprocess.run(["taskkill", "/F", "/IM", image], capture_output=True)
 
 
-def needs_build():
-    outputs = [BUILD / "server/bin/Release/game.exe", BUILD / "server/bin/Release/db.exe",
-               BUILD / "client/bin/Release/Metin2_Release.exe"]
-    if not all(o.exists() for o in outputs):
-        return True
-    built = min(o.stat().st_mtime for o in outputs)
-    sources = [ROOT / "m2dev-server-src/src", ROOT / "m2dev-client-src/src", ROOT / "m2dev-server-src/CMakeLists.txt",
-               ROOT / "m2dev-client-src/CMakeLists.txt", ROOT / "tools/dev/build_overhaul.ps1"]
-    return any((newest(src) if src.is_dir() else src.stat().st_mtime) > built for src in sources if src.exists())
-
-
 def build():
-    say("Derleniyor (tüm overhaul flag'leri açık); bu birkaç dakika sürebilir...")
-    r = subprocess.run(["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "tools/dev/build_overhaul.ps1")], cwd=ROOT)
+    """Incremental Ninja build of game/db and the client, all overhaul flags ON.
+
+    Ninja rebuilds only what changed (a no-change run takes seconds), stdafx.h is precompiled, and
+    CMake re-configures by itself when a CMakeLists.txt changes. The VS developer environment
+    (vcvars64) is loaded once for both trees.
+    """
+    say("Derleniyor (yalnız değişen dosyalar)...")
+    cmake = VS / "Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+    ninja = VS / "Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja"
+    vcvars = VS / "VC/Auxiliary/Build/vcvars64.bat"
+    for tool in (cmake, ninja / "ninja.exe", vcvars):
+        if not tool.exists():
+            fail("Visual Studio 2022 aracı bulunamadı: %s (M2DEV_VS ile yolu ver)" % tool)
+    lines = ["@echo off",
+             'set "PATH=C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer;%PATH%"',
+             'call "%s" >nul || exit /b 10' % vcvars,
+             'set "PATH=%s;%%PATH%%"' % ninja]
+    stamps = []
+    for src, tree, flags, targets in (("m2dev-server-src", SERVER_BUILD, SERVER_FLAGS, "game db"),
+                                      ("m2dev-client-src", CLIENT_BUILD, CLIENT_FLAGS, "UserInterface PackMaker")):
+        options = " ".join("-DENABLE_%s=ON" % f for f in flags)
+        stamp = tree / "m2dev_flags.txt"
+        # Configure only for a new tree or a changed flag set; otherwise Ninja handles CMakeLists changes itself.
+        if not (tree / "build.ninja").exists() or not stamp.exists() or stamp.read_text() != options:
+            lines.append('"%s" -S "%s" -B "%s" -G Ninja -DCMAKE_BUILD_TYPE=Release %s || exit /b 11' % (cmake, ROOT / src, tree, options))
+            stamps.append((stamp, options))
+        lines.append('"%s" --build "%s" --target %s || exit /b 12' % (cmake, tree, targets))
+    script = BUILD / "m2dev_build.cmd"
+    BUILD.mkdir(exist_ok=True)
+    script.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    started = time.time()
+    r = subprocess.run(["cmd", "/c", str(script)], cwd=ROOT)
     if r.returncode != 0:
-        fail("Derleme başarısız; yukarıdaki hatayı gönder.")
+        fail("Derleme başarısız; yukarıdaki ilk 'error' satırını gönder.")
+    for stamp, options in stamps:
+        stamp.write_text(options)
+    say("Derleme bitti (%d sn)." % (time.time() - started))
+    # The old Visual Studio (MSBuild) trees are no longer used; they only take disk space.
+    for old in (BUILD / "server", BUILD / "client"):
+        if (old / "CMakeCache.txt").exists():
+            shutil.rmtree(old, ignore_errors=True)
 
 
 def install_binaries():
@@ -228,7 +265,7 @@ def repack():
     names = stale_packs()
     if not names:
         return
-    maker = BUILD / "client/bin/Release/PackMaker.exe"
+    maker = PACKMAKER_EXE
     if not maker.exists():
         maker = CLIENT / "assets" / "PackMaker.exe"
     (CLIENT / "pack").mkdir(exist_ok=True)
@@ -251,7 +288,7 @@ def backup():
 
 def build_pages():
     """Inventory pages the built db.exe expects (ENABLE_INVENTORY_OVERHAUL -> 4)."""
-    cache = BUILD / "server" / "CMakeCache.txt"
+    cache = SERVER_BUILD / "CMakeCache.txt"
     if cache.exists() and "ENABLE_INVENTORY_OVERHAUL:BOOL=ON" in cache.read_text(encoding="utf-8", errors="ignore"):
         return 4
     return 2
@@ -390,8 +427,7 @@ def launch_client():
 
 def cmd_oyna(args):
     stop_server()
-    if needs_build():
-        build()
+    build()
     install_binaries()
     compile_quests()
     repack()
@@ -419,6 +455,7 @@ def main():
     sub = ap.add_subparsers(dest="komut", required=True)
     o = sub.add_parser("oyna")
     o.add_argument("--evet", action="store_true", help="DB onaylarını sorma")
+    sub.add_parser("derle")
     sub.add_parser("durum")
     g = sub.add_parser("guncelle")
     g.add_argument("--derleme-yok", action="store_true", help="build-overhaul'daki mevcut binary'leri kullan")
@@ -428,7 +465,7 @@ def main():
     args = ap.parse_args()
     if os.name == "nt":
         os.system("")  # enable ANSI colours in cmd.exe
-    return {"oyna": cmd_oyna, "durum": cmd_durum, "guncelle": cmd_guncelle, "baslat": cmd_baslat, "durdur": cmd_durdur}[args.komut](args)
+    return {"derle": lambda _args: build() or 0, "oyna": cmd_oyna, "durum": cmd_durum, "guncelle": cmd_guncelle, "baslat": cmd_baslat, "durdur": cmd_durdur}[args.komut](args)
 
 
 if __name__ == "__main__":

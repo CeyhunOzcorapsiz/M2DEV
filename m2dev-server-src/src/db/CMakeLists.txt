@@ -29,3 +29,10 @@ else()
         target_link_libraries(db md)
     endif()
 endif()
+
+# Precompiled stdafx.h (MSVC): a changed shared header no longer re-parses the STL/common layer
+# in every file. Files that put code before stdafx.h keep compiling without it.
+if(MSVC)
+    target_precompile_headers(db PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/stdafx.h>")
+    set_source_files_properties(ClientManagerBoot.cpp grid.cpp OfflineShopTransactionWorker.cpp version.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+endif()

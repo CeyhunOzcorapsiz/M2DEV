@@ -109,7 +109,7 @@ python pack.py locale
 
 **`_oyna.bat`** dosyasına çift tıklayın. Araç (`tools/dev/m2dev.py oyna`) sırayla:
 
-1. Kaynak kod değiştiyse tüm overhaul flag'leriyle derler.
+1. Tüm overhaul flag'leriyle derler; Ninja yalnız değişen dosyaları derler. Yalnız derlemek için: `python tools/dev/m2dev.py derle`.
 2. Yeni binary'leri sunucuya ve istemciye kopyalar, değişen quest'leri derler, değişen istemci paketlerini yeniden paketler.
 3. MariaDB'yi gerekirse açar. Eksik migration veya envanter dönüşümü varsa listeler, onay ister, yedek alır ve uygular.
 4. Sunucuyu pencere açmadan başlatır ve db, auth, kanal 1 ve kanal 99 hazır olana kadar bekler.

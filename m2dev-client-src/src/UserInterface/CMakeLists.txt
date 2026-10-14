@@ -50,3 +50,8 @@ target_link_libraries(UserInterface
 )
 
 GroupSourcesByFolder(UserInterface)
+
+# Precompiled StdAfx.h (MSVC): every source here includes it first.
+if(MSVC)
+    target_precompile_headers(UserInterface PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/StdAfx.h>")
+endif()

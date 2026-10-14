@@ -8,3 +8,8 @@ target_link_libraries(GameLib
 )
 
 GroupSourcesByFolder(GameLib)
+
+# Precompiled StdAfx.h (MSVC): every source here includes it first.
+if(MSVC)
+    target_precompile_headers(GameLib PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/StdAfx.h>")
+endif()
