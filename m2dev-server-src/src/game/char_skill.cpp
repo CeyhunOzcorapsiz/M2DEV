@@ -23,6 +23,7 @@
 #include "log.h"
 #include "unique_item.h"
 #include "questmanager.h"
+#include "common/mastery_inscription.h"
 #ifdef ENABLE_ALTERNATIVE_ARTS
 #include "alternative_arts.h"
 #endif
@@ -2757,6 +2758,19 @@ int CHARACTER::GetSkillPower(DWORD dwVnum, BYTE bLevel) const
 		return 0;
 	}
 
+#ifdef ENABLE_MASTERY_INSCRIPTION
+	// K6: the inscription adds +2 effective levels to every skill of the subclass, capped at 50.
+	if (IsPC())
+	{
+		const CSkillProto* proto = CSkillManager::instance().Get(dwVnum);
+		const char* flag = Mastery::FlagName(GetJob(), GetSkillGroup());
+		const int bonus = proto && flag && proto->dwType == DWORD(GetJob() + 1) ? MINMAX(0, GetQuestFlag(flag), Mastery::Bonus) : 0;
+		const int effective = Mastery::Effective(GetSkillLevel(dwVnum), bonus);
+		if (effective > SKILL_MAX_LEVEL)
+			return Mastery::ExtendedPower(GetSkillPowerByLevel(SKILL_MAX_LEVEL - 1), GetSkillPowerByLevel(SKILL_MAX_LEVEL), effective);
+		return GetSkillPowerByLevel(effective);
+	}
+#endif
 	//SKILL_POWER_BY_LEVEL
 	return GetSkillPowerByLevel(GetSkillLevel(dwVnum));
 	//SKILL_POWER_BY_LEVEL

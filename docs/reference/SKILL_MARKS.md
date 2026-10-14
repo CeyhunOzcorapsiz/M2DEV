@@ -71,7 +71,6 @@ Tüm etkiler hesaplanmış tamsayılara uygulanır. Paylaşılan `CSkillProto` d
 
 ## Henüz yok
 
-- Beceri seviyesi 41–50 ve K6 Ustalık Yazıtı (+2, tavan 50): `skill_proto` ve güç tablosu [KRİTİK], ayrı dilim.
 - K19 damga aileleri için görsel katmanlar: Revizyon 09.
 - Yıldız Haritası mitik düğümleri.
 
@@ -91,3 +90,16 @@ Tüm etkiler hesaplanmış tamsayılara uygulanır. Paylaşılan `CSkillProto` d
 - [ ] Aynı paketi tekrar gönder: tek kez ücretlenmeli.
 - [ ] Kan Bedeli: SP sıfırken cast edilebilmeli; %20 HP'nin altına inmemeli.
 - [ ] Çoklu Damga: hedef sayısı +1. Kısa Nefes ve Tasarruf: süre ve SP düşmeli.
+
+## Ustalık Yazıtı (K6, 2. dilim)
+
+Flag: `ENABLE_MASTERY_INSCRIPTION`, sunucuda varsayılan **OFF**.
+
+- **Item:** 205520 **Ustalık Yazıtı** (`ITEM_USE`, yığılabilir, ticari; Kahraman zindanı kaynağı içerikle bağlanacak).
+- **Kullanım:** Alt sınıf başına bir kez basılır (quest flag `mastery.inscription_<sınıf>_<grup>`). Alt sınıfın bütün becerileri **+2 etkin seviye** güçte vurur. Roll yoktur.
+- **Etkin seviye:** `min(50, kayıtlı seviye + 2)` (K6: diğer bonuslarla birlikte tek kez, tavan 50).
+  - Kayıtlı beceri seviyeleri 40'ı aşmaz. Veritabanı, beceri kitabı akışı ve istemci beceri penceresi değişmez.
+  - Öğrenilmemiş beceri (seviye 0) güç kazanmaz.
+- **40'ın üstündeki güç:** Sınıf tablosunun son adımı (39→40 farkı) aynı adımla sürdürülür. Güç düşmez ve sıçramaz.
+- `common/mastery_inscription.h`, `tools/tests/emblem_engine/mastery_tests.cpp`.
+- **Açık canlı test:** Yazıtı bas; aynı becerinin hasarı ve süresi artmalı; ikinci yazıt reddedilmeli; diğer alt sınıfta etkisiz olmalı.
