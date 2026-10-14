@@ -4828,6 +4828,22 @@ bool CPythonNetworkStream::SendSealLoadout(uint8_t action,uint32_t sequence,uint
     SealVault::LoadoutRequest request{};request.action=action;request.sequence=sequence;request.index=index;
     return m_strPhase=="Game" && SealVault::Valid(request) && Send(sizeof(request),&request);
 }
+#ifdef ENABLE_MARKET_HISTORY
+bool CPythonNetworkStream::SendMarketHistory(uint32_t sequence,uint32_t vnum,uint8_t days){
+    MarketHistory::Request request{};request.sequence=sequence;request.vnum=vnum;request.days=days;
+    return m_strPhase=="Game" && MarketHistory::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvMarketHistory(){
+    MarketHistory::Result result{};if(!Recv(sizeof(result),&result))return false;
+    PyObject* entries=PyList_New(0);
+    for(uint8_t i=0;i<result.count && i<MarketHistory::MaxDays;++i){
+        PyObject* e=Py_BuildValue("(iiL)",int(result.entries[i].daysAgo),int(result.entries[i].volume),(long long)result.entries[i].median);
+        PyList_Append(entries,e);Py_DECREF(e);
+    }
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_MarketHistory",Py_BuildValue("(IIiN)",result.sequence,result.vnum,int(result.days),entries));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}

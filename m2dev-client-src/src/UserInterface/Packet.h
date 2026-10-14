@@ -4,6 +4,7 @@
 #include "../../../m2dev-server-src/src/common/mailbox.h"
 #include "../../../m2dev-server-src/src/common/inventory_sort.h"
 #include "../../../m2dev-server-src/src/common/seal_vault.h"
+#include "../../../m2dev-server-src/src/common/market_history.h"
 #include "../../../m2dev-server-src/src/common/emblem_packets.h"
 #include "../../../m2dev-server-src/src/common/skill_marks.h"
 #include "../../../m2dev-server-src/src/common/contracts.h"

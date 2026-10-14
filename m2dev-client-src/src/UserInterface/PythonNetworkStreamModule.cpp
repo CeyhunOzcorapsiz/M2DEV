@@ -339,6 +339,14 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
 }
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
+#ifdef ENABLE_MARKET_HISTORY
+PyObject* netSendMarketHistory(PyObject*,PyObject* args){
+    unsigned sequence,vnum;int days;
+    if(!PyArg_ParseTuple(args,"IIi",&sequence,&vnum,&days))return nullptr;
+    if(!vnum || (days!=7 && days!=30))return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendMarketHistory(sequence,vnum,uint8_t(days)));
+}
+#endif
 #ifdef ENABLE_SEAL_VAULT
 PyObject* netSendSealVault(PyObject*,PyObject* args){
     int action,slot;unsigned sequence,cell;
@@ -1944,6 +1952,9 @@ void initnet()
 #endif
 #ifdef ENABLE_SEAL_VAULT
         {"SendSealVault",netSendSealVault,METH_VARARGS},
+#ifdef ENABLE_MARKET_HISTORY
+        {"SendMarketHistory",netSendMarketHistory,METH_VARARGS},
+#endif
         {"SendSealCraft",netSendSealCraft,METH_VARARGS},
         {"SendSealLoadout",netSendSealLoadout,METH_VARARGS},
 #ifdef ENABLE_EMBLEM_V2

@@ -9,6 +9,7 @@
 #include "common/mailbox.h"
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
+#include "common/market_history.h"
 #include "common/skill_marks.h"
 #include "common/contracts.h"
 #include "entity.h"
@@ -1247,6 +1248,10 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		
 		int				GetEmptyInventory(BYTE size) const;
 		int				GetEmptyDragonSoulInventory(LPITEM pItem) const;
+#ifdef ENABLE_MARKET_HISTORY
+		void			MarketHistoryRequest(const MarketHistory::Request& request);
+		DWORD			m_marketHistoryAt = 0;
+#endif
 #ifdef ENABLE_SEAL_VAULT
 		int				GetEmptySealVaultCell() const;
 		void			SealVaultRequest(const SealVault::Request& request);

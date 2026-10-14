@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.19)
+project(market_history_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(market_history_tests "${CMAKE_CURRENT_SOURCE_DIR}/history_tests.cpp")
+target_compile_features(market_history_tests PRIVATE cxx_std_17)
+target_compile_definitions(market_history_tests PRIVATE ENABLE_MARKET_HISTORY)
+target_include_directories(market_history_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME market_history COMMAND market_history_tests)
