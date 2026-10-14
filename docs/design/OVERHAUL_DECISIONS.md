@@ -310,3 +310,8 @@ Aynı beceride 3 damga birleşebilir; katmanlar üst üste biner. Bütçe sını
 - **Yutaklar:** %3 pazar vergisi + ilan ücreti, besleme ve Isıl İşlem bedelleri, ışınlanma ücreti, Çözme Mührü. Kaynaklar saatlik bütçeye bağlıdır (K17). Telemetri enflasyon alarmı verirse kaynak bütçesi ayarlanır.
 - **Pazar Aynası+:** Fiyat geçmişi, **Alım Emri** (eşleşme atomik, teslim Posta Kutusu'na), alarm, kayıtlı arama, mühür/taslak filtreleri.
 - **Uzun ömür:** 3–4 aylık sezonlar (karakter silinmez), yetişme bonusu, yatay güç (yeni taslak ve yemin), bot/RMT izleme.
+
+### K25 — Zindan zorluk katsayıları (K17'nin açık kalan değerleri)
+- **Usta:** canavar hasarı ×1,5, etkin HP ×2,5.
+- **Efsane:** canavar hasarı ×2,5, etkin HP ×6.
+- Ödül çarpanı yok. Usta ve Efsane; Hatıra kademelerini (K22) ve T6–T7 kaynaklarını (K23) açar. Hedef süreler K17 tablosunda (1–3 / 3–5 / 6–10 dk).

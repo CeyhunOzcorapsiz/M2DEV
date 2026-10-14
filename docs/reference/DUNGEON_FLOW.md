@@ -26,6 +26,20 @@ end
 - **HUD:** Her sayaç değişiminde zindandaki bütün oyunculara GC `0x03A0` (15 B) gönderilir: aşama, tür, ilerleme, hedef, geçen süre, süre sınırı, temizlendi. Sonradan giren veya yeniden bağlanan oyuncu mevcut aşamayı hemen görür.
 - **İstemci:** Ekranın üstünde "Aşama 1 · Canavar 12/30 · Süre 01:23 / 03:00" görünür. Temizlenince "Sıradaki aşama birazdan başlıyor" yazar.
 
+## Zorluk kademeleri (K25)
+
+`d.set_difficulty(1|2|3)` ve `d.get_difficulty()`.
+
+| Kademe | Canavarın verdiği hasar | Canavarın aldığı hasar (etkin HP) |
+|---|---|---|
+| 1 Normal | ×1 | ×1 |
+| 2 Usta | ×1,5 | ×0,4 (≈2,5 kat HP) |
+| 3 Efsane | ×2,5 | ×1/6 (6 kat HP) |
+
+- Proto'daki max HP değişmez. Ölçekleme `CHARACTER::Damage` içinde, PvE-only kontrolünden sonra yapılır; PvP yolu yok.
+- Ödül çarpanı yoktur (K17: mutatörler yalnız malzeme ve EXP verir).
+- Usta ve Efsane kademeler, K22'deki Hatıra kademelerinin kaynağı olacak; bağlantı Hatıralar PR'ı (#58) merge edilince eklenecek.
+
 ## İlk uygulama: Maymun Zindanı
 
 `xxx_monkey_dungeon.quest`, girişte `d.set_goal(1, 3, 1, "monkey_dungeon_k17_clear", 1200)` çağırır:
