@@ -353,3 +353,7 @@ Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi 
 ### K24 — Alım Emri sırası
 - Alım Emri (talep panosu → Posta Kutusu), offline pazarın V2 işlem altyapısı (journal, escrow, delivery; 006 şeması hazır) oyun koduna bağlandıktan **sonra** yapılır.
 - Gerekçe: atomik eşleşme ve tek teslimat, aynı journal üzerinden kurulmalı. Mevcut doğrudan SQL'li satın alma akışı üzerine eklenirse kopyalama (dupe) riski doğar.
+### K25 — Zindan zorluk katsayıları (K17'nin açık kalan değerleri)
+- **Usta:** canavar hasarı ×1,5, etkin HP ×2,5.
+- **Efsane:** canavar hasarı ×2,5, etkin HP ×6.
+- Ödül çarpanı yok. Usta ve Efsane; Hatıra kademelerini (K22) ve T6–T7 kaynaklarını (K23) açar. Hedef süreler K17 tablosunda (1–3 / 3–5 / 6–10 dk).

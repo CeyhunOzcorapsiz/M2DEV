@@ -9,7 +9,7 @@ Flag: `ENABLE_MEMORIES`, sunucuda ve istemcide varsayılan **OFF**. İstemcide `
 - Karakter başına 4 yuva vardır; takılı Hatıralar karakter quest flag'lerinde tutulur.
   - Aynı Hatıra iki yuvaya takılamaz. Değiştirme savaştan 5 sn sonra yapılabilir.
 - Her Hatıra iki parçalı tema pasifi verir (K22 tablosu). Değerler kademeye göre artar: Normal/Usta/Efsane.
-  - Şimdilik yalnız Normal açılabilir; Usta ve Efsane K17 zorluklarıyla gelecek. Kayıt yalnız yükselir.
+  - Kademe, boss'un kesildiği zindanın zorluğudur (K25 `d.set_difficulty`): zindan dışında Normal. Kayıt yalnız yükselir.
 - **Uygulama:** Pasifler 1 saatlik affect'lerdir; girişte, değişiklikte ve boss kesimlerinde yenilenir. Flag kapatılırsa en geç bir saat içinde kalır, kalıcı iz bırakmaz.
 - **Yükleme ve yazma:** Login'de async yüklenir; yükleme bitmeden gelen istek `NotLoaded` ile reddedilir. Açılış async ve idempotent bir upsert ile yazılır (`GREATEST`).
 - **Arayüz:** Mühür Kasası'ndaki **Hatıralar paneli** düğmesi açar. 16 Hatıra, kademeleri, değerleri ve 4 yuva gösterilir.

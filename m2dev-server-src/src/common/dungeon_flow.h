@@ -25,6 +25,16 @@ inline bool Count(Goal& g,bool stone,bool boss){
     return false;
 }
 constexpr bool ValidGoal(uint8_t kind,int target){return kind>=Monsters && kind<=Bosses && target>0 && target<=60000;}
+// K17/K25 difficulty tiers: 1 Normal, 2 Usta, 3 Efsane. Monsters of the dungeon hit harder and
+// take less damage (effective HP); the max HP shown stays the proto value.
+constexpr uint8_t Normal=1,Master=2,Legend=3;
+constexpr int32_t MonsterDamageBps[4]={10000,10000,15000,25000};
+constexpr int32_t MonsterTakenBps[4]={10000,10000,4000,1667};      // 1, 1/2.5, 1/6 of the damage
+constexpr uint8_t ClampDifficulty(int d){return uint8_t(d<Normal?Normal:d>Legend?Legend:d);}
+constexpr int ScaleDamage(int dam,int32_t bps){
+    const long long v=(long long)dam*bps/10000;
+    return dam<=0?dam:v<1?1:v>2147483647LL?2147483647:int(v);
+}
 #pragma pack(push,1)
 struct Hud {uint16_t header=GCHeader,length=sizeof(Hud);uint8_t stage=0,kind=0;uint16_t progress=0,target=0,elapsedSec=0,limitSec=0;uint8_t cleared=0;};
 #pragma pack(pop)
