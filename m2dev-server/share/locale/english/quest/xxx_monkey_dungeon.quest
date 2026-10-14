@@ -140,6 +140,10 @@ quest monkey_dungeon begin
 					d.regen_file("data/dungeon/monkey/monkey"..s..".txt")
 
 					pc.setqf("level", s);
+					-- K17 (ENABLE_DUNGEON_FLOW): show the boss goal and the 20 minute limit on the stage HUD.
+					if d.set_goal ~= nil then
+						d.set_goal(1, 3, 1, "monkey_dungeon_k17_clear", 1200)
+					end
 				end
 			end
 		end
@@ -179,6 +183,12 @@ quest monkey_dungeon begin
 			cleartimer('failtimer')
 			timer('successtimer', 30)
 			party.setqf("clear", 1)
+		end
+
+		when monkey_dungeon_k17_clear.server_timer begin
+			if d.select(get_server_timer_arg()) then
+				d.notice("Maymun Lordu yenildi! 30 saniye icinde zindandan cikiyorsun.")
+			end
 		end
 
 		when failtimer.timer begin
