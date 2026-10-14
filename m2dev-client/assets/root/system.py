@@ -144,13 +144,15 @@ class pack_file(object):
 builtins.pack_open = pack_open = pack_file
 
 old_open = open
-def open(filename, mode = 'rb'):
+# Packed files are served by pack_file; everything else keeps the full builtin signature
+# (encoding, errors, newline...), which several settings modules pass.
+def open(filename, mode = 'rb', *args, **kwargs):
 	try:
 		if mode in ('r', 'rb') and pack.Exist(filename):
 			return pack_file(filename, mode)
 	except Exception:
 		pass
-	return old_open(filename, mode)
+	return old_open(filename, mode, *args, **kwargs)
 
 builtins.open = open
 builtins.old_open = old_open

@@ -1,4 +1,4 @@
-SERVER_NAME			= "Metin2"
+SERVER_NAME			= "Rokin2"
 SERVER_NAME_TEST	= "Test"
 SERVER_IP			= "127.0.0.1"
 SERVER_IP_TEST		= "127.0.0.1"
