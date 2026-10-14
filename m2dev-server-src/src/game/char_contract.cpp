@@ -126,6 +126,9 @@ void CHARACTER::ContractRequest(const Contract::Request& request)
 			char hint[32];
 			snprintf(hint, sizeof(hint), "%u x%d", vnum, count);
 			LogManager::instance().CharLog(this, vnum, "CONTRACT_CLAIM", hint);
+#ifdef ENABLE_ACHIEVEMENTS
+			AchievementNote(Achievement::Contracts, 1);
+#endif
 			SendActiveContract(request.sequence, Ok);
 			return;
 		}

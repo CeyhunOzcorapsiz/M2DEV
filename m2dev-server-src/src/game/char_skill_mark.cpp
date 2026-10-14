@@ -125,6 +125,9 @@ void CHARACTER::SkillMarkRequest(const SkillMark::Request& request)
 	char hint[64];
 	snprintf(hint, sizeof(hint), "skill %u stage %u choice %u (was %u)", unsigned(request.skill), unsigned(request.stage), unsigned(request.choice), unsigned(old));
 	LogManager::instance().CharLog(this, unsigned(yang), "SKILL_MARK", hint);
+#ifdef ENABLE_ACHIEVEMENTS
+	AchievementNote(Achievement::MarksStamped, 1);
+#endif
 	reply(Ok);
 }
 #endif

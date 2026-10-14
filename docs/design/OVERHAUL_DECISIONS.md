@@ -353,3 +353,7 @@ Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi 
 ### K24 — Alım Emri sırası
 - Alım Emri (talep panosu → Posta Kutusu), offline pazarın V2 işlem altyapısı (journal, escrow, delivery; 006 şeması hazır) oyun koduna bağlandıktan **sonra** yapılır.
 - Gerekçe: atomik eşleşme ve tek teslimat, aynı journal üzerinden kurulmalı. Mevcut doğrudan SQL'li satın alma akışı üzerine eklenirse kopyalama (dupe) riski doğar.
+
+### K26 — Başarımlar
+- Sayaçlar sunucuda tutulur. Ödüller güç vermez: başarım puanı ve K21 ham malları (toz, taslak, mürekkep).
+- Unvan ve kozmetik ödüller, gardırop ve unvan sistemiyle birlikte eklenecek.

@@ -365,6 +365,9 @@ class Interface(object):
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
+		if getattr(self,"wndAchievement",None):
+			self.wndAchievement.Destroy()
+			self.wndAchievement=None
 		if getattr(self,"wndMemory",None):
 			self.wndMemory.Destroy()
 			self.wndMemory=None
@@ -1115,6 +1118,21 @@ class Interface(object):
 	def OnSealVault(self,*args):
 		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
 
+	def _AchievementWindow(self):
+		if not getattr(self,"wndAchievement",None):
+			import uiachievement
+			self.wndAchievement=uiachievement.AchievementWindow()
+		return self.wndAchievement
+
+	def ToggleAchievementWindow(self):
+		if not getattr(app,"ENABLE_ACHIEVEMENTS",False) or player.IsObserverMode():return
+		window=self._AchievementWindow()
+		if window.IsShow():window.Close()
+		else:window.Open()
+
+	def OnAchievement(self,*args):
+		if getattr(app,"ENABLE_ACHIEVEMENTS",False):self._AchievementWindow().Receive(*args)
+
 	def _MemoryWindow(self):
 		if not getattr(self,"wndMemory",None):
 			import uimemory
@@ -1178,6 +1196,7 @@ class Interface(object):
 		if not getattr(self,"wndContract",None):
 			import uicontract
 			self.wndContract=uicontract.ContractWindow()
+			self.wndContract.SetAchievementEvent(ui.__mem_func__(self.ToggleAchievementWindow))
 		return self.wndContract
 
 	def ToggleContractWindow(self):

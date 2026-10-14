@@ -107,6 +107,14 @@ void CHARACTER::MemoryOnBossKill(LPCHARACTER victim)
 			DBManager::instance().Query("INSERT INTO player.account_memory (account_id, memory_id, tier, unlocked_at) VALUES (%u, %u, 1, UNIX_TIMESTAMP()) "
 				"ON DUPLICATE KEY UPDATE tier = GREATEST(tier, 1)", c->GetDesc()->GetAccountTable().id, unsigned(memory));
 			LogManager::instance().CharLog(c, memory, "MEMORY_UNLOCK", Memory::Table[memory].key);
+#ifdef ENABLE_ACHIEVEMENTS
+			{
+				uint32_t unlocked = 0;
+				for (uint8_t i = 0; i < Memory::Count; ++i)
+					unlocked += Memory::TierOf(c->m_memoryTiers, i) ? 1 : 0;
+				c->AchievementNote(Achievement::Memories, unlocked, true);
+			}
+#endif
 			c->ChatPacket(CHAT_TYPE_INFO, "Yeni Hatira acildi! Muhur Kasasi'ndaki Hatiralar panelinden takabilirsin.");
 			c->SendMemories(0, Memory::Ok);
 		}

@@ -4876,6 +4876,19 @@ bool CPythonNetworkStream::RecvMemory(){
     return true;
 }
 #endif
+#ifdef ENABLE_ACHIEVEMENTS
+bool CPythonNetworkStream::SendAchievement(uint32_t sequence,uint8_t action,uint8_t index){
+    Achievement::Request request{};request.sequence=sequence;request.action=action;request.index=index;
+    return m_strPhase=="Game" && Achievement::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvAchievement(){
+    Achievement::Info info{};if(!Recv(sizeof(info),&info))return false;
+    PyObject* counters=PyTuple_New(Achievement::CounterCount);
+    for(uint8_t i=0;i<Achievement::CounterCount;++i)PyTuple_SetItem(counters,i,PyLong_FromUnsignedLong(info.counters[i]));
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_Achievement",Py_BuildValue("(IiIN)",info.sequence,int(info.status),info.claimed,counters));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}

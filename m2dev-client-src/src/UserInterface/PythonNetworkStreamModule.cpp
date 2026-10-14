@@ -363,6 +363,14 @@ PyObject* netSendMemory(PyObject*,PyObject* args){
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendMemory(sequence,uint8_t(action),uint8_t(slot),uint8_t(memory)));
 }
 #endif
+#ifdef ENABLE_ACHIEVEMENTS
+PyObject* netSendAchievement(PyObject*,PyObject* args){
+    unsigned sequence;int action,index;
+    if(!PyArg_ParseTuple(args,"Iii",&sequence,&action,&index))return nullptr;
+    if((action!=Achievement::List && action!=Achievement::Claim) || index<0 || index>=Achievement::Count)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendAchievement(sequence,uint8_t(action),uint8_t(index)));
+}
+#endif
 #ifdef ENABLE_SEAL_VAULT
 PyObject* netSendSealVault(PyObject*,PyObject* args){
     int action,slot;unsigned sequence,cell;
@@ -1968,6 +1976,9 @@ void initnet()
 #endif
 #ifdef ENABLE_SEAL_VAULT
         {"SendSealVault",netSendSealVault,METH_VARARGS},
+#ifdef ENABLE_ACHIEVEMENTS
+        {"SendAchievement",netSendAchievement,METH_VARARGS},
+#endif
 #ifdef ENABLE_MEMORIES
         {"SendMemory",netSendMemory,METH_VARARGS},
 #endif

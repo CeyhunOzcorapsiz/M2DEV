@@ -1269,6 +1269,10 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 
 	if (!pkKiller && m_dwKillerPID)
 		pkKiller = CHARACTER_MANAGER::instance().FindByPID(m_dwKillerPID);
+#ifdef ENABLE_ACHIEVEMENTS
+	if (!IsPC() && pkKiller && pkKiller->IsPC())
+		pkKiller->AchievementNote(IsStone() ? Achievement::Stones : GetMobRank() >= MOB_RANK_BOSS ? Achievement::Bosses : Achievement::Monsters, 1);
+#endif
 #ifdef ENABLE_MEMORIES
 	if (!IsPC() && pkKiller && pkKiller->IsPC())
 		pkKiller->MemoryOnBossKill(this);

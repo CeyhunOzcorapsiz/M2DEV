@@ -15,7 +15,8 @@ Pazar sohbeti/flood; grup bulucu/loot; build profilleri; yoldaş rolleri; görev
 2. Malzemenin doğrudan Malzeme Deposu'na gitmesi; Ganimet sohbet sekmesi.
 3. Pazar Aynası+ fiyat geçmişi (015, medyan ve hacim). [Teslim](../../reference/MARKET_HISTORY.md). Sırada: alarm, Alım Emri → Posta Kutusu, sohbet sekmeleri ve flood.
 4. `ENABLE_SHOUT_GUARD`: aynı ilan (büyük/küçük harf, rakam ve noktalama yok sayılır) 2 dakika içinde tekrar bağırılamaz; otomatik bağırma spam'ine karşı.
-5. Build profilleri, başarımlar, gardırop, ücretsiz sezon.
+5. `ENABLE_ACHIEVEMENTS` (K26): 23 başarım, güç vermeyen ödüller. [Teslim](../../reference/ACHIEVEMENTS.md).
+6. Build profilleri, başarımlar, gardırop, ücretsiz sezon.
 
 ## Kabul kriterleri
 

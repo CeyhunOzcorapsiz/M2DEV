@@ -108,6 +108,9 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
             PointChange(POINT_GOLD,-int(yang),true);
             item->SetSocket(0,level+1);
             if(item->GetSubType()==SEAL_SCHOOL && !item->GetSocket(1))item->SetSocket(1,1); // K21: fed school seals bind
+#ifdef ENABLE_ACHIEVEMENTS
+            AchievementNote(Achievement::SealFeeds,1);
+#endif
 #ifdef ENABLE_CONTRACTS
             ContractProgress(Contract::SealCraft,1);
 #endif

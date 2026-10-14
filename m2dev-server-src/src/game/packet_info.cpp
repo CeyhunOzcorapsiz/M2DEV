@@ -108,6 +108,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_MEMORIES
     Set(Memory::CGHeader,sizeof(Memory::Request),"Memory");
 #endif
+#ifdef ENABLE_ACHIEVEMENTS
+    Set(Achievement::CGHeader,sizeof(Achievement::Request),"Achievement");
+#endif
 #ifdef ENABLE_SEAL_VAULT
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
     Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");

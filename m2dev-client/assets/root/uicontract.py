@@ -61,6 +61,9 @@ class ContractWindow(uimodern.SystemBoardClass()):
         self.claim = self._button(self._width - 200, y + 18, "Ödülü al", self.Claim, "middle")
         self.abandon = self._button(self._width - 110, y + 18, "Bırak", self.Abandon, "middle")
         self.status = self._text(15, self._height - 26, "Teklifler her gün yenilenir; aynı gün tekrar girmek teklifi değiştirmez.")
+        import app
+        if getattr(app, "ENABLE_ACHIEVEMENTS", 0):
+            self._button(self._width - 110, self._height - 56, "Başarımlar", self.OpenAchievements, "middle")
         self.Hide()
 
     def _text(self, x, y, caption):
@@ -70,6 +73,14 @@ class ContractWindow(uimodern.SystemBoardClass()):
     def _button(self, x, y, caption, event, size):
         button = uimodern.CreateButton(role="secondary", size=size); button.SetParent(self); button.SetPosition(x, y)
         button.SetText(caption); button.SetEvent(event); button.Show(); self._buttons.append(button); return button
+
+    def SetAchievementEvent(self, event):
+        self.achievementEvent = event
+
+    def OpenAchievements(self):
+        event = getattr(self, "achievementEvent", None)
+        if event:
+            event()
 
     def _send(self, action, family=0, slot=0):
         if not hasattr(net, "SendContract") or self.sequence >= 0xFFFFFFFF:

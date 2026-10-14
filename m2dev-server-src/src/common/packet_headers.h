@@ -4,6 +4,7 @@
 #include "mailbox.h"
 #include "inventory_sort.h"
 #include "seal_vault.h"
+#include "achievements.h"
 #include "memories.h"
 #include "attr_refine.h"
 #include "market_history.h"

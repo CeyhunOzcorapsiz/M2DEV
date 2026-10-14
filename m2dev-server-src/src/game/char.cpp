@@ -6729,6 +6729,9 @@ void CHARACTER::PayRefineFee(int iTotalMoney)
 #ifdef ENABLE_CONTRACTS
 	ContractProgress(Contract::RefineAttempts, 1);
 #endif
+#ifdef ENABLE_ACHIEVEMENTS
+	AchievementNote(Achievement::Refines, 1);
+#endif
 	int iFee = iTotalMoney / 10;
 	CGuild* pGuild = GetRefineGuild();
 
