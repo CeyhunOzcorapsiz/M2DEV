@@ -91,6 +91,9 @@ d.set_unique
 d.set_warp_at_eliminate
 d.set_warp_location
 d.setf
+d.set_goal
+d.clear_goal
+d.get_goal_progress
 d.setqf
 d.setqf2
 d.spawn
