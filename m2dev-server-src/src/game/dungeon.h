@@ -2,6 +2,8 @@
 #define __INC_METIN_II_GAME_DUNGEON_H
 
 #include <vector>
+#include <string>
+#include "common/dungeon_flow.h"
 #include "sectree_manager.h"
 #include "char.h"
 
@@ -126,6 +128,12 @@ class CDungeon
 	template <class Func> Func ForEachMember(Func f);
 
 	bool IsAllPCNearTo( int x, int y, int dist );
+#ifdef ENABLE_DUNGEON_FLOW
+	void	SetGoal(uint8_t stage, uint8_t kind, int target, const std::string& timer, int limitSec);
+	void	ClearGoal();
+	int		GetGoalProgress() const { return m_goal.progress; }
+	void	SendGoal(LPCHARACTER ch = nullptr);
+#endif
 
 	protected:
 	CDungeon(IdType id, long lOriginalMapIndex, long lMapIndex);
@@ -148,6 +156,10 @@ class CDungeon
 
 	int		m_iMobKill;
 	int		m_iStoneKill;
+#ifdef ENABLE_DUNGEON_FLOW
+	DungeonFlow::Goal m_goal;
+	std::string	m_goalTimer;
+#endif
 	bool		m_bUsePotion;
 	bool		m_bUseRevive;
 

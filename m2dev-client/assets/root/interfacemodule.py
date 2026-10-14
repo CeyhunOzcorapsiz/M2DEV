@@ -365,6 +365,9 @@ class Interface(object):
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
+		if getattr(self,"wndDungeonHud",None):
+			self.wndDungeonHud.Destroy()
+			self.wndDungeonHud=None
 		if getattr(self,"wndEmblemHud",None):
 			self.wndEmblemHud.Destroy()
 			self.wndEmblemHud=None
@@ -1104,6 +1107,13 @@ class Interface(object):
 
 	def OnSealVault(self,*args):
 		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
+
+	def OnDungeonHud(self,*args):
+		if not getattr(app,"ENABLE_DUNGEON_FLOW",False):return
+		if not getattr(self,"wndDungeonHud",None):
+			import uidungeonhud
+			self.wndDungeonHud=uidungeonhud.DungeonHud()
+		self.wndDungeonHud.SetState(*args)
 
 	def OnEmblemState(self,*args):
 		if not getattr(app,"ENABLE_EMBLEM_V2",False):return
