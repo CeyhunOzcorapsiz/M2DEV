@@ -561,6 +561,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	// 자동 저장 이벤트 추가
 	ch->StartSaveEvent();
 	ch->StartRecoveryEvent();
+#ifdef ENABLE_MEMORIES
+	ch->LoadMemories();
+#endif
 	ch->StartCheckSpeedHackEvent();
 #ifdef ENABLE_EMBLEM_V2
 	CEmblemEngine::instance().Refresh(ch);

@@ -3603,6 +3603,16 @@ int CInputMain::HandleAttrRefine(LPDESC desc,const char* data){
     return 0;
 }
 #endif
+#ifdef ENABLE_MEMORIES
+int CInputMain::HandleMemory(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(Memory::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    Memory::Request request;memcpy(&request,data,sizeof(request));
+    if(!Memory::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->MemoryRequest(request);
+    return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
@@ -3613,6 +3623,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_ATTR_REFINE
     reg(AttrRefine::CGHeader,&CInputMain::HandleAttrRefine,true);
+#endif
+#ifdef ENABLE_MEMORIES
+    reg(Memory::CGHeader,&CInputMain::HandleMemory,true);
 #endif
 #ifdef ENABLE_INVENTORY_SORT
     reg(inventory_sort::CGHeader,&CInputMain::HandleInventorySort,true);

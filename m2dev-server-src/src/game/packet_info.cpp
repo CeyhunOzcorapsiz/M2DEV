@@ -105,6 +105,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_ATTR_REFINE
     Set(AttrRefine::CGHeader,sizeof(AttrRefine::Request),"AttrRefine");
 #endif
+#ifdef ENABLE_MEMORIES
+    Set(Memory::CGHeader,sizeof(Memory::Request),"Memory");
+#endif
 #ifdef ENABLE_SEAL_VAULT
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
     Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");

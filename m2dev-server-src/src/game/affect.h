@@ -119,6 +119,7 @@ enum EAffectTypes
 	AFFECT_EMBLEM_REACTION  = 610, // Toksin Simyasi T+C defence melt
 	AFFECT_EMBLEM_KINSHIP   = 611, // Kardeslik crit share
 	AFFECT_EMBLEM_BOND      = 612, // Siper Bagi defence
+	AFFECT_EMBLEM_MEMORY    = 613, // Hatira passives (K10/K22)
 
 	AFFECT_QUEST_START_IDX = 1000
 

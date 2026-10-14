@@ -1269,6 +1269,10 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 
 	if (!pkKiller && m_dwKillerPID)
 		pkKiller = CHARACTER_MANAGER::instance().FindByPID(m_dwKillerPID);
+#ifdef ENABLE_MEMORIES
+	if (!IsPC() && pkKiller && pkKiller->IsPC())
+		pkKiller->MemoryOnBossKill(this);
+#endif
 #ifdef ENABLE_CONTRACTS
 	if (!IsPC() && pkKiller && pkKiller->IsPC())
 		pkKiller->ContractOnKill(this);

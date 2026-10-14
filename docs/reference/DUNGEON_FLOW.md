@@ -38,7 +38,7 @@ end
 
 - Proto'daki max HP değişmez. Ölçekleme `CHARACTER::Damage` içinde, PvE-only kontrolünden sonra yapılır; PvP yolu yok.
 - Ödül çarpanı yoktur (K17: mutatörler yalnız malzeme ve EXP verir).
-- Usta ve Efsane kademeler, K22'deki Hatıra kademelerinin kaynağı olacak; bağlantı Hatıralar PR'ı (#58) merge edilince eklenecek.
+- Usta veya Efsane zindanda bir boss ailesi kesilince Hatıra o kademeye yükselir (K22). Kademe hiçbir zaman düşmez.
 
 ## İlk uygulama: Maymun Zindanı
 

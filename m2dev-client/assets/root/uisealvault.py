@@ -101,7 +101,10 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
         self._loadoutNames = None
         y = 34
         for title, first, last in GROUPS:
-            self._text(15, y, title + (" (yakında)" if title == "Hatıra" else ""))
+            if title == "Hatıra" and getattr(app, "ENABLE_MEMORIES", 0):
+                self._button(15, y - 2, "Hatıralar paneli", self.OpenMemories, "middle")
+            else:
+                self._text(15, y, title + (" (yakında)" if title == "Hatıra" else ""))
             y += 18
             for slot in range(first, last):
                 column = (slot - first) % 2
@@ -252,6 +255,14 @@ class SealVaultWindow(uimodern.SystemBoardClass()):
             self._busy = False
             uimodern.SetBoundedLabel(self.status, "Oyun bağlantısı hazır değil.", self._width - 30)
         self._draw()
+
+    def SetMemoryEvent(self, event):
+        self.memoryEvent = event
+
+    def OpenMemories(self):
+        event = getattr(self, "memoryEvent", None)
+        if event:
+            event()
 
     def Open(self):
         if self._loadoutNames is None:
