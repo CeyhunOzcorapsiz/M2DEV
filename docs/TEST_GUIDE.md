@@ -12,7 +12,7 @@ python tools/ops/m2ops.py --port 3306 backup --out D:/m2dev-backup --keep 5
 
 ## 2. Migration'lar
 
-`sql/migrations/` içindeki dosyaları, geliştirme DB'sine **eksik olanlardan başlayarak sırayla** uygula: 008 envanter, 009–011 depolar, 012 posta, 013 DS→toz, 014 damgalar, 015 fiyat geçmişi, 016 efsun inceltme bütçesi.
+`sql/migrations/` içindeki dosyaları, geliştirme DB'sine **eksik olanlardan başlayarak sırayla** uygula: 008 envanter, 009–011 depolar, 012 posta, 013 DS→toz, 014 damgalar, 015 fiyat geçmişi, 016 efsun inceltme bütçesi, 017 Hatıralar.
 
 - Kopyaları `m2dev-server/sql/` altında da var.
 - Önce boş bir test instance'ında denemek için: `python tools/ci/check_migrations.py --port 33317 ...`
@@ -49,7 +49,8 @@ Ekol numaraları: savaşçı 0–3, ninja 4–7, sura 8–11, şaman 12–15. He
 |---|---|
 | **U** | Mühür Kasası: tak/çıkar, besle, arındır, kilitle, dizilimler |
 | **Y** | Hüner Damgaları |
-| **K** | Rota Sözleşmeleri |
+| **K** | Rota Sözleşmeleri (içinde **Başarımlar** düğmesi) |
+| **U** → Hatıralar paneli | Hatıralar (boss koleksiyonu) |
 | **P** | Efsun İnceltme |
 | Pazar (F11) | Arama satırında **Gecmis**: 7/30 gün medyan fiyat |
 | Envanter | "Sırala ve birleştir" düğmesi |
@@ -74,6 +75,9 @@ Her maddenin ayrıntılı listesi ilgili `docs/reference/*.md` dosyasının "Aç
 - [ ] **Pazar fiyat geçmişi:** sat-al sonrası Geçmiş medyanı (`MARKET_HISTORY.md`).
 - [ ] **Bağırma:** aynı ilan 2 dk içinde reddedilmeli.
 - [ ] **Maymun Zindanı:** girişte HUD'da boss hedefi ve 20 dk sayacı.
+- [ ] **Hatıralar:** boss kes → Hatıra açılmalı (hesap geneli); 4 yuvaya tak; bonuslar karakter penceresinde görünmeli (`MEMORIES.md`).
+- [ ] **Zorluk:** `d.set_difficulty(2)` kullanan bir zindanda canavarlar daha sert vurmalı ve daha geç ölmeli; boss Hatırası Usta kademesine yükselmeli.
+- [ ] **Başarımlar:** sayaçlar artmalı, ödül bir kez alınmalı (`ACHIEVEMENTS.md`).
 - [ ] **Çatapat efektleri:** alt sınıf, ekol, damga ve kritik katmanları; efekt yağmuru olmamalı (`COMBAT_VFX.md`).
 - [ ] **Zindan HUD'u:** `d.set_goal` kullanan bir quest ile (`DUNGEON_FLOW.md`).
 - [ ] **Pencere ve ayarlar:** boyutlandırma, yeniden bağlanma, kanal değişimi, TR/EN.
