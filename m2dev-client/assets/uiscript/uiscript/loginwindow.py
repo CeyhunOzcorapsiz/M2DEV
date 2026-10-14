@@ -58,8 +58,9 @@ window = {
 			"name" : "SidePanel", "type" : "bar", "x" : 0, "y" : 0, "width" : PANEL_WIDTH, "height" : SCREEN_HEIGHT, "color" : COLOR_PANEL,
 			"children" : (
 				{"name" : "SideEdge", "type" : "bar", "x" : PANEL_WIDTH - 2, "y" : 0, "width" : 2, "height" : SCREEN_HEIGHT, "color" : 0x80D2B46E},
-				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X, "y" : CONTENT_TOP - 96, "fontsize" : "LARGE", "text" : "M2DEV", "color" : COLOR_ACCENT},
-				{"name" : "BrandTagline", "type" : "text", "x" : CONTENT_X, "y" : CONTENT_TOP - 70, "text" : T("LOGIN_MODERN_TAGLINE", "PvE"), "color" : COLOR_MUTED},
+				{"name" : "BrandLogo", "type" : "image", "x" : CONTENT_X, "y" : CONTENT_TOP - 112, "image" : MODERN + "rokin2_logo.tga"},
+				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 100, "fontsize" : "LARGE", "text" : "ROKIN2", "color" : COLOR_ACCENT},
+				{"name" : "BrandTagline", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 76, "text" : T("LOGIN_MODERN_TAGLINE", "PvE"), "color" : COLOR_MUTED},
 				{"name" : "BrandRule", "type" : "bar", "x" : CONTENT_X, "y" : CONTENT_TOP - 48, "width" : 48, "height" : 2, "color" : COLOR_ACCENT},
 				{"name" : "Footer", "type" : "text", "x" : CONTENT_X, "y" : SCREEN_HEIGHT - 34, "text" : T("LOGIN_MODERN_HINT", ""), "color" : COLOR_MUTED},
 			),

@@ -578,14 +578,6 @@ class LoginWindow(ui.ScriptWindow):
 			box = self.GetChild2(boxName)
 			if box and line:
 				box.SetOnMouseLeftButtonUpEvent(ui.__mem_func__(line.SetFocus))
-		brand = self.GetChild2("BrandTitle")
-		if brand:
-			try:
-				names = [server.get("name", "") for server in serverInfo.REGION_DICT[0].values()]
-				if names and names[0]:
-					brand.SetText(names[0])
-			except:
-				pass
 
 	def __TogglePasswordVisible(self):
 		self.passwordVisible = not self.passwordVisible
