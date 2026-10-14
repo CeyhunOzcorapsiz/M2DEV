@@ -5,6 +5,7 @@ Komutlar:
   restore-drill Bir yedeği BOŞ ve loopback'teki ayrı bir instance'a geri yükler, manifestle karşılaştırır, süreyi ölçer.
   health        Port, DB bağlantısı ve syserr hata hızı; alarm için çıkış kodu (0 sağlıklı, 1 uyarı, 2 kritik).
   economy       Günlük yang giriş/çıkış (log.money_log), yang dağılımı (en zengin %1 payı), Mühür Tozu ve posta özetleri.
+  audit         GM komutları (riskli olanlar ayrı), ticaretle yeni hesaplara büyük yang akışı (RMT işareti), hile logları.
 
 Şifre komut satırına yazılmaz: MariaDB istemcisi MYSQL_PWD ortam değişkenini okur.
 """
@@ -183,6 +184,43 @@ def cmd_economy(args):
     return 1 if report["alarm"] else 0
 
 
+RISKY_GM = ("/i ", "/item", "/give", "/mail_item", "/set", "/gold", "/advance", "/purge", "/state", "/reload")
+
+
+def cmd_audit(args):
+    """Read-only daily audit for GMs (plan §10, K21 §6). Flags never punish by themselves."""
+    day = args.day or (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    window = f"'{day}' AND '{day}' + INTERVAL 1 DAY"
+    report = {"day": day, "gm_commands": {}, "risky_gm_commands": [], "trade_flags": [], "hack_logs": {}}
+    try:
+        for line in filter(None, sql(args, f"SELECT username, command FROM log.command_log WHERE date BETWEEN {window} ORDER BY id;").splitlines()):
+            user, _, command = line.partition("\t")
+            report["gm_commands"][user] = report["gm_commands"].get(user, 0) + 1
+            if command.lower().startswith(RISKY_GM):
+                report["risky_gm_commands"].append({"gm": user, "command": command[:120]})
+    except subprocess.CalledProcessError:
+        report["gm_commands"] = None
+    # Yang received through trades, joined with the receiving account's age.
+    rows = sql(args, "SELECT l.who, SUM(l.what), COUNT(*), MIN(TIMESTAMPDIFF(DAY, a.create_time, l.time)) "
+                     "FROM log.log l LEFT JOIN player.player p ON p.id = l.who LEFT JOIN account.account a ON a.id = p.account_id "
+                     f"WHERE l.how = 'EXCHANGE_GOLD_TAKE' AND l.time BETWEEN {window} GROUP BY l.who;")
+    for line in filter(None, rows.splitlines()):
+        pid, total, trades, age = (line.split("\t") + ["", "", "", ""])[:4]
+        total, trades = int(total or 0), int(trades or 0)
+        age = int(age) if age not in ("", "NULL") else None
+        young = age is not None and age < args.young_days
+        if total >= args.trade_big or (young and total >= args.trade_young):
+            report["trade_flags"].append({"pid": int(pid), "received": total, "trades": trades, "account_age_days": age,
+                                          "reason": "new account" if young and total >= args.trade_young else "large total"})
+    for table in ("speed_hack", "hack_log"):
+        try:
+            report["hack_logs"][table] = int(sql(args, f"SELECT COUNT(*) FROM log.{table} WHERE time BETWEEN {window};") or 0)
+        except subprocess.CalledProcessError:
+            report["hack_logs"][table] = None
+    print(json.dumps(report, indent=1, ensure_ascii=False, sort_keys=True))
+    return 1 if report["trade_flags"] or report["risky_gm_commands"] else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--client", default="mariadb")
@@ -200,8 +238,12 @@ def main():
     h.add_argument("--syserr-warning", type=int, default=50)
     h.add_argument("--syserr-critical", type=int, default=200)
     e = sub.add_parser("economy"); e.add_argument("--day"); e.add_argument("--inflation-threshold", type=float, default=0.02)
+    a = sub.add_parser("audit"); a.add_argument("--day")
+    a.add_argument("--young-days", type=int, default=7)
+    a.add_argument("--trade-young", type=int, default=10_000_000)
+    a.add_argument("--trade-big", type=int, default=200_000_000)
     args = ap.parse_args()
-    return {"backup": cmd_backup, "restore-drill": cmd_restore_drill, "health": cmd_health, "economy": cmd_economy}[args.command](args)
+    return {"backup": cmd_backup, "restore-drill": cmd_restore_drill, "health": cmd_health, "economy": cmd_economy, "audit": cmd_audit}[args.command](args)
 
 
 if __name__ == "__main__":
