@@ -8,6 +8,7 @@ import argparse
 import ipaddress
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -35,6 +36,11 @@ def migration_files():
             raise RuntimeError(f"Missing or different deployment copy: {path.name}")
     if sorted(seen) != list(range(1, max(seen) + 1)):
         raise RuntimeError("Migration numbering must be contiguous from 001")
+    # tools/dev/m2dev.py finds pending migrations on a developer DB through one probe per migration.
+    sys.path.insert(0, str(ROOT / "tools" / "dev"))
+    from m2dev import PROBES
+    if set(PROBES) != seen:
+        raise RuntimeError(f"tools/dev/m2dev.py PROBES must list exactly the migrations: {sorted(seen ^ set(PROBES))}")
     extra = {p.name for p in DEPLOY.glob("[0-9][0-9][0-9]_*.sql")} - {p.name for p in files}
     if extra:
         raise RuntimeError(f"Deployment migrations without canonical source: {sorted(extra)}")
@@ -151,6 +157,10 @@ def main():
     check_info(sql)
     from check_offline_shop_transactions import check_transactions
     check_transactions(sql)
+    from m2dev import PROBES
+    for number, probe in sorted(PROBES.items()):
+        if int(sql(probe + ";") or 0) == 0:
+            raise RuntimeError(f"m2dev.py probe for migration {number:03d} finds nothing after the full chain")
     print("All migrations and historical schema/data assertions passed", flush=True)
 
 
