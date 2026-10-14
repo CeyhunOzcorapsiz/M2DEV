@@ -149,6 +149,7 @@ jobs:
             /sql/migrations/
             /m2dev-server/sql/
             /tools/ci/
+            /tools/dev/m2dev.py
             /m2dev-server-src/src/common/
             /m2dev-server-src/src/db/
 
