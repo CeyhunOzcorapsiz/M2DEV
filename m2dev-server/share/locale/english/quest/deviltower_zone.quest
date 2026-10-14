@@ -416,6 +416,8 @@ quest deviltower_zone begin
         notice_multiline(gameforge.deviltower_zone._270_dNotice,d.notice)
         d.jump_all(2048+590, 6656+155)
         d.regen_file("data/dungeon/deviltower9_regen.txt")
+        -- K17 (ENABLE_DUNGEON_FLOW): last floor boss HUD.
+        if d.set_goal ~= nil then d.set_goal(9, 3, 1, "deviltower_k17_boss", 900) end
     end
 
     when 1093.kill with pc.in_dungeon() and pc.get_map_index() >= 660000 and pc.get_map_index() < 670000 begin

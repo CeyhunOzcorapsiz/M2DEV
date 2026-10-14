@@ -437,6 +437,7 @@ quest devilcatacomb_zone begin
 			d.jump_all (setting.floor6_entry.x + setting.base.x, setting.floor6_entry.y + setting.base.y )
 			d.regen_file (setting.mob_regen_file_path.."dc_6f_regen.txt")
 			d.spawn_mob (setting.devil_great_king, setting.devil_great_king_pos[1], setting.devil_great_king_pos[2])
+			if d.set_goal ~= nil then d.set_goal(6, 3, 1, "devilcatacomb_k17_great_king", 600) end
 			timer("warp_timer",3)
 		end
 		
@@ -482,6 +483,8 @@ quest devilcatacomb_zone begin
 				d.jump_all (setting.floor7_entry.x + setting.base.x, setting.floor7_entry.y + setting.base.y )
 				d.regen_file (setting.mob_regen_file_path.."dc_7f_regen.txt")
 				d.spawn_mob (setting.devil_emperor, setting.devil_emperor_pos[1], setting.devil_emperor_pos[2])
+				-- K17 (ENABLE_DUNGEON_FLOW): final boss HUD.
+				if d.set_goal ~= nil then d.set_goal(7, 3, 1, "devilcatacomb_k17_emperor", 600) end
 				server_timer ("devilcatacomb_floor7_say_timer", 2, get_server_timer_arg())
 			end	
 		end

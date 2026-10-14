@@ -110,6 +110,8 @@ quest flame_dungeon begin
 					d.set_regen_file (MOB_REGEN_FILE_PATH.."fd_fild_boss.txt")
 				--	d.spawn_mob(DUNGEON_MAN,setting.DUNGEON_MAN_bpos[1],setting.DUNGEON_MAN_bpos[2])
 					d.spawn_mob(FINAL_BOSS,setting.boss_pos[1],setting.boss_pos[2])
+					-- K17 (ENABLE_DUNGEON_FLOW): boss stage HUD, 10 minute target.
+					if d.set_goal ~= nil then d.set_goal(17, 3, 1, "flame_dungeon_k17_boss", 600) end
 				end
 			-- else 
                 -- -- syschat(gameforge.flame_dungeon._040_notice)
