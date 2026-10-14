@@ -172,6 +172,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_MARKET_HISTORY
         int HandleMarketHistory(LPDESC,const char*);
 #endif
+#ifdef ENABLE_ATTR_REFINE
+        int HandleAttrRefine(LPDESC,const char*);
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
         int HandleChannelTransfer(LPDESC d, const char* p);
         int HandleShopEditor(LPDESC d, const char* p);

@@ -365,6 +365,9 @@ class Interface(object):
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
+		if getattr(self,"wndAttrRefine",None):
+			self.wndAttrRefine.Destroy()
+			self.wndAttrRefine=None
 		if getattr(self,"wndDungeonHud",None):
 			self.wndDungeonHud.Destroy()
 			self.wndDungeonHud=None
@@ -1107,6 +1110,21 @@ class Interface(object):
 
 	def OnSealVault(self,*args):
 		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
+
+	def _AttrRefineWindow(self):
+		if not getattr(self,"wndAttrRefine",None):
+			import uiattrrefine
+			self.wndAttrRefine=uiattrrefine.AttrRefineWindow()
+		return self.wndAttrRefine
+
+	def ToggleAttrRefineWindow(self):
+		if not getattr(app,"ENABLE_ATTR_REFINE",False) or player.IsObserverMode():return
+		window=self._AttrRefineWindow()
+		if window.IsShow():window.Close()
+		else:window.Open()
+
+	def OnAttrRefine(self,*args):
+		if getattr(app,"ENABLE_ATTR_REFINE",False):self._AttrRefineWindow().Receive(*args)
 
 	def OnDungeonHud(self,*args):
 		if not getattr(app,"ENABLE_DUNGEON_FLOW",False):return

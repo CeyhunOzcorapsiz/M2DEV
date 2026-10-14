@@ -4852,6 +4852,18 @@ bool CPythonNetworkStream::RecvDungeonHud(){
     return true;
 }
 #endif
+#ifdef ENABLE_ATTR_REFINE
+bool CPythonNetworkStream::SendAttrRefine(uint32_t sequence,uint8_t action,uint16_t cell,uint8_t line){
+    AttrRefine::Request request{};request.sequence=sequence;request.action=action;request.cell=cell;request.line=line;
+    return m_strPhase=="Game" && AttrRefine::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvAttrRefine(){
+    AttrRefine::Result r{};if(!Recv(sizeof(r),&r))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_AttrRefine",
+        Py_BuildValue("(IiiiiiiiiI)",r.sequence,int(r.status),int(r.line),int(r.type),int(r.current),int(r.min),int(r.max),int(r.used),int(r.budget),int(r.dust),r.yang));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}
