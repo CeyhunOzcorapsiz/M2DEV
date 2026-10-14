@@ -9,6 +9,7 @@
 #include "common/mailbox.h"
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
+#include "common/achievements.h"
 #include "common/memories.h"
 #include "common/attr_refine.h"
 #include "common/market_history.h"
@@ -1269,6 +1270,13 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		uint32_t		m_memoryTiers = 0;
 		bool			m_memoriesLoaded = false;
 		uint32_t		m_memorySequence = 0;
+#endif
+#ifdef ENABLE_ACHIEVEMENTS
+		uint32_t		AchievementCounter(uint8_t counter) const;
+		void			AchievementNote(uint8_t counter, uint32_t amount, bool absolute = false);
+		void			SendAchievements(uint32_t sequence, uint8_t status);
+		void			AchievementRequest(const Achievement::Request& request);
+		uint32_t		m_achievementSequence = 0;
 #endif
 #ifdef ENABLE_SEAL_VAULT
 		int				GetEmptySealVaultCell() const;

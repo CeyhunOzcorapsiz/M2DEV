@@ -357,3 +357,7 @@ Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi 
 - **Usta:** canavar hasarı ×1,5, etkin HP ×2,5.
 - **Efsane:** canavar hasarı ×2,5, etkin HP ×6.
 - Ödül çarpanı yok. Usta ve Efsane; Hatıra kademelerini (K22) ve T6–T7 kaynaklarını (K23) açar. Hedef süreler K17 tablosunda (1–3 / 3–5 / 6–10 dk).
+
+### K26 — Başarımlar
+- Sayaçlar sunucuda tutulur. Ödüller güç vermez: başarım puanı ve K21 ham malları (toz, taslak, mürekkep).
+- Unvan ve kozmetik ödüller, gardırop ve unvan sistemiyle birlikte eklenecek.

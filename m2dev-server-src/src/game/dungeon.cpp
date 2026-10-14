@@ -1207,6 +1207,11 @@ void CDungeon::IncKillCount(LPCHARACTER pkKiller, LPCHARACTER pkVictim)
 			LPEVENT event = quest::quest_create_server_timer_event(m_goalTimer.c_str(), DungeonFlow::AdvanceDelayMs / 1000.0, timernpc, false, m_lMapIndex);
 			q.AddServerTimer(m_goalTimer, m_lMapIndex, event);
 		}
+#ifdef ENABLE_ACHIEVEMENTS
+		for (LPCHARACTER member : m_set_pkCharacter)
+			if (member && member->IsPC())
+				member->AchievementNote(Achievement::DungeonStages, 1);
+#endif
 		SendGoal();
 	}
 	else if (m_goal.progress != before)

@@ -791,6 +791,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_SEAL_VAULT
     h[SealVault::GCHeader]={&CPythonNetworkStream::RecvSealVault,sizeof(SealVault::Result),false};
+#ifdef ENABLE_ACHIEVEMENTS
+    h[Achievement::GCHeader]={&CPythonNetworkStream::RecvAchievement,sizeof(Achievement::Info),false};
+#endif
 #ifdef ENABLE_MEMORIES
     h[Memory::GCHeader]={&CPythonNetworkStream::RecvMemory,sizeof(Memory::Info),false};
 #endif

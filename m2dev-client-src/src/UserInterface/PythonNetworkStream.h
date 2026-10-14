@@ -181,6 +181,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #endif
 #ifdef ENABLE_SEAL_VAULT
         bool SendSealVault(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot);
+#ifdef ENABLE_ACHIEVEMENTS
+        bool SendAchievement(uint32_t sequence,uint8_t action,uint8_t index);
+        bool RecvAchievement();
+#endif
 #ifdef ENABLE_MEMORIES
         bool SendMemory(uint32_t sequence,uint8_t action,uint8_t slot,uint8_t memory);
         bool RecvMemory();
