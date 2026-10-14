@@ -1,772 +1,145 @@
 import uiScriptLocale
 
-LOCALE_PATH = uiScriptLocale.LOGIN_PATH
+# Modern login (Revizyon 09 UI): a translucent side panel over the login art. Element names and
+# types used by intrologin.py are kept; the old virtual keyboard is gone (GetChild2 tolerates it).
 ROOT_PATH = "d:/ymir work/ui/intro/"
-
-#Big-List
-#SERVER_BOARD_HEIGHT = 180 + 390
-#SERVER_LIST_HEIGHT = 171 + 350
-
-#Small list like german
-SERVER_BOARD_HEIGHT = 220 + 180
-SERVER_LIST_HEIGHT = 171 + 180
-SERVER_BOARD_WEIGHT = 375 
+MODERN = "d:/ymir work/ui/modern/"
 
 ID_LIMIT_COUNT = 19
 PW_LIMIT_COUNT = 16
 
+def T(key, fallback):
+	return getattr(uiScriptLocale, key, fallback)
+
+PANEL_WIDTH = min(400, SCREEN_WIDTH)
+CONTENT_X = (PANEL_WIDTH - 280) // 2
+CONTENT_TOP = max(120, (SCREEN_HEIGHT - 330) // 2)
+
+COLOR_PANEL = 0xE610141C
+COLOR_RAISED = 0xFF242D3B
+COLOR_INPUT = 0xFF111722
+COLOR_EDGE = 0xFF3A4556
+COLOR_ACCENT = 0xFFD2B46E
+COLOR_TEXT = 0xFFF2EDE3
+COLOR_MUTED = 0xFF89929F
+
+def Button(name, x, y, role, size, text, extra=None):
+	element = {
+		"name" : name, "type" : "button", "x" : x, "y" : y,
+		"default_image" : MODERN + "%s_%s_default.tga" % (role, size),
+		"over_image" : MODERN + "%s_%s_hover.tga" % (role, size),
+		"down_image" : MODERN + "%s_%s_pressed.tga" % (role, size),
+		"disable_image" : MODERN + "%s_%s_disabled.tga" % (role, size),
+		"text" : text, "text_color" : COLOR_TEXT,
+	}
+	if extra:
+		element.update(extra)
+	return element
+
+def InputBox(name, y, children):
+	return {
+		"name" : name, "type" : "bar", "x" : 0, "y" : y, "width" : 280, "height" : 32, "color" : COLOR_INPUT,
+		"children" : (
+			{"name" : name + "Edge", "style" : ("not_pick",), "type" : "line", "x" : 0, "y" : 31, "width" : 280, "height" : 0, "color" : COLOR_EDGE},
+		) + children,
+	}
+
 window = {
 	"name" : "LoginWindow",
-	"sytle" : ("movable",),
-
-	"x" : 0,
-	"y" : 0,
-
-	"width" : SCREEN_WIDTH,
-	"height" : SCREEN_HEIGHT,
-
-	"children" :
-	(
-
-		## Board
+	"x" : 0, "y" : 0, "width" : SCREEN_WIDTH, "height" : SCREEN_HEIGHT,
+	"children" : (
 		{
 			"name" : "bg1", "type" : "expanded_image", "x" : 0, "y" : 0,
 			"x_scale" : float(SCREEN_WIDTH) / 1024.0, "y_scale" : float(SCREEN_HEIGHT) / 768.0,
 			"image" : ROOT_PATH + "login/login.sub",
 		},
+		{"name" : "Shade", "type" : "bar", "x" : 0, "y" : 0, "width" : SCREEN_WIDTH, "height" : SCREEN_HEIGHT, "color" : 0x40000000},
 		{
-			"name" : "bg2", "type" : "expanded_image", "x" : 0, "y" : 0,
-			"x_scale" : float(SCREEN_WIDTH) / 1024.0, "y_scale" : float(SCREEN_HEIGHT) / 768.0,
-			"image" : ROOT_PATH + "login/login.sub",
-		},
-
-		## VirtualKeyboard
-		{
-			'name' : 'VirtualKeyboard',
-			'type' : 'thinboard',
-			'x' : (SCREEN_WIDTH - 564) / 2,
-			'y' : SCREEN_HEIGHT - 300,
-			'width' : 564,
-			'height' : 254,
-			'children' : 
-			(
-				{
-					'name' : 'key_at',
-					'type' : 'toggle_button',
-					'x' : 40,
-					'y' : 186,
-					'default_image' : ROOT_PATH + 'login/vkey/key_at.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_at_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_at_over.tga',
-				},
-				{
-					'name' : 'key_backspace',
-					'type' : 'button',
-					'x' : 498,
-					'y' : 186,
-					'default_image' : ROOT_PATH + 'login/vkey/key_backspace.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_backspace_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_backspace_over.tga',
-				},
-				{
-					'name' : 'key_enter',
-					'type' : 'button',
-					'x' : 439,
-					'y' : 186,
-					'default_image' : ROOT_PATH + 'login/vkey/key_enter.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_enter_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_enter_over.tga',
-				},
-				{
-					'name' : 'key_shift',
-					'type' : 'toggle_button',
-					'x' : 86,
-					'y' : 186,
-					'default_image' : ROOT_PATH + 'login/vkey/key_shift.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_shift_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_shift_over.tga',
-				},
-				{
-					'name' : 'key_space',
-					'type' : 'button',
-					'x' : 145,
-					'y' : 186,
-					'default_image' : ROOT_PATH + 'login/vkey/key_space.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_space_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_space_over.tga',
-				},
-				{
-					'name' : 'key_1',
-					'type' : 'button',
-					'x' : 40,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_2',
-					'type' : 'button',
-					'x' : 80,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_3',
-					'type' : 'button',
-					'x' : 120,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_4',
-					'type' : 'button',
-					'x' : 160,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_5',
-					'type' : 'button',
-					'x' : 200,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_6',
-					'type' : 'button',
-					'x' : 240,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_7',
-					'type' : 'button',
-					'x' : 280,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_8',
-					'type' : 'button',
-					'x' : 320,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_9',
-					'type' : 'button',
-					'x' : 360,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_10',
-					'type' : 'button',
-					'x' : 400,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_11',
-					'type' : 'button',
-					'x' : 440,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_12',
-					'type' : 'button',
-					'x' : 480,
-					'y' : 24,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_13',
-					'type' : 'button',
-					'x' : 40,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_14',
-					'type' : 'button',
-					'x' : 80,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_15',
-					'type' : 'button',
-					'x' : 120,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_16',
-					'type' : 'button',
-					'x' : 160,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_17',
-					'type' : 'button',
-					'x' : 200,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_18',
-					'type' : 'button',
-					'x' : 240,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_19',
-					'type' : 'button',
-					'x' : 280,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_20',
-					'type' : 'button',
-					'x' : 320,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_21',
-					'type' : 'button',
-					'x' : 360,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_22',
-					'type' : 'button',
-					'x' : 400,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_23',
-					'type' : 'button',
-					'x' : 440,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_24',
-					'type' : 'button',
-					'x' : 480,
-					'y' : 63,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_25',
-					'type' : 'button',
-					'x' : 60,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_26',
-					'type' : 'button',
-					'x' : 100,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_27',
-					'type' : 'button',
-					'x' : 140,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_28',
-					'type' : 'button',
-					'x' : 180,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_29',
-					'type' : 'button',
-					'x' : 220,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_30',
-					'type' : 'button',
-					'x' : 260,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_31',
-					'type' : 'button',
-					'x' : 300,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_32',
-					'type' : 'button',
-					'x' : 340,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_33',
-					'type' : 'button',
-					'x' : 380,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_34',
-					'type' : 'button',
-					'x' : 420,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_35',
-					'type' : 'button',
-					'x' : 460,
-					'y' : 104,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_36',
-					'type' : 'button',
-					'x' : 60,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_37',
-					'type' : 'button',
-					'x' : 100,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_38',
-					'type' : 'button',
-					'x' : 140,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_39',
-					'type' : 'button',
-					'x' : 180,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_40',
-					'type' : 'button',
-					'x' : 220,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_41',
-					'type' : 'button',
-					'x' : 260,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_42',
-					'type' : 'button',
-					'x' : 300,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_43',
-					'type' : 'button',
-					'x' : 340,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_44',
-					'type' : 'button',
-					'x' : 380,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_45',
-					'type' : 'button',
-					'x' : 420,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-				{
-					'name' : 'key_46',
-					'type' : 'button',
-					'x' : 460,
-					'y' : 144,
-					'default_image' : ROOT_PATH + 'login/vkey/key_normal.tga',
-					'down_image' : ROOT_PATH + 'login/vkey/key_normal_dn.tga',
-					'over_image' : ROOT_PATH + 'login/vkey/key_normal_over.tga',
-				},
-			)
-		},
-
-		## ConnectBoard
-		{
-			"name" : "ConnectBoard",
-			"type" : "thinboard",
-
-			"x" : (SCREEN_WIDTH - 208) / 2,
-			"y" : (SCREEN_HEIGHT - 410 - 35),
-			"width" : 208,
-			"height" : 30,
-
-			"children" :
-			(
-				{
-					"name" : "ConnectName",
-					"type" : "text",
-
-					"x" : 15,
-					"y" : 0,
-					"vertical_align" : "center",
-					"text_vertical_align" : "center",
-
-					"text" : uiScriptLocale.LOGIN_DEFAULT_SERVERADDR,
-				},
-				{
-					"name" : "SelectConnectButton",
-					"type" : "button",
-
-					"x" : 150,
-					"y" : 0,
-					"vertical_align" : "center",
-
-					"default_image" : "d:/ymir work/ui/public/small_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/small_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/small_button_03.sub",
-
-					"text" : uiScriptLocale.LOGIN_SELECT_BUTTON,
-				},
+			"name" : "SidePanel", "type" : "bar", "x" : 0, "y" : 0, "width" : PANEL_WIDTH, "height" : SCREEN_HEIGHT, "color" : COLOR_PANEL,
+			"children" : (
+				{"name" : "SideEdge", "type" : "bar", "x" : PANEL_WIDTH - 2, "y" : 0, "width" : 2, "height" : SCREEN_HEIGHT, "color" : 0x80D2B46E},
+				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X, "y" : CONTENT_TOP - 96, "fontsize" : "LARGE", "text" : "M2DEV", "color" : COLOR_ACCENT},
+				{"name" : "BrandTagline", "type" : "text", "x" : CONTENT_X, "y" : CONTENT_TOP - 70, "text" : T("LOGIN_MODERN_TAGLINE", "PvE"), "color" : COLOR_MUTED},
+				{"name" : "BrandRule", "type" : "bar", "x" : CONTENT_X, "y" : CONTENT_TOP - 48, "width" : 48, "height" : 2, "color" : COLOR_ACCENT},
+				{"name" : "Footer", "type" : "text", "x" : CONTENT_X, "y" : SCREEN_HEIGHT - 34, "text" : T("LOGIN_MODERN_HINT", ""), "color" : COLOR_MUTED},
 			),
 		},
 
-		## LoginBoard
+		## Server chip
 		{
-			"name" : "LoginBoard",
-			"type" : "image",
+			"name" : "ConnectBoard", "type" : "bar",
+			"x" : CONTENT_X, "y" : CONTENT_TOP, "width" : 280, "height" : 46, "color" : COLOR_RAISED,
+			"children" : (
+				{"name" : "ConnectAccent", "type" : "bar", "x" : 0, "y" : 0, "width" : 3, "height" : 46, "color" : COLOR_ACCENT},
+				{"name" : "ConnectCaption", "type" : "text", "x" : 14, "y" : 7, "text" : T("LOGIN_MODERN_SERVER", "SERVER"), "color" : COLOR_MUTED},
+				{"name" : "ConnectName", "type" : "text", "x" : 14, "y" : 24, "text" : uiScriptLocale.LOGIN_DEFAULT_SERVERADDR, "color" : COLOR_TEXT},
+				Button("SelectConnectButton", 280 - 72 - 10, 11, "secondary", "compact", T("LOGIN_MODERN_CHANGE", uiScriptLocale.LOGIN_SELECT_BUTTON)),
+			),
+		},
 
-			"x" : (SCREEN_WIDTH - 208) / 2,
-			"y" : (SCREEN_HEIGHT - 410),
+		## Sign-in form
+		{
+			"name" : "LoginBoard", "type" : "window",
+			"x" : CONTENT_X, "y" : CONTENT_TOP + 66, "width" : 280, "height" : 264,
+			"children" : (
+				{"name" : "Heading", "type" : "text", "x" : 0, "y" : 0, "fontsize" : "LARGE", "text" : T("LOGIN_MODERN_TITLE", ""), "color" : COLOR_TEXT},
+				{"name" : "SubHeading", "type" : "text", "x" : 0, "y" : 22, "text" : T("LOGIN_MODERN_SUBTITLE", ""), "color" : COLOR_MUTED},
 
-			"image" : "d:/ymir work/ui/intro/login/loginwindow.sub",
+				{"name" : "ID_Text", "type" : "text", "x" : 0, "y" : 50, "text" : uiScriptLocale.LOGIN_ID, "color" : COLOR_MUTED},
+				InputBox("ID_Box", 68, (
+					{
+						"name" : "ID_EditLine", "type" : "editline", "x" : 10, "y" : 9, "width" : 260, "height" : 18,
+						"input_limit" : ID_LIMIT_COUNT, "r" : 0.95, "g" : 0.93, "b" : 0.89, "a" : 1.0,
+					},
+				)),
 
-			"children" :
-			(
+				{"name" : "Password_Text", "type" : "text", "x" : 0, "y" : 110, "text" : uiScriptLocale.LOGIN_PASSWORD, "color" : COLOR_MUTED},
+				InputBox("Password_Box", 128, (
+					{
+						"name" : "Password_EditLine", "type" : "editline", "x" : 10, "y" : 9, "width" : 190, "height" : 18,
+						"input_limit" : PW_LIMIT_COUNT, "secret_flag" : 1, "r" : 0.95, "g" : 0.93, "b" : 0.89, "a" : 1.0,
+					},
+					Button("ShowPasswordButton", 280 - 72 - 4, 4, "secondary", "compact", T("LOGIN_MODERN_SHOW", "Show")),
+				)),
+
 				{
-					"name" : "ID_Text_window", "type" : "window", "x" : 45, "y" : 4, "width" : 120, "height" : 18,
-					"children" :
-					(
-						{"name":"ID_Text", "type":"text", "x":0, "y":0, "text":uiScriptLocale.LOGIN_ID, "all_align" : "center"},
+					"name" : "RememberWindow", "type" : "window", "x" : 0, "y" : 172, "width" : 220, "height" : 18,
+					"children" : (
+						{"name" : "RememberBox", "style" : ("not_pick",), "type" : "bar", "x" : 0, "y" : 2, "width" : 14, "height" : 14, "color" : COLOR_EDGE},
+						{"name" : "RememberMark", "style" : ("not_pick",), "type" : "bar", "x" : 3, "y" : 5, "width" : 8, "height" : 8, "color" : COLOR_ACCENT},
+						{"name" : "RememberText", "style" : ("not_pick",), "type" : "text", "x" : 22, "y" : 2, "text" : T("LOGIN_MODERN_REMEMBER", "Remember"), "color" : COLOR_TEXT},
 					),
 				},
+
+				Button("LoginButton", 0, 204, "primary", "large", uiScriptLocale.LOGIN_CONNECT, {"x" : 0}),
+				Button("LoginExitButton", 280 - 112, 204, "secondary", "large", uiScriptLocale.LOGIN_EXIT),
+			),
+		},
+
+		## Server and channel picker
+		{
+			"name" : "ServerBoard", "type" : "bar",
+			"x" : CONTENT_X, "y" : CONTENT_TOP, "width" : 280, "height" : 330, "color" : COLOR_RAISED,
+			"children" : (
+				{"name" : "ServerAccent", "type" : "bar", "x" : 0, "y" : 0, "width" : 280, "height" : 2, "color" : COLOR_ACCENT},
+				{"name" : "Title", "type" : "text", "x" : 14, "y" : 12, "fontsize" : "LARGE", "text" : uiScriptLocale.LOGIN_SELECT_TITLE, "color" : COLOR_TEXT},
+				{"name" : "ServersCaption", "type" : "text", "x" : 14, "y" : 40, "text" : T("LOGIN_MODERN_SERVERS", ""), "color" : COLOR_MUTED},
 				{
-					"name" : "Password_Text_window", "type" : "window", "x" : 45, "y" : 41, "width" : 120, "height" : 18,
-					"children" :
-					(
-						{"name":"Password_Text", "type":"text", "x":0, "y":0, "text":uiScriptLocale.LOGIN_PASSWORD, "all_align" : "center"},
+					"name" : "ServerListBack", "type" : "bar", "x" : 10, "y" : 58, "width" : 260, "height" : 96, "color" : COLOR_INPUT,
+					"children" : (
+						{"name" : "ServerList", "type" : "listbox2", "x" : 4, "y" : 4, "width" : 252, "height" : 88, "row_count" : 5, "item_align" : 0},
 					),
 				},
+				{"name" : "ChannelsCaption", "type" : "text", "x" : 14, "y" : 164, "text" : T("LOGIN_MODERN_CHANNELS", ""), "color" : COLOR_MUTED},
 				{
-					"name" : "ID_EditLine",
-					"type" : "editline",
-
-					"x" : 48,
-					"y" : 23,
-
-					"width" : 120,
-					"height" : 18,
-
-					"input_limit" : ID_LIMIT_COUNT,
-
-					"r" : 1.0,
-					"g" : 1.0,
-					"b" : 1.0,
-					"a" : 1.0,
+					"name" : "ChannelListBack", "type" : "bar", "x" : 10, "y" : 182, "width" : 260, "height" : 96, "color" : COLOR_INPUT,
+					"children" : (
+						{"name" : "ChannelList", "type" : "listbox", "x" : 4, "y" : 4, "width" : 252, "height" : 88, "item_align" : 0},
+					),
 				},
-				{
-					"name" : "Password_EditLine",
-					"type" : "editline",
-
-					"x" : 48,
-					"y" : 60,
-
-					"width" : 120,
-					"height" : 18,
-
-					"input_limit" : PW_LIMIT_COUNT,
-					"secret_flag" : 1,
-
-					"r" : 1.0,
-					"g" : 1.0,
-					"b" : 1.0,
-					"a" : 1.0,
-				},
-				{
-					"name" : "LoginButton",
-					"type" : "button",
-
-					"x" : 15,
-					"y" : 79,
-
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
-
-					"text" : uiScriptLocale.LOGIN_CONNECT,
-				},
-				{
-					"name" : "LoginExitButton",
-					"type" : "button",
-
-					"x" : 105,
-					"y" : 79,
-
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
-
-					"text" : uiScriptLocale.LOGIN_EXIT,
-				},
+				Button("ServerSelectButton", 10, 292, "primary", "large", uiScriptLocale.OK),
+				Button("ServerExitButton", 280 - 112 - 10, 292, "secondary", "large", uiScriptLocale.LOGIN_SELECT_EXIT),
 			),
 		},
-
-		## ServerBoard
-		{
-			"name" : "ServerBoard",
-			"type" : "thinboard",
-
-			"x" : 0,
-			"y" : SCREEN_HEIGHT - SERVER_BOARD_HEIGHT - 72,
-			"width" : 375,
-			"height" : SERVER_BOARD_HEIGHT,
-			"horizontal_align" : "center",
-
-			"children" :
-			(
-
-				## Title
-				{
-					"name" : "Title",
-					"type" : "text",
-
-					"x" : 0,
-					"y" : 12,
-					"horizontal_align" : "center",
-					"text_horizontal_align" : "center",
-					"text" : uiScriptLocale.LOGIN_SELECT_TITLE,
-				},
-
-				## Horizontal
-				{
-					"name" : "HorizontalLine1",
-					"type" : "line",
-
-					"x" : 10,
-					"y" : 34,
-					"width" : 354,
-					"height" : 0,
-					"color" : 0xff777777,
-				},
-				{
-					"name" : "HorizontalLine2",
-					"type" : "line",
-
-					"x" : 10,
-					"y" : 35,
-					"width" : 355,
-					"height" : 0,
-					"color" : 0xff111111,
-				},
-
-				## Vertical
-				{
-					"name" : "VerticalLine1",
-					"type" : "line",
-
-					"x" : 246,
-					"y" : 38,
-					"width" : 0,
-					"height" : SERVER_LIST_HEIGHT + 4,
-					"color" : 0xff777777,
-				},
-				{
-					"name" : "VerticalLine2",
-					"type" : "line",
-
-					"x" : 247,
-					"y" : 38,
-					"width" : 0,
-					"height" : SERVER_LIST_HEIGHT + 4,
-					"color" : 0xff111111,
-				},
-
-				## ListBox
-				{
-					"name" : "ServerList",
-					"type" : "listbox2",
-
-					"x" : 10,
-					"y" : 40,
-					"width" : 232,
-					"height" : SERVER_LIST_HEIGHT,
-					"row_count" : 15,
-					"item_align" : 0,
-				},
-				{
-					"name" : "ChannelList",
-					"type" : "listbox",
-
-					"x" : 255,
-					"y" : 40,
-					"width" : 109,
-					"height" : SERVER_LIST_HEIGHT,
-
-					"item_align" : 0,
-				},
-
-				## Buttons
-				{
-					"name" : "ServerSelectButton",
-					"type" : "button",
-
-					"x" : 267,
-					"y" : SERVER_LIST_HEIGHT,
-
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
-
-					"text" : uiScriptLocale.OK,
-				},
-				{
-					"name" : "ServerExitButton",
-					"type" : "button",
-
-					"x" : 267,
-					"y" : SERVER_LIST_HEIGHT + 22,
-
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
-
-					"text" : uiScriptLocale.LOGIN_SELECT_EXIT,
-				},
-
-			),
-
-		},
-
 	),
 }

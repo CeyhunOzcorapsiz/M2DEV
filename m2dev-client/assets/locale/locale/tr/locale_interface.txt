@@ -309,3 +309,14 @@ WHISPER_REPORT
 WHISPER_SEND	Gönder
 YES	Evet
 ZONE_MAP	Genel Görünüm Haritası
+LOGIN_MODERN_TITLE	Tekrar hoş geldin
+LOGIN_MODERN_SUBTITLE	Hesabınla oturum aç ve maceraya devam et.
+LOGIN_MODERN_TAGLINE	PvE  ·  Build  ·  Keşif
+LOGIN_MODERN_SERVER	SUNUCU
+LOGIN_MODERN_CHANGE	Değiştir
+LOGIN_MODERN_SHOW	Göster
+LOGIN_MODERN_HIDE	Gizle
+LOGIN_MODERN_REMEMBER	Kullanıcı adımı hatırla
+LOGIN_MODERN_SERVERS	Sunucular
+LOGIN_MODERN_CHANNELS	Kanallar
+LOGIN_MODERN_HINT	Enter: giriş  ·  Tab: alan değiştir

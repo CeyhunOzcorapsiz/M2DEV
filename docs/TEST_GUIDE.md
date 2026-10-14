@@ -60,6 +60,7 @@ Ekol numaraları: savaşçı 0–3, ninja 4–7, sura 8–11, şaman 12–15. He
 
 Her maddenin ayrıntılı listesi ilgili `docs/reference/*.md` dosyasının "Açık canlı testler" bölümündedir.
 
+- [ ] **Giriş ekranı:** solda yarı saydam panel; sunucu çipi ve "Değiştir" düğmesi; "Göster/Gizle" ile şifre görünürlüğü değişir; "Kullanıcı adımı hatırla" kapatılırsa `config/account.cfg` silinir. Şifre hiçbir zaman dosyaya yazılmaz. 800×600 ve 1920×1080'de taşma olmamalı; Enter giriş yapar, Tab alan değiştirir.
 - [ ] **Envanter ve depolar:** 4 sayfa; sıralama; Malzeme ve Hesap deposu; relog ve kanal değişimi (`INVENTORY_SORT.md`, `MAILBOX.md`).
 - [ ] **Posta Kutusu:** dolu çantada ödül postaya gelmeli; tek seferlik alım (`MAILBOX.md`).
 - [ ] **Mühür Kasası:** sınıf kuralları, tek çekirdek, tek Ağır Yemin, besleme +0→+5, arındırma, kilit, 3 dizilim (`SEAL_VAULT.md`).
