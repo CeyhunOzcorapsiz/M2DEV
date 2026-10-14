@@ -86,7 +86,7 @@ Bu testler gerçek oyun oturumunun yerine geçmez. Claude review / elle kabul:
 - [ ] Savaş, stun, ölüm, quest, ticaret, depo, pazar, kanal değişimi ve ışınlanma sırasında ret.
 - [ ] Dolu/çok hücreli çanta, tüm sayfalar, quickslot, antiflag/bonus/socket ve miktar sınırları.
 - [ ] 512 tür / 40 satır sayfalama, ad/vnum araması, dar ekran, kapanma/açılma, flag OFF UI.
-- [ ] `_start_server.bat` açılışı, syserr ve iki uçta uyumsuz flag/SETUP'ın kapanması.
+- [ ] `_oyna.bat` açılışı, syserr ve iki uçta uyumsuz flag/SETUP'ın kapanması.
 
 Canlı kuruluma bu dilim kopyalanmadı ve özellik açılmadı. Kod kabulü [KRİTİK]
 PR'ın Claude review'ını ve kullanıcı merge kararını bekler.

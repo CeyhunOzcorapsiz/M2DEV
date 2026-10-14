@@ -17,7 +17,7 @@ Branch: `codex/phase-9-zindan-merdiveni`. Bu faz ayrı PR olarak açılır; Code
 **Elle test listesi:**
 
 - [ ] Her zindanda kapı/bilet/grup/ölüm/başarı test et; düşük dirençle gir; ödül ve tekrar giriş cooldown'unu dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 9-SANDIK Bounty
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-9-zindan-merdiveni`. Bu faz ayrı PR olarak açılır; Code
 **Elle test listesi:**
 
 - [ ] İkinci sandığı aç, yok et ve yeniden başlat; aynı kesimi/sandık bitirişini tekrarla; relog/kanal değişimi sonrası sayaç kontrolü yap.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 9-QOL Zindan bilgi penceresi
 
@@ -51,7 +51,7 @@ veya FAZ 9'un tamamlandığı anlamına gelmez; aşağıdaki kriterler ayrıca u
 **Elle test listesi:**
 
 - [ ] Pencere ile gerçek giriş koşullarını karşılaştır; ayarı aç/kapat; kat atlama ve çift tamamlanma paketini dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

@@ -2,21 +2,22 @@
 
 Bu rehber, 13–14 Ekim 2026'da eklenen sistemleri tek oturumda denemek içindir. Bütün yeni sistemler flag arkasındadır ve varsayılan olarak kapalıdır. Aşağıdaki derleme betiği hepsini açar.
 
-## 1. Hazırlık: tek komut
+## 1. Hazırlık: tek tık
 
-Kodu çektikten sonra (`git pull`) ana klasörde **`_guncelle.bat`** dosyasını çalıştır. Sırayla şunları yapar:
+Kodu çektikten sonra (`git pull`) ana klasörde **`_oyna.bat`** dosyasına çift tıkla. Sırayla şunları yapar:
 
 1. Sunucuyu durdurur.
-2. Tüm overhaul flag'leri açık olarak derler (`tools/dev/build_overhaul.ps1`).
+2. Kaynak kod değiştiyse tüm overhaul flag'leriyle derler (`tools/dev/build_overhaul.ps1`).
 3. Yeni `game.exe` ve `db.exe` dosyalarını `share/bin` altına kopyalar ve kanal klasörlerini yeniden kurar (`install.py`). `Metin2_Release.exe` dosyasını istemciye kopyalar.
 4. Değişen quest'leri derler.
 5. Değişen istemci klasörlerini paketler: `root`, `uiscript`, `locale`, `ETC`, `icon`, `item`.
 6. MariaDB'yi gerekirse açar ve eksik migration'ları şemaya bakarak bulur. Listeyi gösterir, onay ister, `C:\m2dev-yedek` klasörüne yedek alır (son 3 yedek tutulur) ve migration'ları sırayla uygular. İlk hatada durur.
 7. DB envanteri 2 sayfadaysa (008 kurulumda böyle bırakır), onay ister ve yedekten sonra `m2dev_set_inventory_pages(4)` ile 4 sayfaya çevirir. Kemer bölgesindeki eşyalar yeni yerine taşınır; dönüşüm tek transaction'da yapılır.
+8. Sunucuyu pencere açmadan başlatır ve db, auth, kanal 1 ve kanal 99 portları açılana kadar bekler. db'nin bir çekirdeği reddettiği satırları da kontrol eder.
+9. Her şey hazırsa oyunu açar. Değilse hangi çekirdeğin açılmadığını ve syserr'deki son satırlarını yazar, sunucuyu kapatır ve durur.
 
-Sonra **`_start_server.bat`** ile sunucuyu aç. Eksik migration ya da eski binary varsa sunucu açılmaz ve `_guncelle.bat` çalıştırmanı ister. **`_durum.bat`** hiçbir şeyi değiştirmeden neyin eksik olduğunu gösterir.
-
-- Derlemeyi atlamak için: `_guncelle.bat --derleme-yok`.
+- **`_durdur.bat`** sunucu çekirdeklerini kapatır. MariaDB açık kalır.
+- **`_durum.bat`** hiçbir şeyi değiştirmeden neyin eksik veya eski olduğunu gösterir.
 - Migration 013, ejderha taşlarını kalıcı olarak Mühür Tozu'na çevirir. Eski satırlar `retired_ds_item` tablosunda arşivlenir; yedek de bu yüzden zorunludur.
 - `tools/ci/check_migrations.py` yalnız boş test instance'ı içindir; baseline'ları DROP eder. 3306'da çalıştırma.
 

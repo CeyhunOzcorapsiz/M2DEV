@@ -17,7 +17,7 @@ Branch: `codex/phase-3-paragon`. Bu faz ayrı PR olarak açılır; Codex merge e
 **Elle test listesi:**
 
 - [ ] P0/P1/P999/P1000 ve fazla EXP dene; kaydet, yeniden başlat, kanal değiştir; kısa/bozuk build blob yükle.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 3-BUILD Dört sayfa ve seçim
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-3-paragon`. Bu faz ayrı PR olarak açılır; Codex merge e
 **Elle test listesi:**
 
 - [ ] Bir puanı iki paketle harca; negatif/fazla puan, invalid sayfa, kayıtlı build ve reset maliyetlerini dene; statları beklenenle karşılaştır.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 3-KAPI Yıldız ve içerik kapıları
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-3-paragon`. Bu faz ayrı PR olarak açılır; Codex merge e
 **Elle test listesi:**
 
 - [ ] Kapının bir altı/tamı seviyesinde dene; istemci bypass paketi gönder; eksik node önkoşulu, boş/kısa blob ve kanal değişimi dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

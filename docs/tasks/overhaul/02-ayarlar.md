@@ -110,7 +110,7 @@ Kaynak ayrıntıları: [SETTINGS_SCALE_RECONNECT.md](../../reference/SETTINGS_SC
 - [ ] Boss bitişi/ödül anında kop; item/yang/ödül tam bir kez, syserr temiz olsun.
 - [ ] Boss ölü/instance tamamlandı/çıkış sayacı sürüyor: tekrar bağlanınca sandık,
   d.give ve completion flag ödülü yeniden verilmesin; mevcut sayaç/aşama korunsun.
-- [ ] Claude kritik review ve yerel `_start_server.bat` açılış testi.
+- [ ] Claude kritik review ve yerel `_oyna.bat` açılış testi.
 
 `ENABLE_UI_SCALE` ve `ENABLE_AUTO_RECONNECT` varsayılan OFF kalır. Canlı kabul
 çalıştırılmış sayılmaz. Faz 2 tamamlanmadı: çözünürlük listesi, kısayol/gamepad,
@@ -146,7 +146,7 @@ kanal ON için iki uçta reconnect ON gerekir. Migration yok.
 - [ ] Zindan/parti/savaş/takas/pazar/depo/quest/cube/refine/warp sırasında ret;
   onay beklerken spam item/yang paketleri işlenmesin. DB gecikmesi/peer kaybı ve
   kanal düşmesi güvenli sonuçlansın; item/yang/ödül sayısı değişmesin.
-- [ ] `_start_server.bat`, syserr ve #27'den kalan bitmiş zindan/sandık/d.give
+- [ ] `_oyna.bat`, syserr ve #27'den kalan bitmiş zindan/sandık/d.give
   ödül testi; ardından Claude kritik faz sonu review'ı ve merge.
 
 Kod dilimleri hazır olduğunda teslim “Faz 2 tamam, Claude faz sonu review'ı

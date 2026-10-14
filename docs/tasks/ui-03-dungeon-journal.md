@@ -32,7 +32,7 @@ Mevcut 10 zindanın rehberi modernize edilir. Bu teslim salt okunurdur: gerçek 
 - [ ] 1024×768, 1280×720, 1920×1080, RTL, uzun isim ve bilet tooltip'i.
 - [ ] Yanlış uzunluk/opcode/ID, eksik NUL, aşırı/tekrarlı satır, eski cevap sequence.
 - [ ] Boş liste, timeout, gönderme hatası ve kapat/yeniden açta gecikmiş cevap.
-- [ ] _start_server.bat, syserr ve mevcut NPC/quest girişlerinin normal çalışması.
+- [ ] _oyna.bat, syserr ve mevcut NPC/quest girişlerinin normal çalışması.
 
 ## Kanıt — 12 Ekim main geçişi
 

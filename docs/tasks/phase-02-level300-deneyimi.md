@@ -17,7 +17,7 @@ Branch: `codex/phase-2-level300-deneyimi`. Bu faz ayrı PR olarak açılır; Cod
 **Elle test listesi:**
 
 - [ ] Yeni karakteri tam rotada oynat; 254/255/256/299/300 sınırlarını ve EXP yüzdesini ölç; ölüm ve relog sonrasını dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 2-ROTA Haritalar ve moblar
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-2-level300-deneyimi`. Bu faz ayrı PR olarak açılır; Cod
 **Elle test listesi:**
 
 - [ ] Her haritaya giriş/çıkış, spawn, drop ve seviye kapısını dene; 299'da refine isteğini paketle gönder; 300'de doğru davranışı doğrula.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 2-BAŞLANGIÇ Sandık, yüzük ve pity NPC
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-2-level300-deneyimi`. Bu faz ayrı PR olarak açılır; Cod
 **Elle test listesi:**
 
 - [ ] Sandığı tekrar aç; dolu envanter ve relog dene; 1.000 yang gear ve 2,5 milyon switcher al; her ışınlanma kapısını ve tuşu dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

@@ -103,7 +103,7 @@ olarak kullanılmaz.
    paketlerini birlikte dağıtın. Eski object/bytecode girdileri kalmasın.
 4. TR/EN yeni/mevcut karakter giriş, harita yükleme, eşya adları, görev/NPC,
    kanal değişimi, relog ve yeniden başlatma; evlilik/piyango tekrar etkinleştirme
-   negatif testlerini yapın. `_start_server.bat` ve syserr kontrolü açık kalır.
+   negatif testlerini yapın. `_oyna.bat` ve syserr kontrolü açık kalır.
 5. Rollback offline: beş retired_007 tablo adını geri çevirin, account sütununu
    marriage_fast_expire yapın ve yedeklenmiş sürüm setini birlikte geri dağıtın.
 

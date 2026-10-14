@@ -17,7 +17,7 @@ Branch: `codex/phase-10-gear-merdiveni`. Bu faz ayrı PR olarak açılır; Codex
 **Elle test listesi:**
 
 - [ ] +49/50/99/100/199/200 sınırlarını test et; eksik tılsımla çekirdek tak; mob ikonu/element hasarı ve relog karşılaştır.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 10-BECERİ Güçlendirici ve yüzük
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-10-gear-merdiveni`. Bu faz ayrı PR olarak açılır; Codex
 **Elle test listesi:**
 
 - [ ] Her kademe yükseltmesini ve başarısız materyal akışını dene; farklı beceri/sınıf item'i tak; cooldown ve statları ölç.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 10-GEAR Tier ve kalıcı sarflar
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-10-gear-merdiveni`. Bu faz ayrı PR olarak açılır; Codex
 **Elle test listesi:**
 
 - [ ] Her tier'ı elde et/refine et; item link/ikon/model kontrol et; kalıcı sarfı tekrar kullan, relog/ölüm/kanal değişimi sonrası bonusu ölç.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

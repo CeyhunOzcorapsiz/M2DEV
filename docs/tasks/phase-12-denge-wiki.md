@@ -17,7 +17,7 @@ Branch: `codex/phase-12-denge-wiki`. Bu faz ayrı PR olarak açılır; Codex mer
 **Elle test listesi:**
 
 - [ ] Her butonu ve kısayolu dene; wiki değerini gerçek drop/refine/giriş ile kıyasla; bozuk/eksik config ve dil değişimini dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 12-EKONOMİ Kazanç bandı
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-12-denge-wiki`. Bu faz ayrı PR olarak açılır; Codex mer
 **Elle test listesi:**
 
 - [ ] Bir saatlik kontrollü farm/portal/zindan ölç; simülasyonla karşılaştır; yüksek statlarda çarpım/tavan ve RNG örneklem sonuçlarını incele.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 12-DENGE 16 ekol ve regresyon
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-12-denge-wiki`. Bu faz ayrı PR olarak açılır; Codex mer
 **Elle test listesi:**
 
 - [ ] 16 ekolde boss/metin/kalabalık parkurunu oyna; uzun seans ve concurrent oyuncu testi yap; shop/item/quest/relog/kanal regresyonunu tekrar dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

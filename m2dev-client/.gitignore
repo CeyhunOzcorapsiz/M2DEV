@@ -13,7 +13,6 @@ ErrorLog.txt
 /*.exe
 
 !/config.exe
-!/Metin2.exe
 
 # =======================================================
 # FULLY CASE-INSENSITIVE BACKUP EXCLUSIONS

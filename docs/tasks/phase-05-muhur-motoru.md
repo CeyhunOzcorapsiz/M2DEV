@@ -40,7 +40,7 @@ temel dilimde çalıştırılmadı; mevcut service/Locale flag'i açılmadı.
 **Elle test listesi:**
 
 - [ ] Tak/sök/dönüştür döngüsü ve relog yap; bozuk config/CRC, sınıf dışı mühür ve kopyalanmış paketi dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 5-SAVAŞÇI İlk 24 mühür
 
@@ -64,7 +64,7 @@ dilimi, sonra Rüzgâr Çemberi/Sismik Yankı/Diken Nöbeti uygulanır.
 **Elle test listesi:**
 
 - [ ] Her mühürle beceri kullan; 2/3/5/6 rezonans sınırını ve stat penceresini kontrol et; inceltme/dupe/maliyet testlerini yap.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 5-AURA Ruh ve kalan sınıflar
 
@@ -79,7 +79,7 @@ dilimi, sonra Rüzgâr Çemberi/Sismik Yankı/Diken Nöbeti uygulanır.
 **Elle test listesi:**
 
 - [ ] Her ekol için boss/metin/kalabalık test et; aura/ruh slot ve stat çakışmasını dene; tools/emblem_sim.py çıktısını karşılaştır.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

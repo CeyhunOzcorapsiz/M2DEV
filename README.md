@@ -10,7 +10,7 @@ Proje, **Nihor2**'nin kararlı motorunu, **Celestial World 2.0**'ın yüksek sev
 
 | Alan | Özellik | Detay |
 | :--- | :--- | :--- |
-| **Mimari** | **%100 Yerel 64-bit (x64)** | Client (`Metin2.exe`) ve Server (`game.exe`, `db.exe`) AMD64 PE `0x8664` |
+| **Mimari** | **%100 Yerel 64-bit (x64)** | Client (`Metin2_Release.exe`) ve Server (`game.exe`, `db.exe`) AMD64 PE `0x8664` |
 | **Standartlar** | **C++20 / MSVC 17 / CMake** | Modern CMake tabanlı çok çekirdekli derleme |
 | **Betik Motoru** | **Python 3.14 x64** | İstemci ve sunucu betiklerinde modern Python 3.14 entegrasyonu |
 | **Veritabanı** | **MariaDB 13.0** | Yüksek performanslı asenkron ve direkt sorgu motoru |
@@ -51,11 +51,11 @@ M2DEV/
 ├── m2dev-client-src/       # C++20 x64 İstemci Kaynak Kodları (UserInterface, EterLib vb.)
 ├── m2dev-server/           # Sunucu Çalışma Alanı (share, locale, conf, start/stop betikleri)
 ├── m2dev-client/           # İstemci Çalışma Alanı (assets, root, locale, launcher)
-├── tools/                  # Dönüşüm, unpacker ve proto derleme araçları
-├── sql/                    # MariaDB veritabanı migration şemaları (001, 002, 003)
-├── _start_server.bat       # Sunucuyu (db, auth, kanallar) tek tıkla başlatma
-├── _stop_server.bat        # Sunucuyu güvenle kapatma
-├── _start_client.bat       # İstemciyi başlatma
+├── tools/                  # Geliştirme (tools/dev), CI, test, operasyon ve proto araçları
+├── sql/                    # MariaDB migration'ları (sql/migrations)
+├── _oyna.bat               # Tek tık: gerekiyorsa güncelle, sunucuyu aç, oyunu başlat
+├── _durdur.bat             # Sunucu çekirdeklerini kapat
+├── _durum.bat              # Neyin eksik/eski olduğunu göster (hiçbir şeyi değiştirmez)
 └── README.md               # Bu dokümantasyon
 ```
 
@@ -84,7 +84,7 @@ cmake --build build --config Release
 # Derlenen binary'ler m2dev-server/share/bin/ klasörüne kopyalanır
 ```
 
-### 3. İstemciyi Derleme (`Metin2.exe`)
+### 3. İstemciyi Derleme (`Metin2_Release.exe`)
 ```powershell
 cd m2dev-client-src
 cmake -B build
@@ -107,8 +107,12 @@ python pack.py locale
 
 ## 🚀 Oyunu Başlatma
 
-1. **Sunucuyu Başlat:**
-   - `_start_server.bat` dosyasını çalıştırın (veya `cd m2dev-server && python start.py 1`).
-2. **İstemciyi Başlat:**
-   - `_start_client.bat` dosyasını çalıştırın.
-   - Giriş ekranında hazır olan `admin` / `1234` hesabı ile tek tıkla giriş yapabilirsiniz.
+**`_oyna.bat`** dosyasına çift tıklayın. Araç (`tools/dev/m2dev.py oyna`) sırayla:
+
+1. Kaynak kod değiştiyse tüm overhaul flag'leriyle derler.
+2. Yeni binary'leri sunucuya ve istemciye kopyalar, değişen quest'leri derler, değişen istemci paketlerini yeniden paketler.
+3. MariaDB'yi gerekirse açar. Eksik migration veya envanter dönüşümü varsa listeler, onay ister, yedek alır ve uygular.
+4. Sunucuyu pencere açmadan başlatır ve db, auth, kanal 1 ve kanal 99 hazır olana kadar bekler.
+5. Hazırsa oyunu açar. Değilse hangi çekirdeğin neden açılmadığını yazar ve durur.
+
+Kapatmak için `_durdur.bat`. Hesap adı istemcide hatırlanır; şifre kaydedilmez.

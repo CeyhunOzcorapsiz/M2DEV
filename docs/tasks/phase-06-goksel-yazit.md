@@ -33,7 +33,7 @@ yeniden atmaz. Bu FAZ 6 işi henüz uygulanmadı; FAZ 5 temel PR'ı rün kodu i�
 **Elle test listesi:**
 
 - [ ] Rün aç/yükselt/tak, relog/restart/kanal değiştir; olmayan rün, yetersiz materyal ve kısa paket dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 6-ETKİ Beceri kombinasyonları
 
@@ -48,7 +48,7 @@ yeniden atmaz. Bu FAZ 6 işi henüz uygulanmadı; FAZ 5 temel PR'ı rün kodu i�
 **Elle test listesi:**
 
 - [ ] Mühür+rün kombinasyonlarında beklenen stat/hasarı ölç; tak/sök, reset, cooldown spam ve sınıf dışı seçimi dene; efektif skill level 50 ve dördüncü/beşinci yuva sınırını test et.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

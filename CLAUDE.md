@@ -47,7 +47,7 @@ engelleyici review bulgusudur.
 - Sunucu `game`/`db`, istemci MSVC ve değişen quest'leri gerekli araçlarla derle.
 - Ayrı, boş test MariaDB instance'ında baz şemaları ve tüm migration'ları sırayla uygula:
   `python tools/ci/check_migrations.py`. Üretim/geliştirme DB'sini bu komutla kullanma.
-- Derlenen binary'lerle `_start_server.bat` üzerinden test sunucusunu aç;
+- Derlenen binary'lerle `_oyna.bat` üzerinden test sunucusunu aç;
   bağlantı, login, ilgili sistem yüklemesi ve syserr kontrolünü yap.
 - Görev dosyasındaki normal, sınır, yarış, relog ve kanal değiştirme senaryolarını dene.
 - Güncel diff'i satır satır incele. Sonucu SHA, komut/ortam, geçen/başarısız/çalıştırılmayan
