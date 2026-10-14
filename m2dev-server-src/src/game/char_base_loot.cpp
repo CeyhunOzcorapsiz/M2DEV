@@ -5,13 +5,21 @@
 #include "item_manager.h"
 #include "log.h"
 #include "utils.h"
+#ifdef ENABLE_EMBLEM_V2
+#include "emblem_engine.h"
+#endif
 // K18 (Revizyon 10): looting is a base feature, not a pet item. A freshly created drop whose
 // owner is this character goes straight into the bag when it is a material or a seal; anything
 // else, a full bag or a far-away owner keeps the classic ground drop with ownership.
 bool CHARACTER::BaseLootItem(LPITEM item, LPCHARACTER victim)
 {
+#ifdef ENABLE_EMBLEM_V2
+	const int range = CEmblemEngine::instance().LootRange(this); // K11 Toplayıcı extends the range
+#else
+	const int range = 3000;
+#endif
 	if (!item || item->GetOwner() || item->GetSectree() || !IsPC() || IsDead() || !GetDesc() || !victim ||
-		GetMapIndex() != victim->GetMapIndex() || DISTANCE_APPROX(GetX() - victim->GetX(), GetY() - victim->GetY()) > 3000)
+		GetMapIndex() != victim->GetMapIndex() || DISTANCE_APPROX(GetX() - victim->GetX(), GetY() - victim->GetY()) > range)
 		return false;
 	const bool material = item->GetType() == ITEM_MATERIAL;
 #ifdef ENABLE_SEAL_VAULT

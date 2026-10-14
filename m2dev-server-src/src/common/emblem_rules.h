@@ -29,12 +29,14 @@ struct Build {
     std::array<std::array<uint8_t,RoleCount>,SchoolCount> present{};
     std::array<uint8_t,OathCount> oath{}; // feed+1
     int8_t core=-1;                       // school of the worn core
+    int8_t companion=-1;                  // K11 role of the worn companion seal
+    uint8_t companionFeed=0;
     bool Has(uint8_t school,uint8_t role)const{return school<SchoolCount && role<RoleCount && present[school][role];}
     uint8_t Feed(uint8_t school,uint8_t role)const{return Has(school,role)?uint8_t(present[school][role]-1):0;}
     uint8_t Count(uint8_t school)const{uint8_t n=0;for(auto p:present[school])n+=p?1:0;return n;}
     bool HasOath(uint8_t i)const{return i<OathCount && oath[i];}
     uint8_t OathFeed(uint8_t i)const{return HasOath(i)?uint8_t(oath[i]-1):0;}
-    bool Empty()const{if(core>=0)return false;for(auto& s:present)for(auto p:s)if(p)return false;for(auto o:oath)if(o)return false;return true;}
+    bool Empty()const{if(core>=0 || companion>=0)return false;for(auto& s:present)for(auto p:s)if(p)return false;for(auto o:oath)if(o)return false;return true;}
 };
 // K7: 3 pieces = main resource cap +1; 6 pieces = mastery, which supersedes (never stacks with) the 3-piece.
 enum class Resonance:uint8_t {None,Small,Mastery};
@@ -164,6 +166,14 @@ inline bool InTriangle(Point p,Point a,Point b,Point c){
     const bool neg=d1<0||d2<0||d3<0,pos=d1>0||d2>0||d3>0;
     return !(neg&&pos);
 }
+
+// --- Companion roles (K11): one slot, needs a summoned pet; no stat or EXP multiplier ----------
+enum CompanionRole:int8_t {Collector=0,Explorer=1,Guardian=2,Hunter=3};
+constexpr uint32_t GuardianIntervalMs=10000,HunterIntervalMs=2000;
+constexpr int32_t GuardianShieldBps(uint8_t feed){return Lerp(200,400,feed);}   // of max HP, every 10 s
+constexpr int32_t HunterDamageBps(uint8_t feed){return Lerp(1500,2500,feed);}   // of the attack grade, every 2 s
+constexpr int32_t CollectorLootRange(uint8_t feed){return 3000+Lerp(1000,2000,feed);} // base looting range 3000
+constexpr int32_t BaseLootRange=3000;
 
 // --- Oaths (K9) ------------------------------------------------------------------------
 enum Oath:uint8_t {Harmony=0,Measure,Road,Insight,Kinship,ShieldBond,Hour,Patience,SingleBreath,Vanguard,Flawless};

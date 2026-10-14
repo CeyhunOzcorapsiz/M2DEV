@@ -26,6 +26,15 @@ end
 - **HUD:** Her sayaç değişiminde zindandaki bütün oyunculara GC `0x03A0` (15 B) gönderilir: aşama, tür, ilerleme, hedef, geçen süre, süre sınırı, temizlendi. Sonradan giren veya yeniden bağlanan oyuncu mevcut aşamayı hemen görür.
 - **İstemci:** Ekranın üstünde "Aşama 1 · Canavar 12/30 · Süre 01:23 / 03:00" görünür. Temizlenince "Sıradaki aşama birazdan başlıyor" yazar.
 
+## İlk uygulama: Maymun Zindanı
+
+`xxx_monkey_dungeon.quest`, girişte `d.set_goal(1, 3, 1, "monkey_dungeon_k17_clear", 1200)` çağırır:
+
+- Hedef: boss. Süre sınırı mevcut 20 dakika kuralı.
+- Boss kesilince 1,5 sn sonra zindana duyuru gider; mevcut 30 sn çıkış akışı aynen kalır.
+- Flag kapalıyken `d.set_goal` tanımsız (`nil`) olduğundan quest eskisi gibi çalışır.
+- Yeni fonksiyonlar `quest_functions` listesine eklendi; quest `qc.exe` ile derlendi.
+
 ## Henüz yok
 
 - Mevcut zindanların K17'ye göre yeniden yazılması: Normal 1–3 dk, Usta 3–5, Efsane 6–10.

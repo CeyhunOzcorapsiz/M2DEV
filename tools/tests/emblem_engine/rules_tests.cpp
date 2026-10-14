@@ -52,10 +52,14 @@ int main(){
     CHECK(SingleBreathKept(0,false,10) && !SingleBreathKept(1000,true,60999) && SingleBreathKept(1000,true,61000));
     CHECK(!FlawlessKept(0,false,29999,0) && FlawlessKept(0,false,30000,0) && !FlawlessKept(40000,true,69999,0));
     CHECK(OathGrace[SingleBreath].lo==800 && OathGrace[Flawless].hi==2500);
+    // Companion roles (K11).
+    Build c;CHECK(c.Empty());c.companion=Guardian;CHECK(!c.Empty());
+    CHECK(GuardianShieldBps(0)==200 && GuardianShieldBps(5)==400 && HunterDamageBps(5)==2500);
+    CHECK(CollectorLootRange(0)==4000 && CollectorLootRange(5)==5000 && BaseLootRange==3000);
     // Typed packets (K3).
     EmblemNet::Input in;CHECK(!EmblemNet::Valid(in));in.sequence=1;in.action=EmblemNet::TempoStrike;CHECK(EmblemNet::Valid(in));
     in.action=3;CHECK(!EmblemNet::Valid(in));in.action=EmblemNet::CurrentShieldMode;in.length=10;CHECK(!EmblemNet::Valid(in));
     CHECK(sizeof(EmblemNet::State)==19 && sizeof(EmblemNet::Vfx)==20);
-    std::puts("emblem rules: feed scaling, resonance, school/skill map, supports+floors, bulwark cap, tempo windows, geometry, oaths, packets passed");
+    std::puts("emblem rules: feed scaling, resonance, school/skill map, supports+floors, bulwark cap, tempo windows, geometry, oaths, companion roles, packets passed");
     return 0;
 }
