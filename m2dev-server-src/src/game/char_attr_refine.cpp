@@ -15,6 +15,32 @@
 namespace {
 struct Range { int16_t min = 0, max = 0; };
 
+bool ReadBudget(SQLMsg* msg, uint8_t& used)
+{
+	if (!msg || msg->uiSQLErrno || !msg->Get() || !msg->Get()->pSQLResult)
+		return false;
+	auto* result = msg->Get()->pSQLResult;
+	if (mysql_num_fields(result) != 1 || mysql_num_rows(result) > 1)
+		return false;
+	used = 0;
+	if (!mysql_num_rows(result))
+		return true; // Only a successful empty SELECT means this item has not spent budget.
+	MYSQL_ROW row = mysql_fetch_row(result);
+	if (!row || !row[0] || !row[0][0])
+		return false;
+	unsigned value = 0;
+	for (const char* p = row[0]; *p; ++p)
+	{
+		if (*p < '0' || *p > '9')
+			return false;
+		value = value * 10 + unsigned(*p - '0');
+		if (value > AttrRefine::Budget)
+			return false;
+	}
+	used = uint8_t(value);
+	return true;
+}
+
 bool LineRange(LPITEM item, uint8_t line, Range& out)
 {
 	const int set = item->GetAttributeSetIndex();
@@ -87,18 +113,22 @@ void CHARACTER::AttrRefineRequest(const AttrRefine::Request& request)
 	}
 	m_attrRefinePending = true;
 	const DWORD pid = GetPlayerID(), itemId = item->GetID();
+	const DWORD handle = GetDesc()->GetHandle();
+	const VID actor = GetVID();
 	const BYTE type = item->GetAttributeType(request.line);
 	const int16_t before = item->GetAttributeValue(request.line);
 	const Request req = request;
-	DBManager::instance().FuncQuery([pid, itemId, type, before, req](SQLMsg* msg) {
+	DBManager::instance().FuncQuery([pid, itemId, type, before, req, handle, actor](SQLMsg* msg) {
 		LPCHARACTER ch = CHARACTER_MANAGER::instance().FindByPID(pid);
-		if (!ch)
+		if (!ch || !ch->GetDesc() || ch->GetDesc()->GetHandle() != handle || ch->GetVID() != actor)
 			return;
 		ch->m_attrRefinePending = false;
 		uint8_t used = 0;
-		if (msg && msg->Get() && msg->Get()->pSQLResult)
-			if (MYSQL_ROW row = mysql_fetch_row(msg->Get()->pSQLResult))
-				used = uint8_t(MINMAX(0, row[0] ? atoi(row[0]) : 0, int(Budget)));
+		if (!ReadBudget(msg, used))
+		{
+			Reply(ch, req.sequence, DatabaseError, req.line, nullptr, 0);
+			return;
+		}
 		// Re-validate: the item may have moved, been traded or changed while the query ran.
 		LPITEM item = Target(ch, req.cell);
 		Range range;

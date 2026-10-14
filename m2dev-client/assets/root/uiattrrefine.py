@@ -11,7 +11,8 @@ import wndMgr
 STATUS = ("", "Savaş, ticaret, depo veya bekleyen bir işlem varken inceltme yapılamaz.", "Eşya değişti veya bulunamadı; tekrar seç.",
           "Bu satırda efsun yok.", "Bu efsun inceltilemez.", "Bu eşyanın inceltme bütçesi bitti.",
           "Çantada yeterli Mühür Tozu yok.", "Yeterli yang yok.", "İnceltme tuttu: değer yükseldi!",
-          "Daha düşük geldi; eski değer korundu (bütçe kullanıldı).")
+          "Daha düşük geldi; eski değer korundu (bütçe kullanıldı).",
+          "Veritabanı sonucu doğrulanamadı. Hiçbir bedel alınmadı; tekrar dene.")
 PREVIEW, REFINE = 1, 2
 ROWS = 8
 

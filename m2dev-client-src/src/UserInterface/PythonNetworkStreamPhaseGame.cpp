@@ -4870,7 +4870,7 @@ bool CPythonNetworkStream::SendAttrRefine(uint32_t sequence,uint8_t action,uint1
 bool CPythonNetworkStream::RecvAttrRefine(){
     AttrRefine::Result r{};if(!Recv(sizeof(r),&r))return false;
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_AttrRefine",
-        Py_BuildValue("(IiiiiiiiiI)",r.sequence,int(r.status),int(r.line),int(r.type),int(r.current),int(r.min),int(r.max),int(r.used),int(r.budget),int(r.dust),r.yang));
+        Py_BuildValue("(IiiiiiiiiiI)",r.sequence,int(r.status),int(r.line),int(r.type),int(r.current),int(r.min),int(r.max),int(r.used),int(r.budget),int(r.dust),r.yang));
     return true;
 }
 #endif
