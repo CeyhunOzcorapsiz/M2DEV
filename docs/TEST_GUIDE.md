@@ -12,6 +12,7 @@ Kodu çektikten sonra (`git pull`) ana klasörde **`_guncelle.bat`** dosyasını
 4. Değişen quest'leri derler.
 5. Değişen istemci klasörlerini paketler: `root`, `uiscript`, `locale`, `ETC`, `icon`, `item`.
 6. MariaDB'yi gerekirse açar ve eksik migration'ları şemaya bakarak bulur. Listeyi gösterir, onay ister, `C:\m2dev-yedek` klasörüne yedek alır (son 3 yedek tutulur) ve migration'ları sırayla uygular. İlk hatada durur.
+7. DB envanteri 2 sayfadaysa (008 kurulumda böyle bırakır), onay ister ve yedekten sonra `m2dev_set_inventory_pages(4)` ile 4 sayfaya çevirir. Kemer bölgesindeki eşyalar yeni yerine taşınır; dönüşüm tek transaction'da yapılır.
 
 Sonra **`_start_server.bat`** ile sunucuyu aç. Eksik migration ya da eski binary varsa sunucu açılmaz ve `_guncelle.bat` çalıştırmanı ister. **`_durum.bat`** hiçbir şeyi değiştirmeden neyin eksik olduğunu gösterir.
 
