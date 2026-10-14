@@ -2,33 +2,24 @@
 
 Bu rehber, 13–14 Ekim 2026'da eklenen sistemleri tek oturumda denemek içindir. Bütün yeni sistemler flag arkasındadır ve varsayılan olarak kapalıdır. Aşağıdaki derleme betiği hepsini açar.
 
-## 1. Yedek al (zorunlu)
+## 1. Hazırlık: tek komut
 
-Migration 013, ejderha taşlarını kalıcı olarak Mühür Tozu'na çevirir. Eski satırlar `retired_ds_item` tablosunda arşivlenir. Önce yedek al:
+Kodu çektikten sonra (`git pull`) ana klasörde **`_guncelle.bat`** dosyasını çalıştır. Sırayla şunları yapar:
 
-```bash
-python tools/ops/m2ops.py --port 3306 backup --out D:/m2dev-backup --keep 5
-```
+1. Sunucuyu durdurur.
+2. Tüm overhaul flag'leri açık olarak derler (`tools/dev/build_overhaul.ps1`).
+3. Yeni `game.exe` ve `db.exe` dosyalarını `share/bin` altına kopyalar ve kanal klasörlerini yeniden kurar (`install.py`). `Metin2_Release.exe` dosyasını istemciye kopyalar.
+4. Değişen quest'leri derler.
+5. Değişen istemci klasörlerini paketler: `root`, `uiscript`, `locale`, `ETC`, `icon`, `item`.
+6. MariaDB'yi gerekirse açar ve eksik migration'ları şemaya bakarak bulur. Listeyi gösterir, onay ister, `C:\m2dev-yedek` klasörüne yedek alır (son 3 yedek tutulur) ve migration'ları sırayla uygular. İlk hatada durur.
 
-## 2. Migration'lar
+Sonra **`_start_server.bat`** ile sunucuyu aç. Eksik migration ya da eski binary varsa sunucu açılmaz ve `_guncelle.bat` çalıştırmanı ister. **`_durum.bat`** hiçbir şeyi değiştirmeden neyin eksik olduğunu gösterir.
 
-`sql/migrations/` içindeki dosyaları, geliştirme DB'sine **eksik olanlardan başlayarak sırayla** uygula: 008 envanter, 009–011 depolar, 012 posta, 013 DS→toz, 014 damgalar, 015 fiyat geçmişi, 016 efsun inceltme bütçesi, 017 Hatıralar.
+- Derlemeyi atlamak için: `_guncelle.bat --derleme-yok`.
+- Migration 013, ejderha taşlarını kalıcı olarak Mühür Tozu'na çevirir. Eski satırlar `retired_ds_item` tablosunda arşivlenir; yedek de bu yüzden zorunludur.
+- `tools/ci/check_migrations.py` yalnız boş test instance'ı içindir; baseline'ları DROP eder. 3306'da çalıştırma.
 
-- Kopyaları `m2dev-server/sql/` altında da var.
-- Önce boş bir test instance'ında denemek için: `python tools/ci/check_migrations.py --port 33317 ...`
-- **Üretim veya 3306 DB'sinde `check_migrations.py` çalıştırma**: bu betik baseline'ları DROP eder.
-
-## 3. Derle ve kopyala
-
-```bash
-powershell -ExecutionPolicy Bypass -File tools/dev/build_overhaul.ps1
-```
-
-- `build-overhaul/server/bin/Release/game.exe` ve `db.exe` → `m2dev-server/share/bin/`
-- `build-overhaul/client/bin/Release/Metin2_Release.exe` → `m2dev-client/`
-- `m2dev-client/assets` değiştiyse istemci paketlerini her zamanki gibi yeniden paketle (PackMaker).
-
-## 4. Test item'ları (GM)
+## 2. Test item'ları (GM)
 
 | Ne | Komut |
 |---|---|
@@ -43,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File tools/dev/build_overhaul.ps1
 
 Ekol numaraları: savaşçı 0–3, ninja 4–7, sura 8–11, şaman 12–15. Her alt sınıfın 2 ekolü vardır.
 
-## 5. Tuşlar
+## 3. Tuşlar
 
 | Tuş | Pencere |
 |---|---|
@@ -56,7 +47,7 @@ Ekol numaraları: savaşçı 0–3, ninja 4–7, sura 8–11, şaman 12–15. He
 | Envanter | "Sırala ve birleştir" düğmesi |
 | HUD (otomatik) | Mühür motoru kaynağı ve yeminler (ekranın altı); zindan aşama hedefi (ekranın üstü) |
 
-## 6. Kontrol listesi
+## 4. Kontrol listesi
 
 Her maddenin ayrıntılı listesi ilgili `docs/reference/*.md` dosyasının "Açık canlı testler" bölümündedir.
 
