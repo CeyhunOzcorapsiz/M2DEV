@@ -289,6 +289,7 @@ class InventoryWindow(ui.ScriptWindow):
 	wndBelt = None
 	dlgPickMoney = None
 	sideToolbar = None
+	categoryPanel = None	# ui.Window.__init__ calls Hide() before __init__ below runs
 	
 	sellingSlotNumber = -1
 	isLoaded = 0

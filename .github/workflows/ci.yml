@@ -49,6 +49,9 @@ jobs:
             /m2dev-client/assets/root/uiinventory.py
             /m2dev-client/assets/root/inventoryfilters.py
             /m2dev-client/assets/uiscript/uiscript/inventorywindow.py
+            /m2dev-client/assets/root/*.py
+            /m2dev-client/assets/uiscript/uiscript/loginwindow.py
+            /tools/tests/ui/
 
       - name: Install build dependencies
         run: |
@@ -89,6 +92,10 @@ jobs:
           cmake --build /tmp/emblem-tests --parallel 2
           ctest --test-dir /tmp/emblem-tests --output-on-failure
           python3 tools/emblem_sim.py --check
+      - name: Client UI checks
+        run: |
+          python3 tools/tests/ui/early_hide_check.py
+          python3 tools/tests/ui/login_layout.py
       - name: Craft route rules
         run: |
           cmake -S tools/tests/craft_route -B /tmp/craft-tests -G Ninja
