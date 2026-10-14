@@ -143,9 +143,20 @@ Her ekol en az bir senaryoda ilk 3'te.
 - Bu kabul kriteri **tam yapıda** sağlanıyor; CI'da `--check` ile doğrulanır.
 - Düşük besleme ve parça sayısında bazı ekoller (Rüzgâr, Tuzakçı, Kor, Ruh, Fırtına) hiçbir senaryoda ilk 3'e girmiyor. Bu, yatırımın ödüllendirilmesinin beklenen sonucu. Canlı veriyle ayrıca izlenecek.
 
+## Yoldaş Rol Mührü (K11)
+
+Tek yuva vardır. Rol, ancak **çağrılmış bir pet** varken etkindir. Stat veya EXP çarpanı vermez.
+
+| Rol | Etki (+0 → +5) |
+|---|---|
+| Toplayıcı | K18 temel ganimet menzili 30 m'den 40 → 50 m'ye çıkar. |
+| Muhafız | Her 10 sn'de sahibine max HP'nin %2 → %4'ü kadar kalkan verir. Motorun kalkan havuzuyla ortaktır; tavanı max HP'nin yarısıdır. |
+| Avcı | Sahibi savaşırken, 15 m içindeki seçili PvE hedefine her 2 sn'de bir saldırı gücünün %15 → %25'i kadar vurur. |
+| Kâşif | **Beklemede:** keşif seferi ve harita sırları sistemleri henüz yok. |
+
 ## Henüz bu PR'da olmayanlar
 
-- K10 Hatıralar (hesap koleksiyonu) ve K11 Yoldaş rol yetenekleri: içerik ve pet sistemiyle birlikte gelecek.
+- K10 Hatıralar (hesap koleksiyonu) ve K11 Kâşif rolü: içerik sistemleriyle birlikte gelecek.
 - K19 sınıf ve ekol başına VFX profili: ilk geçişte mevcut vuruş efektleri kullanılıyor.
 - Hasar sayılarının kısaltılması (K16).
 
