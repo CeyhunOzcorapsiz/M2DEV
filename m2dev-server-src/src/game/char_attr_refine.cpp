@@ -15,30 +15,33 @@
 namespace {
 struct Range { int16_t min = 0, max = 0; };
 
-bool ReadBudget(SQLMsg* msg, uint8_t& used)
+uint8_t ReadBudget(SQLMsg* msg, uint8_t& used, bool& exists, std::string& observed)
 {
 	if (!msg || msg->uiSQLErrno || !msg->Get() || !msg->Get()->pSQLResult)
-		return false;
+		return AttrRefine::DatabaseError;
 	auto* result = msg->Get()->pSQLResult;
 	if (mysql_num_fields(result) != 1 || mysql_num_rows(result) > 1)
-		return false;
+		return AttrRefine::CorruptBudget;
 	used = 0;
+	exists = mysql_num_rows(result) != 0;
 	if (!mysql_num_rows(result))
-		return true; // Only a successful empty SELECT means this item has not spent budget.
+		return AttrRefine::Ok; // Only a successful empty SELECT means this item has not spent budget.
 	MYSQL_ROW row = mysql_fetch_row(result);
+	if (row && row[0])
+		observed.assign(row[0], strnlen(row[0], 32));
 	if (!row || !row[0] || !row[0][0])
-		return false;
+		return AttrRefine::CorruptBudget;
 	unsigned value = 0;
 	for (const char* p = row[0]; *p; ++p)
 	{
 		if (*p < '0' || *p > '9')
-			return false;
+			return AttrRefine::CorruptBudget;
 		value = value * 10 + unsigned(*p - '0');
 		if (value > AttrRefine::Budget)
-			return false;
+			return AttrRefine::CorruptBudget;
 	}
 	used = uint8_t(value);
-	return true;
+	return AttrRefine::Ok;
 }
 
 bool LineRange(LPITEM item, uint8_t line, Range& out)
@@ -83,6 +86,38 @@ LPITEM Target(LPCHARACTER ch, uint16_t cell)
 		return nullptr;
 	return item;
 }
+
+LPCHARACTER Actor(DWORD pid, DWORD handle, const VID& actor)
+{
+	LPCHARACTER ch = CHARACTER_MANAGER::instance().FindByPID(pid);
+	return ch && ch->GetDesc() && ch->GetDesc()->GetPhase() == PHASE_GAME &&
+		ch->GetDesc()->GetHandle() == handle && ch->GetVID() == actor ? ch : nullptr;
+}
+
+void BudgetError(const char* stage, DWORD itemId, uint8_t used, SQLMsg* msg)
+{
+	sys_err("ATTR_REFINE budget %s failed item=%u read_used=%u errno=%u affected=%u",
+		stage, itemId, unsigned(used), msg ? msg->uiSQLErrno : 0,
+		msg && msg->Get() ? msg->Get()->uiAffectedRows : 0);
+}
+
+void RefundBudget(DWORD itemId, uint8_t used, DWORD pid, DWORD handle, const VID& actor,
+	const AttrRefine::Request& req, uint8_t status)
+{
+	// We own exactly one confirmed increment. Subtract it even if another session has
+	// since incremented the same counter; comparing with used+1 would burn our credit.
+	DBManager::instance().FuncQuery([itemId, used, pid, handle, actor, req, status](SQLMsg* msg) {
+		const bool refunded = msg && !msg->uiSQLErrno && msg->Get() && msg->Get()->uiAffectedRows == 1;
+		if (!refunded)
+			BudgetError("refund (manual reconciliation required)", itemId, used, msg);
+		if (LPCHARACTER ch = Actor(pid, handle, actor))
+		{
+			ch->m_attrRefinePending = false;
+			Reply(ch, req.sequence, refunded ? status : AttrRefine::DatabaseError, req.line, nullptr, used);
+		}
+	}, "UPDATE player.item_refine_budget SET used=used-1 WHERE item_id=%u AND used>0 AND used<=%u",
+		itemId, unsigned(AttrRefine::Budget));
+}
 }
 
 void CHARACTER::AttrRefineRequest(const AttrRefine::Request& request)
@@ -119,57 +154,88 @@ void CHARACTER::AttrRefineRequest(const AttrRefine::Request& request)
 	const int16_t before = item->GetAttributeValue(request.line);
 	const Request req = request;
 	DBManager::instance().FuncQuery([pid, itemId, type, before, req, handle, actor](SQLMsg* msg) {
-		LPCHARACTER ch = CHARACTER_MANAGER::instance().FindByPID(pid);
-		if (!ch || !ch->GetDesc() || ch->GetDesc()->GetHandle() != handle || ch->GetVID() != actor)
+		LPCHARACTER ch = Actor(pid, handle, actor);
+		if (!ch)
 			return;
-		ch->m_attrRefinePending = false;
 		uint8_t used = 0;
-		if (!ReadBudget(msg, used))
+		bool exists = false;
+		std::string observed = "<unavailable>";
+		const uint8_t readStatus = ReadBudget(msg, used, exists, observed);
+		if (readStatus != Ok)
 		{
-			Reply(ch, req.sequence, DatabaseError, req.line, nullptr, 0);
+			BudgetError("read", itemId, used, msg);
+			sys_err("ATTR_REFINE budget read item=%u observed=%s status=%u", itemId, observed.c_str(), unsigned(readStatus));
+			ch->m_attrRefinePending = false;
+			Reply(ch, req.sequence, readStatus, req.line, nullptr, 0);
 			return;
 		}
+		// No other request on this actor may start before reservation/refund completes.
+		auto reject = [&](uint8_t status, LPITEM target) {
+			ch->m_attrRefinePending = false;
+			Reply(ch, req.sequence, status, req.line, target, used);
+		};
 		// Re-validate: the item may have moved, been traded or changed while the query ran.
 		LPITEM item = Target(ch, req.cell);
 		Range range;
 		if (!item || item->GetID() != itemId || item->GetAttributeType(req.line) != type || item->GetAttributeValue(req.line) != before ||
 			!LineRange(item, req.line, range))
 		{
-			Reply(ch, req.sequence, Invalid, req.line, item && item->GetID() == itemId ? item : nullptr, used);
+			reject(Invalid, item && item->GetID() == itemId ? item : nullptr);
 			return;
 		}
 		if (req.action == Preview)
 		{
-			Reply(ch, req.sequence, Ok, req.line, item, used);
+			reject(Ok, item);
 			return;
 		}
-		if (used >= Budget) { Reply(ch, req.sequence, NoBudget, req.line, item, used); return; }
-		if (ch->CountSpecifyItem(DustVnum) < DustCost(used)) { Reply(ch, req.sequence, NoDust, req.line, item, used); return; }
-		if (ch->GetGold() < int64_t(YangCost(used))) { Reply(ch, req.sequence, NoYang, req.line, item, used); return; }
+		if (used >= Budget) { reject(NoBudget, item); return; }
+		if (ch->CountSpecifyItem(DustVnum) < DustCost(used)) { reject(NoDust, item); return; }
+		if (ch->GetGold() < int64_t(YangCost(used))) { reject(NoYang, item); return; }
 		if (ch->IsDead() || !ch->CanHandleItem() || ch->GetExchange() || ch->GetMyShop() || ch->IsOpenSafebox())
 		{
-			Reply(ch, req.sequence, Busy, req.line, item, used);
+			reject(Busy, item);
 			return;
 		}
-		// Costs first, then the roll, then the budget row: all in this server tick.
-		if (!ch->RemoveSpecifyItem(DustVnum, DustCost(used)))
-		{
-			Reply(ch, req.sequence, NoDust, req.line, item, used);
-			return;
-		}
-		ch->PointChange(POINT_GOLD, -int(YangCost(used)), true);
-		auto it = g_map_itemAttr.find(type);
-		const int maxLevel = MINMAX(1, int(it->second.bMaxLevelBySet[item->GetAttributeSetIndex()]), 5);
-		const int16_t rolled = int16_t(it->second.lValues[number(1, maxLevel) - 1]);
-		const int16_t next = Apply(before, rolled);
-		if (next != before)
-			item->SetForceAttribute(req.line, type, next);
-		DBManager::instance().Query("INSERT INTO player.item_refine_budget (item_id, used) VALUES (%u, 1) "
-			"ON DUPLICATE KEY UPDATE used = LEAST(used + 1, %u)", itemId, unsigned(Budget));
-		char hint[64];
-		snprintf(hint, sizeof(hint), "line %u type %u %d->%d (rolled %d)", unsigned(req.line), unsigned(type), before, next, rolled);
-		LogManager::instance().ItemLog(ch, item, "ATTR_REFINE", hint);
-		Reply(ch, req.sequence, next != before ? Changed : Kept, req.line, item, uint8_t(used + 1));
+		auto approve = [pid, itemId, type, before, req, handle, actor, used](SQLMsg* written) {
+			LPCHARACTER ch = Actor(pid, handle, actor);
+			if (!written || written->uiSQLErrno || !written->Get() || written->Get()->uiAffectedRows != 1)
+			{
+				BudgetError("reserve", itemId, used, written);
+				if (ch) { ch->m_attrRefinePending = false; Reply(ch, req.sequence, DatabaseError, req.line, nullptr, used); }
+				return;
+			}
+			auto cancel = [&](uint8_t status) { RefundBudget(itemId, used, pid, handle, actor, req, status); };
+			if (!ch) { cancel(Invalid); return; }
+			LPITEM item = Target(ch, req.cell);
+			Range range;
+			if (!item || item->GetID() != itemId || item->GetAttributeType(req.line) != type ||
+				item->GetAttributeValue(req.line) != before || !LineRange(item, req.line, range))
+			{ cancel(Invalid); return; }
+			if (ch->IsDead() || ch->IsStun() || !ch->CanHandleItem() || ch->GetExchange() || ch->GetMyShop() ||
+				ch->GetShopOwner() || ch->IsOpenSafebox() || quest::CQuestManager::instance().GetPCForce(pid)->IsRunning())
+			{ cancel(Busy); return; }
+			if (ch->CountSpecifyItem(DustVnum) < DustCost(used)) { cancel(NoDust); return; }
+			if (ch->GetGold() < int64_t(YangCost(used))) { cancel(NoYang); return; }
+			// Only the confirmed DB winner pays and changes the item, in this callback's tick.
+			if (!ch->RemoveSpecifyItem(DustVnum, DustCost(used))) { cancel(NoDust); return; }
+			ch->PointChange(POINT_GOLD, -int(YangCost(used)), true);
+			auto it = g_map_itemAttr.find(type);
+			const int maxLevel = MINMAX(1, int(it->second.bMaxLevelBySet[item->GetAttributeSetIndex()]), 5);
+			const int16_t rolled = int16_t(it->second.lValues[number(1, maxLevel) - 1]);
+			const int16_t next = Apply(before, rolled);
+			if (next != before) item->SetForceAttribute(req.line, type, next);
+			ch->m_attrRefinePending = false;
+			char hint[64];
+			snprintf(hint, sizeof(hint), "line %u type %u %d->%d (rolled %d)", unsigned(req.line), unsigned(type), before, next, rolled);
+			LogManager::instance().ItemLog(ch, item, "ATTR_REFINE", hint);
+			Reply(ch, req.sequence, next != before ? Changed : Kept, req.line, item, uint8_t(used + 1));
+		};
+		if (exists)
+			DBManager::instance().FuncQuery(approve,
+				"UPDATE player.item_refine_budget SET used=used+1 WHERE item_id=%u AND used=%u", itemId, unsigned(used));
+		else
+			DBManager::instance().FuncQuery(approve,
+				"INSERT INTO player.item_refine_budget (item_id,used) VALUES (%u,1)", itemId);
 	}, "SELECT used FROM player.item_refine_budget WHERE item_id = %u", itemId);
 }
 #endif

@@ -12,7 +12,8 @@ STATUS = ("", "Savaş, ticaret, depo veya bekleyen bir işlem varken inceltme ya
           "Bu satırda efsun yok.", "Bu efsun inceltilemez.", "Bu eşyanın inceltme bütçesi bitti.",
           "Çantada yeterli Mühür Tozu yok.", "Yeterli yang yok.", "İnceltme tuttu: değer yükseldi!",
           "Daha düşük geldi; eski değer korundu (bütçe kullanıldı).",
-          "Veritabanı sonucu doğrulanamadı. Hiçbir bedel alınmadı; tekrar dene.")
+          "Veritabanı sonucu doğrulanamadı. Hiçbir bedel alınmadı; tekrar dene.",
+          "Bu eşyanın bütçe kaydı geçersiz. Yetkiliye bildir; tekrar denemek sorunu çözmez.")
 PREVIEW, REFINE = 1, 2
 ROWS = 8
 

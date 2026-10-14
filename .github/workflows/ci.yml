@@ -154,6 +154,7 @@ jobs:
             /tools/dev/m2dev.py
             /m2dev-server-src/src/common/
             /m2dev-server-src/src/db/
+            /m2dev-server-src/src/game/char_attr_refine.cpp
 
       - name: Install MariaDB client
         run: |
