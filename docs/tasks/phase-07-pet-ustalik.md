@@ -17,7 +17,7 @@ Branch: `codex/phase-7-pet-ustalik`. Bu faz ayrı PR olarak açılır; Codex mer
 **Elle test listesi:**
 
 - [ ] Lv99/100/101/499/500, serum tekrar kullanımı, bonus reroll, pet değiştirme ve relog/kanal değişimi dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 7-AĞAÇ Ustalık ve yoldaş
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-7-pet-ustalik`. Bu faz ayrı PR olarak açılır; Codex mer
 **Elle test listesi:**
 
 - [ ] Dal önkoşulu atla, fazla puan ve bozuk mastery blob dene; reset/tak-sök/relog sonrası statları karşılaştır.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 7-ARTEFAKT Pet ekipmanı
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-7-pet-ustalik`. Bu faz ayrı PR olarak açılır; Codex mer
 **Elle test listesi:**
 
 - [ ] Aynı artefaktı iki slotta tak; Bel Çantası tekrarı ve dolu envanter dene; auto-loot mesafe/sahiplik/antiflag ve kanal geçişini test et.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

@@ -17,7 +17,7 @@ Branch: `codex/phase-4-efsun-ve-kure`. Bu faz ayrı PR olarak açılır; Codex m
 **Elle test listesi:**
 
 - [ ] 9 farklı efsunlu item'i ticaret, pazar, depo, relog ve restart üzerinden dolaştır; eski item ve yanlış boyutlu paket dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 4-KÜRE Zanaat havuzu ve tier
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-4-efsun-ve-kure`. Bu faz ayrı PR olarak açılır; Codex m
 **Elle test listesi:**
 
 - [ ] Her küreyi izinli/yasak slotta dene; kilitli Chaos ve tekrarlı paket dene; tüketim ile item değişiminin atomikliğini doğrula.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 4-GEM Ruh taşları
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-4-efsun-ve-kure`. Bu faz ayrı PR olarak açılır; Codex m
 **Elle test listesi:**
 
 - [ ] Alt/üst roll ve tekrar kullanım dene; taş sök/tak, dolu envanter, relog ve kanallar arası geçişte bonusları ölç.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

@@ -53,7 +53,7 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 **Elle test listesi:**
 
 - [ ] İki alıcıyla aynı item'i aynı anda satın al; satın alma ile süre dolumunu yarıştır; DB hatası, relog, kanal geçişi ve dolu envanter dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 1-C Battle pass v2
 
@@ -68,7 +68,7 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 **Elle test listesi:**
 
 - [ ] Mob/metin/boss/zindan görevlerini dene; aynı ödül paketini tekrar gönder; relog ve kanal değişimi sonrası sayaçları karşılaştır.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 1-D Level 300 tip ve stat düzeltmeleri
 
@@ -83,7 +83,7 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 **Elle test listesi:**
 
 - [ ] 255/256/300 mob ve karakterle EXP/hasar/stat dene; eski protoları yükle; max/min level farkını test et.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 1-E Switchbot ve Alternative Arts
 
@@ -98,7 +98,7 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 **Elle test listesi:**
 
 - [ ] Mühür/kostüm/equipped/exchanging item ve sıfır sarf ile dene; hızlı aç/kapat, relog, kanal değişimi ve invalid slot paketi gönder.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 1-LFS Binary dağıtımı
 
@@ -113,7 +113,7 @@ worker regresyonları [CI 37658225776](https://github.com/CeyhunOzcorapsiz/M2DEV
 **Elle test listesi:**
 
 - [ ] Temiz clone'da git lfs pull yap ve binary boyut/hash kontrolü yap; Linux server-only checkout ile build dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

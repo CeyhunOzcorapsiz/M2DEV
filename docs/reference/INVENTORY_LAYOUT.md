@@ -81,6 +81,6 @@ sunucudadır. Editor kapatılması, sekme değişimi ve Destroy false gönderir.
 
 Canlı kabul öncesi açık testler: gerçek veri kopyası karşılaştırması; dolu çanta,
 çok hücre, antiflag, son kemer hücrelerinden kısayol kullanımı, relog/channel/server
-restart; açık ticaret/depo/pazar ortasında kanal değiştirme; `_start_server.bat`
+restart; açık ticaret/depo/pazar ortasında kanal değiştirme; `_oyna.bat`
 ve syserr; 800/1024/1920 çözünürlüklerde kategori paneli ve UI ölçeği.
 Bu testler çalıştırılmadan flag yerel oyun dağıtımında etkinleştirilmez.

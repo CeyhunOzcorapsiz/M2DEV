@@ -47,7 +47,7 @@ Master plandaki eski `feature/<faz>` branch önerisi yerine aşağıdaki kuralla
 - Hafif CI yalnızca `ubuntu-latest` üzerinde CMake `game` + `db` derlemesi ve
   MariaDB migration testi yapar. MSVC istemci ve quest derlemesi CI kapsamına girmez.
 - Claude yerel review'da sunucu/istemci ve gerekli quest derlemesini, migration'ı,
-  `_start_server.bat` açılışını, syserr'i ve satır satır diff'i kontrol eder;
+  `_oyna.bat` açılışını, syserr'i ve satır satır diff'i kontrol eder;
   sonucu PR'a yorum olarak yazar. Ayrıntılar `CLAUDE.md` içinde.
 - İlk PR açıldığında kullanıcıya PR bağlantısını bildir; Claude'a yerel review
   kurulumu için iletilebilir. Review olmadan sonraki fazı tamamlandı sayma.

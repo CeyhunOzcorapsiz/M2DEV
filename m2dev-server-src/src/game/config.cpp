@@ -153,6 +153,12 @@ void map_allow_add(int index)
 		exit(1);
 	}
 
+	if (s_set_map_allows.size() >= static_cast<size_t>(MAP_ALLOW_MAX))
+	{
+		fprintf(stdout, "!!! FATAL ERROR !!! more than %d MAP_ALLOW entries; split the channel into more cores\n", MAP_ALLOW_MAX);
+		exit(1);
+	}
+
 	fprintf(stdout, "MAP ALLOW %d\n", index);
 	s_set_map_allows.insert(index);
 }
@@ -162,13 +168,11 @@ void map_allow_copy(int32_t* pl, int size)
 	int iCount = 0;
 	std::set<int>::iterator it = s_set_map_allows.begin();
 
-	while (it != s_set_map_allows.end())
+	// Bounds are checked before writing: the old loop stored size+1 entries.
+	while (it != s_set_map_allows.end() && iCount < size)
 	{
-		int i = *(it++);
-		*(pl++) = i;
-
-		if (++iCount > size)
-			break;
+		*(pl++) = *(it++);
+		++iCount;
 	}
 }
 

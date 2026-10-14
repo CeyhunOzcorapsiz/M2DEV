@@ -45,6 +45,6 @@ PR açıklamasında dosyalar, migration/deploy, çalıştırılan komut/sonuç v
 - Yerel vnum 2 sahiplik kontrolü bağlantı/okuma sağlayamadı. Bu PR proto tanımı
   veya sahip olunan item satırı silmez. `By TMP4` ve diğer adayların hedef DB
   sahiplik/dinamik drop/refine/shop kanıtı açık kalır.
-- CI ve Claude review sonuçları PR'da kaydedilecek. `_start_server.bat`, syserr,
+- CI ve Claude review sonuçları PR'da kaydedilecek. `_oyna.bat`, syserr,
   gerçek TR/EN login/harita/relog ve DB yedeğinde kabul açık; yerel kurulum bu
   revizyonla değiştirilmedi. Faz 1 henüz tamamlandı sayılmaz.

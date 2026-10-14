@@ -17,7 +17,7 @@ Branch: `codex/phase-11-sefer-sigil`. Bu faz ayrı PR olarak açılır; Codex me
 **Elle test listesi:**
 
 - [ ] Oyuncu offline iken bitir; login ve pencere açılışını yarıştır; iki claim, restart, yanlış settler/süre ve zaman sınırlarını dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 11-SIGIL Endgame ekipmanı
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-11-sefer-sigil`. Bu faz ayrı PR olarak açılır; Codex me
 **Elle test listesi:**
 
 - [ ] Sigil upgrade/reroll, başarısız ödeme, dolu envanter, relog/kanal/restart ve antiflag testlerini yap.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

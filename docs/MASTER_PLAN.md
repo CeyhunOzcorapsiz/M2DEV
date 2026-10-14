@@ -526,7 +526,7 @@ Her faz kendi branch'inde geliştirilir (`feature/<faz>`). Faz sonunda review ya
 - **Her faz sonunda:**
   - Sunucu ve istemci CMake derlemesi hatasız (VS2022 cmake yolu).
   - Migration uygulanır.
-  - `_start_server.bat` ile açılır, syserr temiz olmalı.
+  - `_oyna.bat` ile açılır, syserr temiz olmalı.
   - GM karakterle senaryo testleri yapılır.
 - **Sistem testleri:**
   - **Paragon:** P0 → P1000 exp ve puan doğru. Relog ve kanal değişiminde veri korunuyor. Build kaydet/yükle çalışıyor.

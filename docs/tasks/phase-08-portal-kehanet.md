@@ -17,7 +17,7 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 **Elle test listesi:**
 
 - [ ] 2.000 mob/%10 metin hedefini ölç; aynı anda son kesimleri yap; disconnect, ölüm, grup ayrılma ve instance timeout dene.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 8-KADEME Ölçekleme ve drop
 
@@ -32,7 +32,7 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 **Elle test listesi:**
 
 - [ ] Düşük/yüksek/uç kademede HP/hasar ölç; kilit ve üst üste infüzyon dene; Süper-Elit olasılığını sabit seed ile kıyasla.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 ## 8-KEHANET Tek kullanımlık ödüller
 
@@ -47,7 +47,7 @@ Branch: `codex/phase-8-portal-kehanet`. Bu faz ayrı PR olarak açılır; Codex 
 **Elle test listesi:**
 
 - [ ] Aynı sandığı/refine paketini tekrar gönder; eşzamanlı iki hook, DB hatası ve restart dene; yeni migration zincirini boş DB'de baştan uygula.
-- [ ] _start_server.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
+- [ ] _oyna.bat ile ilgili akışı aç; yeni syserr hatası olmadığını kontrol et.
 
 
 ## Faz teslimi

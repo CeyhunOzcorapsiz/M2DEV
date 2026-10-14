@@ -1,9 +1,10 @@
-"""M2DEV yerel geliştirme aracı: tek komutla güncelle, durum gör, sunucuyu başlat/durdur.
+"""M2DEV yerel geliştirme aracı. Günlük kullanım: ana klasördeki _oyna.bat.
 
+    python tools/dev/m2dev.py oyna       # gerekeni güncelle → sunucuyu aç → hazır olunca istemciyi başlat
     python tools/dev/m2dev.py durum      # neler eksik/eski, hiçbir şeyi değiştirmez
-    python tools/dev/m2dev.py guncelle   # durdur → derle → kopyala → quest → paket → yedek + migration
-    python tools/dev/m2dev.py baslat     # DB + 1 kanal
-    python tools/dev/m2dev.py durdur
+    python tools/dev/m2dev.py durdur     # sunucu çekirdeklerini kapatır (MariaDB açık kalır)
+    python tools/dev/m2dev.py guncelle   # yalnız güncelleme adımları (derleme dahil)
+    python tools/dev/m2dev.py baslat     # yalnız sunucu
 
 Migration'lar hangi dosyanın uygulandığını kaydetmez; bu araç her migration'ın şemada bıraktığı izi
 (PROBES) okuyarak eksikleri bulur. Yeni migration eklenince PROBES'a bir satır eklenmelidir, yoksa
@@ -99,7 +100,7 @@ def query(sql):
 def ensure_db():
     if not port_open(PORT):
         say("MariaDB başlatılıyor (port %d)..." % PORT)
-        flags = subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0
+        flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         subprocess.Popen([str(MARIADB_BIN / "mariadbd.exe"), "--datadir=" + MARIADB_DATA, "--port=%d" % PORT, "--console"],
                          creationflags=flags)
         for _ in range(30):
@@ -171,7 +172,7 @@ def cmd_durum(_args):
     print("  Quest derlemesi: " + ("gerekli" if quests_stale() else "güncel"))
     print("  Yeniden paketlenecek: " + (", ".join(stale_packs()) or "yok"))
     if not (BUILD / "server/bin/Release/game.exe").exists():
-        warn("build-overhaul yok: önce 'guncelle' derler.")
+        warn("build-overhaul yok: _oyna.bat önce derler.")
     return 0
 
 
@@ -181,6 +182,17 @@ def stop_server():
         subprocess.run([sys.executable, "stop.py"], cwd=SERVER, capture_output=True)
     for image in ("channel*", "game_auth*", "db.exe"):
         subprocess.run(["taskkill", "/F", "/IM", image], capture_output=True)
+
+
+def needs_build():
+    outputs = [BUILD / "server/bin/Release/game.exe", BUILD / "server/bin/Release/db.exe",
+               BUILD / "client/bin/Release/Metin2_Release.exe"]
+    if not all(o.exists() for o in outputs):
+        return True
+    built = min(o.stat().st_mtime for o in outputs)
+    sources = [ROOT / "m2dev-server-src/src", ROOT / "m2dev-client-src/src", ROOT / "m2dev-server-src/CMakeLists.txt",
+               ROOT / "m2dev-client-src/CMakeLists.txt", ROOT / "tools/dev/build_overhaul.ps1"]
+    return any((newest(src) if src.is_dir() else src.stat().st_mtime) > built for src in sources if src.exists())
 
 
 def build():
@@ -309,19 +321,92 @@ def cmd_guncelle(args):
     repack()
     backed_up = migrate(args.evet)
     convert_layout(args.evet, backed_up)
-    say("Hazır. Sunucuyu açmak için: _start_server.bat  (ya da: python tools/dev/m2dev.py baslat)")
+    say("Güncelleme tamam. Oynamak için: _oyna.bat")
+    return 0
+
+
+# Ports opened by "start.py 1": db, auth, channel 1 core 1, channel 99 core 1.
+CORE_PORTS = {"db": 9000, "auth": 11000, "kanal 1": 11011, "kanal 99": 11991}
+CORE_LOGS = {"db": "channels/db", "auth": "channels/auth", "kanal 1": "channels/channel1/core1", "kanal 99": "channels/channel99/core1"}
+
+
+def check_ready():
+    ensure_db()
+    if pending_migrations():
+        fail("Eksik migration var; _oyna.bat güncellemeyi yapar.")
+    if stale_binaries():
+        fail("share/bin'deki binary'ler eski; _oyna.bat güncellemeyi yapar.")
+    if db_pages() != build_pages():
+        fail("Envanter düzeni uyuşmuyor (DB %d, sunucu %d sayfa); _oyna.bat dönüşümü yapar." % (db_pages(), build_pages()))
+
+
+def start_server(timeout=120):
+    """Starts the cores without console windows and waits until every port listens."""
+    started = time.time()
+    r = subprocess.run([sys.executable, "start.py", "1", "--headless"], cwd=SERVER, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stdout[-1500:])
+    say("Sunucu açılıyor; çekirdeklerin hazır olması bekleniyor...")
+    waiting = dict(CORE_PORTS)
+    while waiting and time.time() - started < timeout:
+        for name, port in list(waiting.items()):
+            if port_open(port):
+                print("  hazır: %s (port %d)" % (name, port))
+                del waiting[name]
+        if waiting:
+            time.sleep(1)
+    if waiting:
+        for name in waiting:
+            warn("%s açılmadı. Son hatalar (%s/syserr.log):" % (name, CORE_LOGS[name]))
+            log = SERVER / CORE_LOGS[name] / "syserr.log"
+            if log.exists():
+                for line in log.read_text(encoding="utf-8", errors="replace").splitlines()[-8:]:
+                    print("    " + line[:300])
+        stop_server()
+        fail("Sunucu hazır olmadı; yukarıdaki satırları gönder.")
+    # A core may listen and still be refused by db; only db errors written since this start count.
+    time.sleep(5)
+    since = time.strftime("[%Y-%m-%d %H:%M:%S", time.localtime(started))
+    log = SERVER / "channels/db/syserr.log"
+    if log.exists():
+        bad = [l for l in log.read_text(encoding="utf-8", errors="replace").splitlines()
+               if l[:20] >= since and ("refusing peer" in l or "NO MORE ITEM ID RANGE" in l)]
+        if bad:
+            warn("db bazı çekirdekleri reddetti:")
+            for line in bad[-5:]:
+                print("    " + line[:300])
+            stop_server()
+            fail("Sunucu hazır değil; yukarıdaki satırları gönder.")
+    say("Sunucu hazır.")
+
+
+def launch_client():
+    exe = CLIENT / "Metin2_Release.exe"
+    if not exe.exists():
+        fail("İstemci bulunamadı: " + str(exe))
+    say("Oyun açılıyor...")
+    subprocess.Popen([str(exe)], cwd=CLIENT)
+
+
+def cmd_oyna(args):
+    stop_server()
+    if needs_build():
+        build()
+    install_binaries()
+    compile_quests()
+    repack()
+    convert_layout(args.evet, migrate(args.evet))
+    check_ready()
+    start_server()
+    launch_client()
+    say("İyi oyunlar. Kapatmak için: _durdur.bat")
     return 0
 
 
 def cmd_baslat(_args):
-    ensure_db()
-    if pending_migrations():
-        fail("Eksik migration var; önce: python tools/dev/m2dev.py guncelle")
-    if stale_binaries():
-        fail("share/bin'deki binary'ler eski; önce: python tools/dev/m2dev.py guncelle")
-    if db_pages() != build_pages():
-        fail("Envanter düzeni uyuşmuyor (DB %d, sunucu %d sayfa); önce: _guncelle.bat --derleme-yok" % (db_pages(), build_pages()))
-    return subprocess.run([sys.executable, "start.py", "1"], cwd=SERVER).returncode
+    check_ready()
+    start_server()
+    return 0
 
 
 def cmd_durdur(_args):
@@ -332,6 +417,8 @@ def cmd_durdur(_args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="komut", required=True)
+    o = sub.add_parser("oyna")
+    o.add_argument("--evet", action="store_true", help="DB onaylarını sorma")
     sub.add_parser("durum")
     g = sub.add_parser("guncelle")
     g.add_argument("--derleme-yok", action="store_true", help="build-overhaul'daki mevcut binary'leri kullan")
@@ -341,7 +428,7 @@ def main():
     args = ap.parse_args()
     if os.name == "nt":
         os.system("")  # enable ANSI colours in cmd.exe
-    return {"durum": cmd_durum, "guncelle": cmd_guncelle, "baslat": cmd_baslat, "durdur": cmd_durdur}[args.komut](args)
+    return {"oyna": cmd_oyna, "durum": cmd_durum, "guncelle": cmd_guncelle, "baslat": cmd_baslat, "durdur": cmd_durdur}[args.komut](args)
 
 
 if __name__ == "__main__":

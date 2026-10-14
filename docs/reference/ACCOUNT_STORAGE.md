@@ -91,7 +91,7 @@ tam InnoDB rollback. Fixture testleri gerçek oyuncu oturumu yerine geçmez.
 - [ ] Çok hücreli eşya, sayfa sınırı, dolu çanta/depo, kategori ve quickslot.
 - [ ] Antiflag, timer/unique/quest/pet, sahiplik ve geçersiz/tekrar paket retleri.
 - [ ] Tooltip, tam yığın, aynı vnum farklı eşyalar, bütün sayfalarda arama ve dar ekran.
-- [ ] `_start_server.bat`, syserr, flag OFF ve SETUP uyuşmazlığı.
+- [ ] `_oyna.bat`, syserr, flag OFF ve SETUP uyuşmazlığı.
 
 Canlı dağıtım/feature açılması yapılmaz; [KRİTİK] Claude review ve kullanıcı
 merge kararı beklenir. Sonraki sıra Posta Kutusu → sıralama.
