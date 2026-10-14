@@ -10,7 +10,7 @@ Yedek/restore, izleme, ekonomi raporu, bot/GM araçları, sürümlü yamalayıc�
 ## Uygulama dilimleri
 
 1. `tools/ops/m2ops.py`: yedek, ölçülmüş geri yükleme provası, sağlık ve syserr alarmı, günlük ekonomi raporu ve enflasyon alarmı. [Teslim](../../reference/OPS.md).
-2. Bot ve hız tutarlılığı tespiti, GM araçları ve işlem günlüğü.
+2. `m2ops audit`: GM komut denetimi, ticaret ile RMT işaretleri, hile log sayıları. [Teslim](../../reference/OPS.md). Sırada: oyun içi GM paneli, hareket kalıbı tabanlı bot tespiti.
 3. Sürümlü yamalayıcı, yük testi, beta planı.
 
 ## Kabul kriterleri
