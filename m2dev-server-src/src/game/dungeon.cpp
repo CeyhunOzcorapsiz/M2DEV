@@ -13,6 +13,7 @@
 #include "item_manager.h"
 #include "utils.h"
 #include "questmanager.h"
+#include "questevent.h"
 
 CDungeon::CDungeon(IdType id, long lOriginalMapIndex, long lMapIndex)
 	: m_id(id),
@@ -210,6 +211,10 @@ void CDungeon::IncMember(LPCHARACTER ch)
 		m_set_pkCharacter.insert(ch);
 
 	event_cancel(&deadEvent);
+#ifdef ENABLE_DUNGEON_FLOW
+	if (ch->IsPC() && m_goal.kind)
+		SendGoal(ch); // late joiners and reconnects see the current stage
+#endif
 }
 
 #ifdef ENABLE_AUTO_RECONNECT
@@ -1189,7 +1194,65 @@ void CDungeon::IncKillCount(LPCHARACTER pkKiller, LPCHARACTER pkVictim)
 		m_iStoneKill ++;
 	else
 		m_iMobKill ++;
+#ifdef ENABLE_DUNGEON_FLOW
+	const bool boss = !pkVictim->IsStone() && pkVictim->GetMobRank() >= MOB_RANK_BOSS;
+	const uint16_t before = m_goal.progress;
+	if (DungeonFlow::Count(m_goal, pkVictim->IsStone(), boss))
+	{
+		// K17: 1.5 s after the goal the quest's server timer starts the next stage by itself.
+		if (!m_goalTimer.empty())
+		{
+			quest::CQuestManager& q = quest::CQuestManager::instance();
+			const int timernpc = q.LoadTimerScript(m_goalTimer);
+			LPEVENT event = quest::quest_create_server_timer_event(m_goalTimer.c_str(), DungeonFlow::AdvanceDelayMs / 1000.0, timernpc, false, m_lMapIndex);
+			q.AddServerTimer(m_goalTimer, m_lMapIndex, event);
+		}
+		SendGoal();
+	}
+	else if (m_goal.progress != before)
+		SendGoal();
+#endif
 }
+
+#ifdef ENABLE_DUNGEON_FLOW
+void CDungeon::SetGoal(uint8_t stage, uint8_t kind, int target, const std::string& timer, int limitSec)
+{
+	if (!DungeonFlow::ValidGoal(kind, target))
+	{
+		sys_err("DUNGEON_FLOW map %ld: invalid goal kind %u target %d", m_lMapIndex, kind, target);
+		return;
+	}
+	m_goal = {};
+	m_goal.stage = stage; m_goal.kind = kind; m_goal.target = uint16_t(target);
+	m_goal.startedAt = get_dword_time(); m_goal.limitSec = uint16_t(MINMAX(0, limitSec, 65535));
+	m_goalTimer = timer;
+	SendGoal();
+}
+
+void CDungeon::ClearGoal()
+{
+	m_goal = {};
+	m_goalTimer.clear();
+	SendGoal();
+}
+
+void CDungeon::SendGoal(LPCHARACTER target)
+{
+	DungeonFlow::Hud hud{};
+	hud.stage = m_goal.stage; hud.kind = m_goal.kind; hud.progress = m_goal.progress; hud.target = m_goal.target;
+	hud.elapsedSec = m_goal.kind ? uint16_t(MIN(65535u, (get_dword_time() - m_goal.startedAt) / 1000)) : 0;
+	hud.limitSec = m_goal.limitSec; hud.cleared = m_goal.cleared ? 1 : 0;
+	if (target)
+	{
+		if (target->GetDesc())
+			target->GetDesc()->Packet(&hud, sizeof(hud));
+		return;
+	}
+	for (LPCHARACTER ch : m_set_pkCharacter)
+		if (ch && ch->IsPC() && ch->GetDesc())
+			ch->GetDesc()->Packet(&hud, sizeof(hud));
+}
+#endif
 
 void CDungeon::UsePotion(LPCHARACTER ch)
 {

@@ -5,6 +5,7 @@
 #include "inventory_sort.h"
 #include "seal_vault.h"
 #include "market_history.h"
+#include "dungeon_flow.h"
 #include "emblem_packets.h"
 #include "skill_marks.h"
 #include "contracts.h"

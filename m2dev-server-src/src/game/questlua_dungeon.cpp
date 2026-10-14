@@ -61,6 +61,37 @@ namespace quest
 		return 0;
 	}
 
+#ifdef ENABLE_DUNGEON_FLOW
+	// d.set_goal(stage, kind, target, "timer_name" [, limit_sec]); kind: 1 monsters, 2 stones, 3 bosses.
+	// 1.5 s after the goal is reached the server timer "timer_name" fires with the dungeon map index.
+	int dungeon_set_goal(lua_State* L)
+	{
+		LPDUNGEON pDungeon = CQuestManager::instance().GetCurrentDungeon();
+		if (!pDungeon || !lua_isnumber(L, 1) || !lua_isnumber(L, 2) || !lua_isnumber(L, 3) || !lua_isstring(L, 4))
+		{
+			sys_err("d.set_goal(stage, kind, target, timer [, limit_sec]) wrong arguments or no dungeon");
+			return 0;
+		}
+		pDungeon->SetGoal(uint8_t(MINMAX(0, int(lua_tonumber(L, 1)), 255)), uint8_t(MINMAX(0, int(lua_tonumber(L, 2)), 255)),
+			int(lua_tonumber(L, 3)), lua_tostring(L, 4), lua_isnumber(L, 5) ? int(lua_tonumber(L, 5)) : 0);
+		return 0;
+	}
+
+	int dungeon_clear_goal(lua_State* L)
+	{
+		if (LPDUNGEON pDungeon = CQuestManager::instance().GetCurrentDungeon())
+			pDungeon->ClearGoal();
+		return 0;
+	}
+
+	int dungeon_get_goal_progress(lua_State* L)
+	{
+		LPDUNGEON pDungeon = CQuestManager::instance().GetCurrentDungeon();
+		lua_pushnumber(L, pDungeon ? pDungeon->GetGoalProgress() : 0);
+		return 1;
+	}
+#endif
+
 	int dungeon_set_flag(lua_State* L)
 	{
 		if (!lua_isstring(L,1) || !lua_isnumber(L,2))
@@ -1718,6 +1749,11 @@ namespace quest
 			{ "exit_all_to_start_position",	dungeon_exit_all_to_start_position },
 			{ "count_monster",		dungeon_count_monster	},
 			{ "setf",					dungeon_set_flag	},
+#ifdef ENABLE_DUNGEON_FLOW
+			{ "set_goal",				dungeon_set_goal	},
+			{ "clear_goal",				dungeon_clear_goal	},
+			{ "get_goal_progress",		dungeon_get_goal_progress	},
+#endif
 			{ "getf",					dungeon_get_flag	},
 			{ "getf_from_map_index",	dungeon_get_flag_from_map_index	},
 			{ "set_unique",			dungeon_set_unique	},

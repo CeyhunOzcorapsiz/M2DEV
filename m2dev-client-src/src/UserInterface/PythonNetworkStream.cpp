@@ -794,6 +794,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_MARKET_HISTORY
     h[MarketHistory::GCHeader]={&CPythonNetworkStream::RecvMarketHistory,sizeof(MarketHistory::Result),false};
 #endif
+#ifdef ENABLE_DUNGEON_FLOW
+    h[DungeonFlow::GCHeader]={&CPythonNetworkStream::RecvDungeonHud,sizeof(DungeonFlow::Hud),false};
+#endif
 #ifdef ENABLE_CONTRACTS
     h[Contract::GCHeader]={&CPythonNetworkStream::RecvContract,sizeof(Contract::Info),false};
 #endif

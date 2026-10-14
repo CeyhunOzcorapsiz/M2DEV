@@ -4844,6 +4844,14 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_DUNGEON_FLOW
+bool CPythonNetworkStream::RecvDungeonHud(){
+    DungeonFlow::Hud hud{};if(!Recv(sizeof(hud),&hud))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_DungeonHud",
+        Py_BuildValue("(iiiiiii)",int(hud.stage),int(hud.kind),int(hud.progress),int(hud.target),int(hud.elapsedSec),int(hud.limitSec),int(hud.cleared)));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}

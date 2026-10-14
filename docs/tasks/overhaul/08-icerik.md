@@ -12,7 +12,7 @@ Karar kaynağı: [K9–K19](../../design/OVERHAUL_DECISIONS.md), Issue #21; eski
 ## Uygulama dilimleri
 
 1. `ENABLE_CONTRACTS`: Rota Sözleşmeleri; deterministik günlük teklif, yeniden çekiliş yok. [Teslim](../../reference/CONTRACTS.md).
-2. K17 kısa zindan akışı: aşama HUD'u, 1,5 sn geçiş, Tekrar gir, bilet ve bekleme süresi, saatlik verim bütçesi.
+2. K17 kısa zindan motoru: `d.set_goal` aşama hedefi, sunucu sayacı, HUD, 1,5 sn otomatik geçiş. [Teslim](../../reference/DUNGEON_FLOW.md). Sırada: zindanların yeniden yazılması, Tekrar gir, bilet ve saatlik bütçe.
 3. Zorluk kademeleri, mutatörler, K15 Direnç Eşiği, K10 Hatıralar.
 4. Kadim Geçitler, Lonca Baskını, dünya olayları.
 

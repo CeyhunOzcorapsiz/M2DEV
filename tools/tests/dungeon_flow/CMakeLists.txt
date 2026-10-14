@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.19)
+project(dungeon_flow_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(dungeon_flow_tests "${CMAKE_CURRENT_SOURCE_DIR}/flow_tests.cpp")
+target_compile_features(dungeon_flow_tests PRIVATE cxx_std_17)
+target_compile_definitions(dungeon_flow_tests PRIVATE ENABLE_DUNGEON_FLOW)
+target_include_directories(dungeon_flow_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME dungeon_flow COMMAND dungeon_flow_tests)

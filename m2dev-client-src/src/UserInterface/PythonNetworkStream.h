@@ -185,6 +185,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
         bool SendMarketHistory(uint32_t sequence,uint32_t vnum,uint8_t days);
         bool RecvMarketHistory();
 #endif
+#ifdef ENABLE_DUNGEON_FLOW
+        bool RecvDungeonHud();
+#endif
         bool SendSealCraft(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot);
         bool SendSealLoadout(uint8_t action,uint32_t sequence,uint8_t index);
 #ifdef ENABLE_CONTRACTS

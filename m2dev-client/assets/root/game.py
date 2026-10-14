@@ -2108,6 +2108,9 @@ class GameWindow(ui.ScriptWindow):
 	def BINARY_SealVault(self,*args):
 		if self.interface: self.interface.OnSealVault(*args)
 
+	def BINARY_DungeonHud(self,*args):
+		if self.interface: self.interface.OnDungeonHud(*args)
+
 	def BINARY_EmblemState(self,*args):
 		if self.interface: self.interface.OnEmblemState(*args)
 
