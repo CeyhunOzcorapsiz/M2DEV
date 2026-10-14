@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.19)
+project(shout_guard_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(shout_guard_tests "${CMAKE_CURRENT_SOURCE_DIR}/shout_tests.cpp")
+target_compile_features(shout_guard_tests PRIVATE cxx_std_17)
+target_include_directories(shout_guard_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME shout_guard COMMAND shout_guard_tests)
