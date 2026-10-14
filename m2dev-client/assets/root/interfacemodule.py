@@ -2058,6 +2058,11 @@ class Interface(object):
 				return
 		self.wndOfflineShop.ClearSearchResults()
 
+	def OnMarketHistory(self, vnum, days, entries):
+		window = getattr(self, "wndOfflineShop", None)
+		if window and hasattr(window, "SetMarketHistory"):
+			window.SetMarketHistory(vnum, days, entries)
+
 	def OnOfflineShopSearchResult(self, itemId, ownerId, ownerName, shopName, vnum, count, price):
 		if not self.wndOfflineShop:
 			try:

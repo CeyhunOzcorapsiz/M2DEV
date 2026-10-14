@@ -1660,6 +1660,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_EMBLEM_V2",0);
 #endif
+#ifdef ENABLE_MARKET_HISTORY
+    PyModule_AddIntConstant(poModule,"ENABLE_MARKET_HISTORY",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_MARKET_HISTORY",0);
+#endif
 #ifdef ENABLE_DUNGEON_FLOW
     PyModule_AddIntConstant(poModule,"ENABLE_DUNGEON_FLOW",1);
 #else

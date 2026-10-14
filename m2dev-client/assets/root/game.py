@@ -2153,6 +2153,10 @@ class GameWindow(ui.ScriptWindow):
 		if self.interface:
 			self.interface.OnOfflineShopMyItem(int(itemId), int(vnum), int(count), int(price))
 
+	def BINARY_MarketHistory(self, sequence, vnum, days, entries):
+		if self.interface:
+			self.interface.OnMarketHistory(int(vnum), int(days), entries)
+
 	def __OfflineShop_ClearSearch(self):
 		if self.interface:
 			self.interface.OnOfflineShopClearSearch()

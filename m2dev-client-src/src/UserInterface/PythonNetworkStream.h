@@ -181,6 +181,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #endif
 #ifdef ENABLE_SEAL_VAULT
         bool SendSealVault(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot);
+#ifdef ENABLE_MARKET_HISTORY
+        bool SendMarketHistory(uint32_t sequence,uint32_t vnum,uint8_t days);
+        bool RecvMarketHistory();
+#endif
 #ifdef ENABLE_DUNGEON_FLOW
         bool RecvDungeonHud();
 #endif

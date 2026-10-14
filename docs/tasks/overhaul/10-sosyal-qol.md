@@ -13,7 +13,7 @@ Pazar sohbeti/flood; grup bulucu/loot; build profilleri; yoldaş rolleri; görev
 
 1. `ENABLE_BASE_LOOT` (K18): herkese otomatik yang; sahip olunan malzeme ve mühür doğrudan çantaya. [Teslim](../../reference/BASE_LOOT.md).
 2. Malzemenin doğrudan Malzeme Deposu'na gitmesi; Ganimet sohbet sekmesi.
-3. Pazar Aynası+ (fiyat geçmişi, alarm, Alım Emri → Posta Kutusu), sohbet sekmeleri ve flood.
+3. Pazar Aynası+ fiyat geçmişi (015, medyan ve hacim). [Teslim](../../reference/MARKET_HISTORY.md). Sırada: alarm, Alım Emri → Posta Kutusu, sohbet sekmeleri ve flood.
 4. Build profilleri, başarımlar, gardırop, ücretsiz sezon.
 
 ## Kabul kriterleri

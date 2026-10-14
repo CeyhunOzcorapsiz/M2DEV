@@ -169,6 +169,9 @@ class CInputMain : public CInputProcessor
         int HandleMailbox(LPDESC,const char*);
 #endif
 #endif
+#ifdef ENABLE_MARKET_HISTORY
+        int HandleMarketHistory(LPDESC,const char*);
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
         int HandleChannelTransfer(LPDESC d, const char* p);
         int HandleShopEditor(LPDESC d, const char* p);

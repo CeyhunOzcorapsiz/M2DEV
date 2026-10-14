@@ -408,6 +408,14 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
         col5.Show()
 
         self.tableHeaders = [col1, col2, col3, col4, col5]
+        col4.SetPosition(430, 5)
+
+        self.historyLine = ui.TextLine()
+        self.historyLine.SetParent(self.resultsBox)
+        self.historyLine.SetPosition(10, 372)
+        self.historyLine.SetText("")
+        self.historyLine.Show()
+        self.historySequence = 0
 
         # 7 Result Rows
         self.searchRows = []
@@ -439,7 +447,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
 
             priceLbl = ui.TextLine()
             priceLbl.SetParent(rBar)
-            priceLbl.SetPosition(480, 14)
+            priceLbl.SetPosition(430, 14)
             priceLbl.SetText("")
             priceLbl.Show()
 
@@ -449,6 +457,13 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
             btnBuy.SetText("Satin Al")
             btnBuy.Hide()
 
+            # Pazar Aynası+: per-day median and volume of past sales for this item.
+            btnHistory = uimodern.CreateButton("secondary", "compact")
+            btnHistory.SetParent(rBar)
+            btnHistory.SetPosition(515, 10)
+            btnHistory.SetText("Gecmis")
+            btnHistory.Hide()
+
             self.searchRows.append({
                 "bar": rBar,
                 "item": itemLbl,
@@ -456,6 +471,7 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
                 "shop": shopLbl,
                 "price": priceLbl,
                 "btn": btnBuy,
+                "history": btnHistory,
                 "data": None
             })
 
@@ -619,6 +635,9 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
                 r["price"].SetText(FormatMoney(price))
                 r["btn"].SetEvent(lambda o=ownerId, itm=itemId: self.__BuyItem(o, itm))
                 r["btn"].Show()
+                if getattr(app, "ENABLE_MARKET_HISTORY", 0):
+                    r["history"].SetEvent(lambda v=vnum: self.__RequestHistory(v))
+                    r["history"].Show()
                 r["bar"].Show()
             else:
                 r["item"].SetText("")
@@ -626,7 +645,32 @@ class OfflineShopWindow(ui.BoardWithTitleBar):
                 r["shop"].SetText("")
                 r["price"].SetText("")
                 r["btn"].Hide()
+                r["history"].Hide()
                 r["bar"].Hide()
+
+    def __RequestHistory(self, vnum):
+        if not hasattr(net, "SendMarketHistory") or self.historySequence >= 0xFFFFFFFF:
+            return
+        # One 30-day query (the server allows one per second); the 7-day view is derived from it.
+        self.historySequence += 1
+        self.historyVnum = vnum
+        net.SendMarketHistory(self.historySequence, vnum, 30)
+        item.SelectItem(vnum)
+        self.historyLine.SetText("%s: fiyat gecmisi isteniyor..." % item.GetItemName())
+
+    def SetMarketHistory(self, vnum, days, entries):
+        """entries: (daysAgo, volume, median unit price) per day with sales."""
+        if vnum != getattr(self, "historyVnum", 0):
+            return
+        def summary(span):
+            rows = [e for e in entries if e[0] < span]
+            volume = sum(e[1] for e in rows)
+            # Median of the daily medians, weighted by each day's volume.
+            prices = sorted(e[2] for e in rows for _ in range(max(1, min(e[1], 1000))))
+            median = prices[(len(prices) - 1) // 2] if prices else 0
+            return "%d gun: %s" % (span, ("medyan %s, %d satis" % (FormatMoney(median), volume)) if volume else "satis yok")
+        item.SelectItem(vnum)
+        self.historyLine.SetText("%s birim fiyat · %s · %s" % (item.GetItemName(), summary(7), summary(days)))
 
     # -------------------------------------------------------------
     # WINDOW LIFECYCLE

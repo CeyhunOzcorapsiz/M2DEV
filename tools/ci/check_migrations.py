@@ -120,6 +120,8 @@ def main():
     check_ds_dust(sql)
     from check_skill_marks import check_skill_marks
     check_skill_marks(sql)
+    from check_market_history import check_market_history
+    check_market_history(sql)
 
     # Verify the historical schema guarantees after the complete migration chain.
     checks = [

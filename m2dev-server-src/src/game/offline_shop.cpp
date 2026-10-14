@@ -481,6 +481,11 @@ void COfflineShopManager::BuyItem(LPCHARACTER ch, DWORD dwOwnerPID, DWORD dwItem
 	sys_log(0, "OFFLINE_SHOP: %s (%u) bought listing %u vnum %u from %u for %lld",
 		ch->GetName(), ch->GetPlayerID(), dwItemId, pkItem->GetVnum(), dwOwnerPID, price);
 
+#ifdef ENABLE_MARKET_HISTORY
+	// Pazar Aynasi+: record the completed sale (async; the listing is already claimed and paid).
+	DBManager::instance().Query("INSERT INTO player.market_price_history (vnum, `count`, price, sold_at) VALUES (%u, %u, %lld, UNIX_TIMESTAMP())",
+		pkItem->GetVnum(), unsigned(MINMAX(1, int(pkItem->GetCount()), 200)), price);
+#endif
 	ch->AutoGiveItem(pkItem);
 
 	// Notify seller if online on this core
