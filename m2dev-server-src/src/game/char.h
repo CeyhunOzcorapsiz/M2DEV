@@ -9,6 +9,7 @@
 #include "common/mailbox.h"
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
+#include "common/memories.h"
 #include "common/attr_refine.h"
 #include "common/market_history.h"
 #include "common/skill_marks.h"
@@ -1257,6 +1258,17 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		void			AttrRefineRequest(const AttrRefine::Request& request);
 		uint32_t		m_attrRefineSequence = 0;
 		bool			m_attrRefinePending = false;
+#endif
+#ifdef ENABLE_MEMORIES
+		void			LoadMemories();
+		void			ApplyMemories();
+		void			SendMemories(uint32_t sequence, uint8_t status);
+		void			MemoryRequest(const Memory::Request& request);
+		void			MemoryOnBossKill(LPCHARACTER victim);
+		uint8_t			MemorySlot(uint8_t slot) const;
+		uint32_t		m_memoryTiers = 0;
+		bool			m_memoriesLoaded = false;
+		uint32_t		m_memorySequence = 0;
 #endif
 #ifdef ENABLE_SEAL_VAULT
 		int				GetEmptySealVaultCell() const;

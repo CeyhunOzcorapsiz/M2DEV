@@ -124,6 +124,8 @@ def main():
     check_market_history(sql)
     from check_attr_refine import check_attr_refine
     check_attr_refine(sql)
+    from check_memories import check_memories
+    check_memories(sql)
 
     # Verify the historical schema guarantees after the complete migration chain.
     checks = [

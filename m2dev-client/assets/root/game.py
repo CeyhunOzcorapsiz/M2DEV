@@ -2109,6 +2109,9 @@ class GameWindow(ui.ScriptWindow):
 	def BINARY_SealVault(self,*args):
 		if self.interface: self.interface.OnSealVault(*args)
 
+	def BINARY_Memory(self,*args):
+		if self.interface: self.interface.OnMemory(*args)
+
 	def BINARY_AttrRefine(self,*args):
 		if self.interface: self.interface.OnAttrRefine(*args)
 

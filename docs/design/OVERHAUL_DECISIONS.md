@@ -310,3 +310,46 @@ Aynı beceride 3 damga birleşebilir; katmanlar üst üste biner. Bütçe sını
 - **Yutaklar:** %3 pazar vergisi + ilan ücreti, besleme ve Isıl İşlem bedelleri, ışınlanma ücreti, Çözme Mührü. Kaynaklar saatlik bütçeye bağlıdır (K17). Telemetri enflasyon alarmı verirse kaynak bütçesi ayarlanır.
 - **Pazar Aynası+:** Fiyat geçmişi, **Alım Emri** (eşleşme atomik, teslim Posta Kutusu'na), alarm, kayıtlı arama, mühür/taslak filtreleri.
 - **Uzun ömür:** 3–4 aylık sezonlar (karakter silinmez), yetişme bonusu, yatay güç (yeni taslak ve yemin), bot/RMT izleme.
+
+## 14 Ekim 2026 — K22–K24 (Claude önerisi, kullanıcı "kararları sen öner" dedi)
+
+Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi flag arkasındadır.
+
+### K22 — Hatıra tablosu (K10'un açık kalan değerleri)
+- **Birim:** 16 **boss ailesi**. Örnek: Ork Reisi; ayrıca elit ve diriltilmiş sürümleri. Her vnum için ayrı Hatıra yoktur; aileyi ilk kesmek hesap için Hatırayı açar.
+- **Pasif:** İki parçalı tek tema pasifi:
+  1. O boss soyuna karşı güç (`ATTBONUS_<ırk>`)
+  2. Temasına uygun direnç: buz → buz direnci, örümcek ve veba → zehir azaltma, ejderha → kritik direnci, generaller → delici vuruş direnci.
+- **Kademe değerleri (Normal/Usta/Efsane):**
+  - Soy gücü: %4/6/8
+  - Genel canavar gücü (ırksız ailelerde): %2/3/4
+  - Dirençler: %3/5/8
+  - Zehir azaltma: %10/15/20
+  - Normal vuruş direnci: %1/2/3
+- **Kural:** 4 yuva; aynı Hatıra iki yuvaya takılamaz; değiştirme savaş dışında. Ticaret yok, kumar yok, item değil.
+- **Kademe yükseltme:** Usta ve Efsane, K17 zorluk kademeleri gelince aynı aileyi o zorlukta kesmekle açılır. Kayıt yalnız yükselir.
+- **Farklılaşma:** Nihor'un 24 statlı ruh havuzu ve nadirlik yükseltmesi yoktur. Koleksiyon, içeriği gezmeyi ödüllendirir.
+
+### K23 — Isıl İşlem ekseni ve kademeler (K14'ün açık kalan katsayıları)
+- **Isıl İşlem = mevcut +0..+9 yükseltme zinciri.**
+  - Kırılma ve düşme yok (Zanaat Rotası).
+  - Garanti eşiği: her başarısız deneme, adımın başarı yüzdesi kadar İlerleme Puanı ekler; 100'de sonraki deneme garanti olur. Bu yapıldı.
+  - +10 adımı bütün eşya protolarına yeni satır gerektirdiği için sonraki içerik paketine bırakıldı; şu an tavan +9.
+- **T1–T7 = eşya seviye bantları:**
+
+  | Kademe | Seviye |
+  |---|---|
+  | T1 | 1–30 |
+  | T2 | 31–60 |
+  | T3 | 61–90 |
+  | T4 | 91–120 |
+  | T5 | 121–180 |
+  | T6 | 181–240 |
+  | T7 | 241–300 |
+
+  - T6 ve T7 yalnız Efsane zorluk ödüllerinde düşer (içerik paketinde).
+- **Efsun inceltme bütçesi:** Eşya başına 10 deneme (yapıldı). Kademeye bağlanması T6–T7 içeriğiyle birlikte değerlendirilecek.
+
+### K24 — Alım Emri sırası
+- Alım Emri (talep panosu → Posta Kutusu), offline pazarın V2 işlem altyapısı (journal, escrow, delivery; 006 şeması hazır) oyun koduna bağlandıktan **sonra** yapılır.
+- Gerekçe: atomik eşleşme ve tek teslimat, aynı journal üzerinden kurulmalı. Mevcut doğrudan SQL'li satın alma akışı üzerine eklenirse kopyalama (dupe) riski doğar.

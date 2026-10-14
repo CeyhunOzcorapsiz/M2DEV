@@ -355,6 +355,14 @@ PyObject* netSendAttrRefine(PyObject*,PyObject* args){
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendAttrRefine(sequence,uint8_t(action),uint16_t(cell),uint8_t(line)));
 }
 #endif
+#ifdef ENABLE_MEMORIES
+PyObject* netSendMemory(PyObject*,PyObject* args){
+    unsigned sequence;int action,slot,memory;
+    if(!PyArg_ParseTuple(args,"Iiii",&sequence,&action,&slot,&memory))return nullptr;
+    if(action<Memory::List || action>Memory::Unequip || slot<0 || slot>=Memory::Slots || memory<0 || memory>255)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendMemory(sequence,uint8_t(action),uint8_t(slot),uint8_t(memory)));
+}
+#endif
 #ifdef ENABLE_SEAL_VAULT
 PyObject* netSendSealVault(PyObject*,PyObject* args){
     int action,slot;unsigned sequence,cell;
@@ -1960,6 +1968,9 @@ void initnet()
 #endif
 #ifdef ENABLE_SEAL_VAULT
         {"SendSealVault",netSendSealVault,METH_VARARGS},
+#ifdef ENABLE_MEMORIES
+        {"SendMemory",netSendMemory,METH_VARARGS},
+#endif
 #ifdef ENABLE_ATTR_REFINE
         {"SendAttrRefine",netSendAttrRefine,METH_VARARGS},
 #endif

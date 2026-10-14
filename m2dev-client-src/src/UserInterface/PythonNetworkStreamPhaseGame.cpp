@@ -4864,6 +4864,18 @@ bool CPythonNetworkStream::RecvAttrRefine(){
     return true;
 }
 #endif
+#ifdef ENABLE_MEMORIES
+bool CPythonNetworkStream::SendMemory(uint32_t sequence,uint8_t action,uint8_t slot,uint8_t memory){
+    Memory::Request request{};request.sequence=sequence;request.action=action;request.slot=slot;request.memory=memory;
+    return m_strPhase=="Game" && Memory::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvMemory(){
+    Memory::Info info{};if(!Recv(sizeof(info),&info))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_Memory",
+        Py_BuildValue("(IiIiiii)",info.sequence,int(info.status),info.tiers,int(info.slots[0]),int(info.slots[1]),int(info.slots[2]),int(info.slots[3])));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}
