@@ -96,10 +96,10 @@ bool CItemIDRangeManager::BuildRange(DWORD dwMin, DWORD dwMax, TItemIDRangeTable
         snprintf(szQuery,sizeof(szQuery),"SELECT MAX(id) AS id FROM (SELECT MAX(id) AS id FROM item%s WHERE id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_retired_item WHERE item_id BETWEEN %u AND %u UNION ALL SELECT MAX(item_id) FROM material_storage_operation WHERE item_id BETWEEN %u AND %u) ids",GetTablePostfix(),dwMin,dwMax,dwMin,dwMax,dwMin,dwMax);
     }
     std::string idQuery=szQuery;
-    if(CClientManager::instance().HasAccountIDs())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM account_storage_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM account_storage_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") all_ids";
+    if(CClientManager::instance().HasAccountIDs())idQuery="SELECT MAX(id) AS id FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM account_storage_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM account_storage_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") all_ids";
     // Mail rows and claim receipts keep original item IDs out of the live table; never reissue them.
-    if(CClientManager::instance().HasMailboxIDs())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM mailbox_message WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM mailbox_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") mail_ids";
-    if(CClientManager::instance().HasDsArchive())idQuery="SELECT MAX(id) FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM retired_ds_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") ds_ids";
+    if(CClientManager::instance().HasMailboxIDs())idQuery="SELECT MAX(id) AS id FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM mailbox_message WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+" UNION ALL SELECT MAX(id) FROM mailbox_operation WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") mail_ids";
+    if(CClientManager::instance().HasDsArchive())idQuery="SELECT MAX(id) AS id FROM ("+idQuery+" UNION ALL SELECT MAX(id) FROM retired_ds_item WHERE id BETWEEN "+std::to_string(dwMin)+" AND "+std::to_string(dwMax)+") ds_ids";
     auto pMsg = CDBManager::instance().DirectQuery(idQuery.c_str());
     if(!pMsg || pMsg->uiSQLErrno || !pMsg->Get() || !pMsg->Get()->pSQLResult)return false;
 
