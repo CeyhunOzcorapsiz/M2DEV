@@ -491,13 +491,17 @@ typedef struct SEmpireSelectPacket
 	uint8_t	bEmpire;
 } TEmpireSelectPacket;
 
+// Maps one game core may serve (MAP_ALLOW). The original limit of 32 silently dropped the rest of
+// a larger channel and its copy wrote one entry past the array into dwLoginCount.
+constexpr int MAP_ALLOW_MAX = 128;
+
 typedef struct SPacketGDSetup
 {
 	char	szPublicIP[16];	// Public IP which listen to users
 	uint8_t	bChannel;	// 채널
 	uint16_t	wListenPort;	// 클라이언트가 접속하는 포트 번호
 	uint16_t	wP2PPort;	// 서버끼리 연결 시키는 P2P 포트 번호
-	int32_t	alMaps[32];
+	int32_t	alMaps[MAP_ALLOW_MAX];
 	uint32_t	dwLoginCount;
 	uint8_t	bAuthServer;
 	uint8_t inventoryPages;
@@ -513,7 +517,7 @@ typedef struct SPacketDGMapLocations
 
 typedef struct SMapLocation
 {
-	int32_t	alMaps[32];
+	int32_t	alMaps[MAP_ALLOW_MAX];
 	char	szHost[MAX_HOST_LENGTH + 1];
 	uint16_t	wPort;
 } TMapLocation;
