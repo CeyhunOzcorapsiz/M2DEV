@@ -3,6 +3,7 @@
 // as their C# counterparts defined in rokin2-unity/Assets/Scripts/Protocol/
 
 #include <cstdio>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 
@@ -57,6 +58,17 @@ int main()
     static_assert(sizeof(SealVault::Request) == 12, "SealVault::Request wire size mismatch (expected 12)");
     static_assert(sizeof(SealVault::Result) == 11, "SealVault::Result wire size mismatch (expected 11)");
 
-    std::puts("unity_wire_tests: All 18 packet structs match C# wire layout exactly.");
+    // Modern Overhauls: Mailbox
+    static_assert(sizeof(Mailbox::Request) == 17, "Mailbox::Request wire size mismatch (expected 17)");
+    static_assert(sizeof(Mailbox::Row) == 51, "Mailbox::Row wire size mismatch (expected 51)");
+
+    // Modern Overhauls: Dungeon Flow
+    static_assert(sizeof(DungeonFlow::Hud) == 15, "DungeonFlow::Hud wire size mismatch (expected 15)");
+
+    static_assert(sizeof(MaterialStorage::Request)==21);
+    static_assert(offsetof(MaterialStorage::Request,vnum)==11 && offsetof(MaterialStorage::Request,amount)==15 && offsetof(MaterialStorage::Request,cursor)==17);
+    static_assert(sizeof(AccountStorage::Request)==19);
+    static_assert(offsetof(AccountStorage::Request,item)==11 && offsetof(AccountStorage::Request,cursor)==15);
+    std::puts("unity_wire_tests: Production packet layouts match C# wire layout exactly.");
     return 0;
 }

@@ -50,6 +50,12 @@ namespace Rokin2.Protocol
         public const ushort Whisper          = 0x0602;
 
         // Modern Overhaul Systems
-        public const ushort SealVault        = SealVaultConstants.CGHeader;
+        public const ushort MaterialStorage  = 0x0320;
+        public const ushort AccountStorage   = 0x0330;
+        public const ushort Mailbox          = 0x0340;
+        public const ushort InventorySort    = 0x0350;
+        public const ushort SealVault = SealVaultConstants.CGHeader;
+        public const ushort Achievements     = 0x03E0;
+        public const ushort MarketHistory    = 0x03B0;
     }
 }

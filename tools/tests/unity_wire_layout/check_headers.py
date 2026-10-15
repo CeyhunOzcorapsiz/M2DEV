@@ -11,7 +11,15 @@ for direction in ("CG", "GC"):
     normalized = {k.replace("_", ""): int(v, 16) for k, v in ids.items()}
     for name, value in re.findall(r"public const ushort\s+(\w+)\s*=\s*(0x[0-9A-Fa-f]+)", source):
         key = name.upper().replace("_", "")
-        assert key in normalized, f"No production mapping for {direction}.{name}"
+        if key not in normalized:
+            modern={'MaterialStorage':'material_storage.h','AccountStorage':'account_storage.h',
+                    'Mailbox':'mailbox.h','InventorySort':'inventory_sort.h','Achievements':'achievements.h',
+                    'MarketHistory':'market_history.h','DungeonFlow':'dungeon_flow.h'}
+            assert name in modern, f"No production mapping for {direction}.{name}"
+            common=(root/'m2dev-server-src/src/common'/modern[name]).read_text(encoding='utf-8')
+            match=re.search(rf'\b{direction}Header\s*=\s*(0x[0-9A-Fa-f]+)',common)
+            assert match, (direction,name)
+            normalized[key]=int(match[1],16)
         assert int(value, 16) == normalized[key], f"Header mismatch: {direction}.{name}"
     seal_source = (root / "rokin2-unity/Assets/Scripts/Protocol/SealPackets.cs").read_text(encoding="utf-8")
     seal_cpp = (root / "m2dev-server-src/src/common/seal_vault.h").read_text(encoding="utf-8")
