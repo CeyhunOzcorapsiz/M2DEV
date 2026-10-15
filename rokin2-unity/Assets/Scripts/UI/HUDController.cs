@@ -40,7 +40,7 @@ namespace Rokin2.UI
     public class LoginWindow
     {
         public string Host { get; set; } = "127.0.0.1";
-        public int Port { get; set; } = 13000;
+        public int Port { get; set; } = 11000;
         public string Username { get; set; } = string.Empty;
         public bool RememberUsername { get; set; } = true;
 

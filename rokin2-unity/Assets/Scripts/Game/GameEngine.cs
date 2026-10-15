@@ -28,8 +28,8 @@ namespace Rokin2.Game
         private bool _enterSent;
         public GameState State { get; private set; } = GameState.Disconnected;
         public EntityManager Entities { get; }
-        public CombatSystem Combat { get; private set; }
-        public InventoryController Inventory { get; private set; }
+        public CombatSystem Combat { get; }
+        public InventoryController Inventory { get; }
 
         public SimplePlayerData[] AccountCharacters { get; private set; } = new SimplePlayerData[AuthConstants.PlayerPerAccount];
         public byte SelectedCharacterIndex { get; private set; } = 0;
@@ -95,6 +95,8 @@ namespace Rokin2.Game
             Entities.Clear();
             Combat.ResetCombatStats();
             Inventory.Clear();
+            Array.Clear(AccountCharacters, 0, AccountCharacters.Length);
+            _loginKey = 0;
         }
 
         public void Login(string username, string password)
@@ -149,7 +151,7 @@ namespace Rokin2.Game
             old.Dispose();
             _network = _gameNetworkFactory();
             _network.OnConnected += HandleConnected; _network.OnDisconnected += HandleDisconnected; _network.OnPacketReceived += HandlePacket;
-            Combat = new CombatSystem(_network); Inventory = new InventoryController(_network);
+            Combat.BindNetwork(_network); Inventory.BindNetwork(_network);
             _loginKey = key; _gameConnection = true; SetState(GameState.Connecting);
             try {
                 if (_gameGateway != null && _network is WebSocketNetworkClient ws) await ws.ConnectToUriAsync(_gameGateway);

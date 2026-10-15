@@ -17,7 +17,7 @@ namespace Rokin2.Game
 
     public class InventoryController
     {
-        private readonly INetworkClient _network;
+        private INetworkClient _network;
         private readonly Dictionary<ushort, ItemInstance> _inventory = new();
         private readonly Dictionary<byte, ItemInstance> _equipment = new();
         private readonly Dictionary<byte, ItemInstance> _sealVault = new();
@@ -28,6 +28,7 @@ namespace Rokin2.Game
         {
             _network = network;
         }
+        internal void BindNetwork(INetworkClient network) { _network = network; Clear(); }
 
         public void HandleItemSet(GCItemSetPacket itemSet)
         {

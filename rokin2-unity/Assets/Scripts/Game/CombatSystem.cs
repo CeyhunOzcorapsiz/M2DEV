@@ -6,7 +6,7 @@ namespace Rokin2.Game
 {
     public class CombatSystem
     {
-        private readonly INetworkClient _network;
+        private INetworkClient _network;
         private uint _firstHitTime = 0;
         private uint _lastHitTime = 0;
 
@@ -22,6 +22,7 @@ namespace Rokin2.Game
         {
             _network = network;
         }
+        internal void BindNetwork(INetworkClient network) { _network = network; ResetCombatStats(); }
 
         public void Attack(uint targetVID, AttackType type = AttackType.Normal)
         {
