@@ -1,5 +1,9 @@
 # Büyük revizyon görevleri
 
+15 Ekim güncel devam sırası: [Unity ve PvE dönüşümü](unity-pve-transition.md).
+Aşağıdaki ilk plan tablosundaki "Bekliyor" değerleri güncel GitHub durumunun kanıtı değildir;
+aynı işi yeniden uygulamadan önce ilgili PR ve canlı kabul kaydı kontrol edilir.
+
 Kaynak: [kullanıcı onaylı plan](../../design/OVERHAUL_PLAN.md). Eski faz sırasının yerini alır.
 
 Her paket ayrı main tabanlı Ready PR; bağımlı paket önceki merge/review bitmeden başlamaz. Temizlik-1 ilk uygulamadır. Hiçbir canlı kabul kutusu otomatik işaretlenmez.
