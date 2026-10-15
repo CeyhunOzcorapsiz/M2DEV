@@ -111,6 +111,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_ACHIEVEMENTS
     Set(Achievement::CGHeader,sizeof(Achievement::Request),"Achievement");
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+    Set(DevTestLab::CGHeader,sizeof(DevTestLab::Request),"DevTestLab");
+#endif
 #ifdef ENABLE_SEAL_VAULT
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
     Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");

@@ -54,6 +54,9 @@
 #ifdef ENABLE_STARMAP_SYSTEM
 #include "starmap.h"
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 
 extern void SendShout(const char * szText, BYTE bEmpire);
 extern int g_nPortalLimitTime;
@@ -1145,6 +1148,14 @@ void CInputMain::Exchange(LPCHARACTER ch, const char * data)
 
 	if (!ch->CanHandleItem())
 		return;
+
+#ifdef ENABLE_DEV_TEST_LAB
+	if (CDevTestLabManager::instance().IsInLab(ch))
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, "Test alaninda ticaret yapilamaz.");
+		return;
+	}
+#endif
 
 	int iPulse = thecore_pulse(); 
 	
@@ -3623,6 +3634,16 @@ int CInputMain::HandleAchievement(LPDESC desc,const char* data){
     return 0;
 }
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+int CInputMain::HandleDevTestLab(LPDESC desc, const char* data) {
+    uint16_t length = 0; memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(DevTestLab::Request)) { desc->SetPhase(PHASE_CLOSE); return 0; }
+    DevTestLab::Request request; memcpy(&request, data, sizeof(request));
+    if (!DevTestLab::Valid(request)) { desc->SetPhase(PHASE_CLOSE); return 0; }
+    if (auto* ch = desc->GetCharacter()) if (desc->IsPhase(PHASE_GAME)) CDevTestLabManager::instance().HandleRequest(ch, request);
+    return 0;
+}
+#endif
 void CInputMain::RegisterHandlers()
 {
 	auto reg = [this](uint16_t h, MainHandler fn, bool blockObs = false) {
@@ -3639,6 +3660,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_ACHIEVEMENTS
     reg(Achievement::CGHeader,&CInputMain::HandleAchievement,true);
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+    reg(DevTestLab::CGHeader,&CInputMain::HandleDevTestLab,true);
 #endif
 #ifdef ENABLE_INVENTORY_SORT
     reg(inventory_sort::CGHeader,&CInputMain::HandleInventorySort,true);

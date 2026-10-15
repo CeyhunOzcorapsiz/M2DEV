@@ -38,6 +38,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 
 #include "questlua.h"
 #include "threeway_war.h"
@@ -1290,6 +1293,12 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 	if (!IsPC() && pkKiller && pkKiller->IsPC())
 		pkKiller->ContractOnKill(this);
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+	if (!IsPC() && pkKiller && pkKiller->IsPC())
+		CDevTestLabManager::instance().OnMonsterKilled(pkKiller, this);
+	if (IsPC() && CDevTestLabManager::instance().IsInLab(this))
+		CDevTestLabManager::instance().Exit(this, 0);
+#endif
 
 	m_dwKillerPID = 0; // 반드시 초기화 해야함 DO NOT DELETE THIS LINE UNLESS YOU ARE 1000000% SURE
 
@@ -1754,6 +1763,10 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 		dam = CEmblemEngine::instance().OnDealDamage(pAttacker, this, dam, type);
 	else if (IsPC() && pAttacker != this && !pAttacker->IsPC())
 		dam = CEmblemEngine::instance().OnTakeDamage(this, pAttacker, dam, type);
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+	if (pAttacker->IsPC() && !IsPC())
+		CDevTestLabManager::instance().OnDamageDealt(pAttacker, this, dam);
 #endif
 
 	if (DAMAGE_TYPE_MAGIC == type)

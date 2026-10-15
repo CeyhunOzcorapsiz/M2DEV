@@ -64,6 +64,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 
 
 extern const BYTE g_aBuffOnAttrPoints;
@@ -423,6 +426,10 @@ void CHARACTER::Destroy()
 	if (IsPC())
 		CEmblemEngine::instance().Remove(this);
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+	if (IsPC())
+		CDevTestLabManager::instance().OnCharacterDisconnect(this);
+#endif
 
 	CloseMyShop();
 
@@ -602,6 +609,13 @@ const char * CHARACTER::GetName() const
 
 void CHARACTER::OpenMyShop(const char * c_pszSign, TShopItemTable * pTable, BYTE bItemCount)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+	if (CDevTestLabManager::instance().IsInLab(this))
+	{
+		ChatPacket(CHAT_TYPE_INFO, "Test alaninda pazar kurulamaz.");
+		return;
+	}
+#endif
 	if (GetPart(PART_MAIN) > 2)
 	{
 		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("갑옷을 벗어야 개인 상점을 열 수 있습니다."));
