@@ -70,3 +70,14 @@ m2dev-hub-*.tmp
 *_bak
 *.BAK
 *.bak
+
+# .NET and Unity build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+Library/
+Temp/
+Logs/
+UserSettings/
+.vs/

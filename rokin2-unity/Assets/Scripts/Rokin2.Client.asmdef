@@ -1,0 +1,7 @@
+{
+  "name": "Rokin2.Client",
+  "rootNamespace": "Rokin2",
+  "allowUnsafeCode": true,
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

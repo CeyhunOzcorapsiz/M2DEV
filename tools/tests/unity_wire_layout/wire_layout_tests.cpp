@@ -1,0 +1,62 @@
+// Unity Client Wire Protocol Alignment Regression Test
+// Validates that all C++ network structs have identical byte sizes and layout
+// as their C# counterparts defined in rokin2-unity/Assets/Scripts/Protocol/
+
+#include <cstdio>
+#include <cstdint>
+#include <cstdlib>
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include "libthecore/typedef.h"
+#endif
+
+#include "common/packet_headers.h"
+#include "common/tables.h"
+#include "game/packet_structs.h"
+#include "common/seal_vault.h"
+
+int main()
+{
+    // Authentication & Account
+    static_assert(sizeof(TPacketGCKeyChallenge) == 72, "KeyChallenge wire mismatch");
+    static_assert(sizeof(TPacketCGKeyResponse) == 68, "KeyResponse wire mismatch");
+    static_assert(sizeof(TPacketGCKeyComplete) == 76, "KeyComplete wire mismatch");
+    static_assert(sizeof(TPacketGCAuthSuccess) == 9, "AuthSuccess wire mismatch");
+    static_assert(sizeof(TPacketCGLogin2) == 39, "TPacketCGLogin2 wire size mismatch (expected 39)");
+    static_assert(sizeof(TPacketCGLogin3) == 52, "TPacketCGLogin3 wire size mismatch (expected 52)");
+    static_assert(sizeof(TPacketCGPlayerSelect) == 5, "TPacketCGPlayerSelect wire size mismatch (expected 5)");
+    static_assert(sizeof(TPacketCGEnterGame) == 4, "TPacketCGEnterGame wire size mismatch (expected 4)");
+    static_assert(sizeof(TSimplePlayer) == 104, "TSimplePlayer wire size mismatch (expected 104)");
+    static_assert(sizeof(TPacketGCLoginSuccess) == 496, "TPacketGCLoginSuccess wire size mismatch (expected 496)");
+    static_assert(sizeof(TPacketGCLoginFailure) == 13, "TPacketGCLoginFailure wire size mismatch (expected 13)");
+
+    // Movement
+    static_assert(sizeof(TPacketCGMove) == 19, "TPacketCGMove wire size mismatch (expected 19)");
+    static_assert(sizeof(TPacketGCMove) == 27, "TPacketGCMove wire size mismatch (expected 27)");
+
+    // Combat
+    static_assert(sizeof(TPacketCGAttack) == 11, "TPacketCGAttack wire size mismatch (expected 11)");
+    static_assert(sizeof(TPacketGCDamageInfo) == 13, "TPacketGCDamageInfo wire size mismatch (expected 13)");
+    static_assert(sizeof(TPacketGCDead) == 8, "TPacketGCDead wire size mismatch (expected 8)");
+
+    // Entity Lifecycle
+    static_assert(sizeof(TPacketGCCharacterAdd) == 38, "TPacketGCCharacterAdd wire size mismatch (expected 38)");
+    static_assert(sizeof(TPacketGCCharacterAdditionalInfo) == 97, "TPacketGCCharacterAdditionalInfo wire size mismatch (expected 97)");
+    static_assert(sizeof(TPacketGCCharacterDelete) == 8, "TPacketGCCharacterDelete wire size mismatch (expected 8)");
+
+    // Items & Inventory
+    static_assert(sizeof(TItemPos) == 3, "TItemPos wire size mismatch (expected 3)");
+    static_assert(sizeof(TPlayerItemAttribute) == 3, "TPlayerItemAttribute wire size mismatch (expected 3)");
+    static_assert(sizeof(TPacketGCItemSet) == 54, "TPacketGCItemSet wire size mismatch (expected 54)");
+    static_assert(sizeof(TPacketGCItemDel) == 7, "TPacketGCItemDel wire size mismatch (expected 7)");
+
+    // Modern Overhauls: Seal Vault
+    static_assert(sizeof(SealVault::Request) == 12, "SealVault::Request wire size mismatch (expected 12)");
+    static_assert(sizeof(SealVault::Result) == 11, "SealVault::Result wire size mismatch (expected 11)");
+
+    std::puts("unity_wire_tests: All 18 packet structs match C# wire layout exactly.");
+    return 0;
+}

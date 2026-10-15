@@ -52,6 +52,8 @@ jobs:
             /m2dev-client/assets/root/*.py
             /m2dev-client/assets/uiscript/uiscript/loginwindow.py
             /tools/tests/ui/
+            /tools/tests/unity_wire_layout/
+            /rokin2-unity/Assets/Scripts/Protocol/
 
       - name: Install build dependencies
         run: |
@@ -126,6 +128,11 @@ jobs:
           cmake -S tools/tests/dungeon_flow -B /tmp/flow-tests -G Ninja
           cmake --build /tmp/flow-tests --parallel 2
           ctest --test-dir /tmp/flow-tests --output-on-failure
+      - name: Unity wire protocol regressions
+        run: |
+          cmake -S tools/tests/unity_wire_layout -B /tmp/unity-wire-tests -G Ninja
+          cmake --build /tmp/unity-wire-tests --parallel 2
+          ctest --test-dir /tmp/unity-wire-tests --output-on-failure
 
   migrations:
     name: MariaDB migrations (${{ matrix.mariadb }})
