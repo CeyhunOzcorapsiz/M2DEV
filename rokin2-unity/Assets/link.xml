@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Rokin2.Client">
+    <type fullname="Rokin2.UI.UIProfile" preserve="all" />
+  </assembly>
+</linker>
