@@ -35,6 +35,9 @@ namespace Rokin2.Protocol.Tests
         [Fact]
         public void ScaleDamage_AccuratelyModulatesCombatValues()
         {
+            Assert.Equal(0,DungeonBalanceSystem.ScaleMonsterDamage(0,DungeonDifficulty.Legend));
+            Assert.Equal(-1,DungeonBalanceSystem.ScalePlayerDamageTaken(-1,DungeonDifficulty.Legend));
+            Assert.Equal(int.MaxValue,DungeonBalanceSystem.ScaleMonsterDamage(int.MaxValue,DungeonDifficulty.Legend));
             int baseDamage = 2000;
             Assert.Equal(2000, DungeonBalanceSystem.ScaleMonsterDamage(baseDamage, DungeonDifficulty.Normal));
             Assert.Equal(3000, DungeonBalanceSystem.ScaleMonsterDamage(baseDamage, DungeonDifficulty.Master));

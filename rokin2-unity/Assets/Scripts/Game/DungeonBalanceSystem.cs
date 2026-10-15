@@ -17,6 +17,7 @@ namespace Rokin2.Game
         SupportHealer
     }
 
+    // Display/tooltip preview only. The authoritative C++ server applies damage.
     public static class DungeonBalanceSystem
     {
         // K25 scaling constants matching common/dungeon_flow.h
@@ -44,6 +45,7 @@ namespace Rokin2.Game
 
         public static int ScaleMonsterDamage(int baseDamage, DungeonDifficulty difficulty)
         {
+            if(baseDamage<=0) return baseDamage;
             int bps = MonsterDamageBps[(int)ClampDifficulty((int)difficulty)];
             long scaled = (long)baseDamage * bps / 10000;
             return (int)Math.Clamp(scaled, 1, int.MaxValue);
@@ -51,6 +53,7 @@ namespace Rokin2.Game
 
         public static int ScalePlayerDamageTaken(int playerHit, DungeonDifficulty difficulty)
         {
+            if(playerHit<=0) return playerHit;
             int bps = MonsterTakenBps[(int)ClampDifficulty((int)difficulty)];
             long dealt = (long)playerHit * bps / 10000;
             return (int)Math.Clamp(dealt, 1, int.MaxValue);
