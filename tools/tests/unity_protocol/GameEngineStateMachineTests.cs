@@ -70,20 +70,27 @@ namespace Rokin2.Protocol.Tests
         public async Task FullLifecycle_ConnectLoginSelectEnterCombatDisconnect()
         {
             var mockNet = new MockNetworkClient();
-            var engine = new GameEngine(mockNet);
+            var auth = new MockNetworkClient();
+            using var engine = new GameEngine(auth, () => mockNet);
 
             Assert.Equal(GameState.Disconnected, engine.State);
 
             // 1. Connect
             await engine.ConnectAsync("127.0.0.1", 13000);
             Assert.Equal(GameState.Connected, engine.State);
-            Assert.True(mockNet.IsConnected);
+            Assert.True(auth.IsConnected);
 
             // 2. Login
             engine.Login("testwarrior", "password123");
             Assert.Equal(GameState.LoggingIn, engine.State);
+            Assert.Single(auth.SentPackets);
+            Assert.Equal(CGHeaders.Login3, auth.SentPackets[0].Header);
+            var key = new byte[9]; PacketFraming.WriteHeader(key, GCHeaders.AuthSuccess, 9);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(key.AsSpan(4), 123456);
+            key[8] = 1;
+            auth.SimulateReceiveRaw(GCHeaders.AuthSuccess, key);
             Assert.Single(mockNet.SentPackets);
-            Assert.Equal(CGHeaders.Login3, mockNet.SentPackets[0].Header);
+            Assert.Equal(CGHeaders.Login2, mockNet.SentPackets[0].Header);
 
             // 3. Receive Login Success
             var loginSuccess = new GCLoginSuccessPacket
@@ -218,7 +225,7 @@ namespace Rokin2.Protocol.Tests
         public void Inventory_ItemAddUpdateDeleteClear()
         {
             var mockNet = new MockNetworkClient();
-            var engine = new GameEngine(mockNet);
+            var inventory = new InventoryController(mockNet);
 
             var pos = ItemPos.Create(WindowType.Inventory, 12);
 
@@ -231,18 +238,18 @@ namespace Rokin2.Protocol.Tests
                 Vnum = 50300, // Skill Book
                 Count = 5
             };
-            mockNet.SimulateReceive(GCHeaders.ItemSet, in itemSet);
+            inventory.HandleItemSet(itemSet);
 
-            var item = engine.Inventory.GetItem(WindowType.Inventory, 12);
+            var item = inventory.GetItem(WindowType.Inventory, 12);
             Assert.NotNull(item);
             Assert.Equal((uint)50300, item.Vnum);
             Assert.Equal((byte)5, item.Count);
 
             // Update item count
             itemSet.Count = 10;
-            mockNet.SimulateReceive(GCHeaders.ItemSet, in itemSet);
+            inventory.HandleItemSet(itemSet);
 
-            item = engine.Inventory.GetItem(WindowType.Inventory, 12);
+            item = inventory.GetItem(WindowType.Inventory, 12);
             Assert.NotNull(item);
             Assert.Equal((byte)10, item.Count);
 
@@ -253,9 +260,9 @@ namespace Rokin2.Protocol.Tests
                 Length = 7,
                 Pos = pos
             };
-            mockNet.SimulateReceive(GCHeaders.ItemDel, in itemDel);
+            inventory.HandleItemDel(itemDel);
 
-            item = engine.Inventory.GetItem(WindowType.Inventory, 12);
+            item = inventory.GetItem(WindowType.Inventory, 12);
             Assert.Null(item);
         }
     }

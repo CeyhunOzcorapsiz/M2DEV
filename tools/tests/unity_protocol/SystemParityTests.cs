@@ -28,9 +28,16 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(123456u,System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(11)));
         }
         [Fact]
-        public void Engine_RoutesDungeonHudAndRejectsMalformedState()
+        public async System.Threading.Tasks.Task Engine_RoutesDungeonHudAndRejectsMalformedState()
         {
-            var net=new MockNetworkClient(); var engine=new GameEngine(net);
+            var auth=new MockNetworkClient(); var net=new MockNetworkClient();
+            using var engine=new GameEngine(auth,()=>net);
+            await engine.ConnectAsync("127.0.0.1"); engine.Login("tester","test");
+            auth.SimulateReceiveRaw(GCHeaders.AuthSuccess,SessionPackets.Auth());
+            net.SimulateReceiveRaw(GCHeaders.LoginSuccess4,SessionPackets.CharacterList());
+            engine.SelectCharacter(0);
+            net.SimulateReceiveRaw(GCHeaders.Phase,SessionPackets.Phase(4));
+            net.SimulateReceiveRaw(GCHeaders.Phase,SessionPackets.Phase(5));
             var hud=new GCDungeonHudPacket { Header=GCHeaders.DungeonFlow,Length=15,Stage=2,Kind=1,Progress=3,Target=5 };
             net.SimulateReceive(GCHeaders.DungeonFlow,in hud);
             Assert.Equal((ushort)3,engine.DungeonFlow.ActiveStage!.Progress);

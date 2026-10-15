@@ -18,15 +18,17 @@ namespace Rokin2.Game
     public class InventoryController
     {
         private INetworkClient _network;
+        private readonly Func<bool> _canSend;
         private readonly Dictionary<ushort, ItemInstance> _inventory = new();
         private readonly Dictionary<byte, ItemInstance> _equipment = new();
         private readonly Dictionary<byte, ItemInstance> _sealVault = new();
 
         public event Action? OnInventoryUpdated;
 
-        public InventoryController(INetworkClient network)
+        public InventoryController(INetworkClient network, Func<bool>? canSend = null)
         {
             _network = network;
+            _canSend = canSend ?? (() => true);
         }
         internal void BindNetwork(INetworkClient network) { _network = network; Clear(); }
 
@@ -93,6 +95,7 @@ namespace Rokin2.Game
 
         public void UseItem(ushort cell)
         {
+            if (!_canSend()) return;
             var pos = ItemPos.Create(WindowType.Inventory, cell);
             var req = CGItemUsePacket.Create(pos);
             byte[] raw = PacketFraming.SerializeStruct(CGHeaders.ItemUse, in req);
@@ -101,6 +104,7 @@ namespace Rokin2.Game
 
         public void MoveItem(ushort fromCell, ushort toCell, byte count = 0)
         {
+            if (!_canSend()) return;
             var from = ItemPos.Create(WindowType.Inventory, fromCell);
             var to = ItemPos.Create(WindowType.Inventory, toCell);
             var req = CGItemMovePacket.Create(from, to, count);
@@ -110,6 +114,7 @@ namespace Rokin2.Game
 
         public void EquipSeal(uint seq, ushort invCell, byte sealSlot)
         {
+            if (!_canSend()) return;
             var req = SealVaultRequest.CreateEquip(seq, invCell, sealSlot);
             byte[] raw = PacketFraming.SerializeStruct(SealVaultConstants.CGHeader, in req);
             _network.SendRaw(raw);
@@ -117,6 +122,7 @@ namespace Rokin2.Game
 
         public void UnequipSeal(uint seq, byte sealSlot)
         {
+            if (!_canSend()) return;
             var req = SealVaultRequest.CreateUnequip(seq, sealSlot);
             byte[] raw = PacketFraming.SerializeStruct(SealVaultConstants.CGHeader, in req);
             _network.SendRaw(raw);

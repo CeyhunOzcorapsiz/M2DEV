@@ -110,7 +110,7 @@ public class SecureSessionTests
         client.SendRaw(PacketFraming.SerializeStruct(CGHeaders.Login3,in request));
         await server.WaitAsync(TimeSpan.FromSeconds(5));
     }
-    [Fact] public async Task RealTcp_AuthThenGame_UsesTwoIndependentEncryptedSessions() {
+    [Fact] public async Task RealTcp_AuthSelectEnterRelog_Twice_UsesFreshEncryptedSessions() {
         using var authListener=new TcpListener(IPAddress.Loopback,0); authListener.Start();
         using var gameListener=new TcpListener(IPAddress.Loopback,0); gameListener.Start();
         async Task<byte[]> ReadEncrypted(System.IO.Stream stream,Peer peer,int count) {
@@ -122,30 +122,52 @@ public class SecureSessionTests
             await stream.WriteAsync(peer.Accept(response).Concat(peer.Encrypt(Packet(GCHeaders.Phase,new[]{phase}))).ToArray());
             await body(stream,peer);
         }
-        var authTask=Task.Run(()=>Serve(authListener,10,async(stream,peer)=> {
-            var login=await ReadEncrypted(stream,peer,52);
-            Assert.Equal(CGHeaders.Login3,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(login));
-            var result=new byte[5]; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(result,998877); result[4]=1;
-            await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.AuthSuccess,result)));
-        }));
-        var gameTask=Task.Run(()=>Serve(gameListener,2,async(stream,peer)=> {
-            var login=await ReadEncrypted(stream,peer,39);
-            Assert.Equal(CGHeaders.Login2,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(login));
-            Assert.Equal((uint)998877,System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(login.AsSpan(35,4)));
-            await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.LoginSuccess3,new byte[492])));
-            // Keep the socket alive until the client has observed CharacterSelect.
-            await Task.Delay(100);
-        }));
-        using var authClient=new TcpNetworkClient();
-        var engine=new Rokin2.Game.GameEngine(authClient);
+        var authTask=Task.Run(async()=> {
+            for(uint session=1; session<=2; ++session) {
+                uint key=998877+session;
+                await Serve(authListener,10,async(stream,peer)=> {
+                    var login=await ReadEncrypted(stream,peer,52);
+                    Assert.Equal(CGHeaders.Login3,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(login));
+                    var result=new byte[5]; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(result,key); result[4]=1;
+                    await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.AuthSuccess,result)));
+                });
+            }
+        });
+        var gameTask=Task.Run(async()=> {
+            for(uint session=1; session<=2; ++session) {
+                uint key=998877+session;
+                await Serve(gameListener,2,async(stream,peer)=> {
+                    var login=await ReadEncrypted(stream,peer,39);
+                    Assert.Equal(CGHeaders.Login2,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(login));
+                    Assert.Equal(key,System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(login.AsSpan(35,4)));
+                    // A real occupied slot is required; all-zero character lists cannot be selected.
+                    await stream.WriteAsync(peer.Encrypt(Rokin2.Protocol.Tests.SessionPackets.CharacterList()));
+                    var select=await ReadEncrypted(stream,peer,5);
+                    Assert.Equal(CGHeaders.CharacterSelect,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(select));
+                    Assert.Equal(0,select[4]);
+                    await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.Phase,new byte[]{4})));
+                    var enter=await ReadEncrypted(stream,peer,4);
+                    Assert.Equal(CGHeaders.EnterGame,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(enter));
+                    await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.Phase,new byte[]{5})));
+                    // Explicit relog must close this socket; do not rely on a timing sleep.
+                    Assert.Equal(0,await stream.ReadAsync(new byte[1]));
+                });
+            }
+        });
+        using var engine=new Rokin2.Game.GameEngine(new TcpNetworkClient());
         engine.SetGamePort(((IPEndPoint)gameListener.LocalEndpoint).Port);
-        var selected=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         engine.OnStateChanged+=state=> {
             if(state==Rokin2.Game.GameState.Connected) engine.Login("tester","test-only");
-            if(state==Rokin2.Game.GameState.CharacterSelect) selected.TrySetResult(true);
+            if(state==Rokin2.Game.GameState.CharacterSelect) engine.SelectCharacter(0);
+            if(state==Rokin2.Game.GameState.InGame) entered.TrySetResult(true);
         };
-        await engine.ConnectAsync("127.0.0.1",((IPEndPoint)authListener.LocalEndpoint).Port);
-        await selected.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        for(int session=0; session<2; ++session) {
+            await engine.ConnectAsync("127.0.0.1",((IPEndPoint)authListener.LocalEndpoint).Port);
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            engine.Relog(); Assert.Equal(Rokin2.Game.GameState.Disconnected,engine.State);
+            entered=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
         await Task.WhenAll(authTask,gameTask).WaitAsync(TimeSpan.FromSeconds(5));
     }
 }
