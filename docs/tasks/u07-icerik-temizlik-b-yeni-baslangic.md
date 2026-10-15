@@ -1,49 +1,32 @@
-# U07: İçerik Temizliği B ve Yeni Başlangıç Akışı
+# U07 — Bağlı başlangıç seti ve hesap başına destek
 
-## 1. Görev Özeti ve Kapsam
+## Kapsam ve kabul
 
-`docs/UNITY_PVE_PLAN.md` Bölüm 4 (Eski İçerik ve Görev Temizliği) ve Bölüm 5 (İlk 30 Dakika Oynanabilir Dilimi) doğrultusunda:
-- Oyuna ilk girişte karmaşık, çöp veya demode eşyalar yerine temiz, fonksiyonel ve tutarlı bir PvE başlangıç seti tanımlandı.
-- Yeni mühür motoruna (`ENABLE_SEAL_VAULT`, `ENABLE_EMBLEM_V2`) uyumlu olarak, her sınıfa kendi başlangıç çekirdek mührü (Core Seal) ve at seviyesi (Zırhlı At / Level 11) verildi.
-- İlk 30 dakikayı yönlendiren, oyuncuyu Köy Gardiyanı, Mühür Kasası, temel avlanma ve Zindan Merdiveni döngüsüyle tanıştıran **Çırak Rehberi** (`new_player_guide.quest`) yazıldı ve derlendi.
-- Bütün başlangıç eşyaları, mühür tipleri ve görev kayıtları `tools/tests/new_player_flow/check_new_player_flow.py` ile otomatik test kapsamına alındı.
+`ENABLE_STARTER_FLOW` varsayılan kapalıdır; açılması Malzeme Deposu ve Mühür Kasası flag'lerini gerektirir. Kapalıyken eski başlangıç kutusu akışı korunur, yeni rehber tetiklenmez. 018 migration mevcut hesapları ödülden, mevcut karakterleri yeni rehberden emekli eder. #81'in eski görevleri kaldırması bu paketin kapsamında değildir.
 
----
+- Yeni hesabın ilk uygun karakterinin soğuk yüklenmesinde 700.000 Yang ve hesaba 150 mühür tozu tek InnoDB işleminde yazılır. Toz doğrudan Malzeme Deposuna gider. Alt karakter, silip yeniden açma ve eşzamanlı giriş ikinci ödeme oluşturmaz. Ödeme, rehberin iki ayrı adımına bölünmez.
+- DB core işlemi tamamlamadan karakter yüklenmez. SQL/etkilenen satır hatası işlemi geri alır; game thread'de SQL çalışmaz. Ödül mevcut çevrimiçi/cache bakiyeye dışarıdan yazılmaz. Tablo postfix'i kullanılan kurulumlar güvenli biçimde reddedilir.
+- Ayrılmış bağlı vnum'lar normal prototipleri değiştirmez. Takas, satış, pazar, depo, yere bırakma, PK drop ve mühür arındırma kapalıdır; refine hedefi/fiyat sıfırdır. Ekipman vnum'ları WORD sınırındadır. At kitabı grade-2 çağırma olayını, dönüş parşömeni mevcut ışınlanma kontrollerini kullanır.
+- Rehber alt sınıf seçimini ister; 4 sınıf × 2 alt sınıf için uygun bağlı çekirdeği Mühür Kasasına verir. Beş köpek avı sonrasında zindan akışını tanıtır. Eski 30178 Glyph Stone'un zindan anahtarı olduğu iddiası kaldırıldı; bu rehber işleyen bir zindan bileti vermiyor.
+- Dolu çantada yeni kit verilmez; güvenli eşya API'si item'ı yere düşürmez. Kit tek DB transaction değildir: süreç çökmesi/prototip hatasında kısmi kit destek müdahalesi gerektirebilir. Bağlı kitler karakter başınadır; para/toz hesap başınadır.
 
-## 2. Başlangıç Paketi (`give_basic_weapon_new.quest`)
+## Deployment
 
-| Kategori | Eşyalar (+9 / Sabit) | Açıklama |
-|---|---|---|
-| **Silahlar (+9)** | Kılıç (19), Hançer (1009), Yay (2009), Çan (7009), Yelpaze (5009), 200x Tahta Ok (8000) | Sınıf gereksinimine uygun tam set +9 başlangıç silahları. |
-| **Zırhlar (+9)** | Keşiş Plaka (11209), Gök Mavisi Takım (11409), Ağıt Plaka (11609), Gök Mavisi Elbise (11809) | Sınıfa göre otomatik giyilebilir +9 zırhlar. |
-| **Kasklar (+9)** | Geleneksel Miğfer (12209), Deri Kapşon (12349), Kanlı Kask (12489), Keşiş Şapkası (12629) | Sınıfa göre otomatik +9 kasklar. |
-| **Takılar (+9)** | Savaş Kalkanı (13009), Deri Çizme (15009), Tahta Bilezik (14009), Tahta Kolye (16009), Tahta Küpe (17009) | Tam takım +9 takı seti. |
-| **Tüketim & Binek** | 200x Kırmızı İksir(B) (27003), 200x Mavi İksir(B) (27006), 5x Hız İksiri (27112), 5x Saldırı İksiri (27115), 20x Işınlanma Yüzüğü (22010), At Resmi (50051), Çırak Sandığı I (59000) | Akıcı seviye atlama ve binek kullanım desteği. |
-| **Sınıf Mührü** | Savaşçı: Kızıl Tempo (205000)<br>Ninja: Gölge Adımı (205040)<br>Sura: Büyülü Keskinlik (205080)<br>Şaman: Ejderha Nefesi (205120) | Mühür kasasına entegre sınıf çekirdek mührü (`SEAL_SCHOOL`). |
-| **Ekonomi & At** | 200,000 Yang, At Seviyesi 11 (Zırhlı At), Binicilik Becerisi 11 | Başlangıç masrafları ve hızlı hareket imkanı. |
+Yazarları (game/auth/db) durdur, yedeği doğrula, sırayla migration 018'i uygula. İki SQL kopyası byte olarak aynıdır. Sunucuyu flag'lerle derle; kanonik TXT prototipleri, görevler ve istemci prototip/isim/icon paketlerini birlikte üretip dağıt. TXT eklemek istemcinin binary item_proto paketini kendiliğinden güncellemez. Canlıya uygulanmadı. Geri dönüşte yazıcılar kapalıyken doğrulanmış yedek gerekir; migration geri alınırken verilmiş yang/toz ayrıca uzlaştırılmalıdır.
 
----
+## Otomatik doğrulama
 
-## 3. İlk 30 Dakika — Çırak Rehberi (`new_player_guide.quest`)
+- Gerçek prototip verisinden 34 bağlı varyant, antiflag/fiyat/refine/WORD ve sekiz alt sınıf çekirdeği kontrolü.
+- Gerçek MariaDB üzerinde hesap/alt/silme tekrarı, iki bağlantılı yarış, yabancı karakter ve gold/material yazım hatalarında rollback.
+- Yerel görev derlemesi; Linux CI game/db ve MariaDB 10.11/11.8.
 
-Görev Akışı:
-1. **Adım 1: Köy Gardiyanı ile Tanışma**: Oyuncu oyuna girdiğinde bildirim alır ve Köy Gardiyanı'na yönlendirilir.
-2. **Adım 2: Mühür Kasası Eğitimi**: Gardiyan, oyuncuya Mühür Kasasını (`U` tuşu / Arayüz) ve sınıf çekirdek mührünü tanıtır.
-3. **Adım 3: Temel Av Görevi**: Oyuncudan 5 adet Yabani Köpek (Vnum 101) avlaması istenir. Av tamamlandığında oyuncuya 15,000 EXP, 50,000 Yang ve 10x Yeşil İksir verilir.
-4. **Adım 4: Zindan ve Sefer Merdiveni**: Gardiyan zindan akışını (`ENABLE_DUNGEON_FLOW`), Sefer Sigillerini ve bilet sistemini anlatarak oyuncuya **1x Zindan Geçiş Bileti** (Vnum 71095) takdim eder.
+## Elle test — henüz çalıştırılmadı
 
----
+- [ ] Flag kapalı eski kutu; flag açık yeni hesapta ilk ve ikinci karakter girişi.
+- [ ] Dolu çanta/kasa; geçersiz prototip ve relog/kanal değişimi.
+- [ ] Dört sınıf/iki alt sınıfta çekirdek takma ve etkisi.
+- [ ] Takas, NPC/pazar satışı, hesap deposu, posta, yere bırakma ve arındırmanın reddi.
+- [ ] Ekipman görünümü, iksirler, ok, at kitabı ve dönüş parşömeni.
+- [ ] Sunucu açılışı/syserr, istemci proto pack yüklemesi ve rehber baştan sona.
 
-## 4. Doğrulama ve Test Kanıtı
-
-1. **Quest Derlemesi (`make.py`):**
-   - 198 görev dosyasının tamamı qc ile derlendi.
-   - `new_player_guide.quest` hatasız derlenerek `object/state/new_player_guide` oluşturuldu.
-
-2. **Otomatik Kural Doğrulama (`tools/tests/new_player_flow/check_new_player_flow.py`):**
-   - `give_basic_weapon_new.quest` içindeki 28 eşya vnum'unun `item_proto.txt` üzerinde varlığı doğrulandı.
-   - 4 sınıf çekirdek mührünün `ITEM_EMBLEM` / `SEAL_SCHOOL` tipi doğrulandı.
-   - `locale_list` içerisinde `new_player_guide.quest` kaydı ve `object/state` durumu doğrulandı.
-
-3. **CI Entegrasyonu:**
-   - `.github/workflows/ci.yml` sparse checkout ve test adımlarına eklendi.
+Oyun içinde doğrulanmadı. Faz U07, güncel head üzerinde Claude faz sonu review'ı bekliyor.

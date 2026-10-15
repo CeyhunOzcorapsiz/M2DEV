@@ -2746,3 +2746,37 @@
 90011	Gövde	Lonca binaları için inşaat malzemesi
 90012	Kontrplak	Lonca binaları için inşaat malzemesi
 90013		
+60064	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60065	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60066	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60067	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60068	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60069	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60070	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60071	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60072	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60073	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60074	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60075	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60076	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60077	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60078	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60079	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60080	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60081	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60082	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60083	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60084	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60085	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60086	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60087	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60088	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+60089	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205000	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205020	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205040	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205060	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205080	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205100	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205120	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.
+1205140	Çırak	Başlangıç eşyası: takas, satış, pazar, depo, yere bırakma ve mühür arındırma kapalı.

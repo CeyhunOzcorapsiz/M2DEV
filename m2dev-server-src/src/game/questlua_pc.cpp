@@ -21,7 +21,9 @@
 #include "utils.h"
 #include "unique_item.h"
 #include "mob_manager.h"
+#include "common/starter_rewards.h"
 #include <cctype>
+#include <cmath>
 
 #undef sys_err
 #define sys_err(fmt, ...) quest::CQuestManager::instance().QuestError(std::source_location::current(), fmt __VA_OPT__(, __VA_ARGS__))
@@ -2473,6 +2475,26 @@ teleport_area:
 		lua_pushnumber( L, 0 );
 		return 1;
 	}
+	int pc_starter_flow_enabled(lua_State* L) { lua_pushboolean(L,StarterRewards::Enabled); return 1; }
+	int pc_give_bound_starter_item(lua_State* L) {
+		LPCHARACTER ch=CQuestManager::instance().GetCurrentCharacterPtr();
+		if(!StarterRewards::Enabled || !ch || !lua_isnumber(L,1) || !lua_isnumber(L,2)) {lua_pushboolean(L,0);return 1;}
+		const double rawVnum=lua_tonumber(L,1), rawCount=lua_tonumber(L,2);
+		if(!std::isfinite(rawVnum) || !std::isfinite(rawCount)) {lua_pushboolean(L,0);return 1;}
+		if(rawVnum<60064 || rawVnum>1205150 || rawCount<1 || rawCount>200 || rawVnum!=uint32_t(rawVnum) || rawCount!=uint32_t(rawCount)) {lua_pushboolean(L,0);return 1;}
+		const auto vnum=uint32_t(rawVnum); if(!StarterRewards::IsBound(vnum)) {lua_pushboolean(L,0);return 1;}
+		LPITEM item=ITEM_MANAGER::instance().CreateItem(vnum,uint32_t(rawCount));
+		if(!item) {lua_pushboolean(L,0);return 1;}
+		const DWORD mask=ITEM_ANTIFLAG_GIVE|ITEM_ANTIFLAG_SELL|ITEM_ANTIFLAG_MYSHOP|ITEM_ANTIFLAG_SAFEBOX|ITEM_ANTIFLAG_DROP;
+		int cell=ch->GetEmptyInventory(item->GetSize()); BYTE window=INVENTORY;
+#ifdef ENABLE_SEAL_VAULT
+		if(item->IsSeal()) { cell=ch->GetEmptySealVaultCell(); window=DRAGON_SOUL_INVENTORY; }
+#endif
+		if(cell<0 || (item->GetAntiFlag()&mask)!=mask || !item->AddToCharacter(ch,TItemPos(window,cell))) {
+			ITEM_MANAGER::instance().RemoveItem(item,"STARTER_REJECT");lua_pushboolean(L,0);return 1;
+		}
+		lua_pushboolean(L,1);return 1;
+	}
 
 	int pc_get_account( lua_State* L )
 	{
@@ -2811,6 +2833,8 @@ teleport_area:
 			{ "get_wear",		pc_get_wear			},
 			{ "get_player_id",	pc_get_player_id	},
 			{ "get_account_id", pc_get_account_id	},
+			{ "starter_flow_enabled", pc_starter_flow_enabled },
+			{ "give_bound_starter_item", pc_give_bound_starter_item },
 			{ "get_account",	pc_get_account		},
 			{ "get_level",		pc_get_level		},
 			{ "set_level",		pc_set_level		},

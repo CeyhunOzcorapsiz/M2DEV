@@ -2524,3 +2524,37 @@
 90011	Trunk	Building Material for the Guild Building
 90012	Plywood	Building Material for the Guild Building
 90013		
+60064	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60065	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60066	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60067	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60068	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60069	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60070	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60071	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60072	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60073	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60074	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60075	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60076	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60077	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60078	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60079	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60080	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60081	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60082	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60083	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60084	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60085	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60086	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60087	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60088	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+60089	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205000	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205020	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205040	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205060	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205080	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205100	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205120	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.
+1205140	Apprentice	Bound starter item: no trade, sale, shop, storage, drop or seal salvage.

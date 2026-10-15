@@ -132,6 +132,8 @@ def main():
     check_attr_refine(sql)
     from check_memories import check_memories
     check_memories(sql)
+    from check_starter_reward import check_starter_reward
+    check_starter_reward(sql)
 
     # Verify the historical schema guarantees after the complete migration chain.
     checks = [

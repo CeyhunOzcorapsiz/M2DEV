@@ -1,6 +1,7 @@
 quest new_player_guide begin
 	state start begin
 		when login begin
+			if not pc.starter_flow_enabled() then return end
 			if pc.getqf("guide_done") == 0 then
 				set_state(step1_guardian)
 			end
@@ -9,10 +10,12 @@ quest new_player_guide begin
 
 	state step1_guardian begin
 		when letter begin
+			if not pc.starter_flow_enabled() then return end
 			send_letter("Rokin2: Koy Gardiyani ile Gorus")
 		end
 
 		when button or info begin
+			if not pc.starter_flow_enabled() then return end
 			say_title("Rokin2 Baslangic Rehberi")
 			say("Rokin2 dunyasina hos geldin!")
 			say("Koy Gardiyani seni bekliyor. Yanina giderek")
@@ -20,12 +23,27 @@ quest new_player_guide begin
 		end
 
 		when 11000.chat."Rokin2'ye Baslangic Rehberi" or 11002.chat."Rokin2'ye Baslangic Rehberi" or 11004.chat."Rokin2'ye Baslangic Rehberi" begin
+			if not pc.starter_flow_enabled() then return end
+			if pc.get_skill_group() == 0 then
+				say_title("Alt sinif secimi")
+				local group = select("Birinci alt sinif", "Ikinci alt sinif", "Sonra")
+				if group == 3 then return end
+				pc.set_skill_group(group)
+			end
+			local seal = 1205000 + pc.job * 40 + (pc.get_skill_group() - 1) * 20
+			if pc.getqf("core_given") == 0 then
+				if not pc.give_bound_starter_item(seal, 1) then
+					say("Muhur icin Muhur Kasasinda yer acip tekrar gel.")
+					return
+				end
+				pc.setqf("core_given", 1)
+			end
 			say_title("Koy Gardiyani:")
 			say("Selam savasci! Rokin2 topraklarina hos geldin.")
 			say("Burada gucunu saf PvE savaslarinda kanitlayacaksin.")
 			say("")
 			say_reward("1. Muhur Kasasi:")
-			say("Envanterindeki ilk Cekirdek Muhurunu acilan")
+			say("Muhur Kasasindaki ilk Cekirdek Muhurunu")
 			say("Muhur Kasasindaki ilk yuvaya (0. slot) tak.")
 			say("")
 			say_reward("2. Ilk Av:")
@@ -34,8 +52,8 @@ quest new_player_guide begin
 			say("")
 			wait()
 			say_title("Koy Gardiyani:")
-			say("Avini tamamlayip dondugunde sana ilk zindan")
-			say("giris biletini ve muhur gelistirme tozunu verecegim.")
+			say("Avini tamamlayip dondugunde zindan")
+			say("sisteminin nasil calistigini anlatacagim.")
 			say("Simdi git ve kendini goster!")
 			pc.setqf("kill_dog", 0)
 			set_state(step2_first_hunt)
@@ -44,16 +62,19 @@ quest new_player_guide begin
 
 	state step2_first_hunt begin
 		when letter begin
+			if not pc.starter_flow_enabled() then return end
 			send_letter("Gorev: 5 Yabani Kopek Avla")
 		end
 
 		when button or info begin
+			if not pc.starter_flow_enabled() then return end
 			say_title("Gorev: 5 Yabani Kopek Avla")
 			say("Kasaba civarindaki Yabani Kopekleri avla.")
 			say(string.format("Avlanan: %d / 5", pc.getqf("kill_dog")))
 		end
 
 		when 101.kill begin
+			if not pc.starter_flow_enabled() then return end
 			local count = pc.getqf("kill_dog") + 1
 			pc.setqf("kill_dog", count)
 
@@ -68,10 +89,12 @@ quest new_player_guide begin
 
 	state step3_dungeon_intro begin
 		when letter begin
+			if not pc.starter_flow_enabled() then return end
 			send_letter("Rokin2: Gardiyana Geri Don")
 		end
 
 		when button or info begin
+			if not pc.starter_flow_enabled() then return end
 			say_title("Av Tamamlandi!")
 			say("5 Yabani Kopek avladin.")
 			say("Odulunu almak ve ilk zindana adim atmak icin")
@@ -79,6 +102,7 @@ quest new_player_guide begin
 		end
 
 		when 11000.chat."Av Tamamlandi (Odulu Al)" or 11002.chat."Av Tamamlandi (Odulu Al)" or 11004.chat."Av Tamamlandi (Odulu Al)" begin
+			if not pc.starter_flow_enabled() then return end
 			say_title("Koy Gardiyani:")
 			say("Tebrikler! Temel savas yeteneklerini kanitladin.")
 			say("Muhurunun gucunu hissetmis olmalisin.")
@@ -88,14 +112,11 @@ quest new_player_guide begin
 			say("tek basina veya partinle giris yapabilirsin.")
 			say("")
 			say_reward("Odullerin:")
-			say("- 500,000 Yang")
-			say("- 100x Muhur Tozu (Muhur gelistirme icin)")
-			say("- 1x Zindan Seferi Anahtari")
+			say("Hesap baslangic destegi yalniz bir kez verilir:")
+			say("700,000 Yang ilk karaktere, 150 toz Malzeme Deposuna.")
+			say("Bu destek ilk giriste hesaba aktarildi.")
 			say("")
 
-			pc.change_money(500000)
-			pc.give_item2(59000, 100) -- Muhur Tozu
-			pc.give_item2(30178, 1)   -- Zindan Seferi Anahtari
 			pc.setqf("guide_done", 1)
 			clear_letter()
 			set_state(__COMPLETE__)

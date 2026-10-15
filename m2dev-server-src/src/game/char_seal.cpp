@@ -7,6 +7,7 @@
 #include "log.h"
 #include "questmanager.h"
 #include "common/seal_vault.h"
+#include "common/starter_rewards.h"
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
@@ -118,6 +119,8 @@ void CHARACTER::SealCraftRequest(const SealVault::CraftRequest& request){
             {RefreshEmblems(this);send(Ok);}return;
         }
         case Salvage:{
+            // A free bound starter seal must never turn into transferable crafting dust.
+            if(StarterRewards::IsBound(item->GetVnum())){send(Locked);return;}
             if(locked){send(Locked);return;}
             if(request.slot<SlotCount){send(Invalid);return;} // unequip first; equipped seals are never destroyed
             const uint32_t dust=SalvageDust(item->GetSubType(),item->GetValue(1),uint8_t(MINMAX(0,int(item->GetSocket(0)),int(MaxFeed))),item->GetSocket(1)!=0);

@@ -6010,3 +6010,37 @@ VNUM	LOCALE_NAME
 205503	Damga Taslağı: Odak
 205510	Hüner Mürekkebi
 205520	Ustalık Yazıtı
+60064	Çırak Kılıç+9
+60065	Çırak Hançer+9
+60066	Çırak Yay+9
+60067	Çırak Bakır Çan+9
+60068	Çırak Yelpaze+9
+60069	Çırak Tahta Ok
+60070	Çırak Keşiş Plaka Zırh+9
+60071	Çırak Gök Mavisi Takım+9
+60072	Çırak Ağıt Plaka Zırh+9
+60073	Çırak Gök Mavisi Elbise+9
+60074	Çırak Geleneksel Miğfer+9
+60075	Çırak Deri Kapşon+9
+60076	Çırak Kanlı Kask+9
+60077	Çırak Keşiş Şapkası+9
+60078	Çırak Savaş Kalkanı+9
+60079	Çırak Tahta Bilezik+9
+60080	Çırak Deri Ayakkabı+9
+60081	Çırak Tahta Kolye+9
+60082	Çırak Tahta Küpe+9
+60083	Çırak Şehre Dönüş Kağıdı
+60084	Çırak Kırmızı İksir(B)
+60085	Çırak Mavi İksir(B)
+60086	Çırak Yeşil İksir(B)
+60087	Çırak Mor İksir(B)
+60088	Çırak Oyma Taş
+60089	Çırak Zırhlı At Kitabı
+1205000	Çırak Kızıl Tempo Çekirdeği
+1205020	Çırak Fay Hattı Çekirdeği
+1205040	Çırak Gölge Eş Çekirdeği
+1205060	Çırak Avcı Gözü Çekirdeği
+1205080	Çırak Hayalet Kılıç Çekirdeği
+1205100	Çırak Kor Halkası Çekirdeği
+1205120	Çırak Ejderha Nefesi Çekirdeği
+1205140	Çırak Fırtına Yükü Çekirdeği

@@ -14879,3 +14879,37 @@
 847190	ETC	icon/item/847000.tga
 847200	ETC	icon/item/847000.tga
 847210	ETC	icon/item/847000.tga
+60064	WEAPON	icon/item/00010.tga	d:/ymir work/item/weapon/00010.gr2
+60065	WEAPON	icon/item/01000.tga	d:/ymir work/item/weapon/01000.gr2
+60066	WEAPON	icon/item/02000.tga	d:/ymir work/item/weapon/02000.gr2
+60067	WEAPON	icon/item/05000.tga	d:/ymir work/item/weapon/05000.gr2
+60068	WEAPON	icon/item/07000.tga	d:/ymir work/item/weapon/07000.gr2
+60069	WEAPON	icon/item/08000.tga
+60070	ARMOR	icon/item/11200.tga
+60071	ARMOR	icon/item/11400.tga
+60072	ARMOR	icon/item/11600.tga
+60073	ARMOR	icon/item/11800.tga
+60074	ARMOR	icon/item/12200.tga
+60075	ARMOR	icon/item/12340.tga
+60076	ARMOR	icon/item/12480.tga
+60077	ARMOR	icon/item/12620.tga
+60078	ARMOR	icon/item/13000.tga
+60079	ARMOR	icon/item/14000.tga
+60080	ARMOR	icon/item/15000.tga
+60081	ARMOR	icon/item/16000.tga
+60082	ARMOR	icon/item/17000.tga
+60083	ETC	icon/item/22000.tga
+60084	ETC	icon/item/27003.tga	d:/ymir work/item/etc/medicine_R.GR2
+60085	ETC	icon/item/27006.tga	d:/ymir work/item/etc/medicine_B.GR2
+60086	ETC	icon/item/27102.tga	d:/ymir work/item/etc/medicine_G.GR2
+60087	ETC	icon/item/27105.tga	d:/ymir work/item/etc/medicine_V.GR2
+60088	ETC	icon/item/30178.tga
+60089	ETC	icon/item/50052.tga
+1205000	ETC	icon/item/110400.tga
+1205020	ETC	icon/item/110400.tga
+1205040	ETC	icon/item/120400.tga
+1205060	ETC	icon/item/120400.tga
+1205080	ETC	icon/item/130400.tga
+1205100	ETC	icon/item/130400.tga
+1205120	ETC	icon/item/140400.tga
+1205140	ETC	icon/item/140400.tga

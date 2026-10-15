@@ -11,6 +11,7 @@
 #include "retired_quest_policy.h"
 #include "lzo_manager.h"
 #include "item.h"
+#include "common/starter_rewards.h"
 #include "config.h"
 #include "xmas_event.h"
 #include "target.h"
@@ -703,7 +704,8 @@ namespace quest
 			sys_log( 0, "questmanager:useItem: mapNPCVnum : %d\n", m_mapNPC[item->GetVnum()].GetVnum());
 			*/
 
-			return m_mapNPC[item->GetVnum()].OnUseItem(*pPC, bReceiveAll);
+			const auto eventVnum=item->GetVnum()==StarterRewards::HorseBook ? 50052u : item->GetVnum();
+            return m_mapNPC[eventVnum].OnUseItem(*pPC, bReceiveAll);
 		}
 		else
 		{

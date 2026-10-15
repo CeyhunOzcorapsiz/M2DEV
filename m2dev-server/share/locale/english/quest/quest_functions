@@ -600,3 +600,6 @@ q.end_other_pc_block
 get_special_item_group
 say_npc
 pc.change_name
+pc.starter_flow_enabled
+pc.give_bound_starter_item
+pc.get_empty_inventory_count
