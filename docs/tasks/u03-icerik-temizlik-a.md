@@ -29,3 +29,10 @@ Bağımlılık: U02 merge
 - [ ] Kaldırılan quest'lerin object dosyaları dağıtımdan çıkarılmış
 - [ ] Item vnum yeniden kullanılmamış
 - [ ] Sahip olunan eşyalar korunmuş
+
+
+## PR #81: görev manifesti dilimi
+
+33 PvP, Dragon Soul, test ve eski mevsim görevi locale_list'ten çıkarıldı. Bu PR yalnız görev manifestini değiştirir; eşya silme/dönüştürme veya tüm drop/shop üreticilerini emekliye ayırma uygulaması değildir. make.py temiz derlemesiyle eski derlenmiş handler'lar dağıtımdan kaldırılmalıdır.
+
+Claude'un sahipli eşya koşulu açık kalır: canlı öncesi doğrulanmış DB sıfırlama veya review yorumundaki vnum sorgusunun sıfır olması/dönüşüm planı gerekir. Gerçek oyuncu DB'sinde bu kontrol yapılmadı. Eski etkinlik üreticileri ve kapatılmış handler eşyalarının drop/shop kaynakları ayrıca temizlenmelidir; açık üretici denetimi tamamlanmış sayılmaz. Oyun içinde doğrulanmadı.
