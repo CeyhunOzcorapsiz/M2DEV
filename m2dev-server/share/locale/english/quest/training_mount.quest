@@ -171,6 +171,10 @@ quest training_mount begin
 				local remain_time =item.get_socket(0)
 				local old_vnum =item.get_vnum()
 				local new_vnum =item.get_vnum()+5
+                if pc.is_retired_item(new_vnum) then
+                    say("Bu binek emekliye ayrildi. Esya ve malzeme tuketilmedi.")
+                    return
+                end
 				local extra = training_mount.extraTime(1)
 				pc.give_item2_select(new_vnum,1)
 				item.set_socket(0,remain_time+extra)
@@ -245,6 +249,10 @@ quest training_mount begin
 				local remain_time =item.get_socket(0)
 				local old_vnum =item.get_vnum()
 				local new_vnum =item.get_vnum()+5
+                if pc.is_retired_item(new_vnum) then
+                    say("Bu binek emekliye ayrildi. Esya ve malzeme tuketilmedi.")
+                    return
+                end
 				local extra = training_mount.extraTime(1)
 				pc.give_item2_select(new_vnum,1)
 				item.set_socket(0,remain_time+extra)

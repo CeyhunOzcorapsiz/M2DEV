@@ -10,6 +10,7 @@
 #include "char_manager.h"
 #include "item.h"
 #include "item_manager.h"
+#include "retired_content_policy.h"
 #include "buffer_manager.h"
 #include "packet_structs.h"
 #include "log.h"
@@ -38,7 +39,10 @@ bool CShopEx::AddShopTable(TShopTableEx& shopTable)
 		if (0 != _shopTable.dwNPCVnum && _shopTable.dwNPCVnum == shopTable.dwVnum)
 			return false;
 	}
-	m_vec_shopTabs.push_back(shopTable);
+    auto filtered=shopTable;
+    for (auto& entry : filtered.items)
+        if (RetiredContent::ItemVnum(entry.vnum)) entry=TShopItemTable{};
+    m_vec_shopTabs.push_back(filtered);
 	return true;
 }
 
@@ -132,6 +136,7 @@ int CShopEx::Buy(LPCHARACTER ch, BYTE pos)
 
 	TShopTableEx& shopTab = m_vec_shopTabs[tabIdx];
 	TShopItemTable& r_item = shopTab.items[slotPos];
+    if (RetiredContent::ItemVnum(r_item.vnum)) return ShopSub::GC::SOLD_OUT;
 
 	if (r_item.price <= 0)
 	{

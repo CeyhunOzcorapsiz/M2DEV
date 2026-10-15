@@ -1179,6 +1179,10 @@ namespace quest
 
 	void CQuestManager::RequestSetEventFlag(const string& name, int value)
 	{
+        if (RetiredContent::EventFlag(name) && value != 0) {
+            sys_log(0,"RETIRED_EVENT_REENABLE_BLOCKED %s",name.c_str());
+            return;
+        }
 		TPacketSetEventFlag p;
 		strlcpy(p.szFlagName, name.c_str(), sizeof(p.szFlagName));
 		p.lValue = value;
@@ -1187,6 +1191,8 @@ namespace quest
 
 	void CQuestManager::SetEventFlag(const string& name, int value)
 	{
+        // DB bootstrap/P2P cannot reactivate retired event side effects.
+        if (RetiredContent::EventFlag(name)) value=0;
 		static const char*	DROPEVENT_CHARTONE_NAME		= "drop_char_stone";
 		static const int	DROPEVENT_CHARTONE_NAME_LEN = strlen(DROPEVENT_CHARTONE_NAME);
 
@@ -1496,6 +1502,7 @@ namespace quest
 
 	int	CQuestManager::GetEventFlag(const string& name)
 	{
+        if (RetiredContent::EventFlag(name)) return 0;
 		map<string,int>::iterator it = m_mapEventFlag.find(name);
 
 		if (it == m_mapEventFlag.end())
@@ -1506,6 +1513,7 @@ namespace quest
 
 	bool CQuestManager::IsEventFlagSet(const string& name)
 	{
+        if (RetiredContent::EventFlag(name)) return false;
 		return m_mapEventFlag.find(name) != m_mapEventFlag.end();
 	}
 

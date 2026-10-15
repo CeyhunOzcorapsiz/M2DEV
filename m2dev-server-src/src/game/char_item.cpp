@@ -13,6 +13,7 @@
 #endif
 #include "char_manager.h"
 #include "item_manager.h"
+#include "retired_content_policy.h"
 #include "desc.h"
 #include "desc_client.h"
 #include "desc_manager.h"
@@ -6632,6 +6633,11 @@ void CHARACTER::AutoGiveItem(LPITEM item, bool longOwnerShip)
 
 LPITEM CHARACTER::AutoGiveItem(DWORD dwItemVnum, BYTE bCount, int iRarePct, bool bMsg)
 {
+    // Before stacking as well as allocation; existing LPITEM transfers are preserved.
+    if (RetiredContent::ItemVnum(dwItemVnum)) {
+        sys_log(0,"RETIRED_REWARD_BLOCKED pid=%u vnum=%u",GetPlayerID(),dwItemVnum);
+        return NULL;
+    }
 	TItemTable * p = ITEM_MANAGER::instance().GetTable(dwItemVnum);
 
 	if (!p)
@@ -7118,6 +7124,16 @@ bool CHARACTER::GiveItemFromSpecialItemGroup(DWORD dwGroupNum, std::vector<DWORD
 		sys_err("cannot find special item group %d", dwGroupNum);
 		return false;
 	}
+
+    // Preflight the WHOLE table before rolling or giving gold/EXP/items. Stale data
+    // cannot partially pay a mixed reward or consume an owned box on failure.
+    if (pGroup->IsEmpty()) return false;
+    for (const auto& reward : pGroup->m_vecItems) {
+        if (RetiredContent::ItemVnum(reward.vnum)) {
+            ChatPacket(CHAT_TYPE_INFO,"Bu odul tablosu emekliye ayrildi. Esya tuketilmedi.");
+            return false;
+        }
+    }
 
 	std::vector <int> idxes;
 	int n = pGroup->GetMultiIndex(idxes);

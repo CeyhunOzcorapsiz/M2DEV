@@ -368,6 +368,7 @@ class ITEM_MANAGER : public singleton<ITEM_MANAGER>
 		void			FlushDelayedSave(LPITEM item); // Delayed 리스트에 있다면 지우고 저장한다. 끊김 처리시 사용 됨.
 		void			SaveSingleItem(LPITEM item);
 
+		LPITEM                  CreateDropCandidate(DWORD vnum, DWORD count=1, DWORD id=0, bool tryMagic=false, int rarePct=-1);
 		LPITEM                  CreateItem(DWORD vnum, DWORD count = 1, DWORD dwID = 0, bool bTryMagic = false, int iRarePct = -1, bool bSkipSave = false);
 #ifndef DEBUG_ALLOC
 		void DestroyItem(LPITEM item);

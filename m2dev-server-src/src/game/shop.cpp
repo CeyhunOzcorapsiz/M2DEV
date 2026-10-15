@@ -10,6 +10,7 @@
 #include "char_manager.h"
 #include "item.h"
 #include "item_manager.h"
+#include "retired_content_policy.h"
 #include "buffer_manager.h"
 #include "packet_structs.h"
 #include "log.h"
@@ -88,8 +89,9 @@ void CShop::SetShopItems(TShopItemTable * pTable, BYTE bItemCount)
 	m_itemVector.resize(SHOP_HOST_ITEM_MAX_NUM);
 	memset(&m_itemVector[0], 0, sizeof(SHOP_ITEM) * m_itemVector.size());
 
-	for (int i = 0; i < bItemCount; ++i)
+	for (int i = 0; i < bItemCount; ++i, ++pTable)
 	{
+		if (!m_pkPC && RetiredContent::ItemVnum(pTable->vnum)) continue;
 		LPITEM pkItem = NULL;
 		const TItemTable * item_table;
 
@@ -182,7 +184,6 @@ void CShop::SetShopItems(TShopItemTable * pTable, BYTE bItemCount)
 		snprintf(name, sizeof(name), "%-20s(#%-5d) (x %d)", item_table->szName, (int) item.vnum, item.count);
 
 		sys_log(0, "SHOP_ITEM: %s PRICE %-5d", name, item.price);
-		++pTable;
 	}
 }
 
@@ -202,6 +203,7 @@ int CShop::Buy(LPCHARACTER ch, BYTE pos)
 		return ShopSub::GC::END;
 
 	SHOP_ITEM& r_item = m_itemVector[pos];
+    if (!IsPCShop() && RetiredContent::ItemVnum(r_item.vnum)) return ShopSub::GC::SOLD_OUT;
 
 	// if (r_item.price <= 0)
 	if (r_item.price < 0) // Fix

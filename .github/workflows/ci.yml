@@ -82,6 +82,10 @@ jobs:
             /m2dev-server/share/locale/english/map/metin2_map_duel/Setting.txt
             /m2dev-client-src/src/UserInterface/PythonNetworkStream.cpp
             /m2dev-client-src/src/UserInterface/PythonNetworkStreamModule.cpp
+            /tools/tests/retired_sources/
+            /tools/retirement/
+            /m2dev-server/share/locale/english/
+            /m2dev-server/sql/player.sql
             /m2dev-server/share/conf/item_proto.txt
             /m2dev-server/share/conf/item_names_tr.txt
             /m2dev-client/assets/root/uimaterialstorage.py
@@ -183,6 +187,11 @@ jobs:
           cmake -S tools/tests/unity_wire_layout -B /tmp/unity-wire-tests -G Ninja
           cmake --build /tmp/unity-wire-tests --parallel 2
           ctest --test-dir /tmp/unity-wire-tests --output-on-failure
+      - name: Retired item producers and actual Lua upgrade costs
+        run: |
+          cmake -S tools/tests/retired_sources -B /tmp/retired-source-tests -G Ninja
+          cmake --build /tmp/retired-source-tests --parallel 2
+          ctest --test-dir /tmp/retired-source-tests --output-on-failure
       - name: New player onboarding and starter rules
         run: |
           python3 tools/tests/new_player_flow/check_new_player_flow.py
