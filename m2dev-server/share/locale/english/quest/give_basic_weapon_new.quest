@@ -1,23 +1,59 @@
 quest give_basic_weapon begin
 	state start begin
-		function basic_item(job,index)
-			item_list={}	
-			item_list[0] = {50187} 
-			item_list[1] = {50212}
-			item_list[2] = {50187}
-			item_list[3] = {50213}
-			return  item_list[job][index]
-		end
-
 		when login begin
 			if pc.getqf("basic_weapon") == 0 then
 				pc.setqf("basic_weapon", 1)
 
-				if pc.countitem(item) == 0 and pc.weapon != item then
-					pc.give_item2(give_basic_weapon.basic_item(pc.job,1) )
+				-- Starter weapons +9
+				if pc.job == 0 then
+					pc.give_item2(19, 1)      -- Sword+9
+					pc.give_item2(11209, 1)   -- Monk Plate Armor+9
+					pc.give_item2(12209, 1)   -- Traditional Helmet+9
+					pc.give_item2(205000, 1)  -- Warrior School 0 Core Seal
+				elseif pc.job == 1 then
+					pc.give_item2(1009, 1)    -- Dagger+9
+					pc.give_item2(2009, 1)    -- Bow+9
+					pc.give_item2(8000, 200)  -- Wooden Arrows
+					pc.give_item2(11409, 1)   -- Azure Suit+9
+					pc.give_item2(12349, 1)   -- Leather Hood+9
+					pc.give_item2(205040, 1)  -- Ninja School 4 Core Seal
+				elseif pc.job == 2 then
+					pc.give_item2(19, 1)      -- Sword+9
+					pc.give_item2(11609, 1)   -- Requiem Plate Armor+9
+					pc.give_item2(12489, 1)   -- Bloody Helmet+9
+					pc.give_item2(205080, 1)  -- Sura School 8 Core Seal
+				elseif pc.job == 3 then
+					pc.give_item2(7009, 1)    -- Fan+9
+					pc.give_item2(5009, 1)    -- Copper Bell+9
+					pc.give_item2(11809, 1)   -- Aqua Clothing+9
+					pc.give_item2(12629, 1)   -- Monk Hat+9
+					pc.give_item2(205120, 1)  -- Shaman School 12 Core Seal
 				end
+
+				-- Common starter accessories +9
+				pc.give_item2(13009, 1)  -- Battle Shield+9
+				pc.give_item2(15009, 1)  -- Leather Boots+9
+				pc.give_item2(14009, 1)  -- Wooden Bracelet+9
+				pc.give_item2(16009, 1)  -- Wooden Necklace+9
+				pc.give_item2(17009, 1)  -- Wooden Earrings+9
+
+				-- Consumables & Mount
+				pc.give_item2(27003, 200) -- Red Potion(L)
+				pc.give_item2(27006, 200) -- Blue Potion(L)
+				pc.give_item2(27112, 50)  -- Green Potion(L)
+				pc.give_item2(27115, 50)  -- Purple Potion(L)
+				pc.give_item2(22010, 20)  -- Town Return Scroll
+				pc.give_item2(59000, 50)  -- Seal Dust (Mühür Tozu)
+
+				-- Horse Level & Summoning Book
+				horse.set_level(11)
+				pc.give_item2(50051, 1)   -- Horse Picture
+
+				-- Starter Yang
+				pc.change_money(200000)
+
+				chat("Rokin2 PvE dunyasina hos geldiniz! Baslangic ekipmanlariniz ve ilk muhurunuz envanterinize eklendi.")
 			end
 		end
-		end
-		end
-
+	end
+end

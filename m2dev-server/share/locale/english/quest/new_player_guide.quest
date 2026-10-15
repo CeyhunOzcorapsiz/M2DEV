@@ -1,0 +1,107 @@
+quest new_player_guide begin
+	state start begin
+		when login begin
+			if pc.getqf("guide_done") == 0 then
+				set_state(step1_guardian)
+			end
+		end
+	end
+
+	state step1_guardian begin
+		when letter begin
+			send_letter("Rokin2: Koy Gardiyani ile Gorus")
+		end
+
+		when button or info begin
+			say_title("Rokin2 Baslangic Rehberi")
+			say("Rokin2 dunyasina hos geldin!")
+			say("Koy Gardiyani seni bekliyor. Yanina giderek")
+			say("temel sistemler ve ilk muhurun hakkinda bilgi al.")
+		end
+
+		when 11000.chat."Rokin2'ye Baslangic Rehberi" or 11002.chat."Rokin2'ye Baslangic Rehberi" or 11004.chat."Rokin2'ye Baslangic Rehberi" begin
+			say_title("Koy Gardiyani:")
+			say("Selam savasci! Rokin2 topraklarina hos geldin.")
+			say("Burada gucunu saf PvE savaslarinda kanitlayacaksin.")
+			say("")
+			say_reward("1. Muhur Kasasi:")
+			say("Envanterindeki ilk Cekirdek Muhurunu acilan")
+			say("Muhur Kasasindaki ilk yuvaya (0. slot) tak.")
+			say("")
+			say_reward("2. Ilk Av:")
+			say("Gucunu ve vurus hissini denemek icin kasaba")
+			say("disindaki 5 Yabani Kopek'i avla.")
+			say("")
+			wait()
+			say_title("Koy Gardiyani:")
+			say("Avini tamamlayip dondugunde sana ilk zindan")
+			say("giris biletini ve muhur gelistirme tozunu verecegim.")
+			say("Simdi git ve kendini goster!")
+			pc.setqf("kill_dog", 0)
+			set_state(step2_first_hunt)
+		end
+	end
+
+	state step2_first_hunt begin
+		when letter begin
+			send_letter("Gorev: 5 Yabani Kopek Avla")
+		end
+
+		when button or info begin
+			say_title("Gorev: 5 Yabani Kopek Avla")
+			say("Kasaba civarindaki Yabani Kopekleri avla.")
+			say(string.format("Avlanan: %d / 5", pc.getqf("kill_dog")))
+		end
+
+		when 101.kill begin
+			local count = pc.getqf("kill_dog") + 1
+			pc.setqf("kill_dog", count)
+
+			if count >= 5 then
+				chat("5 Yabani Kopek avladiniz! Koy Gardiyani'na geri donun.")
+				set_state(step3_dungeon_intro)
+			else
+				chat(string.format("Yabani Kopek avlandi: %d / 5", count))
+			end
+		end
+	end
+
+	state step3_dungeon_intro begin
+		when letter begin
+			send_letter("Rokin2: Gardiyana Geri Don")
+		end
+
+		when button or info begin
+			say_title("Av Tamamlandi!")
+			say("5 Yabani Kopek avladin.")
+			say("Odulunu almak ve ilk zindana adim atmak icin")
+			say("Koy Gardiyani'na don.")
+		end
+
+		when 11000.chat."Av Tamamlandi (Odulu Al)" or 11002.chat."Av Tamamlandi (Odulu Al)" or 11004.chat."Av Tamamlandi (Odulu Al)" begin
+			say_title("Koy Gardiyani:")
+			say("Tebrikler! Temel savas yeteneklerini kanitladin.")
+			say("Muhurunun gucunu hissetmis olmalisin.")
+			say("")
+			say_reward("Zindan Seferleri:")
+			say("Zindan Paneli uzerinden seviyene uygun zindanlara")
+			say("tek basina veya partinle giris yapabilirsin.")
+			say("")
+			say_reward("Odullerin:")
+			say("- 500,000 Yang")
+			say("- 100x Muhur Tozu (Muhur gelistirme icin)")
+			say("- 1x Zindan Seferi Anahtari")
+			say("")
+
+			pc.change_money(500000)
+			pc.give_item2(59000, 100) -- Muhur Tozu
+			pc.give_item2(30178, 1)   -- Zindan Seferi Anahtari
+			pc.setqf("guide_done", 1)
+			clear_letter()
+			set_state(__COMPLETE__)
+		end
+	end
+
+	state __COMPLETE__ begin
+	end
+end
