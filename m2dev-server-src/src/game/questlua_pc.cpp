@@ -9,6 +9,7 @@
 #include "affect.h"
 #include "item.h"
 #include "item_manager.h"
+#include "retired_content_policy.h"
 #include "guild_manager.h"
 #include "war_map.h"
 #include "start_position.h"
@@ -437,6 +438,13 @@ namespace quest
 		lua_pushboolean(L, bEnoughInventoryForItem);
 		return 1;
 	}
+
+    int pc_is_retired_item(lua_State* L) {
+        const double value=lua_tonumber(L,1);
+        const bool invalid=!lua_isnumber(L,1) || !(value>=1 && value<=UINT32_MAX) || value!=floor(value);
+        lua_pushboolean(L,invalid || RetiredContent::ItemVnum(static_cast<uint32_t>(value)));
+        return 1;
+    }
 
 	int pc_give_item(lua_State* L)
 	{
@@ -2891,6 +2899,7 @@ teleport_area:
 			{ "give_exp",		pc_give_exp		},
 			{ "give_exp_perc",		pc_give_exp_perc	},
 			{ "give_exp2",		pc_give_exp2		},
+			{ "is_retired_item", pc_is_retired_item },
 			{ "give_item",		pc_give_item		},
 			{ "give_item2",		pc_give_or_drop_item	},
 			{ "give_item2_select",		pc_give_or_drop_item_and_select	},

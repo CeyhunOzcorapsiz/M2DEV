@@ -1,12 +1,13 @@
 #pragma once
 
 #include <string>
+#include "retired_content_policy.h"
 
 namespace quest
 {
 inline bool IsRetiredLegacyQuest(const std::string& name)
 {
-    return name == "marriage_manage";
+    return name == "marriage_manage" || RetiredContent::QuestName(name);
 }
 
 // Also applied at execution time: removing locale_list entries alone does not

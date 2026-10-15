@@ -16,6 +16,7 @@
 #include "locale_service.h"
 #include "item.h"
 #include "item_manager.h"
+#include "retired_content_policy.h"
 
 #include "common/VnumHelper.h"
 #include "DragonSoul.h"
@@ -770,6 +771,12 @@ bool ITEM_MANAGER::GetDropPct(LPCHARACTER pkChr, LPCHARACTER pkKiller, OUT int& 
 	return true;
 }
 
+LPITEM ITEM_MANAGER::CreateDropCandidate(DWORD vnum,DWORD count,DWORD id,bool tryMagic,int rarePct)
+{
+    if (RetiredContent::ItemVnum(vnum)) return NULL;
+    return CreateItem(vnum,count,id,tryMagic,rarePct);
+}
+
 bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::vector<LPITEM> & vec_item)
 {
 	int iLevel = pkKiller->GetLevel();
@@ -807,14 +814,14 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 			{
 				if (c_rInfo.m_dwVnum == pkChr->GetPolymorphItemVnum())
 				{
-					item = CreateItem(c_rInfo.m_dwVnum, 1, 0, true);
+					item = CreateDropCandidate(c_rInfo.m_dwVnum, 1, 0, true);
 
 					if (item)
 						item->SetSocket(0, pkChr->GetRaceNum());
 				}
 			}
 			else
-				item = CreateItem(c_rInfo.m_dwVnum, 1, 0, true);
+				item = CreateDropCandidate(c_rInfo.m_dwVnum, 1, 0, true);
 
 			if (item) vec_item.push_back(item);
 		}
@@ -834,7 +841,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 
 				if (iPercent >= number(1, iRandRange))
 				{
-					item = CreateItem(v[i].dwVnum, v[i].iCount, 0, true);
+					item = CreateDropCandidate(v[i].dwVnum, v[i].iCount, 0, true);
 
 					if (item)
 					{
@@ -869,7 +876,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 				if (iPercent >= number(1, iRandRange))
 				{
 					const CMobItemGroup::SMobItemGroupInfo& info = pGroup->GetOne();
-					item = CreateItem(info.dwItemVnum, info.iCount, 0, true, info.iRarePct);
+					item = CreateDropCandidate(info.dwItemVnum, info.iCount, 0, true, info.iRarePct);
 
 					if (item) vec_item.push_back(item);
 				}
@@ -893,7 +900,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 					if ( v[i].dwPct >= (DWORD)number(1, 1000000/*iRandRange*/) )
 					{
 						DWORD dwVnum = v[i].dwVNum;
-						item = CreateItem(dwVnum, v[i].iCount, 0, true);
+						item = CreateDropCandidate(dwVnum, v[i].iCount, 0, true);
 						if ( item ) vec_item.push_back(item);
 					}
 				}
@@ -917,7 +924,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 					if (iPercent >= number(1, iRandRange))
 					{
 						DWORD dwVnum = v[i].dwVnum;
-						item = CreateItem(dwVnum, v[i].iCount, 0, true);
+						item = CreateDropCandidate(dwVnum, v[i].iCount, 0, true);
 						if (item) vec_item.push_back(item);
 					}
 				}
@@ -936,7 +943,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 
 			if (iPercent >= number(1, iRandRange))
 			{
-				item = CreateItem(pkChr->GetMobDropItemVnum(), 1, 0, true);
+				item = CreateDropCandidate(pkChr->GetMobDropItemVnum(), 1, 0, true);
 				if (item) vec_item.push_back(item);
 			}
 		}
@@ -950,7 +957,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 
 			if (iPercent >= number(1, iRandRange))
 			{
-				item = CreateItem(pkChr->GetDropMetinStoneVnum(), 1, 0, true);
+				item = CreateDropCandidate(pkChr->GetDropMetinStoneVnum(), 1, 0, true);
 				if (item) vec_item.push_back(item);
 			}
 		}
@@ -961,7 +968,7 @@ bool ITEM_MANAGER::CreateDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, std::
 	{
 		sys_log(0, "EVENT HORSE_SKILL_BOOK_DROP");
 
-		if ((item = CreateItem(ITEM_HORSE_SKILL_TRAIN_BOOK, 1, 0, true)))
+		if ((item = CreateDropCandidate(ITEM_HORSE_SKILL_TRAIN_BOOK, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1078,7 +1085,7 @@ static void __DropEvent_CharStone_DropItem(CHARACTER & killer, CHARACTER & victi
 
 		LPITEM p_item = NULL;
 
-		if ((p_item = itemMgr.CreateItem(item_vnum, 1, 0, true)))
+		if ((p_item = itemMgr.CreateDropCandidate(item_vnum, 1, 0, true)))
 		{
 			vec_item.push_back(p_item);
 
@@ -1178,21 +1185,21 @@ static LPITEM __DropEvent_RefineBox_GetDropItem(CHARACTER & killer, CHARACTER & 
 	{
 		if (number (1, gs_dropEvent_refineBox.percent_low) == 1)
 		{
-			return itemMgr.CreateItem(lowerBox [number (1,lowerBox_range) - 1], 1, 0, true);
+			return itemMgr.CreateDropCandidate(lowerBox [number (1,lowerBox_range) - 1], 1, 0, true);
 		}
 	}
 	else if (killer_level <= gs_dropEvent_refineBox.mid)
 	{
 		if (number (1, gs_dropEvent_refineBox.percent_mid) == 1)
 		{
-			return itemMgr.CreateItem(midderBox [number (1,midderBox_range) - 1], 1, 0, true);
+			return itemMgr.CreateDropCandidate(midderBox [number (1,midderBox_range) - 1], 1, 0, true);
 		}
 	}
 	else
 	{
 		if (number (1, gs_dropEvent_refineBox.percent_high) == 1)
 		{
-			return itemMgr.CreateItem(higherBox [number (1,higherBox_range) - 1], 1, 0, true);
+			return itemMgr.CreateDropCandidate(higherBox [number (1,higherBox_range) - 1], 1, 0, true);
 		}
 	}
 	return NULL;
@@ -1295,7 +1302,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 			sys_log(0, "SOCK DROP %d %d", iPercent, iRandRange);
 			if (iPercent >= number(1, iRandRange))
 			{
-				if ((item = CreateItem(SOCK_ITEM_VNUM, 1, 0, true)))
+				if ((item = CreateDropCandidate(SOCK_ITEM_VNUM, 1, 0, true)))
 					vec_item.push_back(item);
 			}
 		}
@@ -1322,7 +1329,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 
 			if (iPercent >= number(1, iRandRange))
 			{
-				if ((item = CreateItem(ITEM_VNUM, 1, 0, true)))
+				if ((item = CreateDropCandidate(ITEM_VNUM, 1, 0, true)))
 					vec_item.push_back(item);
 			}
 		}
@@ -1339,7 +1346,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 
 				if (number(1,100) <= pct)
 				{
-					if ((item = CreateItem(ITEM_VNUM, 1, 0, true)))
+					if ((item = CreateDropCandidate(ITEM_VNUM, 1, 0, true)))
 						vec_item.push_back(item);
 				}
 			}
@@ -1353,7 +1360,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 
 		const static DWORD dwVnum = 50037;
 
-		if ((item = CreateItem(dwVnum, 1, 0, true)))
+		if ((item = CreateDropCandidate(dwVnum, 1, 0, true)))
 			vec_item.push_back(item);
 
 	}
@@ -1365,7 +1372,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 
 		const static DWORD dwVnum = 50043;
 
-		if ((item = CreateItem(dwVnum, 1, 0, true)))
+		if ((item = CreateDropCandidate(dwVnum, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1375,7 +1382,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		// 중국은 폭죽, 한국 팽이
 		const DWORD ITEM_VNUM_FIRE = g_iUseLocale ? 50107 : 50108;
 
-		if ((item = CreateItem(ITEM_VNUM_FIRE, 1, 0, true)))
+		if ((item = CreateDropCandidate(ITEM_VNUM_FIRE, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1387,7 +1394,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		const static DWORD wonso_items[6] = { 50016, 50017, 50018, 50019, 50019, 50019, };
 		DWORD dwVnum = wonso_items[number(0,5)];
 
-		if ((item = CreateItem(dwVnum, 1, 0, true)))
+		if ((item = CreateDropCandidate(dwVnum, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1399,7 +1406,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		const static DWORD valentine_items[2] = { 50024, 50025 };
 		DWORD dwVnum = valentine_items[number(0, 1)];
 
-		if ((item = CreateItem(dwVnum, 1, 0, true)))
+		if ((item = CreateDropCandidate(dwVnum, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1408,7 +1415,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const static DWORD icecream = 50123;
 
-		if ((item = CreateItem(icecream, 1, 0, true)))
+		if ((item = CreateDropCandidate(icecream, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1429,7 +1436,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	//if (pkChr->GetLevel() >= 30 && (GetDropPerKillPct(50, 100, iDeltaPercent, "ds_drop") >= number(1, iRandRange)))
 	//{
 	//	const static DWORD dragon_soul_gemstone = 30270;
-	//	if ((item = CreateItem(dragon_soul_gemstone, 1, 0, true)))
+	//	if ((item = CreateDropCandidate(dragon_soul_gemstone, 1, 0, true)))
 	//		vec_item.push_back(item);
 	//}
 
@@ -1437,7 +1444,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const static DWORD halloween_item = 30321;
 
-		if ( (item=CreateItem(halloween_item, 1, 0, true)) )
+		if ( (item=CreateDropCandidate(halloween_item, 1, 0, true)) )
 			vec_item.push_back(item);
 	}
 	
@@ -1445,7 +1452,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const static DWORD ramadan_item = 30315;
 
-		if ( (item=CreateItem(ramadan_item, 1, 0, true)) )
+		if ( (item=CreateDropCandidate(ramadan_item, 1, 0, true)) )
 			vec_item.push_back(item);
 	}
 
@@ -1453,7 +1460,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const static DWORD easter_item_base = 50160;
 
-		if ( (item=CreateItem(easter_item_base+number(0,19), 1, 0, true)) )
+		if ( (item=CreateDropCandidate(easter_item_base+number(0,19), 1, 0, true)) )
 			vec_item.push_back(item);
 	}
 
@@ -1462,7 +1469,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const static DWORD football_item = 50096;
 
-		if ( (item=CreateItem(football_item, 1, 0, true)) )
+		if ( (item=CreateDropCandidate(football_item, 1, 0, true)) )
 			vec_item.push_back(item);
 	}
 
@@ -1473,7 +1480,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		const static DWORD whiteday_items[2] = { ITEM_WHITEDAY_ROSE, ITEM_WHITEDAY_CANDY };
 		DWORD dwVnum = whiteday_items[number(0,1)];
 
-		if ((item = CreateItem(dwVnum, 1, 0, true)))
+		if ((item = CreateDropCandidate(dwVnum, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1484,7 +1491,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		{
 			DWORD ITEM_QUIZ_BOX = 50034;
 
-			if ((item = CreateItem(ITEM_QUIZ_BOX, 1, 0, true)))
+			if ((item = CreateDropCandidate(ITEM_QUIZ_BOX, 1, 0, true)))
 				vec_item.push_back(item);
 		}
 	}
@@ -1494,7 +1501,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		{
 			DWORD ITEM_QUIZ_BOX = 50034;
 
-			if ((item = CreateItem(ITEM_QUIZ_BOX, 1, 0, true)))
+			if ((item = CreateDropCandidate(ITEM_QUIZ_BOX, 1, 0, true)))
 				vec_item.push_back(item);
 		}
 	}
@@ -1504,7 +1511,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const static DWORD drop_items[] = { 30265, 30266, 30267, 30268, 30269 };
 		int i = number (0, 4);
-		item = CreateItem(drop_items[i]);
+		item = CreateDropCandidate(drop_items[i]);
 		if (item != NULL)
 			vec_item.push_back(item);
 	}
@@ -1515,7 +1522,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const DWORD ITEM_VNUM = 50513;
 
-		if ((item = CreateItem(ITEM_VNUM, 1, 0, true)))
+		if ((item = CreateDropCandidate(ITEM_VNUM, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 	// END_OF_ADD_GRANDMASTER_SKILL
@@ -1527,7 +1534,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 	{
 		const DWORD ITEM_SEED = 50085;
 
-		if ((item = CreateItem(ITEM_SEED, 1, 0, true)))
+		if ((item = CreateDropCandidate(ITEM_SEED, 1, 0, true)))
 			vec_item.push_back(item);
 	}
 
@@ -1548,7 +1555,7 @@ void ITEM_MANAGER::CreateQuestDropItem(LPCHARACTER pkChr, LPCHARACTER pkKiller, 
 		if (iDropMultiply[pkChr->GetMobRank()] &&
 				GetDropPerKillPct(1000, 1500, iDeltaPercent, "mars_drop") >= number(1, iRandRange) * iDropMultiply[pkChr->GetMobRank()])
 		{
-			if ((item = CreateItem(ITEM_HANIRON, 1, 0, true)))
+			if ((item = CreateDropCandidate(ITEM_HANIRON, 1, 0, true)))
 				vec_item.push_back(item);
 		}
 	}

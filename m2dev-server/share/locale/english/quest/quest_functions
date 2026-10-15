@@ -603,3 +603,5 @@ pc.change_name
 pc.starter_flow_enabled
 pc.give_bound_starter_item
 pc.get_empty_inventory_count
+
+pc.is_retired_item
