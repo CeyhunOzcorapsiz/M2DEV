@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFrameworks>net9.0;netstandard2.1</TargetFrameworks>
     <RootNamespace>Rokin2.Protocol</RootNamespace>
     <AssemblyName>Rokin2.Protocol</AssemblyName>
     <Nullable>enable</Nullable>

@@ -108,8 +108,10 @@ namespace Rokin2.Protocol.Tests
             engine.SelectCharacter(0);
 
             Assert.Equal(GameState.EnteringGame, engine.State);
-            Assert.Equal(2, mockNet.SentPackets.Count);
+            Assert.Single(mockNet.SentPackets);
             Assert.Equal(CGHeaders.CharacterSelect, mockNet.SentPackets[0].Header);
+            mockNet.SimulateReceiveRaw(GCHeaders.Phase, new byte[]{8,0,5,0,4});
+            Assert.Equal(2, mockNet.SentPackets.Count);
             Assert.Equal(CGHeaders.EnterGame, mockNet.SentPackets[1].Header);
 
             // 5. Server responds with CharacterAdd and sets LocalPlayerVID
@@ -129,6 +131,8 @@ namespace Rokin2.Protocol.Tests
             mockNet.SimulateReceive(GCHeaders.CharacterAdd, in playerAdd);
 
             engine.Entities.SetLocalPlayer(10001);
+            Assert.Equal(GameState.EnteringGame, engine.State); // An arbitrary entity is not GAME readiness.
+            mockNet.SimulateReceiveRaw(GCHeaders.Phase, new byte[]{8,0,5,0,5});
             Assert.Equal(GameState.InGame, engine.State);
             var mainPlayer = engine.Entities.LocalPlayer;
             Assert.NotNull(mainPlayer);

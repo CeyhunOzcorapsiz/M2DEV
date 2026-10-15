@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\rokin2-unity\Rokin2.Protocol.csproj" />
+    <None Include="$(NativePluginPath)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="'$(NativePluginPath)' != ''" />
   </ItemGroup>
 
 </Project>

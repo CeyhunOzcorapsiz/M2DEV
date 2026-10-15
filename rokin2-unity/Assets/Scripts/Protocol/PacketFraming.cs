@@ -46,9 +46,14 @@ namespace Rokin2.Protocol
 
         public static byte[] SerializeStruct<T>(ushort header, in T data) where T : struct
         {
-            int structSize = Unsafe.SizeOf<T>();
+            int structSize = Marshal.SizeOf<T>();
             byte[] packet = new byte[structSize];
-            MemoryMarshal.Write(packet, in data);
+            T copy = data;
+#if NET8_0_OR_GREATER
+            MemoryMarshal.Write(packet.AsSpan(), in copy);
+#else
+            MemoryMarshal.Write(packet.AsSpan(), ref copy);
+#endif
             WriteHeader(packet, header, (ushort)structSize);
             return packet;
         }
@@ -60,7 +65,7 @@ namespace Rokin2.Protocol
 
         public static bool TryDeserializeStruct<T>(ReadOnlySpan<byte> payload, out T result) where T : struct
         {
-            int structSize = Unsafe.SizeOf<T>();
+            int structSize = Marshal.SizeOf<T>();
             if (payload.Length < structSize)
             {
                 result = default;

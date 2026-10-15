@@ -75,8 +75,8 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(0x0511, GCHeaders.ItemSet);
 
             // Systems
-            Assert.Equal(0x0350, CGHeaders.SealVault);
-            Assert.Equal(0x0351, GCHeaders.SealVault);
+            Assert.Equal(0x0360, CGHeaders.SealVault);
+            Assert.Equal(0x0361, GCHeaders.SealVault);
             Assert.Equal(0x0360, SealVaultConstants.CGHeader);
             Assert.Equal(0x0361, SealVaultConstants.GCHeader);
         }

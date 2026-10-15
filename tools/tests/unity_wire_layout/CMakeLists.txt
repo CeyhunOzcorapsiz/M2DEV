@@ -8,3 +8,5 @@ target_include_directories(unity_wire_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src/common"
 )
 add_test(NAME unity_wire COMMAND unity_wire_tests)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME unity_header_ids COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/check_headers.py")

@@ -57,7 +57,6 @@ namespace Rokin2.Protocol
         public const ushort Whisper          = 0x0604;
 
         // Modern Overhaul Systems
-        public const ushort SealVault        = 0x0351;
-        public const ushort DevTestLab       = 0x03F1;
+        public const ushort SealVault        = SealVaultConstants.GCHeader;
     }
 }

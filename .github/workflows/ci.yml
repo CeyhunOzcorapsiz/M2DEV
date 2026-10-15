@@ -53,6 +53,7 @@ jobs:
             /m2dev-client/assets/uiscript/uiscript/loginwindow.py
             /tools/tests/ui/
             /tools/tests/unity_wire_layout/
+            /rokin2-unity/Assets/Scripts/Protocol/
 
       - name: Install build dependencies
         run: |
