@@ -13,6 +13,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  unity-network:
+    name: Unity native cipher, protocol and gateway (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: |
+            rokin2-unity
+            tools/gateway
+            tools/tests/unity_protocol
+            tools/tests/unity_gateway
+            m2dev-server-src/vendor/libsodium
+            m2dev-server-src/src/game/SecureCipher.cpp
+            m2dev-server-src/src/game/SecureCipher.h
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Build production cipher plugin with test peer exports
+        run: |
+          cmake -S rokin2-unity/Native~ -B /tmp/rokin2-native -DCMAKE_BUILD_TYPE=Release -DROKIN2_CRYPTO_TEST_FIXTURE=ON
+          cmake --build /tmp/rokin2-native --parallel 2
+      - name: Test encrypted TCP auth/game and protocol
+        run: |
+          dotnet test tools/tests/unity_protocol/Rokin2.Protocol.Tests.csproj -p:NativePluginPath=/tmp/rokin2-native/librokin2_crypto.so
+          dotnet build rokin2-unity/Rokin2.Protocol.csproj -f netstandard2.1
+      - name: Test opaque WebSocket gateway
+        run: |
+          python3 -m venv /tmp/rokin2-gateway-env
+          /tmp/rokin2-gateway-env/bin/pip install -r tools/gateway/requirements.txt
+          /tmp/rokin2-gateway-env/bin/python tools/tests/unity_gateway/test_gateway.py
+
   server:
     name: Server (game + db, Linux)
     runs-on: ubuntu-latest

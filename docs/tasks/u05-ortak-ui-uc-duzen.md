@@ -1,5 +1,14 @@
 # U05: Ortak UI ve Üç Düzen (Canlı Başlangıç Seçimi, Profil ve Erişilebilirlik)
 
+Güncel teslim sınırı: bu PR **veri/yerleşim/profil altyapısıdır**. Canvas/UI Toolkit
+render adaptörü, sahne ve gerçek dokunmatik kontroller henüz uygulanmış değildir.
+Unity Editor ve gerçek cihazda canlı seçim doğrulanmadı; aşağıdaki görsel tarifler
+hedef davranıştır. UI canlı kabul kapısı açık kalır. Sabit örnek EXP kaldırıldı.
+
+15 Ekim review düzeltmesi: birleşmiş #82 üzerinden rebase; .NET Standard 2.1 uyumlu
+profil JSON'u; Linux native cipher/.NET/geçit CI adımları; web IP/kanal kapıları
+`UNITY_WEB_RELEASE_GATES.md` içinde. 27 .NET testi yerelde geçti.
+
 ## 1. Görev Özeti ve Hedefler
 
 `docs/UNITY_PVE_PLAN.md` Bölüm 6 ve 9 kapsamında tanımlanan, Rokin2 Unity hedef istemcisinin çok platformlu arayüz mimarisidir.

@@ -7,10 +7,13 @@ namespace Rokin2.UI
     {
         private readonly GameEngine _engine;
 
-        public int CurrentHP { get; set; } = 1000;
-        public int MaxHP { get; set; } = 1000;
-        public int CurrentSP { get; set; } = 500;
-        public int MaxSP { get; set; } = 500;
+        public int CurrentHP { get; set; }
+        public int MaxHP { get; set; }
+        public int CurrentSP { get; set; }
+        public int MaxSP { get; set; }
+        public long CurrentExperience { get; set; }
+        public long RequiredExperience { get; set; }
+        public float ExperienceRatio => RequiredExperience > 0 ? Math.Clamp((float)CurrentExperience / RequiredExperience, 0, 1) : 0;
 
         public uint TargetVID { get; set; } = 0;
         public string TargetName { get; set; } = string.Empty;

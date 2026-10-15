@@ -1,16 +1,10 @@
 using System;
 using System.IO;
-using System.Text.Json;
 
 namespace Rokin2.UI
 {
     public class UIProfileManager
     {
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            WriteIndented = true,
-            PropertyNameCaseInsensitive = true
-        };
 
         public UIProfile CurrentProfile { get; private set; }
         public UITheme CurrentTheme { get; private set; }
@@ -37,7 +31,7 @@ namespace Rokin2.UI
         public string SerializeProfile(UIProfile profile)
         {
             profile.ValidateAndClamp();
-            return JsonSerializer.Serialize(profile, JsonOptions);
+            return ProfileJson.Serialize(profile);
         }
 
         public UIProfile DeserializeProfile(string json)
@@ -50,7 +44,7 @@ namespace Rokin2.UI
 
             try
             {
-                var profile = JsonSerializer.Deserialize<UIProfile>(json, JsonOptions);
+                var profile = ProfileJson.Deserialize<UIProfile>(json);
                 if (profile == null)
                 {
                     return new UIProfile();

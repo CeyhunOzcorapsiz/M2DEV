@@ -28,7 +28,7 @@ namespace Rokin2.UI
         {
             HPPercent = controller.MaxHP > 0 ? (float)controller.CurrentHP / controller.MaxHP : 0f;
             SPPercent = controller.MaxSP > 0 ? (float)controller.CurrentSP / controller.MaxSP : 0f;
-            ExpPercent = 0.65f; // Sample exp progression
+            ExpPercent = controller.ExperienceRatio;
 
             HPText = $"{controller.CurrentHP} / {controller.MaxHP}";
             SPText = $"{controller.CurrentSP} / {controller.MaxSP}";

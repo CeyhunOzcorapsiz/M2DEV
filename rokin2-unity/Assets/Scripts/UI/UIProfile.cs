@@ -1,35 +1,57 @@
 using System;
+using System.Runtime.Serialization;
 
 namespace Rokin2.UI
 {
-    [Serializable]
+    [Serializable, DataContract]
     public class UIProfile
     {
         public const int CurrentVersion = 1;
 
+        [DataMember]
         public int Version { get; set; } = CurrentVersion;
+        [DataMember]
         public UILayoutType SelectedLayout { get; set; } = UILayoutType.Classic;
+        [DataMember]
         public float UIScale { get; set; } = 1.0f;
+        [DataMember]
         public FontScaleMode FontScale { get; set; } = FontScaleMode.Standard;
+        [DataMember]
         public float Opacity { get; set; } = 0.95f;
+        [DataMember]
         public bool PinPanels { get; set; } = false;
+        [DataMember]
         public bool HighContrast { get; set; } = false;
+        [DataMember]
         public ColorblindMode ColorblindMode { get; set; } = ColorblindMode.None;
+        [DataMember]
         public string Language { get; set; } = "tr";
 
         // Mobile / Tablet safe-area insets (pixels)
+        [DataMember]
         public int SafeAreaTop { get; set; } = 0;
+        [DataMember]
         public int SafeAreaBottom { get; set; } = 0;
+        [DataMember]
         public int SafeAreaLeft { get; set; } = 0;
+        [DataMember]
         public int SafeAreaRight { get; set; } = 0;
 
         // Visual & Comfort toggles
+        [DataMember]
         public bool ShowDamageNumbers { get; set; } = true;
+        [DataMember]
         public bool CameraShake { get; set; } = true;
+        [DataMember]
         public bool FirstTimeCompleted { get; set; } = false;
 
         public void ValidateAndClamp()
         {
+            if (!Enum.IsDefined(typeof(UILayoutType), SelectedLayout)) SelectedLayout = UILayoutType.Classic;
+            if (!Enum.IsDefined(typeof(FontScaleMode), FontScale)) FontScale = FontScaleMode.Standard;
+            if (!Enum.IsDefined(typeof(ColorblindMode), ColorblindMode)) ColorblindMode = ColorblindMode.None;
+            if (float.IsNaN(UIScale) || float.IsInfinity(UIScale)) UIScale = 1;
+            if (float.IsNaN(Opacity) || float.IsInfinity(Opacity)) Opacity = .95f;
             if (Version != CurrentVersion)
             {
                 Version = CurrentVersion;
@@ -68,6 +90,8 @@ namespace Rokin2.UI
             CameraShake = true;
             FirstTimeCompleted = false;
         }
+        [OnDeserializing]
+        private void BeforeLoad(StreamingContext _) { ResetToDefaults(); }
 
         public UIProfile Clone()
         {
