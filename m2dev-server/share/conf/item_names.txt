@@ -6010,3 +6010,37 @@ VNUM	LOCALE_NAME
 205503	Mark Draft: Focus
 205510	Mark Ink
 205520	Mastery Inscription
+60064	Apprentice Sword+9
+60065	Apprentice Dagger+9
+60066	Apprentice Bow+9
+60067	Apprentice Copper Bell+9
+60068	Apprentice Fan+9
+60069	Apprentice Wooden Arrow
+60070	Apprentice Monk Plate Armour+9
+60071	Apprentice Azure Suit+9
+60072	Apprentice Requiem Plate Armour+9
+60073	Apprentice Crimson Clothing+9
+60074	Apprentice Traditional Helmet+9
+60075	Apprentice Leather Hood+9
+60076	Apprentice Bloody Helmet+9
+60077	Apprentice Monk Hat+9
+60078	Apprentice Battle Shield+9
+60079	Apprentice Wooden Bracelet+9
+60080	Apprentice Leather Shoes+9
+60081	Apprentice Wooden Necklace+9
+60082	Apprentice Wooden Earrings+9
+60083	Apprentice Town Scroll
+60084	Apprentice Red Potion(L)
+60085	Apprentice Blue Potion(L)
+60086	Apprentice Green Potion(L)
+60087	Apprentice Purple Potion(L)
+60088	Apprentice Glyph Stone
+60089	Apprentice Armed Horse Book
+1205000	Apprentice Crimson Tempo Core
+1205020	Apprentice Fault Line Core
+1205040	Apprentice Shadow Twin Core
+1205060	Apprentice Hunter's Eye Core
+1205080	Apprentice Phantom Blade Core
+1205100	Apprentice Ember Ring Core
+1205120	Apprentice Dragon Breath Core
+1205140	Apprentice Storm Charge Core

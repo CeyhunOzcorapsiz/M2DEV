@@ -6,6 +6,7 @@
 #include "config.h"
 #include "char.h"
 #include "common/craft_route.h"
+#include "common/starter_rewards.h"
 #include "common/mastery_inscription.h"
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
@@ -82,6 +83,7 @@ struct FFindStone
 //귀환부, 귀환기억부, 결혼반지
 static bool IS_SUMMON_ITEM(int vnum)
 {
+    if (vnum == StarterRewards::TownScroll) vnum=22000;
 	switch (vnum)
 	{
 		case 22000:
@@ -5291,7 +5293,7 @@ bool CHARACTER::UseItem(TItemPos Cell, TItemPos DestCell)
 				y = item->GetSocket(1) - GetY();
 			}
 			//귀환부
-			else if (item->GetVnum() == 22000) 
+			else if (item->GetVnum() == 22000 || item->GetVnum() == StarterRewards::TownScroll)
 			{
 				SECTREE_MANAGER::instance().GetRecallPositionByEmpire(GetMapIndex(), GetEmpire(), posWarp);
 

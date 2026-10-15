@@ -215,6 +215,25 @@ void CClientManager::QUERY_PLAYER_LOAD(CPeer * peer, DWORD dwHandle, TPlayerLoad
 #ifdef ENABLE_MATERIAL_STORAGE
     if(MaterialAccountBusy(packet->account_id) || MaterialSaveBusy(packet->player_id)){peer->EncodeHeader(DG::PLAYER_LOAD_FAILED,dwHandle,0);return;}
 #endif
+#ifdef ENABLE_STARTER_FLOW
+    // Cold load only: committed gold is read from SQL afterwards, never overwritten
+    // into an online game/cache balance. Migration 018 retires pre-existing accounts.
+    if (!GetPlayerCache(packet->player_id)) {
+        if(GetTablePostfix()[0]) {sys_err("STARTER_REWARD requires default table names");peer->EncodeHeader(DG::PLAYER_LOAD_FAILED,dwHandle,0);return;}
+        char starterQuery[160];
+        snprintf(starterQuery,sizeof(starterQuery),"CALL player.m2dev_claim_starter(%u,%u)",packet->account_id,packet->player_id);
+        auto starter=CDBManager::instance().DirectQuery(starterQuery);
+        if(!starter || starter->uiSQLErrno || !starter->Get() || !starter->Get()->pSQLResult || mysql_num_rows(starter->Get()->pSQLResult)!=1) {
+            sys_err("STARTER_REWARD load rejected aid=%u pid=%u",packet->account_id,packet->player_id);
+            peer->EncodeHeader(DG::PLAYER_LOAD_FAILED,dwHandle,0); return;
+        }
+        MYSQL_ROW row=mysql_fetch_row(starter->Get()->pSQLResult);
+        if(!row || !row[0] || (strcmp(row[0],"0") && strcmp(row[0],"1"))) {
+            sys_err("STARTER_REWARD invalid acknowledgement aid=%u pid=%u",packet->account_id,packet->player_id);
+            peer->EncodeHeader(DG::PLAYER_LOAD_FAILED,dwHandle,0); return;
+        }
+    }
+#endif
 	CPlayerTableCache * c;
 	TPlayerTable * pTab;
 	

@@ -227,3 +227,5 @@ item_delete.quest
 change_name.quest
 xxx_monkey_dungeon.quest
 dungeon_difficulty.quest
+
+new_player_guide.quest
