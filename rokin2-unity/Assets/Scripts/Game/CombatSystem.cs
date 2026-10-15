@@ -7,6 +7,7 @@ namespace Rokin2.Game
     public class CombatSystem
     {
         private INetworkClient _network;
+        private readonly Func<bool> _canSend;
         private uint _firstHitTime = 0;
         private uint _lastHitTime = 0;
 
@@ -18,14 +19,16 @@ namespace Rokin2.Game
         public event Action<uint, int, DamageFlag>? OnDamageReceived;
         public event Action<uint>? OnTargetDied;
 
-        public CombatSystem(INetworkClient network)
+        public CombatSystem(INetworkClient network, Func<bool>? canSend = null)
         {
             _network = network;
+            _canSend = canSend ?? (() => true);
         }
         internal void BindNetwork(INetworkClient network) { _network = network; ResetCombatStats(); }
 
         public void Attack(uint targetVID, AttackType type = AttackType.Normal)
         {
+            if (!_canSend()) return;
             var packet = CGAttackPacket.Create(targetVID, type);
             byte[] raw = PacketFraming.SerializeStruct(CGHeaders.Attack, in packet);
             _network.SendRaw(raw);

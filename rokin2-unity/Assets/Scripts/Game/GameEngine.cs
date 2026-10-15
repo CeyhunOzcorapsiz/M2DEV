@@ -16,10 +16,16 @@ namespace Rokin2.Game
         InGame
     }
 
-    public class GameEngine
+    public class GameEngine : IDisposable
     {
+        private readonly INetworkClient _authNetwork;
         private INetworkClient _network;
         private readonly Func<INetworkClient> _gameNetworkFactory;
+        private Action? _connected;
+        private Action<string>? _disconnected;
+        private Action<ushort, ReadOnlyMemory<byte>>? _packet;
+        private long _sessionVersion;
+        private bool _active, _disposed;
         private string _host = "127.0.0.1", _username = string.Empty;
         private int _gamePort = 11011;
         private Uri? _gameGateway;
@@ -34,6 +40,7 @@ namespace Rokin2.Game
 
         public SimplePlayerData[] AccountCharacters { get; private set; } = new SimplePlayerData[AuthConstants.PlayerPerAccount];
         public byte SelectedCharacterIndex { get; private set; } = 0;
+        internal Task? GameConnectionAttempt { get; private set; }
 
         public event Action<GameState>? OnStateChanged;
         public event Action<string>? OnLoginFailed;
@@ -41,16 +48,55 @@ namespace Rokin2.Game
 
         public GameEngine(INetworkClient network, Func<INetworkClient>? gameNetworkFactory = null)
         {
-            _network = network;
+            _authNetwork = _network = network ?? throw new ArgumentNullException(nameof(network));
             _gameNetworkFactory = gameNetworkFactory ?? (() => network is WebSocketNetworkClient ? new WebSocketNetworkClient() : new TcpNetworkClient());
             Entities = new EntityManager();
-            Combat = new CombatSystem(_network);
-            Inventory = new InventoryController(_network);
+            Combat = new CombatSystem(_network, () => _active && _gameConnection && State == GameState.InGame);
+            Inventory = new InventoryController(_network, () => _active && _gameConnection && State == GameState.InGame);
             DungeonFlow = new DungeonFlowController(_network);
+        }
 
-            _network.OnConnected += HandleConnected;
-            _network.OnDisconnected += HandleDisconnected;
-            _network.OnPacketReceived += HandlePacket;
+        // Call the engine on the Unity main thread. SecureNetworkClient delivers
+        // events on the context captured by ConnectAsync. Fence queued callbacks
+        // as well as late connect failures when a newer session has started.
+        private void BindNetwork()
+        {
+            long version = _sessionVersion;
+            _connected = () => { if (IsCurrent(version)) HandleConnected(); };
+            _disconnected = reason => { if (IsCurrent(version)) HandleDisconnected(reason); };
+            _packet = (header, payload) => { if (IsCurrent(version)) HandlePacket(header, payload); };
+            _network.OnConnected += _connected;
+            _network.OnDisconnected += _disconnected;
+            _network.OnPacketReceived += _packet;
+            Combat.BindNetwork(_network);
+            Inventory.BindNetwork(_network);
+        }
+
+        private bool IsCurrent(long version) => !_disposed && _active && version == _sessionVersion;
+
+        private void RetireConnection()
+        {
+            _active = false;
+            ++_sessionVersion;
+            _network.OnConnected -= _connected;
+            _network.OnDisconnected -= _disconnected;
+            _network.OnPacketReceived -= _packet;
+            _network.Disconnect("Session retired");
+            if (!ReferenceEquals(_network, _authNetwork)) _network.Dispose();
+            _network = _authNetwork;
+            _connected = null; _disconnected = null; _packet = null;
+            _loginKey = 0;
+        }
+
+        private void ClearSessionData()
+        {
+            Entities.Clear();
+            Combat.ResetCombatStats();
+            Inventory.Clear();
+            DungeonFlow.ClearDungeonState();
+            Array.Clear(AccountCharacters, 0, AccountCharacters.Length);
+            SelectedCharacterIndex = 0;
+            _enterSent = false;
         }
 
         private void SetState(GameState newState)
@@ -64,28 +110,48 @@ namespace Rokin2.Game
 
         public async Task ConnectAsync(string host, int port = 11000)
         {
+            if (_disposed) throw new ObjectDisposedException(nameof(GameEngine));
+            if (string.IsNullOrWhiteSpace(host)) throw new ArgumentException("Expected an auth host", nameof(host));
+            if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+            RetireConnection();
+            ClearSessionData();
+            _network = _authNetwork;
             _host = host;
+            _username = string.Empty;
             _gameConnection = false;
             _gameGateway = null;
-            _loginKey = 0;
+            _active = true;
+            BindNetwork();
+            long version = _sessionVersion;
             SetState(GameState.Connecting);
-            await _network.ConnectAsync(host, port);
+            if (!IsCurrent(version)) return;
+            try { await _network.ConnectAsync(host, port); }
+            catch { if (IsCurrent(version)) HandleDisconnected("Auth connection failed"); throw; }
         }
 
         public void SetGamePort(int port) { if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port)); _gamePort = port; }
         public async Task ConnectGatewayAsync(Uri authEndpoint, Uri gameEndpoint) {
-            if (!(_network is WebSocketNetworkClient ws)) throw new InvalidOperationException("WebSocket transport required");
+            if (_disposed) throw new ObjectDisposedException(nameof(GameEngine));
+            if (!(_authNetwork is WebSocketNetworkClient ws)) throw new InvalidOperationException("WebSocket transport required");
             WebSocketNetworkClient.ValidateEndpoint(authEndpoint); WebSocketNetworkClient.ValidateEndpoint(gameEndpoint);
-            _gameGateway = gameEndpoint; _gameConnection = false; _loginKey = 0;
-            SetState(GameState.Connecting); await ws.ConnectToUriAsync(authEndpoint);
+            RetireConnection(); ClearSessionData(); _network = _authNetwork;
+            _username = string.Empty; _gameGateway = gameEndpoint; _gameConnection = false;
+            _active = true; BindNetwork(); long version = _sessionVersion;
+            SetState(GameState.Connecting);
+            if (!IsCurrent(version)) return;
+            try { await ws.ConnectToUriAsync(authEndpoint); }
+            catch { if (IsCurrent(version)) HandleDisconnected("Auth connection failed"); throw; }
         }
 
         private void HandleConnected()
         {
+            if (State != GameState.Connecting) return;
             if (_gameConnection) {
-                SetState(GameState.LoggingIn);
+                long version = _sessionVersion;
                 var login = CGLogin2Packet.Create(_username, _loginKey);
-                _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.Login2, in login));
+                _loginKey = 0; // The key is only needed for this request, never for a retry/replay.
+                SetState(GameState.LoggingIn);
+                if (IsCurrent(version)) _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.Login2, in login));
                 return;
             }
             SetState(GameState.Connected);
@@ -93,45 +159,55 @@ namespace Rokin2.Game
 
         private void HandleDisconnected(string reason)
         {
+            RetireConnection();
+            ClearSessionData();
+            _username = string.Empty;
             SetState(GameState.Disconnected);
-            Entities.Clear();
-            Combat.ResetCombatStats();
-            Inventory.Clear();
-            DungeonFlow.ClearDungeonState();
-            Array.Clear(AccountCharacters, 0, AccountCharacters.Length);
-            _loginKey = 0;
+        }
+
+        public void Disconnect() { if (!_disposed) HandleDisconnected("Client requested disconnect"); }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            HandleDisconnected("Client disposed");
+            _authNetwork.Dispose();
         }
 
         public void Login(string username, string password)
         {
-            if (State != GameState.Connected)
+            if (!_active || State != GameState.Connected || _gameConnection)
                 return;
 
-            SetState(GameState.LoggingIn);
             _username = username; // Password is only used to build this encrypted request, never retained.
             var req = CGLogin3Packet.Create(username, password);
             byte[] raw = PacketFraming.SerializeStruct(CGHeaders.Login3, in req);
-            _network.SendRaw(raw);
+            long version = _sessionVersion;
+            SetState(GameState.LoggingIn);
+            try { if (IsCurrent(version)) _network.SendRaw(raw); }
+            finally { Array.Clear(raw, 0, raw.Length); req = default; }
         }
 
         public void SelectCharacter(byte index)
         {
-            if (State != GameState.CharacterSelect || index >= AuthConstants.PlayerPerAccount)
+            if (!_active || State != GameState.CharacterSelect || index >= AuthConstants.PlayerPerAccount || AccountCharacters[index].ID == 0)
                 return;
 
             SelectedCharacterIndex = index;
+            _enterSent = false; // Reset before sending: an immediate server reply must not resend EnterGame.
+            long version = _sessionVersion;
             SetState(GameState.EnteringGame);
+            if (!IsCurrent(version)) return;
 
             var req = CGPlayerSelectPacket.Create(index);
             byte[] raw = PacketFraming.SerializeStruct(CGHeaders.CharacterSelect, in req);
             _network.SendRaw(raw);
-
-            _enterSent = false; // Wait for server PHASE_LOADING before EnterGame.
         }
 
         public void SendMove(MoveFuncType func, byte rot, int x, int y, uint time = 0)
         {
-            if (State != GameState.InGame)
+            if (!_active || !_gameConnection || State != GameState.InGame)
                 return;
 
             var req = CGMovePacket.Create(func, rot, x, y, time);
@@ -144,27 +220,43 @@ namespace Rokin2.Game
             if (State == GameState.InGame)
             {
                 // Do not fabricate a character-select phase while the server is still in GAME.
-                _network.Disconnect("Relog requires a new authenticated session");
+                Disconnect();
             }
         }
 
         private async Task ConnectGameAsync(uint key) {
-            var old = _network;
-            old.OnConnected -= HandleConnected; old.OnDisconnected -= HandleDisconnected; old.OnPacketReceived -= HandlePacket;
-            old.Dispose();
-            _network = _gameNetworkFactory();
-            _network.OnConnected += HandleConnected; _network.OnDisconnected += HandleDisconnected; _network.OnPacketReceived += HandlePacket;
-            Combat.BindNetwork(_network); Inventory.BindNetwork(_network);
-            _loginKey = key; _gameConnection = true; SetState(GameState.Connecting);
+            RetireConnection(); // Keep the reusable auth transport; each game connection is fresh.
+            long version = _sessionVersion;
             try {
-                if (_gameGateway != null && _network is WebSocketNetworkClient ws) await ws.ConnectToUriAsync(_gameGateway);
+                var game = _gameNetworkFactory();
+                if (game == null || ReferenceEquals(game, _authNetwork)) throw new InvalidOperationException("Expected a fresh game transport");
+                _network = game;
+                _loginKey = key; _gameConnection = true; _active = true;
+                BindNetwork(); SetState(GameState.Connecting);
+                if (!IsCurrent(version)) return;
+                if (_gameGateway != null) {
+                    if (!(_network is WebSocketNetworkClient ws)) throw new InvalidOperationException("WebSocket game transport required");
+                    await ws.ConnectToUriAsync(_gameGateway);
+                }
                 else await _network.ConnectAsync(_host, _gamePort);
-            } catch { HandleDisconnected("Game connection failed"); OnLoginFailed?.Invoke("Game connection failed"); }
+            } catch {
+                if (!_disposed && version == _sessionVersion) {
+                    HandleDisconnected("Game connection failed"); OnLoginFailed?.Invoke("Game connection failed");
+                }
+            }
         }
 
         private void HandlePacket(ushort header, ReadOnlyMemory<byte> payload)
         {
             ReadOnlySpan<byte> span = payload.Span;
+            if (!PacketFraming.TryReadHeader(span, out var wireHeader, out var wireLength) ||
+                wireHeader != header || wireLength != span.Length)
+            { HandleDisconnected("Invalid packet framing"); return; }
+
+            bool world = _gameConnection && (State == GameState.EnteringGame || State == GameState.InGame);
+            if (!world && header != GCHeaders.AuthSuccess && header != GCHeaders.Phase &&
+                header != GCHeaders.LoginSuccess3 && header != GCHeaders.LoginSuccess4 &&
+                header != GCHeaders.LoginFailure && header != GCHeaders.Ping) return;
 
             switch (header)
             {
@@ -175,38 +267,41 @@ namespace Rokin2.Game
                 case GCHeaders.AuthSuccess:
                     if (!_gameConnection && State == GameState.LoggingIn && span.Length == 9 && span[8] == 1) {
                         uint key = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(span.Slice(4,4));
-                        if (key == 0) { _network.Disconnect("Invalid login key"); return; }
-                        _ = ConnectGameAsync(key);
-                    } else { _network.Disconnect("Authentication rejected"); OnLoginFailed?.Invoke("Authentication rejected"); }
+                        if (key == 0) { HandleDisconnected("Invalid login key"); OnLoginFailed?.Invoke("Invalid login key"); return; }
+                        GameConnectionAttempt = ConnectGameAsync(key);
+                    } else { HandleDisconnected("Authentication rejected"); OnLoginFailed?.Invoke("Authentication rejected"); }
                     break;
                 case GCHeaders.Phase:
-                    if (span.Length != 5) break;
+                    if (span.Length != 5) { HandleDisconnected("Invalid server phase"); break; }
                     if (span[4] == 4 && State == GameState.EnteringGame && !_enterSent) {
                         _enterSent = true; var enter = CGEnterGamePacket.Create();
                         _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.EnterGame, in enter));
                     }
-                    if (span[4] == 5 && State == GameState.EnteringGame) SetState(GameState.InGame);
+                    if (span[4] == 5 && State == GameState.EnteringGame && _enterSent) SetState(GameState.InGame);
                     break;
                 case GCHeaders.MainCharacter:
                     if (span.Length >= 8) Entities.SetLocalPlayer(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(span.Slice(4,4)));
                     break;
                 case GCHeaders.LoginSuccess3:
                 case GCHeaders.LoginSuccess4:
-                    if (PacketFraming.TryDeserializeStruct<GCLoginSuccessPacket>(span, out var success))
-                    {
-                        AccountCharacters[0] = success.Player0;
-                        AccountCharacters[1] = success.Player1;
-                        AccountCharacters[2] = success.Player2;
-                        AccountCharacters[3] = success.Player3;
-                        SetState(GameState.CharacterSelect);
-                        OnCharacterListReceived?.Invoke();
-                    }
+                    if (!_gameConnection || State != GameState.LoggingIn ||
+                        span.Length != System.Runtime.InteropServices.Marshal.SizeOf<GCLoginSuccessPacket>() ||
+                        !PacketFraming.TryDeserializeStruct<GCLoginSuccessPacket>(span, out var success))
+                    { HandleDisconnected("Unexpected character list"); break; }
+                    AccountCharacters[0] = success.Player0;
+                    AccountCharacters[1] = success.Player1;
+                    AccountCharacters[2] = success.Player2;
+                    AccountCharacters[3] = success.Player3;
+                    SetState(GameState.CharacterSelect);
+                    OnCharacterListReceived?.Invoke();
                     break;
 
                 case GCHeaders.LoginFailure:
-                    if (PacketFraming.TryDeserializeStruct<GCLoginFailurePacket>(span, out var failure))
+                    if (State == GameState.LoggingIn && span.Length == System.Runtime.InteropServices.Marshal.SizeOf<GCLoginFailurePacket>() &&
+                        PacketFraming.TryDeserializeStruct<GCLoginFailurePacket>(span, out var failure))
                     {
-                        SetState(GameState.Connected);
+                        if (_gameConnection) HandleDisconnected("Game login rejected");
+                        else SetState(GameState.Connected);
                         OnLoginFailed?.Invoke(failure.GetStatus());
                     }
                     break;
