@@ -4,5 +4,7 @@
     <type fullname="Rokin2.Settings.SettingsContainer" preserve="all" />
     <type fullname="Rokin2.Settings.GraphicsSettings" preserve="all" />
     <type fullname="Rokin2.Settings.AudioSettings" preserve="all" />
+    <type fullname="Rokin2.Patch.PatchManifest" preserve="all" />
+    <type fullname="Rokin2.Patch.PatchFileEntry" preserve="all" />
   </assembly>
 </linker>
