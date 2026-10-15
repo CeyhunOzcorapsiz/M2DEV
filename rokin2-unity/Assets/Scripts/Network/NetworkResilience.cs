@@ -19,7 +19,7 @@ namespace Rokin2.Network
         {
             // Exponential backoff: 1000ms, 2000ms, 4000ms, 8000ms, 16000ms
             int delay = BaseDelayMs * (1 << Math.Min(_reconnectAttempt, 4));
-            _reconnectAttempt++;
+            _reconnectAttempt = Math.Min(_reconnectAttempt+1,4);
             return Math.Min(delay, MaxDelayMs);
         }
 
@@ -30,14 +30,9 @@ namespace Rokin2.Network
 
         public bool EnqueuePacket(byte[] packet)
         {
-            if (_pendingBuffer.Count >= MaxBufferedPackets)
-            {
-                // Discard oldest packet to avoid unbounded memory growth
-                _pendingBuffer.Dequeue();
-            }
-
-            _pendingBuffer.Enqueue(packet);
-            return true;
+            // Requests belong to their encrypted session. Replaying economy packets on
+            // reconnect can repeat purchases, transfers or rewards. No replay whitelist exists.
+            return false;
         }
 
         public List<byte[]> DrainPendingBuffer()

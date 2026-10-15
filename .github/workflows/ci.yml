@@ -25,6 +25,7 @@ jobs:
           sparse-checkout: |
             rokin2-unity
             tools/gateway
+            tools/patch-signing
             tools/tests/unity_protocol
             tools/tests/unity_gateway
             m2dev-server-src/vendor/libsodium
@@ -42,6 +43,7 @@ jobs:
         run: |
           dotnet test tools/tests/unity_protocol/Rokin2.Protocol.Tests.csproj -p:NativePluginPath=/tmp/rokin2-native/librokin2_crypto.so
           dotnet build rokin2-unity/Rokin2.Protocol.csproj -f netstandard2.1
+          dotnet build tools/patch-signing/PatchSigning.csproj
       - name: Test opaque WebSocket gateway
         run: |
           python3 -m venv /tmp/rokin2-gateway-env
