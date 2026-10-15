@@ -1,3 +1,6 @@
+#ifdef ENABLE_DEV_TEST_LAB
+#include "../../../m2dev-server-src/src/common/dev_test_lab.h"
+#endif
 #pragma once
 #include "../../../m2dev-server-src/src/common/material_storage.h"
 #include "../../../m2dev-server-src/src/common/account_storage.h"

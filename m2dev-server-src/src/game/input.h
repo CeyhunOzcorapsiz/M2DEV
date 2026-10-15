@@ -181,6 +181,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_ACHIEVEMENTS
         int HandleAchievement(LPDESC,const char*);
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+        int HandleDevTestLab(LPDESC,const char*);
+#endif
 #ifdef ENABLE_CHANNEL_CHANGE
         int HandleChannelTransfer(LPDESC d, const char* p);
         int HandleShopEditor(LPDESC d, const char* p);

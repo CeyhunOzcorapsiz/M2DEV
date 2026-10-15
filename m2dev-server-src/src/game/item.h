@@ -51,11 +51,24 @@ class CItem : public CEntity
 		DWORD		GetWearFlag()		{ return m_pProto ? m_pProto->dwWearFlags : 0; }
 #ifdef ENABLE_SEAL_VAULT
 		// K21: a bound seal (socket1) behaves like GIVE/MYSHOP/SAFEBOX/DROP-protected everywhere.
-		DWORD		GetAntiFlag()		{ return m_pProto ? (m_pProto->dwAntiFlags | (m_pProto->bType == ITEM_EMBLEM && m_alSockets[1] ? (ITEM_ANTIFLAG_GIVE | ITEM_ANTIFLAG_MYSHOP | ITEM_ANTIFLAG_SAFEBOX | ITEM_ANTIFLAG_DROP) : 0) | (m_pProto->bType == ITEM_EMBLEM && m_alSockets[2] ? (ITEM_ANTIFLAG_SELL | ITEM_ANTIFLAG_DROP) : 0)) : 0; }
+		DWORD		GetAntiFlag()		{ return m_pProto ? (m_pProto->dwAntiFlags | DevTestLabAntiFlags() | (m_pProto->bType == ITEM_EMBLEM && m_alSockets[1] ? (ITEM_ANTIFLAG_GIVE | ITEM_ANTIFLAG_MYSHOP | ITEM_ANTIFLAG_SAFEBOX | ITEM_ANTIFLAG_DROP) : 0) | (m_pProto->bType == ITEM_EMBLEM && m_alSockets[2] ? (ITEM_ANTIFLAG_SELL | ITEM_ANTIFLAG_DROP) : 0)) : 0; }
 		bool		IsSeal() const		{ return m_pProto && m_pProto->bType == ITEM_EMBLEM; }
 #else
-		DWORD		GetAntiFlag()		{ return m_pProto ? m_pProto->dwAntiFlags : 0; }
+		DWORD		GetAntiFlag()		{ return m_pProto ? (m_pProto->dwAntiFlags | DevTestLabAntiFlags()) : 0; }
 		bool		IsSeal() const		{ return false; }
+#endif
+        DWORD DevTestLabAntiFlags() const {
+#ifdef ENABLE_DEV_TEST_LAB
+            if(m_devTestLabItem) return ITEM_ANTIFLAG_GIVE|ITEM_ANTIFLAG_SELL|ITEM_ANTIFLAG_MYSHOP|ITEM_ANTIFLAG_SAFEBOX|ITEM_ANTIFLAG_DROP|ITEM_ANTIFLAG_PKDROP;
+#endif
+            return 0;
+        }
+#ifdef ENABLE_DEV_TEST_LAB
+        void MarkDevTestLabItem(){m_devTestLabItem=true;SetSkipSave(true);}
+        bool IsDevTestLabItem() const{return m_devTestLabItem;}
+    private:
+        bool m_devTestLabItem=false;
+    public:
 #endif
 		DWORD		GetImmuneFlag()		{ return m_pProto ? m_pProto->dwImmuneFlag : 0; }
 

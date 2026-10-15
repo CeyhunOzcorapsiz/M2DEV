@@ -38,6 +38,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 
 #include "questlua.h"
 #include "threeway_war.h"
@@ -293,6 +296,10 @@ bool CHARACTER::Attack(LPCHARACTER pkVictim, BYTE bType)
 
 void CHARACTER::DeathPenalty(BYTE bTown)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    if(DevTestLab::IsLabMap(GetMapIndex()))return;
+#endif
+
 	sys_log(1, "DEATH_PERNALY_CHECK(%s) town(%d)", GetName(), bTown);
 
 	Cube_close(this);
@@ -729,6 +736,9 @@ void AppendSealDrops(LPCHARACTER victim, LPCHARACTER killer, std::vector<LPITEM>
 
 void CHARACTER::Reward(bool bItemDrop)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    if(DevTestLab::IsLabMap(GetMapIndex()))return;
+#endif
 	if (GetRaceNum() == 5001) // 왜구는 돈을 무조건 드롭
 	{
 		PIXEL_POSITION pos;
@@ -1276,19 +1286,27 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 		}
 	}
 
+    bool labKill=false;
+#ifdef ENABLE_DEV_TEST_LAB
+    labKill=DevTestLab::IsLabMap(GetMapIndex());
+#endif
 	if (!pkKiller && m_dwKillerPID)
 		pkKiller = CHARACTER_MANAGER::instance().FindByPID(m_dwKillerPID);
 #ifdef ENABLE_ACHIEVEMENTS
-	if (!IsPC() && pkKiller && pkKiller->IsPC())
+	if (!labKill && !IsPC() && pkKiller && pkKiller->IsPC())
 		pkKiller->AchievementNote(IsStone() ? Achievement::Stones : GetMobRank() >= MOB_RANK_BOSS ? Achievement::Bosses : Achievement::Monsters, 1);
 #endif
 #ifdef ENABLE_MEMORIES
-	if (!IsPC() && pkKiller && pkKiller->IsPC())
+	if (!labKill && !IsPC() && pkKiller && pkKiller->IsPC())
 		pkKiller->MemoryOnBossKill(this);
 #endif
 #ifdef ENABLE_CONTRACTS
-	if (!IsPC() && pkKiller && pkKiller->IsPC())
+	if (!labKill && !IsPC() && pkKiller && pkKiller->IsPC())
 		pkKiller->ContractOnKill(this);
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+	if (labKill && !IsPC() && pkKiller && pkKiller->IsPC())
+		CDevTestLabManager::instance().OnMonsterKilled(pkKiller, this);
 #endif
 
 	m_dwKillerPID = 0; // 반드시 초기화 해야함 DO NOT DELETE THIS LINE UNLESS YOU ARE 1000000% SURE
@@ -1303,11 +1321,11 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 		if (pkKiller->m_pkChrTarget == this)
 			pkKiller->SetTarget(NULL);
 
-		if (!IsPC() && pkKiller->GetDungeon())
+		if (!labKill && !IsPC() && pkKiller->GetDungeon())
 			pkKiller->GetDungeon()->IncKillCount(pkKiller, this);
 
 #ifdef ENABLE_BATTLE_PASS
-		if (!IsPC())
+		if (!labKill && !IsPC())
 		{
 			if (IsStone())
 				CBattlePassManager::instance().TriggerProgress(pkKiller, BP_MISSION_STONE);
@@ -1344,7 +1362,7 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 	}
 	//END_CHECK_FORKEDROAD_WAR
 
-	if (pkKiller &&
+	if (!labKill && pkKiller &&
 			!isAgreedPVP &&
 			!isUnderGuildWar &&
 			IsPC() &&
@@ -1467,6 +1485,9 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 		sys_log(1, "DEAD: %s %p", GetName(), this);
 		REMOVE_BIT(m_pointsInstant.instant_flag, INSTANT_FLAG_DEATH_PENALTY);
 	}
+
+	if (labKill)
+		REMOVE_BIT(m_pointsInstant.instant_flag, INSTANT_FLAG_DEATH_PENALTY);
 
 	ClearSync();
 
@@ -1754,6 +1775,10 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 		dam = CEmblemEngine::instance().OnDealDamage(pAttacker, this, dam, type);
 	else if (IsPC() && pAttacker != this && !pAttacker->IsPC())
 		dam = CEmblemEngine::instance().OnTakeDamage(this, pAttacker, dam, type);
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+	if (pAttacker->IsPC() && !IsPC())
+		CDevTestLabManager::instance().OnDamageDealt(pAttacker, this, dam);
 #endif
 
 	if (DAMAGE_TYPE_MAGIC == type)

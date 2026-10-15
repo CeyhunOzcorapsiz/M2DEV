@@ -362,6 +362,10 @@ class Interface(object):
 	################################
 
 	def Close(self):
+		window = getattr(self, "wndDevTestLab", None)
+		if window:
+			window.Close()
+		self.wndDevTestLab = None
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
@@ -2177,6 +2181,29 @@ class Interface(object):
 	def RecordLootYang(self, amount):
 		if hasattr(self, 'wndLiveLoot') and self.wndLiveLoot:
 			self.wndLiveLoot.RecordYang(amount)
+
+	def ToggleDevTestLabWindow(self):
+		import net
+		if not hasattr(net, "SendDevTestLab"):
+			return
+		window = getattr(self, "wndDevTestLab", None)
+		if window is None:
+			import uidevtestlab
+			window = self.wndDevTestLab = uidevtestlab.DevTestLabWindow()
+		if window.IsShow():
+			window.Close()
+		else:
+			window.Open()
+
+	def UpdateDevTestLab(self, status, *args):
+		window = getattr(self, "wndDevTestLab", None)
+		if window is None:
+			import uidevtestlab
+			window = self.wndDevTestLab = uidevtestlab.DevTestLabWindow()
+		window.UpdateInfo(*args)
+		if status:
+			import chat
+			chat.AppendChat(chat.CHAT_TYPE_INFO, "Test laboratuvari istegi reddedildi (durum %d)." % status)
 
 	def ToggleEmblemWindow(self):
 		# The prototype emblem window had no server backing; the Seal Vault replaces it.

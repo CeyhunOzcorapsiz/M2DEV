@@ -64,6 +64,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 
 
 extern const BYTE g_aBuffOnAttrPoints;
@@ -423,6 +426,10 @@ void CHARACTER::Destroy()
 	if (IsPC())
 		CEmblemEngine::instance().Remove(this);
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+	if (IsPC())
+		CDevTestLabManager::instance().OnCharacterDisconnect(this);
+#endif
 
 	CloseMyShop();
 
@@ -602,6 +609,13 @@ const char * CHARACTER::GetName() const
 
 void CHARACTER::OpenMyShop(const char * c_pszSign, TShopItemTable * pTable, BYTE bItemCount)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+	if (CDevTestLabManager::instance().IsInLab(this))
+	{
+		ChatPacket(CHAT_TYPE_INFO, "Test alaninda pazar kurulamaz.");
+		return;
+	}
+#endif
 	if (GetPart(PART_MAIN) > 2)
 	{
 		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("갑옷을 벗어야 개인 상점을 열 수 있습니다."));
@@ -1311,6 +1325,9 @@ void CHARACTER::FlushDelayedSaveItem()
 
 void CHARACTER::Disconnect(const char * c_pszReason)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().OnCharacterDisconnect(this);
+#endif
 #ifdef ENABLE_AUTO_RECONNECT
     // Snapshot before party unlink/save changes the character's private-map state.
     if (GetDesc())
@@ -5294,6 +5311,8 @@ void CHARACTER::SetWarpLocation(long lMapIndex, long x, long y)
 	m_lWarpMapIndex = lMapIndex;
 }
 
+void CHARACTER::SetWarpLocationPixels(long map,long x,long y) { m_lWarpMapIndex=map;m_posWarp.x=x;m_posWarp.y=y; }
+
 void CHARACTER::SaveExitLocation()
 {
 	m_posExit = GetXYZ();
@@ -5352,6 +5371,9 @@ bool CHARACTER::WarpSet(long x, long y, long lPrivateMapIndex)
 #ifdef ENABLE_AUTO_RECONNECT
     // Only a validated transfer suppresses recovery; failed WarpSet keeps it eligible.
     SuppressReconnect();
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().BeforeWarp(this,lMapIndex);
 #endif
 	Stop();
 	Save();
@@ -5446,6 +5468,10 @@ void CHARACTER::WarpEnd()
 
 		P2P_MANAGER::instance().Send(&p, sizeof(TPacketGGLogin));
 	}
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().OnEnterGame(this);
+#endif
+
 }
 
 bool CHARACTER::Return()

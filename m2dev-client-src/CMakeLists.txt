@@ -160,6 +160,14 @@ include_directories("extern/include")
 include_directories("vendor/libsodium/src/libsodium/include")
 include_directories("vendor/freetype-2.13.3/include")
 
+option(ENABLE_DEV_TEST_LAB "Enable GM-only typed test lab panel" OFF)
+if(ENABLE_DEV_TEST_LAB)
+    if(NOT ENABLE_SEAL_VAULT OR NOT ENABLE_EMBLEM_V2)
+        message(FATAL_ERROR "ENABLE_DEV_TEST_LAB requires ENABLE_SEAL_VAULT and ENABLE_EMBLEM_V2")
+    endif()
+    add_compile_definitions(ENABLE_DEV_TEST_LAB)
+endif()
+
 # Add subdirectories for libraries and executables
 add_subdirectory(vendor)
 add_subdirectory(src)

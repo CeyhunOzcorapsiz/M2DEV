@@ -938,6 +938,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
         }
 #endif
 		void			SetWarpLocation(long lMapIndex, long x, long y);
+        void SetWarpLocationPixels(long map,long x,long y);
 		void			WarpEnd();
 		const PIXEL_POSITION & GetWarpPosition() const { return m_posWarp; }
 		bool			WarpToPID(DWORD dwPID);

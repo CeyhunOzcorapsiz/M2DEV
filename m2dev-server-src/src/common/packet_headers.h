@@ -12,6 +12,7 @@
 #include "emblem_packets.h"
 #include "skill_marks.h"
 #include "contracts.h"
+#include "dev_test_lab.h"
 
 #include <cstdint>
 #include "channel_transfer.h"
@@ -58,6 +59,7 @@ namespace CG
     constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::CGHeader;
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::CGHeader;
     constexpr uint16_t SHOP_EDITOR = channel_transfer::EditorHeader;
+    constexpr uint16_t DEV_TEST_LAB = DevTestLab::CGHeader;
     // Control
     constexpr uint16_t PONG               = 0x0006;
     constexpr uint16_t KEY_RESPONSE       = 0x000A;
@@ -167,6 +169,7 @@ namespace GC
 {
     constexpr uint16_t MATERIAL_STORAGE = MaterialStorage::GCHeader;
     constexpr uint16_t CHANNEL_TRANSFER = channel_transfer::GCHeader;
+    constexpr uint16_t DEV_TEST_LAB = DevTestLab::GCHeader;
     // Control
     constexpr uint16_t PING               = 0x0007;
     constexpr uint16_t PHASE              = 0x0008;

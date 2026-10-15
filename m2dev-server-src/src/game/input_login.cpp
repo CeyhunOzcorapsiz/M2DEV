@@ -1,4 +1,7 @@
 #include "stdafx.h"
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 #include "constants.h"
 #include "config.h"
 #include "utils.h"
@@ -543,6 +546,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	ch->ReviveInvisible(5);
 
 	d->SetPhase(PHASE_GAME);
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().OnEnterGame(ch);
+#endif
 
 	if(ch->GetItemAward_cmd())																		//게임페이즈 들어가면
 		quest::CQuestManager::instance().ItemInformer(ch->GetPlayerID(),ch->GetItemAward_vnum());	//questmanager 호출
