@@ -30,3 +30,11 @@ Yazarları (game/auth/db) durdur, yedeği doğrula, sırayla migration 018'i uyg
 - [ ] Sunucu açılışı/syserr, istemci proto pack yüklemesi ve rehber baştan sona.
 
 Oyun içinde doğrulanmadı. Faz U07, güncel head üzerinde Claude faz sonu review'ı bekliyor.
+
+## #85 ikinci review düzeltmesi
+
+İstemci `locale/en/item_proto` ve `locale/tr/item_proto`, gerçek DumpProto ile yeniden üretildi: her biri 6041 kayıt, 236 bayt stride; 60064–60089 ve sekiz 1205000..1205140 çekirdeği DumpProto girdisinde doğrulandı. Yalnız item_proto dağıtıldı; mob_proto yalnız ignored build ara çıktısıdır. Yeniden üretim: `tools/starter/build_client_proto.py --dump <DumpProto.exe>`.
+
+Ödüle uygun olmayan ilk yükleme (GM/import seviyesi, oyun süresi, yabancı/eksik karakter veya yang tavanı) account ledger'a sıfır ödülle kaydedilir ve `SELECT 0` döner; `PLAYER_LOAD_FAILED` oluşturmaz. Sonraki giriş veya uygun alt karakter de ödeme yapmaz. Gerçek SQL hatası/taşması handler'da tüm ödülü geri alır ve DB hata sonucunu korur. 018 henüz main'e uygulanmadığı için aynı yeni migration ve byte-eş deploy kopyası review kapsamında güncellendi.
+
+Yerel izole MariaDB testi: uygun ödeme, alt/silme tekrarı, iki bağlantılı yarış, GM seviyesi/önceki oyun süresi/yang tavanında başarılı ödülsüz yanıt, yabancı/NULL karakter, gerçek SQL hata enjeksiyonu, material overflow rollback ve retry geçti. Oyun içi giriş/tooltip/takma doğrulaması henüz yapılmadı.
