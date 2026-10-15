@@ -1,0 +1,273 @@
+dosya,locale_list,grup,on_sinif,ilk_karar,gerekce
+arena_manager.quest,EVET,pvp,PvP arena yöneticisi,Kaldırma adayı,PvP kapsam dışı (VISION.md). Bağımlı NPC/harita/parti ayrıştırması gerekli.
+arne_test1.quest,HAYIR,test,Geliştirici test,Geliştirme manifestine taşı,Üretim manifestinde zaten yok. Dosya korunsun.
+arne_test2.quest,HAYIR,test,Geliştirici test,Geliştirme manifestine taşı,Üretim manifestinde zaten yok. Dosya korunsun.
+assassin_shop_box.quest,EVET,etkinlik_kutu,Eski kutu/shop etkinliği,Emekliye ayırma adayı,"Drop, shop ve item ekonomisi taraması gerekli."
+blacksmith.quest,EVET,temel_npc,Demirci NPC,Koru — birleştir,"Temel yükseltme/onarım işlevi korunur, yeni UI'dan erişim sağlanır."
+buy_fishrod.quest,EVET,yan_ugras,Balıkçılık — olta satın alma,Beklet,Balıkçılık kararına kadar korunur.
+change_empire.quest,EVET,sistem,Ülke değiştirme,Değerlendir,"PvE'de ülke mekaniğinin yeri gözden geçirilecek."
+change_guild_master.quest,EVET,lonca,Lonca başkanı değişimi,Koru,PvE lonca işlevi korunur.
+change_name.quest,EVET,sistem,İsim değiştirme,Koru,Temel hesap işlevi.
+charge_cash_by_voucher.quest,EVET,magaza,Nakit yükleme kuponu,Emekliye ayırma adayı,"Güç satmama ilkesi; kupon mekanizması yerine ücretsiz model."
+check_trans_ticket.quest,EVET,sistem,Transfer bileti kontrolü,Değerlendir,Yeni akışa uygunluk kontrolü.
+christmas_costume_shop_box.quest,EVET,etkinlik_kutu,Noel kostüm kutusu,Emekliye ayırma adayı,"Eski mevsimsel etkinlik. Drop/shop/item taraması gerekli."
+christmas_santa.quest,EVET,etkinlik_mevsim,Noel — Noel Baba,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+christmas_tree.quest,EVET,etkinlik_mevsim,Noel — Noel ağacı,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+collect_herb_lv10.quest,EVET,biyolog,Bitki toplama lv10,Dönüştür,"K2: canlı öncesi DB sıfırlanır. Yeni ilerleme akışına entegre."
+collect_herb_lv15.quest,EVET,biyolog,Bitki toplama lv15,Dönüştür,Yukarıdaki gibi.
+collect_herb_lv20.quest,EVET,biyolog,Bitki toplama lv20,Dönüştür,Yukarıdaki gibi.
+collect_herb_lv25.quest,EVET,biyolog,Bitki toplama lv25,Dönüştür,Yukarıdaki gibi.
+collect_herb_lv4.quest,EVET,biyolog,Bitki toplama lv4,Dönüştür,Yukarıdaki gibi.
+collect_herb_lv7.quest,EVET,biyolog,Bitki toplama lv7,Dönüştür,Yukarıdaki gibi.
+couple_ring.quest,EVET,evlilik_kalinti,Çift yüzüğü,Emekliye ayırma adayı,"Evlilik sistemi Temizlik-2'de kaldırıldı. Yüzük ekonomisi taraması gerekli."
+cube.quest,EVET,zanaat,Küp (zanaat),Dönüştür,"Zanaat Rotası (K4) ile değiştirilecek."
+cube_opener_list.quest,EVET,zanaat,Küp açıcı listesi,Dönüştür,cube.quest ile birlikte dönüştür.
+devilcatacomb_zone.quest,EVET,zindan,Şeytan tapınağı bölge,K17 akışa dönüştür,"Kısa zindan akışı, giriş/çıkış güvenliği."
+deviltower_2.quest,HAYIR,zindan,Şeytan kulesi 2,Değerlendir,"locale_list'te yok ama dosya mevcut. Manifeste durumu netleştirilecek."
+deviltower_zone.quest,EVET,zindan,Şeytan kulesi bölge,K17 akışa dönüştür,"Kısa zindan akışı."
+dragon_lair.quest,EVET,zindan,Ejder yuvası,K17 akışa dönüştür,"Boss ve ödül akışı kısa formata."
+dragon_lair_access.quest,EVET,zindan,Ejder yuvası erişim,K17 akışa dönüştür,Giriş koşulu sadeleştirilecek.
+dragon_lair_weekly.quest,EVET,zindan,Ejder yuvası haftalık,K17 akışa dönüştür,Haftalık sınır K17 bütçesi ile ayarlanır.
+dragon_soul.quest,EVET,dragon_soul,Dragon Soul ana,Kaldırma adayı,"DS → Mühür Kasası (K20). Taşıyıcı kod ayrıştırması gerekli."
+dragon_soul_daily_gift.quest,EVET,dragon_soul,DS günlük hediye,Kaldırma adayı,"DS sistemi emekli. Hediye ekonomisi kontrolü."
+dragon_soul_daily_gift_mgr.quest,EVET,dragon_soul,DS günlük hediye yönetici,Kaldırma adayı,Yukarıdaki gibi.
+dragon_soul_refine.quest,EVET,dragon_soul,DS yükseltme,Kaldırma adayı,"DS → Mühür besleme (K20)."
+dragon_soul_shop.quest,EVET,dragon_soul,DS mağazası,Kaldırma adayı,"DS → Mühür Kasası."
+dungeon_difficulty.quest,EVET,zindan,Zindan zorluk seçimi,Koru — güncelle,"K25 zorluk katsayıları entegre edilecek."
+energy_system.quest,EVET,sistem,Enerji sistemi,Değerlendir,"Kullanım ve oyun döngüsüne uygunluğu kontrol."
+entry_event_map.quest,EVET,etkinlik_harita,Etkinlik haritası girişi,Emekliye ayırma adayı,"Eski etkinlik harita girişi."
+event_easter.quest,HAYIR,etkinlik_mevsim,Paskalya etkinliği,Emekliye ayırma adayı,"Eski mevsimsel etkinlik. locale_list'te yok."
+event_easter_2012.quest,HAYIR,etkinlik_mevsim,Paskalya 2012,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+event_easter_2013.quest,EVET,etkinlik_mevsim,Paskalya 2013,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+event_flame_dungeon_open.quest,EVET,etkinlik_zindan,Alev zindanı açılış,Değerlendir,"Alev zindanı akışıyla birlikte değerlendir."
+event_halloween_hair.quest,EVET,etkinlik_mevsim,Cadılar bayramı saç,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+event_mob_invasion.quest,HAYIR,etkinlik_mevsim,Mob istilası,Emekliye ayırma adayı,"locale_list'te yok. Eski dünya etkinliği."
+event_mystery_box.quest,EVET,etkinlik_kutu,Gizemli kutu,Emekliye ayırma adayı,"Eski kutu etkinliği."
+event_ramadan.quest,EVET,etkinlik_mevsim,Ramazan etkinliği,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+find_brother_article.quest,EVET,hikaye,Kardeş eşyasını bul,Değerlendir,"Hikaye görevi. Yeni başlangıç akışına uygunluk."
+find_senior_soldier.quest,EVET,hikaye,Kıdemli askeri bul,Değerlendir,Yukarıdaki gibi.
+find_squareguard.quest,EVET,hikaye,Meydan muhafızını bul,Değerlendir,Yukarıdaki gibi.
+fisher.quest,EVET,yan_ugras,Balıkçılık,Beklet,"Ekonomi kararına kadar korunur."
+flame_dungeon.quest,EVET,zindan,Alev zindanı,K17 akışa dönüştür,"Kısa zindan akışı."
+forked_road.quest,EVET,hikaye,Çatallaşan yol,Değerlendir,"Hikaye/rota seçimi."
+fortune_telling.quest,EVET,yan_ugras,Fal bakma,Değerlendir,"RNG tabanlı; hedeflenebilirlik ilkesine uygunluk."
+game_option.quest,EVET,sistem,Oyun seçenekleri,Koru,Temel ayar altyapısı.
+ghost_story.quest,EVET,hikaye,Hayalet hikayesi,Değerlendir,Hikaye görevi.
+give_basic_weapon.quest,HAYIR,baslangic,Temel silah ver (eski),Değerlendir,"locale_list'te yok. give_basic_weapon_new ile ilişki."
+give_basic_weapon_new.quest,EVET,baslangic,Temel silah ver (yeni),Koru — güncelle,"Başlangıç kiti akışı (U07)."
+goldbar.quest,EVET,ekonomi,Altın çubuk,Koru,"Yang ekonomisi aracı."
+goto_empire_castle.quest,EVET,isimlama,İmparatorluk kalesi ışınlama,Değerlendir,"PvE'de ülke kale mekaniği."
+guild_building.quest,EVET,lonca,Lonca binası,Koru,"PvE lonca işlevi."
+guild_building_alter_of_power.quest,EVET,lonca,Lonca — güç sunağı,Koru,Lonca gelişimi.
+guild_building_melt.quest,EVET,lonca,Lonca — eritme,Koru,Lonca zanaat.
+guild_building_npc.quest,EVET,lonca,Lonca — NPC,Koru,Lonca altyapısı.
+guild_create.quest,EVET,lonca,Lonca oluştur,Koru,Temel lonca işlevi.
+guild_manage.quest,EVET,lonca,Lonca yönetimi,Koru,Lonca yönetimi.
+guild_ranking.quest,EVET,lonca,Lonca sıralaması,Koru — güncelle,"PvE sıralamasına uyarla."
+guild_war_bet.quest,EVET,pvp,Lonca savaşı bahis,Kaldırma adayı,"PvP kapsam dışı."
+guild_war_join.quest,EVET,pvp,Lonca savaşı katılım,Kaldırma adayı,"PvP kapsam dışı."
+guild_war_observer.quest,EVET,pvp,Lonca savaşı izleyici,Kaldırma adayı,"PvP kapsam dışı."
+hair.quest,EVET,kozmetik,Saç modeli,Koru,"Kozmetik sistem."
+hair_shop.quest,EVET,kozmetik,Saç mağazası,Koru — birleştir,"Kozmetik erişim noktası; merkez NPC'ye taşınabilir."
+harvest_festival.quest,EVET,etkinlik_mevsim,Hasat festivali,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+heavens_cave_escape.quest,EVET,zindan,Cennet mağarası kaçış,K17 akışa dönüştür,Kısa zindan akışı.
+heavens_cave_keyquest.quest,EVET,zindan,Cennet mağarası anahtar,K17 akışa dönüştür,"Anahtar mekanizması K17'ye göre kaldırılır."
+horse_exchange_ticket.quest,EVET,binek,At değişim bileti,Değerlendir,"Binek sistemiyle birlikte."
+horse_guard.quest,EVET,binek,At muhafızı,Değerlendir,Binek sistemi.
+horse_levelup.quest,EVET,binek,At seviye atlama,Değerlendir,Binek sistemi.
+horse_menu.quest,EVET,binek,At menüsü,Değerlendir,Binek sistemi.
+horse_revive.quest,EVET,binek,At diriltme,Değerlendir,Binek sistemi.
+horse_ride.quest,EVET,binek,At sürme,Koru,Temel binek mekanizması.
+horse_summon.quest,EVET,binek,At çağırma,Koru,Temel binek mekanizması.
+horse_upgrade.quest,EVET,binek,At yükseltme,Değerlendir,Binek sistemi.
+horse_upgrade2.quest,EVET,binek,At yükseltme v2,Değerlendir,Binek sistemi.
+ingame_message.quest,HAYIR,sistem,Oyun içi mesaj,Değerlendir,"locale_list'te yok. İşlevi kontrol."
+is_yang.quest,EVET,ekonomi,Yang kontrol,Koru,Yang doğrulama.
+item_change_sex.quest,EVET,sistem,Cinsiyet değişim eşyası,Değerlendir,Eşya dönüşüm mekaniği.
+item_delete.quest,EVET,sistem,Eşya silme,Koru,Temel envanter işlevi.
+item_mall.quest,EVET,magaza,Eşya mağazası,Emekliye ayırma adayı,"Güç satmama ilkesi; mağaza kozmetik olacak."
+ItemInformer.quest,EVET,sistem,Eşya bilgilendirme,Koru,Tooltip ve bilgi altyapısı.
+knut_shop_box.quest,EVET,etkinlik_kutu,Knut kutusu,Emekliye ayırma adayı,"Eski etkinlik kutusu."
+levelup.quest,EVET,sistem,Seviye atlama,Koru — güncelle,"Temel ilerleme mekanizması. Yeni ödüller."
+main_quest_lv1.quest,EVET,ana_gorev,Ana görev lv1,K17 akışa dönüştür,"Kısa ve anlaşılır akışa uyarla."
+main_quest_lv2.quest,EVET,ana_gorev,Ana görev lv2,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv3.quest,EVET,ana_gorev,Ana görev lv3,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv6.quest,EVET,ana_gorev,Ana görev lv6,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv7.quest,EVET,ana_gorev,Ana görev lv7,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv9.quest,EVET,ana_gorev,Ana görev lv9,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv10.quest,EVET,ana_gorev,Ana görev lv10,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv12.quest,EVET,ana_gorev,Ana görev lv12,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv14.quest,EVET,ana_gorev,Ana görev lv14,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv15.quest,EVET,ana_gorev,Ana görev lv15,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv16.quest,EVET,ana_gorev,Ana görev lv16,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv27.quest,EVET,ana_gorev,Ana görev lv27,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv30.quest,EVET,ana_gorev,Ana görev lv30,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv32.quest,EVET,ana_gorev,Ana görev lv32,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv40.quest,EVET,ana_gorev,Ana görev lv40,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv47.quest,EVET,ana_gorev,Ana görev lv47,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv50.quest,EVET,ana_gorev,Ana görev lv50,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv55.quest,EVET,ana_gorev,Ana görev lv55,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv60.quest,EVET,ana_gorev,Ana görev lv60,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv66.quest,EVET,ana_gorev,Ana görev lv66,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv72.quest,EVET,ana_gorev,Ana görev lv72,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv78.quest,EVET,ana_gorev,Ana görev lv78,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv84.quest,EVET,ana_gorev,Ana görev lv84,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv90.quest,EVET,ana_gorev,Ana görev lv90,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv91.quest,EVET,ana_gorev,Ana görev lv91,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv92.quest,EVET,ana_gorev,Ana görev lv92,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv93.quest,EVET,ana_gorev,Ana görev lv93,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv94.quest,EVET,ana_gorev,Ana görev lv94,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv95.quest,EVET,ana_gorev,Ana görev lv95,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv96.quest,EVET,ana_gorev,Ana görev lv96,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv97.quest,EVET,ana_gorev,Ana görev lv97,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_lv98.quest,EVET,ana_gorev,Ana görev lv98,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_flame_lv99.quest,EVET,ana_gorev,Ana görev alev lv99,K17 akışa dönüştür,"Alev zindanı serisi."
+main_quest_flame_lv100.quest,EVET,ana_gorev,Ana görev alev lv100,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_flame_lv101.quest,EVET,ana_gorev,Ana görev alev lv101,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_flame_lv102.quest,EVET,ana_gorev,Ana görev alev lv102,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_flame_lv103.quest,EVET,ana_gorev,Ana görev alev lv103,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_flame_lv104.quest,EVET,ana_gorev,Ana görev alev lv104,K17 akışa dönüştür,Yukarıdaki gibi.
+main_quest_flame_lv105.quest,EVET,ana_gorev,Ana görev alev lv105,K17 akışa dönüştür,Yukarıdaki gibi.
+make_wonso.quest,EVET,zanaat,Wonso yapımı,Dönüştür,"Zanaat Rotası (K4) ile."
+manwoo.quest,EVET,hikaye,Manwoo,Değerlendir,Hikaye görevi.
+map_warp.quest,EVET,isimlama,Harita ışınlama,Koru — güncelle,"Temel ulaşım. Yeni harita akışına uyarla."
+mining.quest,EVET,yan_ugras,Madencilik,Beklet,"Ekonomi kararına kadar korunur."
+mount_catcher.quest,HAYIR,binek,Binek yakalama,Değerlendir,"locale_list'te yok."
+mount_prolongation.quest,HAYIR,binek,Binek süre uzatma,Değerlendir,"locale_list'te yok."
+mystery_key.quest,EVET,etkinlik_kutu,Gizemli anahtar,Emekliye ayırma adayı,"Eski etkinlik mekanizması."
+neutral_warp.quest,EVET,isimlama,Tarafsız ışınlama,Koru,"Ulaşım altyapısı."
+new_christmas.quest,HAYIR,etkinlik_mevsim,Yeni Noel,Emekliye ayırma adayı,"locale_list'te yok."
+new_christmas_2012.quest,EVET,etkinlik_mevsim,Noel 2012,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+new_christmas_2012_gift_box.quest,EVET,etkinlik_mevsim,Noel 2012 hediye kutusu,Emekliye ayırma adayı,Yukarıdaki gibi.
+new_christmas_2012_nog.quest,EVET,etkinlik_mevsim,Noel 2012 nog,Emekliye ayırma adayı,Yukarıdaki gibi.
+new_christmas_2012_sock.quest,EVET,etkinlik_mevsim,Noel 2012 çorap,Emekliye ayırma adayı,Yukarıdaki gibi.
+new_christmas_gift_box.quest,HAYIR,etkinlik_mevsim,Noel hediye kutusu,Emekliye ayırma adayı,"locale_list'te yok."
+new_christmas_nog.quest,HAYIR,etkinlik_mevsim,Noel nog,Emekliye ayırma adayı,"locale_list'te yok."
+new_christmas_sock.quest,HAYIR,etkinlik_mevsim,Noel çorap,Emekliye ayırma adayı,"locale_list'te yok."
+new_easter_gift_box.quest,EVET,etkinlik_mevsim,Paskalya hediye kutusu,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+new_easter_gift_box_gf.quest,HAYIR,etkinlik_mevsim,Paskalya hediye kutusu GF,Emekliye ayırma adayı,"locale_list'te yok."
+new_quest_lv7.quest,EVET,yan_gorev,Yan görev lv7,Değerlendir,"Yeni başlangıç akışıyla uyumluluk."
+new_quest_lv17.quest,EVET,yan_gorev,Yan görev lv17,Değerlendir,Yukarıdaki gibi.
+new_quest_lv22.quest,EVET,yan_gorev,Yan görev lv22,Değerlendir,Yukarıdaki gibi.
+new_quest_lv26.quest,EVET,yan_gorev,Yan görev lv26,Değerlendir,Yukarıdaki gibi.
+new_quest_lv28.quest,EVET,yan_gorev,Yan görev lv28,Değerlendir,Yukarıdaki gibi.
+new_quest_lv29.quest,EVET,yan_gorev,Yan görev lv29,Değerlendir,Yukarıdaki gibi.
+new_quest_lv42.quest,EVET,yan_gorev,Yan görev lv42,Değerlendir,Yukarıdaki gibi.
+new_quest_lv43.quest,EVET,yan_gorev,Yan görev lv43,Değerlendir,Yukarıdaki gibi.
+new_quest_lv52.quest,EVET,yan_gorev,Yan görev lv52,Değerlendir,Yukarıdaki gibi.
+new_quest_lv54.quest,EVET,yan_gorev,Yan görev lv54,Değerlendir,Yukarıdaki gibi.
+new_quest_lv75.quest,EVET,yan_gorev,Yan görev lv75,Değerlendir,Yukarıdaki gibi.
+new_quest_lv80.quest,EVET,yan_gorev,Yan görev lv80,Değerlendir,Yukarıdaki gibi.
+new_quest_premium_lv4.quest,EVET,yan_gorev,Premium yan görev lv4,Emekliye ayırma adayı,"Premium mekanizma güç satmama ilkesine uygun mu?"
+new_valentine_day_gift_box.quest,EVET,etkinlik_mevsim,Sevgililer günü kutusu,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+notify_test_server.quest,EVET,test,Test sunucusu bildirimi,Geliştirme manifestine taşı,"Üretim manifestinden çıkar."
+npc_talk.quest,EVET,temel_npc,NPC konuşma,Koru,Temel NPC etkileşim altyapısı.
+olympic_badge.quest,HAYIR,etkinlik_mevsim,Olimpiyat rozeti,Emekliye ayırma adayı,"locale_list'te yok."
+olympic_event_box.quest,EVET,etkinlik_mevsim,Olimpiyat kutusu,Emekliye ayırma adayı,"Eski etkinlik."
+oxevent.quest,EVET,etkinlik_pvp,OX etkinliği,Emekliye ayırma adayı,"Eski topluluk etkinliği."
+patrol_townaround.quest,EVET,hikaye,Şehir devriyesi,Değerlendir,"Başlangıç görevi."
+penetration.quest,HAYIR,test,Delici vuruş test,Geliştirme manifestine taşı,"locale_list'te yok. Test dosyası."
+pet_system.quest,EVET,pet,Pet sistemi,Koru — güncelle,"K11 Yoldaş Rol Mührü entegrasyonu."
+polymarble_test.quest,HAYIR,test,Polimorfizm test,Geliştirme manifestine taşı,"locale_list'te yok."
+pony_buy.quest,EVET,binek,Midilli satın alma,Değerlendir,Binek sistemi.
+pony_levelup.quest,EVET,binek,Midilli seviye atlama,Değerlendir,Binek sistemi.
+pre_event_heavens_cave.quest,EVET,etkinlik_zindan,Cennet mağarası ön etkinlik,Emekliye ayırma adayı,"Eski etkinlik girişi."
+pricing_lv3.quest,HAYIR,ekonomi,Fiyatlama lv3,Değerlendir,"locale_list'te yok."
+pricing_lv9.quest,EVET,ekonomi,Fiyatlama lv9,Değerlendir,NPC fiyatlama sistemi.
+pricing_lv12.quest,HAYIR,ekonomi,Fiyatlama lv12,Değerlendir,"locale_list'te yok."
+pricing_lv40.quest,HAYIR,ekonomi,Fiyatlama lv40,Değerlendir,"locale_list'te yok."
+priv_empire.quest,EVET,sistem,İmparatorluk ayrıcalığı,Değerlendir,"PvE'de ülke bonus mekaniği."
+prototype_challenge.quest,HAYIR,test,Prototip meydan okuma,Geliştirme manifestine taşı,"locale_list'te yok."
+prototype_training_fight.quest,HAYIR,test,Prototip eğitim savaşı,Geliştirme manifestine taşı,"locale_list'te yok."
+purge_test.quest,HAYIR,test,Temizleme test,Geliştirme manifestine taşı,"locale_list'te yok."
+questscroll1.quest,EVET,gorev_tomarı,Görev tomarı 1,Değerlendir,Görev tomarı sistemi.
+questscroll2.quest,EVET,gorev_tomarı,Görev tomarı 2,Değerlendir,Yukarıdaki gibi.
+questscroll3.quest,EVET,gorev_tomarı,Görev tomarı 3,Değerlendir,Yukarıdaki gibi.
+questscroll4.quest,EVET,gorev_tomarı,Görev tomarı 4,Değerlendir,Yukarıdaki gibi.
+questscroll5.quest,EVET,gorev_tomarı,Görev tomarı 5,Değerlendir,Yukarıdaki gibi.
+reset_scroll.quest,EVET,sistem,Sıfırlama tomarı,Koru,"Beceri sıfırlama (K12: ucuz sıfırlama)."
+reset_status.quest,EVET,sistem,Durum sıfırlama,Koru,Stat sıfırlama.
+ride.quest,EVET,binek,Sürme ana,Koru,Temel binek mekanizması.
+ride_halloween.quest,EVET,etkinlik_binek,Cadılar bayramı binegi,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+ride_mount_change.quest,EVET,binek,Binek değişimi,Değerlendir,Binek sistemi.
+ride_mystery_boxes.quest,EVET,etkinlik_kutu,Binek gizemli kutusu,Emekliye ayırma adayı,"Eski kutu mekanizması."
+ride_ramadan.quest,EVET,etkinlik_binek,Ramazan binegi,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+ride_ticket_change.quest,EVET,binek,Binek bilet değişimi,Değerlendir,Binek sistemi.
+ride_upgradable.quest,EVET,binek,Yükseltilebilir binek,Değerlendir,Binek sistemi.
+ride_xmas.quest,EVET,etkinlik_binek,Noel binegi,Emekliye ayırma adayı,"Eski mevsimsel etkinlik."
+ring_warp.quest,EVET,isimlama,Yüzük ışınlama,Koru,"Ulaşım aracı."
+setstate_test.quest,HAYIR,test,Durum ayar test,Geliştirme manifestine taşı,"locale_list'te yok."
+shop_reminder.quest,EVET,magaza,Mağaza hatırlatıcı,Değerlendir,Mağaza mekaniği.
+shop_ride.quest,HAYIR,magaza,Binek mağazası,Değerlendir,"locale_list'te yok."
+skill_group.quest,EVET,sistem,Beceri grubu,Koru,"Alt sınıf seçim mekanizması."
+skill_reset2.quest,EVET,sistem,Beceri sıfırlama v2,Koru,"K12: ucuz sıfırlama."
+snow_dungeon.quest,EVET,zindan,Kar zindanı,K17 akışa dönüştür,"Kısa zindan akışı."
+spider_dungeon_2floor.quest,EVET,zindan,Örümcek zindanı 2. kat,K17 akışa dönüştür,Yukarıdaki gibi.
+spider_dungeon_3floor_boss.quest,EVET,zindan,Örümcek zindanı 3. kat boss,K17 akışa dönüştür,Yukarıdaki gibi.
+subquest_01.quest,EVET,yan_gorev_eski,Yan görev 01,Değerlendir,Eski yan görev serisi. Bağımlılık incelemesi.
+subquest_02.quest,EVET,yan_gorev_eski,Yan görev 02,Değerlendir,Yukarıdaki gibi.
+subquest_03.quest,EVET,yan_gorev_eski,Yan görev 03,Değerlendir,Yukarıdaki gibi.
+subquest_04.quest,EVET,yan_gorev_eski,Yan görev 04,Değerlendir,Yukarıdaki gibi.
+subquest_05.quest,EVET,yan_gorev_eski,Yan görev 05,Değerlendir,Yukarıdaki gibi.
+subquest_06.quest,EVET,yan_gorev_eski,Yan görev 06,Değerlendir,Yukarıdaki gibi.
+subquest_07.quest,EVET,yan_gorev_eski,Yan görev 07,Değerlendir,Yukarıdaki gibi.
+subquest_08.quest,EVET,yan_gorev_eski,Yan görev 08,Değerlendir,Yukarıdaki gibi.
+subquest_09.quest,EVET,yan_gorev_eski,Yan görev 09,Değerlendir,Yukarıdaki gibi.
+subquest_10.quest,EVET,yan_gorev_eski,Yan görev 10,Değerlendir,Yukarıdaki gibi.
+subquest_11.quest,EVET,yan_gorev_eski,Yan görev 11,Değerlendir,Yukarıdaki gibi.
+subquest_12.quest,EVET,yan_gorev_eski,Yan görev 12,Değerlendir,Yukarıdaki gibi.
+subquest_13.quest,EVET,yan_gorev_eski,Yan görev 13,Değerlendir,Yukarıdaki gibi.
+subquest_15.quest,EVET,yan_gorev_eski,Yan görev 15,Değerlendir,Yukarıdaki gibi.
+subquest_16.quest,EVET,yan_gorev_eski,Yan görev 16,Değerlendir,Yukarıdaki gibi.
+subquest_17.quest,EVET,yan_gorev_eski,Yan görev 17,Değerlendir,Yukarıdaki gibi.
+subquest_18.quest,EVET,yan_gorev_eski,Yan görev 18,Değerlendir,Yukarıdaki gibi.
+subquest_19.quest,EVET,yan_gorev_eski,Yan görev 19,Değerlendir,Yukarıdaki gibi.
+subquest_20.quest,EVET,yan_gorev_eski,Yan görev 20,Değerlendir,Yukarıdaki gibi.
+subquest_21.quest,EVET,yan_gorev_eski,Yan görev 21,Değerlendir,Yukarıdaki gibi.
+subquest_22.quest,EVET,yan_gorev_eski,Yan görev 22,Değerlendir,Yukarıdaki gibi.
+subquest_23.quest,EVET,yan_gorev_eski,Yan görev 23,Değerlendir,Yukarıdaki gibi.
+subquest_24.quest,EVET,yan_gorev_eski,Yan görev 24,Değerlendir,Yukarıdaki gibi.
+subquest_25.quest,EVET,yan_gorev_eski,Yan görev 25,Değerlendir,Yukarıdaki gibi.
+subquest_26.quest,EVET,yan_gorev_eski,Yan görev 26,Değerlendir,Yukarıdaki gibi.
+subquest_27.quest,EVET,yan_gorev_eski,Yan görev 27,Değerlendir,Yukarıdaki gibi.
+subquest_30.quest,EVET,yan_gorev_eski,Yan görev 30,Değerlendir,Yukarıdaki gibi.
+subquest_31.quest,EVET,yan_gorev_eski,Yan görev 31,Değerlendir,Yukarıdaki gibi.
+subquest_32.quest,EVET,yan_gorev_eski,Yan görev 32,Değerlendir,Yukarıdaki gibi.
+subquest_33.quest,EVET,yan_gorev_eski,Yan görev 33,Değerlendir,Yukarıdaki gibi.
+subquest_34.quest,EVET,yan_gorev_eski,Yan görev 34,Değerlendir,Yukarıdaki gibi.
+subquest_36.quest,EVET,yan_gorev_eski,Yan görev 36,Değerlendir,Yukarıdaki gibi.
+subquest_37.quest,EVET,yan_gorev_eski,Yan görev 37,Değerlendir,Yukarıdaki gibi.
+subquest_38.quest,EVET,yan_gorev_eski,Yan görev 38,Değerlendir,Yukarıdaki gibi.
+subquest_39.quest,EVET,yan_gorev_eski,Yan görev 39,Değerlendir,Yukarıdaki gibi.
+subquest_40.quest,EVET,yan_gorev_eski,Yan görev 40,Değerlendir,Yukarıdaki gibi.
+subquest_41.quest,EVET,yan_gorev_eski,Yan görev 41,Değerlendir,Yukarıdaki gibi.
+subquest_42.quest,EVET,yan_gorev_eski,Yan görev 42,Değerlendir,Yukarıdaki gibi.
+subquest_44.quest,EVET,yan_gorev_eski,Yan görev 44,Değerlendir,Yukarıdaki gibi.
+subquest_45.quest,EVET,yan_gorev_eski,Yan görev 45,Değerlendir,Yukarıdaki gibi.
+subquest_46.quest,EVET,yan_gorev_eski,Yan görev 46,Değerlendir,Yukarıdaki gibi.
+subquest_47.quest,EVET,yan_gorev_eski,Yan görev 47,Değerlendir,Yukarıdaki gibi.
+subquest_48.quest,EVET,yan_gorev_eski,Yan görev 48,Değerlendir,Yukarıdaki gibi.
+subquest_49.quest,EVET,yan_gorev_eski,Yan görev 49,Değerlendir,Yukarıdaki gibi.
+test.quest,HAYIR,test,Test genel,Geliştirme manifestine taşı,"locale_list'te yok."
+test_att_resist.quest,EVET,test,Saldırı/direnç test,Geliştirme manifestine taşı,"Üretim manifestinden çıkar."
+training_grandmaster_skill.quest,EVET,sistem,Büyük usta beceri eğitimi,Koru — güncelle,Beceri ilerleme sistemi.
+training_mount.quest,EVET,binek,Binek eğitimi,Değerlendir,Binek sistemi.
+training_mount_v2.quest,HAYIR,binek,Binek eğitimi v2,Değerlendir,"locale_list'te yok."
+upgrade_mount.quest,HAYIR,binek,Binek yükseltme,Değerlendir,"locale_list'te yok."
+upgrade_refine_scroll.quest,EVET,zanaat,Yükseltme/inceltme tomarı,Dönüştür,"Zanaat Rotası (K4) / Isıl İşlem (K14)."
+user_tracking.quest,HAYIR,sistem,Kullanıcı izleme,Değerlendir,"locale_list'te yok."
+warehouse.quest,EVET,temel_npc,Depo,Koru — birleştir,"Temel depolama. Yeni depo UI'ından erişim."
+x_bernhard.quest,HAYIR,test,Bernhard test,Geliştirme manifestine taşı,"locale_list'te yok."
+xxx_change_to_lotto.quest,HAYIR,eski_xxx,Piyango değişim,Emekliye ayırma adayı,"locale_list'te yok. Piyango Temizlik-2'de kaldırıldı."
+xxx_huanso_deliverdrag.quest,HAYIR,eski_xxx,Huanso teslimat,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_japan_invader_kill.quest,HAYIR,eski_xxx,Japon istilacı avı,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_kids_day_quiz.quest,HAYIR,eski_xxx,Çocuk günü bilgi yarışması,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_kill_straydog.quest,HAYIR,eski_xxx,Başıboş köpek avı,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_larbor_day.quest,HAYIR,eski_xxx,İşçi günü,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_main_quest_mgr.quest,HAYIR,eski_xxx,Ana görev yöneticisi (xxx),Emekliye ayırma adayı,"locale_list'te yok."
+xxx_monarch.quest,HAYIR,eski_xxx,Monark (xxx),Emekliye ayırma adayı,"locale_list'te yok. Monark Temizlik-2'de incelendi."
+xxx_monkey_dungeon.quest,EVET,zindan,Maymun zindanı,K17 akışa dönüştür,"Kısa zindan akışı."
+xxx_notify_shopmeeting.quest,HAYIR,eski_xxx,Mağaza toplantı bildirimi,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_priv_guild.quest,HAYIR,eski_xxx,Lonca ayrıcalığı (xxx),Emekliye ayırma adayı,"locale_list'te yok."
+xxx_rice_cake_tiger.quest,HAYIR,eski_xxx,Pirinç keki kaplan,Emekliye ayırma adayı,"locale_list'te yok."
+xxx_years_greetings.quest,HAYIR,eski_xxx,Yılbaşı kutlaması,Emekliye ayırma adayı,"locale_list'te yok."
