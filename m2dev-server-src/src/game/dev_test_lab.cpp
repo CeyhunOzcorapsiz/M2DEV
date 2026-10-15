@@ -339,8 +339,6 @@ void CDevTestLabManager::LoadKit(LPCHARACTER ch, uint8_t kitTier, uint32_t seq)
         LPITEM item = ITEM_MANAGER::instance().CreateItem(vnum, count);
         if (item)
         {
-            // Economy isolation flags: strictly non-tradable, non-save, non-drop, non-sell
-            item->SetFlag(item->GetFlag() | ITEM_FLAG_ANTISAVE | ITEM_FLAG_ANTIDROP | ITEM_FLAG_ANTISELL | ITEM_FLAG_ANTIGIVE);
             ch->AutoGiveItem(item);
         }
     };
