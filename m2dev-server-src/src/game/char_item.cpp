@@ -6,6 +6,7 @@
 #include "config.h"
 #include "char.h"
 #include "common/craft_route.h"
+#include "common/starter_rewards.h"
 #include "common/mastery_inscription.h"
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
