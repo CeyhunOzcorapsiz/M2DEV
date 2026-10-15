@@ -17,13 +17,16 @@ namespace Rokin2.Network {
             public readonly Queue<byte[]> Outgoing=new();
             public IByteTransport? Transport;
             public bool Sending;
-            public Connection(CancellationToken token) {Stop=CancellationTokenSource.CreateLinkedTokenSource(token); Stop.CancelAfter(TimeSpan.FromSeconds(10));}
+            public readonly long Epoch;
+            public Connection(CancellationToken token,long epoch) {Epoch=epoch; Stop=CancellationTokenSource.CreateLinkedTokenSource(token); Stop.CancelAfter(TimeSpan.FromSeconds(10));}
             public void Dispose() {Stop.Cancel(); Transport?.Dispose(); Session.Dispose(); Outgoing.Clear(); Stop.Dispose();}
         }
         private readonly object _gate=new();
         private Connection? _connection;
         private SynchronizationContext? _context;
         private long _epoch;
+        private readonly Queue<Action> _events=new();
+        private bool _eventDrainScheduled;
         private bool _disposed;
         public event Action? OnConnected;
         public event Action<string>? OnDisconnected;
@@ -37,7 +40,7 @@ namespace Rokin2.Network {
                 if(_disposed) throw new ObjectDisposedException(GetType().Name);
                 _context=SynchronizationContext.Current;
                 _epoch++;
-                c=new Connection(ct); _connection=c;
+                c=new Connection(ct,_epoch); _connection=c;
                 c.Session.SendHandshake+=data=>Queue(c,data);
                 c.Session.OnReady+=()=>{c.Stop.CancelAfter(Timeout.Infinite); Dispatch(c,()=>OnConnected?.Invoke());};
                 c.Session.OnPacket+=(header,data)=>Dispatch(c,()=>OnPacketReceived?.Invoke(header,data));
@@ -49,8 +52,27 @@ namespace Rokin2.Network {
             } catch {Close(c,"Connection failed"); throw;}
         }
         private void Dispatch(Connection c,Action action) {
-            if(_context==null) {if(_connection==c) action();}
-            else _context.Post(_=>{lock(_gate) {if(_connection==c) action();}},null);
+            // Deliver packets read before EOF, before the disconnect event. A fast
+            // auth server may close immediately after AuthSuccess. New connections
+            // still fence stale callbacks by epoch.
+            ScheduleEvent(()=>{if(_epoch==c.Epoch) action();});
+        }
+        private void ScheduleEvent(Action action) {
+            lock(_gate) {
+                _events.Enqueue(action);
+                if(_eventDrainScheduled) return;
+                _eventDrainScheduled=true;
+            }
+            if(_context==null) DrainEvents(); else _context.Post(_=>DrainEvents(),null);
+        }
+        private void DrainEvents() {
+            while(true) {
+                lock(_gate) {
+                    if(_events.Count==0) {_eventDrainScheduled=false;return;}
+                    var action=_events.Dequeue();
+                    try {action();} catch(Exception) {Disconnect("Packet handler failed");}
+                }
+            }
         }
         private async Task ReadLoop(Connection c) {
             var buffer=new byte[8192];
@@ -97,8 +119,7 @@ namespace Rokin2.Network {
             SynchronizationContext? context;
             long epoch;
             lock(_gate) {if(_connection!=c) return; _connection=null; context=_context; epoch=_epoch; c.Dispose();}
-            if(context==null) OnDisconnected?.Invoke(reason);
-            else context.Post(_=>{lock(_gate) {if(_epoch==epoch && _connection==null) OnDisconnected?.Invoke(reason);}},null);
+            ScheduleEvent(()=>{if(_epoch==epoch && _connection==null) OnDisconnected?.Invoke(reason);});
         }
         public void Disconnect(string reason="Client requested disconnect") {lock(_gate) {if(_connection!=null) Close(_connection,reason);}}
         public void Dispose() {Disconnect("Client disposed"); _disposed=true;}
