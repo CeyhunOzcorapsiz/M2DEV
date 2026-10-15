@@ -30,6 +30,15 @@ build. Both direction keys/nonces and continuous byte offsets are tested against
 that peer with different send/receive boundaries. This is compatibility with the
 existing protocol, not a claim that its untagged stream provides per-packet AEAD.
 
+Fixture builds also compile `world_fixture.cpp` against the production server
+packet structs. Its test-only export supplies main-character, entity, movement,
+sync, death and loot bytes to C# tests, including the encrypted TCP lifecycle.
+Production (`ROKIN2_CRYPTO_TEST_FIXTURE=OFF`) plugins include neither this source
+nor its export. A test build needs `src/common/`, `game/packet_structs.h` and
+`libthecore/typedef.h` in addition to the cipher sources; CI sparse checkout
+includes those headers. These packet fixtures do not execute game/db or prove
+Unity rendering, server pickup authorization or persistent item transfer.
+
 ## Platform status
 
 - Windows x64 native plugin and .NET Standard library: locally buildable/tested.

@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace Rokin2.Protocol
@@ -100,6 +101,38 @@ namespace Rokin2.Protocol
         public ushort Header;
         public ushort Length;
         public ItemPos Pos;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct GCItemGroundAddPacket
+    {
+        public ushort Header;
+        public ushort Length;
+        public int X, Y, Z;
+        public uint VID, Vnum;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct GCItemGroundDelPacket
+    {
+        public ushort Header;
+        public ushort Length;
+        public uint VID;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public unsafe struct GCItemOwnershipPacket
+    {
+        public ushort Header;
+        public ushort Length;
+        public uint VID;
+        public fixed byte Name[AuthConstants.CharacterNameMaxLen + 1];
+
+        public string GetName()
+        {
+            fixed (byte* ptr = Name)
+                return PacketFraming.ReadFixedString(new ReadOnlySpan<byte>(ptr, AuthConstants.CharacterNameMaxLen + 1));
+        }
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

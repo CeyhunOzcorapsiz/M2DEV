@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace Rokin2.Protocol
@@ -9,13 +10,16 @@ namespace Rokin2.Protocol
         Combo = 2
     }
 
+    [Flags]
     public enum DamageFlag : byte
     {
-        Normal = 0,
-        Critical = 1 << 0,
-        Penetrate = 1 << 1,
+        None = 0,
+        Normal = 1 << 0,
+        Poison = 1 << 1,
         Miss = 1 << 2,
-        Block = 1 << 3
+        Block = 1 << 3,
+        Penetrate = 1 << 4,
+        Critical = 1 << 5
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

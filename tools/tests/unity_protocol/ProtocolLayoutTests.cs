@@ -31,11 +31,20 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(38, sizeof(GCCharacterAddPacket));
             Assert.Equal(97, sizeof(GCCharacterAdditionalInfoPacket));
             Assert.Equal(8, sizeof(GCCharacterDeletePacket));
+            Assert.Equal(118, sizeof(GCMainCharacterPacket));
+            Assert.Equal(104, Marshal.OffsetOf<GCMainCharacterPacket>(nameof(GCMainCharacterPacket.X)).ToInt32());
+            Assert.Equal(116, Marshal.OffsetOf<GCMainCharacterPacket>(nameof(GCMainCharacterPacket.Empire)).ToInt32());
+            Assert.Equal(12, sizeof(GCSyncPositionElement));
 
             // Item & Inventory
             Assert.Equal(3, sizeof(PlayerItemAttribute));
             Assert.Equal(3, sizeof(ItemPos));
             Assert.Equal(54, sizeof(GCItemSetPacket));
+            Assert.Equal(24, sizeof(GCItemGroundAddPacket));
+            Assert.Equal(16, Marshal.OffsetOf<GCItemGroundAddPacket>(nameof(GCItemGroundAddPacket.VID)).ToInt32());
+            Assert.Equal(73, sizeof(GCItemOwnershipPacket));
+            Assert.Equal(8, sizeof(GCItemGroundDelPacket));
+            Assert.Equal(8, sizeof(CGItemPickupPacket));
 
             // Modern Overhauls: Seal Vault
             Assert.Equal(12, sizeof(SealVaultRequest));

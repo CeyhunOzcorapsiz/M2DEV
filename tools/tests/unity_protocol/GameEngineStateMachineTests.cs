@@ -137,7 +137,8 @@ namespace Rokin2.Protocol.Tests
             };
             mockNet.SimulateReceive(GCHeaders.CharacterAdd, in playerAdd);
 
-            engine.Entities.SetLocalPlayer(10001);
+            var main = WorldPacketFixture.Read(0);
+            mockNet.SimulateReceiveRaw(GCHeaders.MainCharacter, main);
             Assert.Equal(GameState.EnteringGame, engine.State); // An arbitrary entity is not GAME readiness.
             mockNet.SimulateReceiveRaw(GCHeaders.Phase, new byte[]{8,0,5,0,5});
             Assert.Equal(GameState.InGame, engine.State);

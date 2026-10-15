@@ -37,6 +37,7 @@ namespace Rokin2.Game
         public CombatSystem Combat { get; }
         public InventoryController Inventory { get; }
         public DungeonFlowController DungeonFlow { get; }
+        public GroundLootController GroundLoot { get; }
 
         public SimplePlayerData[] AccountCharacters { get; private set; } = new SimplePlayerData[AuthConstants.PlayerPerAccount];
         public byte SelectedCharacterIndex { get; private set; } = 0;
@@ -54,6 +55,7 @@ namespace Rokin2.Game
             Combat = new CombatSystem(_network, () => _active && _gameConnection && State == GameState.InGame);
             Inventory = new InventoryController(_network, () => _active && _gameConnection && State == GameState.InGame);
             DungeonFlow = new DungeonFlowController(_network);
+            GroundLoot = new GroundLootController(_network, () => _active && _gameConnection && State == GameState.InGame);
         }
 
         // Call the engine on the Unity main thread. SecureNetworkClient delivers
@@ -70,6 +72,7 @@ namespace Rokin2.Game
             _network.OnPacketReceived += _packet;
             Combat.BindNetwork(_network);
             Inventory.BindNetwork(_network);
+            GroundLoot.BindNetwork(_network);
         }
 
         private bool IsCurrent(long version) => !_disposed && _active && version == _sessionVersion;
@@ -94,6 +97,7 @@ namespace Rokin2.Game
             Combat.ResetCombatStats();
             Inventory.Clear();
             DungeonFlow.ClearDungeonState();
+            GroundLoot.Clear();
             Array.Clear(AccountCharacters, 0, AccountCharacters.Length);
             SelectedCharacterIndex = 0;
             _enterSent = false;
@@ -280,7 +284,16 @@ namespace Rokin2.Game
                     if (span[4] == 5 && State == GameState.EnteringGame && _enterSent) SetState(GameState.InGame);
                     break;
                 case GCHeaders.MainCharacter:
-                    if (span.Length >= 8) Entities.SetLocalPlayer(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(span.Slice(4,4)));
+                    if (PacketFraming.TryDeserializeExactStruct<GCMainCharacterPacket>(span, out var main) && main.VID != 0)
+                        Entities.SetMainCharacter(main);
+                    else HandleDisconnected("Invalid main character packet");
+                    break;
+                case GCHeaders.Move:
+                    if (PacketFraming.TryDeserializeExactStruct<GCMovePacket>(span, out var move)) Entities.ApplyMove(move);
+                    else HandleDisconnected("Invalid movement packet");
+                    break;
+                case GCHeaders.SyncPosition:
+                    if (!Entities.TryApplySync(span)) HandleDisconnected("Invalid position sync packet");
                     break;
                 case GCHeaders.LoginSuccess3:
                 case GCHeaders.LoginSuccess4:
@@ -308,52 +321,73 @@ namespace Rokin2.Game
 
                 case GCHeaders.CharacterAdd:
                 case GCHeaders.CharacterAdd2:
-                    if (PacketFraming.TryDeserializeStruct<GCCharacterAddPacket>(span, out var add))
+                    if (PacketFraming.TryDeserializeExactStruct<GCCharacterAddPacket>(span, out var add))
                     {
                         Entities.AddOrUpdate(add);
                     }
+                    else HandleDisconnected("Invalid character add packet");
                     break;
 
                 case GCHeaders.CharAdditionalInfo:
-                    if (PacketFraming.TryDeserializeStruct<GCCharacterAdditionalInfoPacket>(span, out var info))
+                    if (PacketFraming.TryDeserializeExactStruct<GCCharacterAdditionalInfoPacket>(span, out var info))
                     {
                         Entities.UpdateInfo(info);
                     }
+                    else HandleDisconnected("Invalid character info packet");
                     break;
 
                 case GCHeaders.CharacterDel:
-                    if (PacketFraming.TryDeserializeStruct<GCCharacterDeletePacket>(span, out var del))
+                    if (PacketFraming.TryDeserializeExactStruct<GCCharacterDeletePacket>(span, out var del))
                     {
                         Entities.Remove(del.VID);
                     }
+                    else HandleDisconnected("Invalid character delete packet");
                     break;
 
                 case GCHeaders.DamageInfo:
-                    if (PacketFraming.TryDeserializeStruct<GCDamageInfoPacket>(span, out var dmg))
+                    if (PacketFraming.TryDeserializeExactStruct<GCDamageInfoPacket>(span, out var dmg))
                     {
                         Combat.HandleDamageInfo(dmg);
                     }
+                    else HandleDisconnected("Invalid damage packet");
                     break;
 
                 case GCHeaders.Dead:
-                    if (PacketFraming.TryDeserializeStruct<GCDeadPacket>(span, out var dead))
+                    if (PacketFraming.TryDeserializeExactStruct<GCDeadPacket>(span, out var dead))
                     {
+                        Entities.MarkDead(dead.VID);
                         Combat.HandleDead(dead);
                     }
+                    else HandleDisconnected("Invalid death packet");
+                    break;
+
+                case GCHeaders.ItemGroundAdd:
+                    if (PacketFraming.TryDeserializeExactStruct<GCItemGroundAddPacket>(span, out var groundAdd)) GroundLoot.HandleAdd(groundAdd);
+                    else HandleDisconnected("Invalid ground item packet");
+                    break;
+                case GCHeaders.ItemOwnership:
+                    if (PacketFraming.TryDeserializeExactStruct<GCItemOwnershipPacket>(span, out var ownership)) GroundLoot.HandleOwnership(ownership);
+                    else HandleDisconnected("Invalid ground ownership packet");
+                    break;
+                case GCHeaders.ItemGroundDel:
+                    if (PacketFraming.TryDeserializeExactStruct<GCItemGroundDelPacket>(span, out var groundDel)) GroundLoot.HandleRemove(groundDel.VID);
+                    else HandleDisconnected("Invalid ground delete packet");
                     break;
 
                 case GCHeaders.ItemSet:
-                    if (PacketFraming.TryDeserializeStruct<GCItemSetPacket>(span, out var itemSet))
+                    if (PacketFraming.TryDeserializeExactStruct<GCItemSetPacket>(span, out var itemSet))
                     {
                         Inventory.HandleItemSet(itemSet);
                     }
+                    else HandleDisconnected("Invalid inventory item packet");
                     break;
 
                 case GCHeaders.ItemDel:
-                    if (PacketFraming.TryDeserializeStruct<GCItemDelPacket>(span, out var itemDel))
+                    if (PacketFraming.TryDeserializeExactStruct<GCItemDelPacket>(span, out var itemDel))
                     {
                         Inventory.HandleItemDel(itemDel);
                     }
+                    else HandleDisconnected("Invalid inventory delete packet");
                     break;
 
                 case GCHeaders.Ping:

@@ -76,6 +76,13 @@ namespace Rokin2.Protocol
             return true;
         }
 
+        public static bool TryDeserializeExactStruct<T>(ReadOnlySpan<byte> payload, out T result) where T : struct
+        {
+            if (payload.Length != Marshal.SizeOf<T>()) { result = default; return false; }
+            result = MemoryMarshal.Read<T>(payload);
+            return true;
+        }
+
         public static string ReadFixedString(ReadOnlySpan<byte> span)
         {
             int nullIdx = span.IndexOf((byte)0);
