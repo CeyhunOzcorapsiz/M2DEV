@@ -1,5 +1,11 @@
 # M2DEV — Tüm Oyun Master Planı (Nihor2 × Celestial uyarlaması, PvE odaklı)
 
+15 Ekim 2026 kullanıcı kararı: [Unity, PvE İçerik Temizliği ve Oynanabilir Ürün Planı](UNITY_PVE_PLAN.md)
+hedef istemciyi Unity olarak belirler; eski içerik temizliği, GM test alanı, seçilebilir UI ve gerçek grafik ayarlarının
+uygulama sırası [U00–U10 görev kayıtlarındadır](tasks/u00-plan-envanter.md).
+Bu karar PvE ve K kararlarını korur; eski istemciye büyük görsel yatırım sırasının yerini alır.
+Belge onayı, sistemlerin uygulanmış veya canlı testlerinin geçmiş olduğu anlamına gelmez.
+
 12 Ekim 2026: [Issue #21 K9–K19](design/OVERHAUL_DECISIONS.md) eski çelişen mekanikleri iptal eder; bu belgedeki eski aura/ruh/rün/ekol tanımları tarihsel referanstır. Güncel zindan süreleri K17, kişisel VFX son K19 yorumudur.
 Tasarım ölçütü: [M2DEV Vizyonu](design/VISION.md). Her faz bu vizyona göre değerlendirilir.
 
