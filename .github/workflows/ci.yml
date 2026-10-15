@@ -31,6 +31,9 @@ jobs:
             m2dev-server-src/vendor/libsodium
             m2dev-server-src/src/game/SecureCipher.cpp
             m2dev-server-src/src/game/SecureCipher.h
+            m2dev-server-src/src/common/
+            m2dev-server-src/src/game/packet_structs.h
+            m2dev-server-src/src/libthecore/typedef.h
           sparse-checkout-cone-mode: false
       - uses: actions/setup-dotnet@v4
         with:

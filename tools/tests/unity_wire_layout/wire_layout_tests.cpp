@@ -47,12 +47,19 @@ int main()
     static_assert(sizeof(TPacketGCCharacterAdd) == 38, "TPacketGCCharacterAdd wire size mismatch (expected 38)");
     static_assert(sizeof(TPacketGCCharacterAdditionalInfo) == 97, "TPacketGCCharacterAdditionalInfo wire size mismatch (expected 97)");
     static_assert(sizeof(TPacketGCCharacterDelete) == 8, "TPacketGCCharacterDelete wire size mismatch (expected 8)");
+    static_assert(sizeof(TPacketGCMainCharacter) == 118);
+    static_assert(offsetof(TPacketGCMainCharacter, lx) == 104 && offsetof(TPacketGCMainCharacter, empire) == 116);
+    static_assert(sizeof(TPacketGCSyncPositionElement) == 12 && sizeof(TPacketGCSyncPosition) == 4);
+    static_assert(CHAR_TYPE_MONSTER == 0 && CHAR_TYPE_STONE == 2 && CHAR_TYPE_PC == 6 && CHAR_TYPE_HORSE == 8);
 
     // Items & Inventory
     static_assert(sizeof(TItemPos) == 3, "TItemPos wire size mismatch (expected 3)");
     static_assert(sizeof(TPlayerItemAttribute) == 3, "TPlayerItemAttribute wire size mismatch (expected 3)");
     static_assert(sizeof(TPacketGCItemSet) == 54, "TPacketGCItemSet wire size mismatch (expected 54)");
     static_assert(sizeof(TPacketGCItemDel) == 7, "TPacketGCItemDel wire size mismatch (expected 7)");
+    static_assert(sizeof(TPacketGCItemGroundAdd) == 24 && offsetof(TPacketGCItemGroundAdd, dwVID) == 16);
+    static_assert(sizeof(TPacketGCItemOwnership) == 73 && sizeof(TPacketGCItemGroundDel) == 8);
+    static_assert(sizeof(TPacketCGItemPickup) == 8);
 
     // Modern Overhauls: Seal Vault
     static_assert(sizeof(SealVault::Request) == 12, "SealVault::Request wire size mismatch (expected 12)");

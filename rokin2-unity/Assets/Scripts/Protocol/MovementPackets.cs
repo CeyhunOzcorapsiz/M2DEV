@@ -62,4 +62,12 @@ namespace Rokin2.Protocol
         public int X;
         public int Y;
     }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct GCSyncPositionElement
+    {
+        public uint VID;
+        public int X;
+        public int Y;
+    }
 }

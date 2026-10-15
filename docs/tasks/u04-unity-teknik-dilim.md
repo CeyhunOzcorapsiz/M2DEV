@@ -72,5 +72,64 @@ Linux CI mevcut Unity native/protokol job'ında bu testleri de çalıştırır.
 - [ ] Kanal 99/kanal değişimi ve güvenli gerçek IP aktarımı:
   [web yayını kapıları](UNITY_WEB_RELEASE_GATES.md) hâlâ açık; genel web yayını kapalıdır.
 
-Oturum dilimi Claude review'ı bekler. U04 faz sonu review'ı ve yukarıdaki oyun içi
-kabul tamamlanmadan U05'e veya geniş görsel uygulamaya geçilmez.
+Oturum dilimi [#90 Claude review](https://github.com/CeyhunOzcorapsiz/M2DEV/pull/90#issuecomment-6202037796)
+ile `ae166e4d` üzerinde onaylandı ve main'e merge edildi (`247ca9ab`). U04 faz sonu
+review'ı ve yukarıdaki oyun içi kabul tamamlanmadan U05'e geçilmez.
+
+## U04 dünya dilimi — karakter, hareket, ölüm ve ganimet
+
+Branch: `codex/u04-world-state`; taban güncel main (`247ca9ab`).
+Durum: uygulandı, otomatik testler geçti; Claude review ve oyun içi kabul bekliyor.
+
+### Teslim ve kabul kriterleri
+
+- [x] `MAIN_CHARACTER` paketi tam 118 byte olarak okunur; VID yanında isim, race,
+  koordinat, empire ve skill group gerçek yerel entity'ye bağlanır. Testte elle
+  `SetLocalPlayer` çağrısı gerekmez. Sonraki add/info paketleri aynı nesneyi günceller.
+- [x] Entity türleri üretim `ECharType` ile aynı: monster=0, stone=2, player=6,
+  horse=8. Yanlış player=0 / monster=2 / pet=4 eşlemesi kaldırıldı. Hasar maskesinde
+  normal/poison/dodge/block/penetrate/critical bitleri üretim `char_battle.cpp` ile
+  çapraz kontrol edilir; normal vuruş kritik vuruş sanılmaz.
+- [x] Sunucunun MOVE hedefi, dönüşü (`rot * 5`), zamanı ve süresi işlenir.
+  Sunucu koordinatı ile `SamplePosition(serverTime)` görsel örneklemesi ayrıdır;
+  uint32 saat sarımı ve int32 koordinat farkları taşmadan test edilir. Yeni move
+  önceki hareketin o andaki örneğinden başlar; istemci hareket isteği sunucu
+  snapshot'ını değiştirmez. Gerçek renderer ve sunucu saat eşitlemesi bu teslim değildir.
+- [x] Değişken uzunluklu SYNC_POSITION bütün satır sınırları kontrol edildikten
+  sonra uygulanır; bozuk kuyrukla kısmi güncelleme yoktur. Bilinmeyen VID, hareket
+  veya sahiplik paketinden hayali entity/eşya üretemez.
+- [x] DEAD ve add-state ölüm bitleri dünyaya uygulanır; yeniden add canlanmayı
+  günceller. Add/update ayrı olaylardır; yinelenen add ikinci model spawn ettirmez.
+  Despawn ve oturum temizliği görsel tüketicilere kaldırma olaylarını gönderir.
+- [x] Ground add/ownership/delete paketleri konum, vnum ve sahip etiketini taşır.
+  Protokolde bulunmayan stack count/efsun uydurulmaz. Pickup yalnız aktif InGame
+  oturumunda, görünen VID için tipli CG paketi gönderir; yerden silme veya envantere
+  ekleme ancak GC cevaplarıyla olur. Gerçek sahiplik/mesafe/parti/kapasite kararı sunucudadır.
+- [x] Dünya paketlerinde tam boyut kontrolü; eksik/fazla byte bağlantıyı kapatır.
+  Auth aşamasındaki dünya paketleri, kopmadan sonra eski paketler ve pickup reddedilir.
+- [x] Üretim C++ struct/enum'larıyla üretilen test paketleri C# tarafında okunur.
+  Gerçek C++ SecureCipher ve loopback TCP testi iki kez auth → seçim → dünya/hareket
+  → pickup → sunucunun envanter cevabı → relog akışını doğrular. Bu bir game/db testi değildir.
+- [x] Yerel 107 .NET testi, 2 C++/header CTest kontrolü ve .NET Standard 2.1 derlemesi geçti.
+
+### Uyumluluk ve dağıtım
+
+Sunucu kaynakları, CG/GC wire şemaları, drop/maliyet/DB kuralları ve migration'lar
+değişmedi. Mevcut paketlerin Unity tüketicisi tamamlandı; yeni mekanik/ENABLE flag
+yoktur. Test export'u yalnız `ROKIN2_CRYPTO_TEST_FIXTURE=ON` ile derlenir;
+dağıtım plugin'i OFF kullanır. CI'da yeni job yok; mevcut Linux Unity job'ının
+test derlemesine üretim header'ları eklendi. MSVC istemci CI'a eklenmedi.
+
+### Çalıştırılmamış elle testler ve sonraki U04 sırası
+
+- [ ] Unity çalışma sahnesi/başlatıcı ve entity/ganimet görsel nesnelerini bu olaylara
+  bağla; kaynak/lisansı doğrulanmış geçici modellerle ilk Editor/PC açılışını yap.
+- [ ] Sunucu saati/prediction düzeltmesi ve hareket görüntüsünü gerçek sahnede doğrula.
+- [ ] Mühür GC sonuçları, slot snapshot'ı ve savaş etkisini gerçek istemci akışına bağla.
+- [ ] Gerçek game/db ile mob/taş türü, ölüm/canlanma, yerden item toplama, sahiplik,
+  dolu envanter, iki oyuncunun aynı loot isteği, relog ve kalıcılık testi.
+- [ ] PC'de kısa zindan → mühür etkisi → loot → relog kabulü; gerçek Android cihazı.
+- [ ] WebGL build ve [IP/kanal kabul kapıları](UNITY_WEB_RELEASE_GATES.md).
+
+U04 dünya dilimi Claude review'ı bekliyor. Bu kayıt renderer, animasyon, gerçek
+server loot transaction'ı veya cihaz kabulünün geçtiği anlamına gelmez; U04 bitmedi.
