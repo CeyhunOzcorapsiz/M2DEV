@@ -94,6 +94,8 @@ jobs:
             /m2dev-server/share/locale/english/quest/locale_list
             /tools/tests/new_player_flow/
             /tools/starter/
+            /tools/tests/pve_balance/
+            /rokin2-unity/Assets/Scripts/Game/DungeonBalanceSystem.cs
 
       - name: Install build dependencies
         run: |
@@ -176,6 +178,11 @@ jobs:
       - name: New player onboarding and starter rules
         run: |
           python3 tools/tests/new_player_flow/check_new_player_flow.py
+      - name: PvE content and build balance rules
+        run: |
+          cmake -S tools/tests/pve_balance -B /tmp/pve-balance-tests -G Ninja
+          cmake --build /tmp/pve-balance-tests --parallel 2
+          ctest --test-dir /tmp/pve-balance-tests --output-on-failure
 
   migrations:
     name: MariaDB migrations (${{ matrix.mariadb }})
