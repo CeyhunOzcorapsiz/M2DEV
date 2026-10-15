@@ -1,15 +1,22 @@
 using System;
+using System.Runtime.Serialization;
 
 namespace Rokin2.Settings
 {
-    [Serializable]
+    [Serializable, DataContract]
     public class AudioSettings
     {
+        [DataMember]
         public int MasterVolume { get; set; } = 80;
+        [DataMember]
         public int MusicVolume { get; set; } = 60;
+        [DataMember]
         public int SFXVolume { get; set; } = 75;
+        [DataMember]
         public int VoiceVolume { get; set; } = 80;
+        [DataMember]
         public int UIVolume { get; set; } = 70;
+        [DataMember]
         public bool MuteInBackground { get; set; } = true;
 
         public void ValidateAndClamp()
@@ -32,5 +39,6 @@ namespace Rokin2.Settings
         }
 
         public AudioSettings Clone() => (AudioSettings)MemberwiseClone();
+        [OnDeserializing] private void BeforeLoad(StreamingContext _) { ResetToDefaults(); }
     }
 }

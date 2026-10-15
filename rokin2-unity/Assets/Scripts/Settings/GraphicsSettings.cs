@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.Serialization;
 
 namespace Rokin2.Settings
 {
@@ -38,20 +39,31 @@ namespace Rokin2.Settings
         SMAA = 2
     }
 
-    [Serializable]
+    [Serializable, DataContract]
     public class GraphicsSettings
     {
+        [DataMember]
         public float RenderScale { get; set; } = 1.0f;
+        [DataMember]
         public ShadowQualityLevel Shadows { get; set; } = ShadowQualityLevel.Medium;
+        [DataMember]
         public float ShadowDistance { get; set; } = 60.0f;
+        [DataMember]
         public TextureQualityLevel Textures { get; set; } = TextureQualityLevel.Full;
+        [DataMember]
         public VFXBudgetMode VFXBudget { get; set; } = VFXBudgetMode.All;
+        [DataMember]
         public int TargetFPS { get; set; } = 60;
+        [DataMember]
         public bool VSync { get; set; } = false;
+        [DataMember]
         public AntiAliasingMode AntiAliasing { get; set; } = AntiAliasingMode.FXAA;
 
+        [DataMember]
         public bool CameraShake { get; set; } = true;
+        [DataMember]
         public bool HitStop { get; set; } = true;
+        [DataMember]
         public DamageNumberDisplay DamageNumbers { get; set; } = DamageNumberDisplay.Full;
 
         /// <summary>
@@ -73,6 +85,8 @@ namespace Rokin2.Settings
 
         public void ValidateAndClamp()
         {
+            if (float.IsNaN(RenderScale) || float.IsInfinity(RenderScale)) RenderScale = 1;
+            if (float.IsNaN(ShadowDistance) || float.IsInfinity(ShadowDistance)) ShadowDistance = 60;
             RenderScale = Math.Clamp(RenderScale, 0.5f, 1.5f);
             ShadowDistance = Math.Clamp(ShadowDistance, 20.0f, 150.0f);
 
@@ -98,5 +112,6 @@ namespace Rokin2.Settings
         }
 
         public GraphicsSettings Clone() => (GraphicsSettings)MemberwiseClone();
+        [OnDeserializing] private void BeforeLoad(StreamingContext _) { ResetToDefaults(); }
     }
 }

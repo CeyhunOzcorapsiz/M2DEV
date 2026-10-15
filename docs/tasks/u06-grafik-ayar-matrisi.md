@@ -1,5 +1,7 @@
 # U06: Grafik, Animasyon ve Efekt Ayar Matrisi
 
+Güncel teslim sınırı: ayar veri modeli ve kalıcılık altyapısı. Renderer/AudioMixer/kamera uygulayıcısı henüz bağlı değildir; gerçek Unity sahnesinde grafik/ses değişikliği doğrulanmadı. Aşağıdaki motor etkileri hedef davranıştır, canlı kabul değildir. Birleşmiş güvenli ağ katmanı üzerine taşındı; .NET Standard 2.1 profil uyumu korundu.
+
 ## 1. Görev Özeti ve Kapsam
 
 `docs/UNITY_PVE_PLAN.md` Bölüm 7 ve 9 ilkelerine dayalı olarak geliştirilen, Rokin2 Unity istemcisinin grafik, görsel efekt ve ses ayar matrisidir.

@@ -1,24 +1,22 @@
 using System;
+using System.Runtime.Serialization;
 using System.IO;
-using System.Text.Json;
 
 namespace Rokin2.Settings
 {
-    [Serializable]
+    [Serializable, DataContract]
     public class SettingsContainer
     {
+        [DataMember]
         public int Version { get; set; } = 1;
+        [DataMember]
         public GraphicsSettings Graphics { get; set; } = new();
+        [DataMember]
         public AudioSettings Audio { get; set; } = new();
     }
 
     public class SettingsProfileManager
     {
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            WriteIndented = true,
-            PropertyNameCaseInsensitive = true
-        };
 
         public GraphicsSettings Graphics { get; private set; } = new();
         public AudioSettings Audio { get; private set; } = new();
@@ -58,7 +56,7 @@ namespace Rokin2.Settings
                 Audio = Audio
             };
 
-            return JsonSerializer.Serialize(container, JsonOptions);
+            return ProfileJson.Serialize(container);
         }
 
         public void LoadFromJson(string json)
@@ -72,7 +70,7 @@ namespace Rokin2.Settings
 
             try
             {
-                var container = JsonSerializer.Deserialize<SettingsContainer>(json, JsonOptions);
+                var container = ProfileJson.Deserialize<SettingsContainer>(json);
                 if (container != null)
                 {
                     ApplyGraphics(container.Graphics ?? new GraphicsSettings());

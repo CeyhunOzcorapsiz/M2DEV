@@ -1,5 +1,8 @@
 <linker>
   <assembly fullname="Rokin2.Client">
     <type fullname="Rokin2.UI.UIProfile" preserve="all" />
+    <type fullname="Rokin2.Settings.SettingsContainer" preserve="all" />
+    <type fullname="Rokin2.Settings.GraphicsSettings" preserve="all" />
+    <type fullname="Rokin2.Settings.AudioSettings" preserve="all" />
   </assembly>
 </linker>
