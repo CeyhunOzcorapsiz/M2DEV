@@ -1,43 +1,21 @@
 # U04 — Unity teknik dilimi
 
-Durum: **planlandı**
-Branch: henüz açılmadı
-Bağımlılık: U03 merge
+Durum: review düzeltmesi sürüyor; oyun içinde doğrulanmadı.
+Branch: codex/u04-unity-teknik-dilim. Kaynak: docs/UNITY_PVE_PLAN.md.
 
-## Kapsam
+## Uygulama ve kabul kapıları
 
-Unity 6 LTS projesi oluşturma ve mevcut C++ sunucuya bağlanan minimum oynanabilir
-akış:
+Protokol struct'ları, ağ arayüzü ve oyun veri modeli mevcut. .NET testinin geçmesi Unity Editor/PC/Android/WebGL build veya gerçek oyun kabulü değildir.
 
-1. **Auth/Login** — mevcut login paketleriyle sunucuya bağlanma
-2. **Karakter seçimi** — mevcut karakter listesi okuma
-3. **Hareket** — karakter hareketi, sunucu düzeltmesi
-4. **Mob/NPC görünümü** — varlık spawn/despawn
-5. **Savaş** — saldırı, hasar, ölüm, diriliş
-6. **Mühür** — mühür takma/çıkarma, etki görüntüleme
-7. **Loot** — ganimet toplama, envanter güncelleme
-8. **Relog** — güvenli çıkış ve yeniden giriş
+Claude review: https://github.com/CeyhunOzcorapsiz/M2DEV/pull/82#issuecomment-6194049169
 
-### Protokol
-- C++ packet header'lar → C# karşılıkları (`static_assert` boyut eşleşmesi)
-- Sürümlü protokol şeması
-- WSS adaptörü (web hedefi için): oturum bağlama, paket sınırı, rate limit
+- [ ] Mevcut sunucunun libsodium key exchange/challenge/token/stream akışı ile uyum.
+- [ ] Gerçek C++ SecureCipher ile parçalı/birleşik bayt çapraz testleri.
+- [ ] Auth 11000 → login key → ayrı şifreli game 11011 bağlantısı.
+- [ ] Geçit saf bayt köprüsü; TLS'siz yalnız 127.0.0.1; IP/byte limitleri.
+- [ ] CG/GC header sabitleri üretim tanımlarıyla eşleşiyor.
+- [ ] Unity Editor import ve PC build.
+- [ ] PC giriş → hareket → savaş → mühür → loot → relog.
+- [ ] Gerçek Android cihaz akışı ve WebGL bağlantısı.
 
-### Asset dönüşümü
-- Model/iskelet/animasyon pipeline prototipi
-- Harita çarpışma verisi import
-- Doku/materyal URP uyumlulaştırma
-
-### Hedef platformlar
-- PC (birincil)
-- Android (gerçek cihazda test)
-- Web (WSS bağlantı denemesi)
-
-## Kabul
-
-- [ ] PC'de giriş → hareket → mob → savaş → mühür → loot → relog çalışıyor
-- [ ] Gerçek Android cihazda aynı akış çalışıyor
-- [ ] Web tarayıcıda en az bağlantı kurulabiliyor
-- [ ] Paket hatası/kopma senaryoları test edilmiş
-- [ ] Frame-time ölçümleri kayıtlı
-- [ ] Eski istemciyle özellik eşitliği tablosu güncel
+Tamamlanmamış kapılar faz tamamlandı olarak raporlanmaz. Sunucuya şifresiz istemci istisnası eklenmez.
