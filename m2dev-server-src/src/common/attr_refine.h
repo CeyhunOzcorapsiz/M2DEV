@@ -13,7 +13,7 @@ constexpr uint16_t CGHeader=0x03C0,GCHeader=0x03C1;
 constexpr uint8_t Budget=10,Lines=5;
 constexpr uint32_t DustVnum=59000;
 enum Action:uint8_t {Preview=1,Refine=2};
-enum Status:uint8_t {Ok=0,Busy,Invalid,NoLine,NotRefinable,NoBudget,NoDust,NoYang,Changed,Kept,DatabaseError};
+enum Status:uint8_t {Ok=0,Busy,Invalid,NoLine,NotRefinable,NoBudget,NoDust,NoYang,Changed,Kept,DatabaseError,CorruptBudget};
 constexpr uint16_t DustCost(uint8_t used){return uint16_t(20+used*10);}            // 20, 30 ... 110
 constexpr uint32_t YangCost(uint8_t used){return 100000u*(used+1u);}              // 100k ... 1M
 // Never worse (K14): the stored value only moves up.
