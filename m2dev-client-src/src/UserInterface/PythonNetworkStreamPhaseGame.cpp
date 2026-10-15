@@ -4908,3 +4908,19 @@ bool CPythonNetworkStream::RecvSealVault(){
     return true;
 }
 #endif
+
+#ifdef ENABLE_DEV_TEST_LAB
+bool CPythonNetworkStream::SendDevTestLab(uint32_t sequence,uint8_t action,uint8_t station,uint8_t param) {
+    DevTestLab::Request request{};request.sequence=sequence;request.action=action;request.station=station;request.param=param;
+    return m_strPhase=="Game" && DevTestLab::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvDevTestLab() {
+    uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
+    if(frame[0]!=DevTestLab::GCHeader || frame[1]!=sizeof(DevTestLab::Info)){ClearRecvBuffer();return false;}
+    DevTestLab::Info info{};if(!Recv(sizeof(info),&info))return false;
+    if(info.status>DevTestLab::StatusDungeonRunning || info.inLab>1 || info.activeStation>DevTestLab::StationVFXCorner || info.dungeonStage>DevTestLab::DungeonFailed) return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_DevTestLabInfo",
+        Py_BuildValue("(IiiiiIIIii)",info.sequence,int(info.status),int(info.inLab),int(info.activeStation),int(info.dungeonStage),info.dps,info.totalDamage,info.lastHitDamage,int(info.hitCount),int(info.remainingMobs)));
+    return true;
+}
+#endif

@@ -12,13 +12,21 @@ constexpr uint8_t Enabled = 0;
 constexpr uint16_t CGHeader = 0x03F0;
 constexpr uint16_t GCHeader = 0x03F1;
 
-constexpr long LabMapIndex = 112; // metin2_map_duel (isolated arena instance)
-constexpr long LabBaseX = 844800;
-constexpr long LabBaseY = 0;
+constexpr int32_t LabMapIndex = 112; // metin2_map_duel (isolated arena instance)
+constexpr int32_t LabBaseX = 844800;
+constexpr int32_t LabBaseY = 0;
 
 // Local center coordinates in map 112
 constexpr int CenterX = 126;
 constexpr int CenterY = 126;
+
+constexpr int32_t WorldX(int32_t local=CenterX){return LabBaseX+local*100;}
+constexpr int32_t WorldY(int32_t local=CenterY){return LabBaseY+local*100;}
+constexpr bool IsLabMap(int32_t map){return Enabled && map>=10000 && map/10000==LabMapIndex;}
+constexpr uint8_t RequiredGMLevel=5;
+enum TransferState:uint8_t {Entering=1,Active,Leaving,Closing};
+constexpr bool KeepDuringTransfer(uint8_t state){return state==Entering || state==Leaving;}
+constexpr uint32_t SaturatingAdd(uint32_t value,uint32_t amount){return uint64_t(value)+amount>UINT32_MAX?UINT32_MAX:value+amount;}
 
 // Vnums
 constexpr uint32_t VnumDummyLowDef   = 11505; // Gold Frog (500k HP, stationary dummy)
@@ -115,12 +123,13 @@ inline bool Valid(const Request& r) {
         return false;
     if (r.action == ActionSpawnStation && (r.station < StationDummySingle || r.station > StationVFXCorner))
         return false;
+    if(r.extra || (r.action==ActionLoadKit && r.param>KitPlus5) || (r.action==ActionSpawnStation && r.station==StationDummySingle && r.param>ArmorHigh)) return false;
     return true;
 }
 
 // Security: Is character authorized to enter the test lab?
-inline bool CanAccessLab(bool isGM) {
-    return isGM;
+inline bool CanAccessLab(uint8_t gmLevel) {
+    return gmLevel >= RequiredGMLevel;
 }
 
 // Economy isolation: check if economy actions are permitted

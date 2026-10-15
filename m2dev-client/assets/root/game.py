@@ -341,7 +341,7 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_F7]	= lambda: self.interface.ToggleStarMapWindow()
 		onPressKeyDict[app.DIK_X]	= lambda: self.interface.ToggleStarMapWindow()
 		onPressKeyDict[app.DIK_F8]	= lambda: self.interface.ToggleBiologistWindow()
-		onPressKeyDict[app.DIK_F9]	= lambda: self.interface.ToggleDungeonInfoWindow()
+		onPressKeyDict[app.DIK_F9]	= lambda: self.__ToggleDungeonOrTestLab()
 		onPressKeyDict[app.DIK_F10]	= lambda: self.interface.ToggleBattlePassWindow()
 		onPressKeyDict[app.DIK_F11]	= lambda: self.interface.ToggleOfflineShopWindow()
 		onPressKeyDict[app.DIK_F12]	= lambda: self.interface.ToggleLiveLootWindow()
@@ -2106,6 +2106,15 @@ class GameWindow(ui.ScriptWindow):
 			self.interface.OnBattlePassMission(int(mId), int(curProg), int(maxCount), int(expReward))
 
 	# OFFLINE SHOP
+	def __ToggleDungeonOrTestLab(self):
+		if app.IsPressed(app.DIK_LCONTROL) and app.IsPressed(app.DIK_LSHIFT):
+			self.interface.ToggleDevTestLabWindow()
+		else:
+			self.interface.ToggleDungeonInfoWindow()
+
+	def BINARY_DevTestLabInfo(self, sequence, status, *args):
+		self.interface.UpdateDevTestLab(status, *args)
+
 	def BINARY_SealVault(self,*args):
 		if self.interface: self.interface.OnSealVault(*args)
 

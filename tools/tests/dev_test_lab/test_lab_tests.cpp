@@ -98,7 +98,19 @@ int main()
 
     // 3. Security checks
     CHECK(!CanAccessLab(false)); // Non-GM rejected
-    CHECK(CanAccessLab(true));   // GM allowed
+    for(uint8_t level=0;level<RequiredGMLevel;++level) CHECK(!CanAccessLab(level));
+    CHECK(CanAccessLab(RequiredGMLevel));
+    CHECK(WorldX()==857400 && WorldY()==12600);
+    CHECK(WorldX(110)>=LabBaseX && WorldX(142)<LabBaseX+25600);
+    CHECK(WorldY(110)>=LabBaseY && WorldY(140)<LabBaseY+25600);
+#ifdef ENABLE_DEV_TEST_LAB
+    CHECK(IsLabMap(1120001) && !IsLabMap(10001));
+#else
+    CHECK(!IsLabMap(1120001));
+#endif
+    CHECK(KeepDuringTransfer(Entering) && KeepDuringTransfer(Leaving));
+    CHECK(!KeepDuringTransfer(Active) && !KeepDuringTransfer(Closing));
+    CHECK(SaturatingAdd(UINT32_MAX-3,10)==UINT32_MAX);
 
     // 4. Economy isolation
     CHECK(!IsEconomyAllowedInLab(true));  // In lab: trade, shop, vault blocked

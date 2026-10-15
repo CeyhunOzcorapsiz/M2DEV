@@ -1325,6 +1325,9 @@ void CHARACTER::FlushDelayedSaveItem()
 
 void CHARACTER::Disconnect(const char * c_pszReason)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().OnCharacterDisconnect(this);
+#endif
 #ifdef ENABLE_AUTO_RECONNECT
     // Snapshot before party unlink/save changes the character's private-map state.
     if (GetDesc())
@@ -5308,6 +5311,8 @@ void CHARACTER::SetWarpLocation(long lMapIndex, long x, long y)
 	m_lWarpMapIndex = lMapIndex;
 }
 
+void CHARACTER::SetWarpLocationPixels(long map,long x,long y) { m_lWarpMapIndex=map;m_posWarp.x=x;m_posWarp.y=y; }
+
 void CHARACTER::SaveExitLocation()
 {
 	m_posExit = GetXYZ();
@@ -5366,6 +5371,9 @@ bool CHARACTER::WarpSet(long x, long y, long lPrivateMapIndex)
 #ifdef ENABLE_AUTO_RECONNECT
     // Only a validated transfer suppresses recovery; failed WarpSet keeps it eligible.
     SuppressReconnect();
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().BeforeWarp(this,lMapIndex);
 #endif
 	Stop();
 	Save();
@@ -5460,6 +5468,10 @@ void CHARACTER::WarpEnd()
 
 		P2P_MANAGER::instance().Send(&p, sizeof(TPacketGGLogin));
 	}
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().OnEnterGame(this);
+#endif
+
 }
 
 bool CHARACTER::Return()

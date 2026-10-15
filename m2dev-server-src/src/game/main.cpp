@@ -1,4 +1,7 @@
 #include "stdafx.h"
+#ifdef ENABLE_DEV_TEST_LAB
+#include "dev_test_lab.h"
+#endif
 #include "constants.h"
 #include "config.h"
 #include "event.h"
@@ -357,6 +360,9 @@ int main(int argc, char **argv)
 	CGuildManager	guild_manager;
 	CGuildMarkManager mark_manager;
 	CDungeonManager	dungeon_manager;
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager devTestLab;
+#endif
 	CRefineManager	refine_manager;
 	CBanwordManager	banword_manager;
 	CPrivManager	priv_manager;
@@ -709,6 +715,9 @@ int idle()
 
 	t = get_dword_time();
 	CHARACTER_MANAGER::instance().Update(thecore_heart->pulse);
+#ifdef ENABLE_DEV_TEST_LAB
+    CDevTestLabManager::instance().Update(get_dword_time());
+#endif
 	db_clientdesc->Update(t);
 	s_dwProfiler[PROF_CHR_UPDATE] += (get_dword_time() - t);
 

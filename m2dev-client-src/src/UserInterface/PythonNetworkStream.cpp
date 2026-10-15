@@ -787,6 +787,9 @@ void CPythonNetworkStream::RegisterSelectHandlers()
 
 void CPythonNetworkStream::RegisterGameHandlers()
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    m_gameHandlers[DevTestLab::GCHeader]={&CPythonNetworkStream::RecvDevTestLab,sizeof(DevTestLab::Info),false};
+#endif
     auto& h = m_gameHandlers;
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_SEAL_VAULT

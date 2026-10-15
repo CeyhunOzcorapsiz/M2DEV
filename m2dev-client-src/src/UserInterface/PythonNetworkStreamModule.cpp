@@ -338,6 +338,14 @@ PyObject* netCancelReconnectLogin(PyObject*, PyObject*) {
     Py_RETURN_NONE;
 }
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+PyObject* netSendDevTestLab(PyObject*,PyObject* args) {
+    unsigned sequence;int action,station,param;
+    if(!PyArg_ParseTuple(args,"Iiii",&sequence,&action,&station,&param))return nullptr;
+    if(action<0 || action>UINT8_MAX || station<0 || station>UINT8_MAX || param<0 || param>UINT8_MAX)return PyBool_FromLong(0);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendDevTestLab(sequence,uint8_t(action),uint8_t(station),uint8_t(param)));
+}
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
 #ifdef ENABLE_MARKET_HISTORY
 PyObject* netSendMarketHistory(PyObject*,PyObject* args){
@@ -1962,6 +1970,9 @@ void initnet()
         {"CancelReconnectLogin", netCancelReconnectLogin, METH_VARARGS},
         {"ConnectReconnectGameServer", netConnectReconnectGameServer, METH_VARARGS},
         {"GetGameConnectionAddress", netGetGameConnectionAddress, METH_VARARGS},
+#endif
+#ifdef ENABLE_DEV_TEST_LAB
+        {"SendDevTestLab",netSendDevTestLab,METH_VARARGS},
 #endif
 #ifdef ENABLE_MATERIAL_STORAGE
         {"SendMaterialStorage",netSendMaterialStorage,METH_VARARGS},

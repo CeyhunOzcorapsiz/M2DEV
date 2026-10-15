@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#ifdef ENABLE_DEV_TEST_LAB
 #include "constants.h"
 #include "utils.h"
 #include "config.h"
@@ -11,6 +12,9 @@
 #include "sectree_manager.h"
 #include "start_position.h"
 #include "dev_test_lab.h"
+#include "common/emblem_rules.h"
+#include <algorithm>
+static_assert(GM_IMPLEMENTOR==DevTestLab::RequiredGMLevel,"GM test lab privilege must match server enum");
 
 CDevTestLabManager::CDevTestLabManager()
 {
@@ -20,6 +24,7 @@ CDevTestLabManager::~CDevTestLabManager()
 {
     for (auto& pair : m_sessions)
     {
+        PurgeKit(pair.second);
         PurgeSessionMobs(pair.second);
         if (pair.second.dungeonId)
         {
@@ -33,7 +38,7 @@ bool CDevTestLabManager::IsInLab(LPCHARACTER ch) const
 {
     if (!ch)
         return false;
-    return m_sessions.find(ch->GetPlayerID()) != m_sessions.end();
+    return DevTestLab::IsLabMap(ch->GetMapIndex()) || m_sessions.find(ch->GetPlayerID()) != m_sessions.end();
 }
 
 void CDevTestLabManager::HandleRequest(LPCHARACTER ch, const DevTestLab::Request& req)
@@ -47,12 +52,16 @@ void CDevTestLabManager::HandleRequest(LPCHARACTER ch, const DevTestLab::Request
         return;
     }
 
-    if (ch->GetGMLevel() <= GM_PLAYER)
+    if (!DevTestLab::CanAccessLab(ch->GetGMLevel()))
     {
         SendInfo(ch, req.sequence, DevTestLab::StatusNotGM);
         return;
     }
 
+    if(req.action!=DevTestLab::ActionEnter) {
+        auto it=m_sessions.find(ch->GetPlayerID());
+        if(it==m_sessions.end() || it->second.transfer!=DevTestLab::Active || it->second.mapIndex!=ch->GetMapIndex()) {SendInfo(ch,req.sequence,DevTestLab::StatusNotInLab);return;}
+    }
     switch (req.action)
     {
         case DevTestLab::ActionEnter:
@@ -87,6 +96,7 @@ void CDevTestLabManager::Enter(LPCHARACTER ch, uint32_t seq)
     if (!ch)
         return;
 
+    if (!DevTestLab::CanAccessLab(ch->GetGMLevel()) || !ch->CanHandleItem() || ch->GetExchange() || ch->GetShop() || ch->GetShopOwner() || ch->IsOpenSafebox() || ch->IsDead()) {SendInfo(ch,seq,DevTestLab::StatusNotGM);return;}
     if (IsInLab(ch))
     {
         SendInfo(ch, seq, DevTestLab::StatusAlreadyInLab);
@@ -108,12 +118,17 @@ void CDevTestLabManager::Enter(LPCHARACTER ch, uint32_t seq)
     session.savedX = ch->GetX();
     session.savedY = ch->GetY();
 
+    session.deadline=get_dword_time()+30000;
+    ch->SaveExitLocation();
     m_sessions[ch->GetPlayerID()] = session;
 
-    long warpX = DevTestLab::LabBaseX * 100 + DevTestLab::CenterX * 100;
-    long warpY = DevTestLab::LabBaseY * 100 + DevTestLab::CenterY * 100;
+    long warpX = DevTestLab::WorldX();
+    long warpY = DevTestLab::WorldY();
 
-    ch->WarpSet(warpX, warpY, session.mapIndex);
+    if(!ch->WarpSet(warpX, warpY, session.mapIndex)) {
+        m_sessions.erase(ch->GetPlayerID());CDungeonManager::instance().Destroy(session.dungeonId);
+        SendInfo(ch,seq,DevTestLab::StatusInvalid);return;
+    }
     SendInfo(ch, seq, DevTestLab::StatusOk);
 }
 
@@ -129,26 +144,17 @@ void CDevTestLabManager::Exit(LPCHARACTER ch, uint32_t seq)
         return;
     }
 
-    Session session = it->second;
-    PurgeSessionMobs(session);
+    const auto savedMap=it->second.savedMapIndex;
+    const auto savedX=it->second.savedX,savedY=it->second.savedY;
+    // BeforeWarp removes kit before the warp Save; the map survives until arrival.
+    if(!ch->WarpSet(savedX,savedY,savedMap)) {SendInfo(ch,seq,DevTestLab::StatusInvalid);return;}
+    SendInfo(ch,seq,DevTestLab::StatusOk);
+}
 
-    if (session.dungeonId)
-    {
-        CDungeonManager::instance().Destroy(session.dungeonId);
-    }
-
-    m_sessions.erase(it);
-
-    if (session.savedMapIndex > 0 && session.savedX > 0 && session.savedY > 0)
-    {
-        ch->WarpSet(session.savedX, session.savedY, session.savedMapIndex);
-    }
-    else
-    {
-        ch->ExitToSavedLocation();
-    }
-
-    SendInfo(ch, seq, DevTestLab::StatusOk);
+void CDevTestLabManager::PurgeKit(Session& session) {
+    auto ids=std::move(session.itemIds);session.itemIds.clear();
+    for(auto id:ids) if(auto* item=ITEM_MANAGER::instance().Find(id))
+        if(item->IsDevTestLabItem()) ITEM_MANAGER::instance().RemoveItem(item,"DEV_LAB_CLEANUP");
 }
 
 void CDevTestLabManager::PurgeSessionMobs(Session& session)
@@ -156,7 +162,7 @@ void CDevTestLabManager::PurgeSessionMobs(Session& session)
     for (uint32_t vid : session.spawnedMobVids)
     {
         LPCHARACTER mob = CHARACTER_MANAGER::instance().Find(vid);
-        if (mob)
+        if (mob && mob->GetMapIndex()==session.mapIndex)
         {
             M2_DESTROY_CHARACTER(mob);
         }
@@ -189,8 +195,8 @@ void CDevTestLabManager::SpawnStation(LPCHARACTER ch, uint8_t station, uint8_t p
     session.lastHitTime = 0;
     session.dps = 0;
 
-    long baseX = DevTestLab::LabBaseX * 100;
-    long baseY = DevTestLab::LabBaseY * 100;
+    long baseX = DevTestLab::LabBaseX;
+    long baseY = DevTestLab::LabBaseY;
 
     switch (station)
     {
@@ -222,7 +228,7 @@ void CDevTestLabManager::SpawnStation(LPCHARACTER ch, uint8_t station, uint8_t p
                     session.spawnedMobVids.push_back(mob->GetVID());
                 }
             }
-            session.remainingMobs = 5;
+            session.remainingMobs = uint16_t(session.spawnedMobVids.size());
             break;
         }
 
@@ -265,6 +271,11 @@ void CDevTestLabManager::SpawnStation(LPCHARACTER ch, uint8_t station, uint8_t p
             break;
     }
 
+    if(session.spawnedMobVids.empty()) {
+        session.activeStation=DevTestLab::StationNone;
+        sys_err("DevTestLab: station spawn failed pid=%u station=%u map=%ld",ch->GetPlayerID(),station,session.mapIndex);
+        SendInfo(ch,seq,DevTestLab::StatusInvalid);return;
+    }
     SendInfo(ch, seq, DevTestLab::StatusOk);
 }
 
@@ -307,49 +318,28 @@ void CDevTestLabManager::LoadKit(LPCHARACTER ch, uint8_t kitTier, uint32_t seq)
         return;
     }
 
-    // Equipment and test items according to job and tier
-    uint32_t weaponVnum = 10;
-    uint32_t armorVnum = 11200;
-
-    BYTE job = ch->GetJob();
-    if (kitTier == DevTestLab::KitPlus5)
-    {
-        switch (job)
-        {
-            case 0: weaponVnum = 289; armorVnum = 11299; break; // Warrior: Battle Sword+9, Black Steel+9
-            case 1: weaponVnum = 1109; armorVnum = 11499; break; // Ninja: Dragon Knife+9, Ninja Steel+9
-            case 2: weaponVnum = 159; armorVnum = 11699; break; // Sura: Exorcism+9, Sura Steel+9
-            case 3: weaponVnum = 7149; armorVnum = 11899; break; // Shaman: Salvation Fan+9, Shaman Steel+9
-            default: break;
-        }
-    }
-    else
-    {
-        switch (job)
-        {
-            case 0: weaponVnum = 10; armorVnum = 11200; break;
-            case 1: weaponVnum = 1000; armorVnum = 11400; break;
-            case 2: weaponVnum = 10; armorVnum = 11600; break;
-            case 3: weaponVnum = 7000; armorVnum = 11800; break;
-            default: break;
-        }
-    }
-
-    auto giveTestItem = [ch](uint32_t vnum, int count) {
-        LPITEM item = ITEM_MANAGER::instance().CreateItem(vnum, count);
-        if (item)
-        {
-            ch->AutoGiveItem(item);
-        }
+    if(kitTier>DevTestLab::KitPlus5 || ch->GetSkillGroup()<1 || ch->GetSkillGroup()>2) {SendInfo(ch,seq,DevTestLab::StatusInvalid);return;}
+    auto& session=it->second;PurgeKit(session);
+    const uint32_t weapons[4]={10,1000,10,7000};
+    const uint32_t armors[4]={11200,11400,11600,11800};
+    const auto job=ch->GetJob();
+    if(job>=4) {SendInfo(ch,seq,DevTestLab::StatusInvalid);return;}
+    auto give=[&](uint32_t vnum,bool seal) {
+        auto* item=ITEM_MANAGER::instance().CreateItem(vnum,1);
+        if(!item) return false;
+        item->MarkDevTestLabItem();
+        if(seal) {item->SetSocket(0,kitTier==DevTestLab::KitPlus5?5:0);item->SetSocket(1,1);}
+        const int cell=seal?ch->GetEmptySealVaultCell():ch->GetEmptyInventory(item->GetSize());
+        const BYTE window=seal?DRAGON_SOUL_INVENTORY:INVENTORY;
+        if(cell<0 || !item->AddToCharacter(ch,TItemPos(window,cell))) {ITEM_MANAGER::instance().RemoveItem(item,"DEV_LAB_FULL");return false;}
+        session.itemIds.push_back(item->GetID());return true;
     };
-
-    giveTestItem(weaponVnum, 1);
-    giveTestItem(armorVnum, 1);
-    giveTestItem(59000, 100);  // Seal Dust
-    giveTestItem(205500, 5);   // Power Draft
-    giveTestItem(205510, 5);   // Inscription Ink
-
-    SendInfo(ch, seq, DevTestLab::StatusOk);
+    const uint32_t core=205000+job*40+(ch->GetSkillGroup()-1)*20;
+    // Equipment stays +0 in both kits; +0/+5 denotes the seal's feed level.
+    if(!give(weapons[job],false) || !give(armors[job],false) || !give(core,true) || !give(core+1,true) || !give(205200,true)) {
+        PurgeKit(session);SendInfo(ch,seq,DevTestLab::StatusInvalid);return;
+    }
+    SendInfo(ch,seq,DevTestLab::StatusOk);
 }
 
 void CDevTestLabManager::DungeonStart(LPCHARACTER ch, uint32_t seq)
@@ -376,8 +366,8 @@ void CDevTestLabManager::DungeonStart(LPCHARACTER ch, uint32_t seq)
     session.lastHitTime = 0;
     session.dps = 0;
 
-    long baseX = DevTestLab::LabBaseX * 100;
-    long baseY = DevTestLab::LabBaseY * 100;
+    long baseX = DevTestLab::LabBaseX;
+    long baseY = DevTestLab::LabBaseY;
 
     // Stage 1: 5 mobs
     int offsets[5][2] = { {0, 0}, {-2, -2}, {2, -2}, {-2, 2}, {2, 2} };
@@ -390,8 +380,11 @@ void CDevTestLabManager::DungeonStart(LPCHARACTER ch, uint32_t seq)
             session.spawnedMobVids.push_back(mob->GetVID());
         }
     }
-    session.remainingMobs = 5;
-
+    session.remainingMobs = uint16_t(session.spawnedMobVids.size());
+    if(!session.remainingMobs) {
+        session.dungeonStage=DevTestLab::DungeonFailed;
+        SendInfo(ch,seq,DevTestLab::StatusInvalid);return;
+    }
     SendInfo(ch, seq, DevTestLab::StatusOk);
 }
 
@@ -402,7 +395,7 @@ void CDevTestLabManager::DungeonReset(LPCHARACTER ch, uint32_t seq)
 
 void CDevTestLabManager::OnDamageDealt(LPCHARACTER ch, LPCHARACTER victim, int dam)
 {
-    if (!ch || !victim)
+    if (!ch || !victim || dam<=0)
         return;
 
     auto it = m_sessions.find(ch->GetPlayerID());
@@ -418,9 +411,9 @@ void CDevTestLabManager::OnDamageDealt(LPCHARACTER ch, LPCHARACTER victim, int d
         session.firstHitTime = now;
 
     session.lastHitTime = now;
-    session.totalDamage += dam;
+    session.totalDamage = DevTestLab::SaturatingAdd(session.totalDamage,uint32_t(dam));
     session.lastHitDamage = dam;
-    session.hitCount++;
+    if(session.hitCount<UINT16_MAX) ++session.hitCount;
 
     uint32_t elapsed = now - session.firstHitTime;
     session.dps = DevTestLab::CalculateDPS(session.totalDamage, elapsed);
@@ -445,8 +438,9 @@ void CDevTestLabManager::OnMonsterKilled(LPCHARACTER ch, LPCHARACTER victim)
     if (victim->GetMapIndex() != session.mapIndex)
         return;
 
-    long baseX = DevTestLab::LabBaseX * 100;
-    long baseY = DevTestLab::LabBaseY * 100;
+    if(std::find(session.spawnedMobVids.begin(),session.spawnedMobVids.end(),uint32_t(victim->GetVID()))==session.spawnedMobVids.end()) return;
+    long baseX = DevTestLab::LabBaseX;
+    long baseY = DevTestLab::LabBaseY;
 
     if (session.dungeonStage == DevTestLab::DungeonStage1_MobPack)
     {
@@ -464,6 +458,7 @@ void CDevTestLabManager::OnMonsterKilled(LPCHARACTER ch, LPCHARACTER victim)
                 session.spawnedMobVids.push_back(metin->GetVID());
                 session.remainingMobs = 1;
             }
+            if(!metin) {session.dungeonStage=DevTestLab::DungeonFailed;SendInfo(ch,0,DevTestLab::StatusInvalid);return;}
             SendInfo(ch, 0, DevTestLab::StatusOk);
         }
     }
@@ -478,6 +473,7 @@ void CDevTestLabManager::OnMonsterKilled(LPCHARACTER ch, LPCHARACTER victim)
             session.spawnedMobVids.push_back(boss->GetVID());
             session.remainingMobs = 1;
         }
+        if(!boss) {session.dungeonStage=DevTestLab::DungeonFailed;SendInfo(ch,0,DevTestLab::StatusInvalid);return;}
         SendInfo(ch, 0, DevTestLab::StatusOk);
     }
     else if (session.dungeonStage == DevTestLab::DungeonStage3_Boss)
@@ -489,20 +485,70 @@ void CDevTestLabManager::OnMonsterKilled(LPCHARACTER ch, LPCHARACTER victim)
     }
 }
 
-void CDevTestLabManager::OnCharacterDisconnect(LPCHARACTER ch)
-{
-    if (!ch)
-        return;
-
-    auto it = m_sessions.find(ch->GetPlayerID());
-    if (it != m_sessions.end())
-    {
-        PurgeSessionMobs(it->second);
-        if (it->second.dungeonId)
-        {
-            CDungeonManager::instance().Destroy(it->second.dungeonId);
+void CDevTestLabManager::BeforeWarp(LPCHARACTER ch,int32_t targetMap) {
+    auto it=m_sessions.find(ch->GetPlayerID());if(it==m_sessions.end())return;
+    auto& session=it->second;
+    PurgeKit(session);
+    session.transfer=targetMap==session.mapIndex?DevTestLab::Entering:DevTestLab::Leaving;
+    session.deadline=get_dword_time()+30000;
+}
+void CDevTestLabManager::OnCharacterDisconnect(LPCHARACTER ch) {
+    if(!ch)return;
+    auto it=m_sessions.find(ch->GetPlayerID());if(it==m_sessions.end())return;
+    auto& session=it->second;
+    if(DevTestLab::KeepDuringTransfer(session.transfer) || ch->GetMapIndex()!=session.mapIndex) return;
+    PurgeKit(session);
+    ch->SetWarpLocationPixels(session.savedMapIndex,session.savedX,session.savedY);
+#ifdef ENABLE_AUTO_RECONNECT
+    ch->SuppressReconnect();
+#endif
+    session.transfer=DevTestLab::Closing;
+}
+void CDevTestLabManager::OnEnterGame(LPCHARACTER ch) {
+    if(!ch)return;
+    auto it=m_sessions.find(ch->GetPlayerID());
+    if(it==m_sessions.end()) {
+        if(DevTestLab::IsLabMap(ch->GetMapIndex())) {
+            const auto empire=ch->GetEmpire();
+            if(empire>=1 && empire<=3) ch->WarpSet(EMPIRE_START_X(empire),EMPIRE_START_Y(empire),EMPIRE_START_MAP(empire));
+            else if(ch->GetDesc())ch->GetDesc()->SetPhase(PHASE_CLOSE);
         }
-        m_sessions.erase(it);
+        return;
+    }
+    auto& session=it->second;
+    if(ch->GetMapIndex()==session.mapIndex && DevTestLab::CanAccessLab(ch->GetGMLevel())) {
+        session.transfer=DevTestLab::Active;session.deadline=0;
+        SendInfo(ch,0,DevTestLab::StatusOk);return;
+    }
+    if(ch->GetMapIndex()==session.mapIndex) {
+        session.transfer=DevTestLab::Active;
+        if(ch->GetDesc()) ch->GetDesc()->SetPhase(PHASE_CLOSE);
+        return;
+    }
+    PurgeKit(session);PurgeSessionMobs(session);
+    const auto dungeon=session.dungeonId;m_sessions.erase(it);
+    if(dungeon)CDungeonManager::instance().Destroy(dungeon);
+    SendInfo(ch,0,DevTestLab::StatusOk);
+}
+void CDevTestLabManager::Update(uint32_t now) {
+    for(auto it=m_sessions.begin();it!=m_sessions.end();) {
+        auto& session=it->second;
+        auto* ch=CHARACTER_MANAGER::instance().FindByPID(it->first);
+        // Wait until Dead() has completed its phase/event changes before reviving and returning.
+        if (ch && ch->GetDesc() && ch->IsDead() && session.transfer==DevTestLab::Active && ch->GetMapIndex()==session.mapIndex) {
+            ch->GetDesc()->SetPhase(PHASE_GAME);
+            ch->SetPosition(POS_STANDING);
+            ch->PointChange(POINT_HP,ch->GetMaxHP()-ch->GetHP());
+            ch->PointChange(POINT_SP,ch->GetMaxSP()-ch->GetSP());
+            ch->StartRecoveryEvent();
+            Exit(ch,0);
+        }
+        const bool timedOut=session.deadline && int32_t(now-session.deadline)>=0;
+        if((session.transfer==DevTestLab::Closing || timedOut) && (!ch || ch->GetMapIndex()!=session.mapIndex)) {
+            PurgeKit(session);PurgeSessionMobs(session);
+            const auto dungeon=session.dungeonId;it=m_sessions.erase(it);
+            if(dungeon)CDungeonManager::instance().Destroy(dungeon);
+        } else ++it;
     }
 }
 
@@ -534,3 +580,5 @@ void CDevTestLabManager::SendInfo(LPCHARACTER ch, uint32_t seq, uint8_t status)
 
     ch->GetDesc()->Packet(&info, sizeof(info));
 }
+
+#endif // ENABLE_DEV_TEST_LAB

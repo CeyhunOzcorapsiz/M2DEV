@@ -79,6 +79,9 @@ jobs:
             /tools/tests/market_history/
             /tools/tests/dungeon_flow/
             /tools/tests/dev_test_lab/
+            /m2dev-server/share/locale/english/map/metin2_map_duel/Setting.txt
+            /m2dev-client-src/src/UserInterface/PythonNetworkStream.cpp
+            /m2dev-client-src/src/UserInterface/PythonNetworkStreamModule.cpp
             /m2dev-server/share/conf/item_proto.txt
             /m2dev-server/share/conf/item_names_tr.txt
             /m2dev-client/assets/root/uimaterialstorage.py

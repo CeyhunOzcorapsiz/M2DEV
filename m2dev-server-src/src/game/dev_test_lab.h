@@ -26,11 +26,17 @@ public:
     void OnMonsterKilled(LPCHARACTER ch, LPCHARACTER victim);
     void OnCharacterDisconnect(LPCHARACTER ch);
 
+    void OnEnterGame(LPCHARACTER ch);
+    void BeforeWarp(LPCHARACTER ch,int32_t targetMap);
+    void Update(uint32_t now);
     bool IsInLab(LPCHARACTER ch) const;
     void SendInfo(LPCHARACTER ch, uint32_t seq, uint8_t status);
 
 private:
     struct Session {
+        uint8_t transfer=DevTestLab::Entering;
+        uint32_t deadline=0;
+        std::vector<uint32_t> itemIds;
         uint32_t dungeonId = 0;
         long mapIndex = 0;
         long savedMapIndex = 0;
@@ -48,6 +54,7 @@ private:
         std::vector<uint32_t> spawnedMobVids;
     };
 
+    void PurgeKit(Session& session);
     void PurgeSessionMobs(Session& session);
 
     std::unordered_map<uint32_t, Session> m_sessions; // Keyed by Player ID

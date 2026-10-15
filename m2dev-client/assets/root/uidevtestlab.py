@@ -84,8 +84,8 @@ class DevTestLabWindow(uimodern.SystemBoardClass()):
 
         # Section: Test Kits
         self.lbl_kits = self._text(20, 226, "--- Test Ekipman Kitleri ---")
-        self.btn_kit_0 = self._button(20, 248, "Temel Kit (+0)", lambda: self.OnLoadKit(KIT_PLUS_0), "middle")
-        self.btn_kit_5 = self._button(160, 248, "Gelişmiş Kit (+5/9)", lambda: self.OnLoadKit(KIT_PLUS_5), "middle")
+        self.btn_kit_0 = self._button(20, 248, "Mühür Kiti (+0)", lambda: self.OnLoadKit(KIT_PLUS_0), "middle")
+        self.btn_kit_5 = self._button(160, 248, "Mühür Kiti (+5)", lambda: self.OnLoadKit(KIT_PLUS_5), "middle")
 
         # Section: Mini Dungeon
         self.lbl_dungeon = self._text(20, 282, "--- 3 Aşamalı Test Zindanı ---")
@@ -122,11 +122,11 @@ class DevTestLabWindow(uimodern.SystemBoardClass()):
 
     def _send(self, action, station=0, param=0):
         self.sequence = (self.sequence + 1) & 0x7FFFFFFF
-        if hasattr(net, "SendDevTestLab"):
-            net.SendDevTestLab(self.sequence, action, station, param)
-        else:
-            # Fallback chat packet when native binding is off
-            pass
+        if not hasattr(net, "SendDevTestLab"):
+            chat.AppendChat(chat.CHAT_TYPE_INFO, "Test laboratuvari bu istemci derlemesinde kapali.")
+            return
+        if not net.SendDevTestLab(self.sequence, action, station, param):
+            chat.AppendChat(chat.CHAT_TYPE_INFO, "Test istegi gonderilemedi; oyun baglantisini kontrol edin.")
 
     def OnEnter(self):
         self._send(ACTION_ENTER)

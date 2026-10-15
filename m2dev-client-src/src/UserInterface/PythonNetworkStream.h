@@ -17,6 +17,11 @@ struct SNetworkUpdateActorData;
 
 class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNetworkStream>
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    public:
+        bool SendDevTestLab(uint32_t sequence,uint8_t action,uint8_t station,uint8_t param);
+        bool RecvDevTestLab();
+#endif
 	public:
 		// Table-driven packet dispatch (Phase 5)
 		struct PacketHandlerEntry {

@@ -3790,6 +3790,18 @@ int CInputMain::Analyze(LPDESC d, uint16_t wHeader, const char * c_pData)
 #ifdef ENABLE_MATERIAL_STORAGE
     if(ch->IsStoragePending() && wHeader!=CG::PONG)return 0;
 #endif
+#ifdef ENABLE_DEV_TEST_LAB
+    if(CDevTestLabManager::instance().IsInLab(d->GetCharacter())) {
+        switch(wHeader) {
+            case CG::PONG: case CG::MOVE: case CG::ATTACK: case CG::USE_SKILL:
+            case CG::SHOOT: case CG::FLY_TARGETING: case CG::ADD_FLY_TARGETING:
+            case CG::SYNC_POSITION: case CG::CHARACTER_POSITION: case CG::CHAT:
+            case CG::ITEM_USE: case CG::ITEM_MOVE: case SealVault::CGHeader:
+            case DevTestLab::CGHeader: break;
+            default:return 0; // no storage, mail, shop, refine, feed/salvage or economy mutations
+        }
+    }
+#endif
     auto it = m_handlers.find(wHeader);
 	if (it == m_handlers.end())
 	{

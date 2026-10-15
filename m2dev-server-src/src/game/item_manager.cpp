@@ -414,6 +414,9 @@ void ITEM_MANAGER::FlushDelayedSave(LPITEM item)
 
 void ITEM_MANAGER::SaveSingleItem(LPITEM item)
 {
+#ifdef ENABLE_DEV_TEST_LAB
+    if(item->IsDevTestLabItem())return;
+#endif
 #ifdef ENABLE_MATERIAL_STORAGE
     // Escrow / SQL-created delivery must never enqueue an implicit DESTROY/SAVE.
     if(item->GetSkipSave())return;
