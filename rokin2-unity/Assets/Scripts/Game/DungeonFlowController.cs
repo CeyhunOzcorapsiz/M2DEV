@@ -40,6 +40,8 @@ namespace Rokin2.Game
 
         public void HandleHudPacket(GCDungeonHudPacket packet)
         {
+            if(packet.Header!=DungeonFlowConstants.GCHeader || packet.Length!=15 || packet.Kind>3 || packet.Cleared>1 || packet.Progress>packet.Target) return;
+            if(packet.Kind==0) { ClearDungeonState(); return; }
             ActiveStage = new DungeonStageInfo
             {
                 Stage = packet.Stage,

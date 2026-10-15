@@ -3,6 +3,7 @@
 // as their C# counterparts defined in rokin2-unity/Assets/Scripts/Protocol/
 
 #include <cstdio>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 
@@ -64,6 +65,10 @@ int main()
     // Modern Overhauls: Dungeon Flow
     static_assert(sizeof(DungeonFlow::Hud) == 15, "DungeonFlow::Hud wire size mismatch (expected 15)");
 
-    std::puts("unity_wire_tests: All 21 packet structs match C# wire layout exactly.");
+    static_assert(sizeof(MaterialStorage::Request)==21);
+    static_assert(offsetof(MaterialStorage::Request,vnum)==11 && offsetof(MaterialStorage::Request,amount)==15 && offsetof(MaterialStorage::Request,cursor)==17);
+    static_assert(sizeof(AccountStorage::Request)==19);
+    static_assert(offsetof(AccountStorage::Request,item)==11 && offsetof(AccountStorage::Request,cursor)==15);
+    std::puts("unity_wire_tests: Production packet layouts match C# wire layout exactly.");
     return 0;
 }

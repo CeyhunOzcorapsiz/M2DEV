@@ -151,41 +151,21 @@ namespace Rokin2.Protocol
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     public struct CGMaterialStorageRequest
     {
-        public ushort Header;
-        public ushort Length;
+        public ushort Header, Length;
         public uint Sequence;
         public byte Action;
         public ushort Cell;
-        public uint Amount;
-        public ushort TargetCell;
-
-        public static CGMaterialStorageRequest CreateDeposit(uint seq, ushort invCell, uint count, ushort matCell)
-        {
-            return new CGMaterialStorageRequest
-            {
-                Header = MaterialStorageConstants.CGHeader,
-                Length = 17,
-                Sequence = seq,
-                Action = 1, // Deposit
-                Cell = invCell,
-                Amount = count,
-                TargetCell = matCell
-            };
-        }
-
-        public static CGMaterialStorageRequest CreateWithdraw(uint seq, ushort matCell, uint count, ushort invCell)
-        {
-            return new CGMaterialStorageRequest
-            {
-                Header = MaterialStorageConstants.CGHeader,
-                Length = 17,
-                Sequence = seq,
-                Action = 2, // Withdraw
-                Cell = matCell,
-                Amount = count,
-                TargetCell = invCell
-            };
-        }
+        public uint Vnum;
+        public ushort Amount;
+        public uint Cursor;
+        public static CGMaterialStorageRequest CreateList(uint seq, uint cursor=0) => new()
+            { Header=MaterialStorageConstants.CGHeader, Length=21, Sequence=seq, Cursor=cursor };
+        // Production deposits the entire stack from this inventory cell.
+        public static CGMaterialStorageRequest CreateDeposit(uint seq, ushort invCell) => new()
+            { Header=MaterialStorageConstants.CGHeader, Length=21, Sequence=seq, Action=1, Cell=invCell };
+        // Production chooses the destination cell, and addresses materials by vnum.
+        public static CGMaterialStorageRequest CreateWithdraw(uint seq, uint vnum, ushort count) => new()
+            { Header=MaterialStorageConstants.CGHeader, Length=21, Sequence=seq, Action=2, Vnum=vnum, Amount=count };
     }
 
     // ============================================================================
@@ -196,43 +176,22 @@ namespace Rokin2.Protocol
     {
         public const ushort CGHeader = 0x0330;
         public const ushort GCHeader = 0x0331;
-        public const ushort Capacity = 90;
+        public const ushort Capacity = 180;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     public struct CGAccountStorageRequest
     {
-        public ushort Header;
-        public ushort Length;
+        public ushort Header, Length;
         public uint Sequence;
         public byte Action;
         public ushort Cell;
-        public ushort SafeboxCell;
-
-        public static CGAccountStorageRequest CreateDeposit(uint seq, ushort invCell, ushort safeCell)
-        {
-            return new CGAccountStorageRequest
-            {
-                Header = AccountStorageConstants.CGHeader,
-                Length = 13,
-                Sequence = seq,
-                Action = 1,
-                Cell = invCell,
-                SafeboxCell = safeCell
-            };
-        }
-
-        public static CGAccountStorageRequest CreateWithdraw(uint seq, ushort safeCell, ushort invCell)
-        {
-            return new CGAccountStorageRequest
-            {
-                Header = AccountStorageConstants.CGHeader,
-                Length = 13,
-                Sequence = seq,
-                Action = 2,
-                Cell = safeCell,
-                SafeboxCell = invCell
-            };
-        }
+        public uint Item, Cursor;
+        public static CGAccountStorageRequest CreateList(uint seq, uint cursor=0) => new()
+            { Header=AccountStorageConstants.CGHeader, Length=19, Sequence=seq, Cursor=cursor };
+        public static CGAccountStorageRequest CreateDeposit(uint seq, ushort invCell) => new()
+            { Header=AccountStorageConstants.CGHeader, Length=19, Sequence=seq, Action=1, Cell=invCell };
+        public static CGAccountStorageRequest CreateWithdraw(uint seq, uint itemId) => new()
+            { Header=AccountStorageConstants.CGHeader, Length=19, Sequence=seq, Action=2, Item=itemId };
     }
 }

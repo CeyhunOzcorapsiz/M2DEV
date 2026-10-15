@@ -91,16 +91,9 @@ namespace Rokin2.Game
 
         public (long yang, int cheque) ClaimAllEarnings()
         {
-            long yang = UnclaimedYang;
-            int cheque = UnclaimedCheque;
-
-            foreach (var log in _salesHistory)
-            {
-                log.IsClaimed = true;
-            }
-
-            OnMarketUpdated?.Invoke();
-            return (yang, cheque);
+            // No production claim protocol adapter exists yet. Never clear local earnings
+            // or display a fabricated payment before a server acknowledgement.
+            throw new NotSupportedException("Market claim transport is not implemented");
         }
     }
 }

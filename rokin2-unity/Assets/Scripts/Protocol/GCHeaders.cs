@@ -60,10 +60,9 @@ namespace Rokin2.Protocol
         public const ushort MaterialStorage  = 0x0321;
         public const ushort AccountStorage   = 0x0331;
         public const ushort Mailbox          = 0x0341;
-        public const ushort InventorySort    = 0x0351;
         public const ushort SealVault = SealVaultConstants.GCHeader;
-        public const ushort Achievements     = 0x0371;
-        public const ushort MarketHistory    = 0x0391;
+        public const ushort Achievements     = 0x03E1;
+        public const ushort MarketHistory    = 0x03B1;
         public const ushort DungeonFlow      = 0x03A0;
     }
 }

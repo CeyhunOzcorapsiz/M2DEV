@@ -76,7 +76,6 @@ namespace Rokin2.Protocol.Tests
 
             // Systems
             Assert.Equal(0x0350, CGHeaders.InventorySort);
-            Assert.Equal(0x0351, GCHeaders.InventorySort);
             Assert.Equal(0x0360, CGHeaders.SealVault);
             Assert.Equal(0x0361, GCHeaders.SealVault);
             Assert.Equal(0x0360, SealVaultConstants.CGHeader);
@@ -237,8 +236,8 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(51, sizeof(MailboxRow));
             Assert.Equal(17, sizeof(CGMailboxRequest));
             Assert.Equal(15, sizeof(GCDungeonHudPacket));
-            Assert.Equal(17, sizeof(CGMaterialStorageRequest));
-            Assert.Equal(13, sizeof(CGAccountStorageRequest));
+            Assert.Equal(21, sizeof(CGMaterialStorageRequest));
+            Assert.Equal(19, sizeof(CGAccountStorageRequest));
         }
     }
 }

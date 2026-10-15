@@ -12,6 +12,33 @@ namespace Rokin2.Protocol.Tests
     public class SystemParityTests
     {
         [Fact]
+        public void StorageRequests_UseProductionFieldsAndOffsets()
+        {
+            var deposit=CGMaterialStorageRequest.CreateDeposit(9,12);
+            var bytes=PacketFraming.SerializeStruct(CGHeaders.MaterialStorage,in deposit);
+            Assert.Equal(21,bytes.Length); Assert.Equal(12,bytes[9]);
+            Assert.All(bytes[11..],b=>Assert.Equal(0,b));
+            var withdraw=CGMaterialStorageRequest.CreateWithdraw(10,59000,150);
+            bytes=PacketFraming.SerializeStruct(CGHeaders.MaterialStorage,in withdraw);
+            Assert.Equal(59000u,System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(11)));
+            Assert.Equal(150,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(15)));
+            var account=CGAccountStorageRequest.CreateWithdraw(11,123456);
+            bytes=PacketFraming.SerializeStruct(CGHeaders.AccountStorage,in account);
+            Assert.Equal(19,bytes.Length);
+            Assert.Equal(123456u,System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(11)));
+        }
+        [Fact]
+        public void Engine_RoutesDungeonHudAndRejectsMalformedState()
+        {
+            var net=new MockNetworkClient(); var engine=new GameEngine(net);
+            var hud=new GCDungeonHudPacket { Header=GCHeaders.DungeonFlow,Length=15,Stage=2,Kind=1,Progress=3,Target=5 };
+            net.SimulateReceive(GCHeaders.DungeonFlow,in hud);
+            Assert.Equal((ushort)3,engine.DungeonFlow.ActiveStage!.Progress);
+            hud.Kind=99;net.SimulateReceive(GCHeaders.DungeonFlow,in hud);
+            Assert.Equal(DungeonGoalKind.Monsters,engine.DungeonFlow.ActiveStage.GoalKind);
+            net.Disconnect();Assert.Null(engine.DungeonFlow.ActiveStage);
+        }
+        [Fact]
         public void ExtendedInventory_PagesAndIndexing_EnforcesBounds()
         {
             var net = new MockNetworkClient();
@@ -57,7 +84,7 @@ namespace Rokin2.Protocol.Tests
             Assert.Null(storage.GetMaterialItem(MaterialCategory.Upgrade, 0)); // Upgrade tab should be isolated
 
             // Deposit packet creation
-            storage.DepositToMaterialStorage(0, 10, 5);
+            storage.DepositToMaterialStorage(0);
             Assert.Single(net.SentPackets);
             Assert.Equal(CGHeaders.MaterialStorage, net.SentPackets[0].Header);
         }
@@ -119,21 +146,18 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(0, craft.GetPityForStep(step));
             Assert.False(CraftRouteController.IsGuaranteed(craft.GetPityForStep(step)));
 
-            // 1st failure: gains 15 pity -> 15
-            craft.HandleCraftOutcome(step, success: false, successPercent);
-            Assert.Equal(15, craft.GetPityForStep(step));
-
-            // Simulate multiple failures until pity reaches 100
-            for (int i = 0; i < 6; i++)
-            {
-                craft.HandleCraftOutcome(step, success: false, successPercent);
-            }
-            Assert.Equal(100, craft.GetPityForStep(step));
+            Assert.False(craft.HasServerPity(step));
+            Assert.True(craft.ApplyServerPity(step,37));
+            Assert.Equal(37,craft.GetPityForStep(step));
+            // Display-only calculations cannot mutate the acknowledged value.
+            Assert.Equal(52,CraftRouteController.AfterFailure(37,successPercent));
+            Assert.Equal(37,craft.GetPityForStep(step));
+            Assert.False(craft.ApplyServerPity(step,101));
+            Assert.False(craft.ApplyServerPity(10,0));
+            Assert.Equal(37,craft.GetPityForStep(step));
+            Assert.True(craft.ApplyServerPity(step,100));
             Assert.True(CraftRouteController.IsGuaranteed(craft.GetPityForStep(step)));
-
-            // Next attempt succeeds -> pity resets to 0
-            craft.HandleCraftOutcome(step, success: true, successPercent);
-            Assert.Equal(0, craft.GetPityForStep(step));
+            Assert.True(craft.ApplyServerPity(step,0));
 
             // Verify worst case attempts formula: 100 / 15 ceil = 7 failures + 1 guaranteed = 8 attempts
             int worstCase = CraftRouteController.CalculateWorstCaseAttempts(15);
@@ -185,14 +209,14 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(SealStatus.WrongClass, vault.CanEquipSeal(0, suraCore));
 
             // Slot 1: Oath slot rejects School seal
-            Assert.Equal(SealStatus.WrongSlot, vault.CanEquipSeal(1, warriorCore));
+            Assert.Equal(SealStatus.WrongSlot, vault.CanEquipSeal(6, warriorCore));
 
             // Slot 1: Oath slot accepts Oath seal
-            Assert.Equal(SealStatus.Ok, vault.CanEquipSeal(1, oathSeal));
-            Assert.True(vault.EquipSealLocally(1, oathSeal));
+            Assert.Equal(SealStatus.Ok, vault.CanEquipSeal(6, oathSeal));
+            Assert.True(vault.EquipSealLocally(6, oathSeal));
 
             // Duplicate seal rejection
-            Assert.Equal(SealStatus.DuplicateSeal, vault.CanEquipSeal(2, oathSeal));
+            Assert.Equal(SealStatus.DuplicateSeal, vault.CanEquipSeal(7, oathSeal));
 
             // Resonance calculation
             var resonance = vault.CalculateResonance();
@@ -321,9 +345,8 @@ namespace Rokin2.Protocol.Tests
             });
 
             Assert.Equal(500_000L, market.UnclaimedYang);
-            var (claimedYang, claimedCheque) = market.ClaimAllEarnings();
-            Assert.Equal(500_000L, claimedYang);
-            Assert.Equal(0, market.UnclaimedYang);
+            Assert.Throws<NotSupportedException>(()=>market.ClaimAllEarnings());
+            Assert.Equal(500_000L, market.UnclaimedYang);
         }
     }
 }

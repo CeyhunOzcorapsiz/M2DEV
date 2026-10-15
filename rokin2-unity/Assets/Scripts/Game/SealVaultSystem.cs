@@ -60,9 +60,9 @@ namespace Rokin2.Game
 
         public SealCategory GetAllowedCategoryForSlot(byte slotIndex)
         {
-            if (slotIndex == 0) return SealCategory.School;
-            if (slotIndex >= 1 && slotIndex <= 3) return SealCategory.Oath;
-            if (slotIndex >= 4 && slotIndex <= 7) return SealCategory.Memory;
+            if (slotIndex < 6) return SealCategory.School;
+            if (slotIndex >= 6 && slotIndex <= 8) return SealCategory.Oath;
+            if (slotIndex >= 9 && slotIndex <= 12) return SealCategory.Memory;
             return SealCategory.Companion;
         }
 
@@ -88,8 +88,7 @@ namespace Rokin2.Game
             }
 
             // Core check: Slot 0 is the only core slot
-            if (slotIndex != 0 && seal.Category == SealCategory.School)
-                return SealStatus.SecondCore;
+            // Core/support roles require item-prototype data; the server remains authoritative.
 
             return SealStatus.Ok;
         }

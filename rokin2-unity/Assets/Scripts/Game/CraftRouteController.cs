@@ -74,31 +74,17 @@ namespace Rokin2.Game
             return _pityProgress[step];
         }
 
-        public void SetPityForStep(byte step, int pity)
+        private readonly bool[] _hasServerPity=new bool[MaxStep];
+        public bool HasServerPity(byte step) => step<MaxStep && _hasServerPity[step];
+        // Called only by the authoritative server-state adapter, never by outcome prediction.
+        // Production typed pity transport is still pending; unknown values stay unknown.
+        public bool ApplyServerPity(byte step, int pity)
         {
-            if (step < MaxStep)
-            {
-                _pityProgress[step] = Math.Clamp(pity, 0, PityFull);
-                OnCraftUpdated?.Invoke();
-            }
-        }
-
-        public void HandleCraftOutcome(byte step, bool success, int successPercent)
-        {
-            if (step >= MaxStep) return;
-
-            if (success)
-            {
-                // Reset pity for this step
-                _pityProgress[step] = 0;
-            }
-            else
-            {
-                // Advance pity bar
-                _pityProgress[step] = AfterFailure(_pityProgress[step], successPercent);
-            }
-
+            if(step>=MaxStep || pity<0 || pity>PityFull) return false;
+            _pityProgress[step]=pity;
+            _hasServerPity[step]=true;
             OnCraftUpdated?.Invoke();
+            return true;
         }
 
         public bool CanAttemptCraft(CraftRecipe recipe, StorageController storage)

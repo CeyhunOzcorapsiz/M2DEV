@@ -45,7 +45,7 @@ namespace Rokin2.UI
             _controller = controller;
         }
 
-        public int GetPityPercent(byte step) => _controller.GetPityForStep(step);
+        public int? GetPityPercent(byte step) => _controller.HasServerPity(step) ? _controller.GetPityForStep(step) : (int?)null;
         public bool IsNextAttemptGuaranteed(byte step) => CraftRouteController.IsGuaranteed(_controller.GetPityForStep(step));
     }
 
@@ -89,6 +89,7 @@ namespace Rokin2.UI
         }
 
         public long UnclaimedYang => _controller.UnclaimedYang;
-        public void ClaimEarnings() => _controller.ClaimAllEarnings();
+        public bool CanClaimEarnings => false;
+        public void ClaimEarnings() { if(CanClaimEarnings) _controller.ClaimAllEarnings(); }
     }
 }

@@ -18,7 +18,7 @@ namespace Rokin2.Game
         public const int MaterialSlotsPerCategory = 45;
 
         // Account Storage (Shared Safebox): 90 Cells
-        public const int AccountStorageSlots = 90;
+        public const int AccountStorageSlots = 180;
 
         private readonly Dictionary<ushort, ItemInstance> _extendedInventory = new();
         private readonly Dictionary<MaterialCategory, Dictionary<ushort, ItemInstance>> _materialStorage = new();
@@ -134,32 +134,31 @@ namespace Rokin2.Game
             _network.SendRaw(raw);
         }
 
-        public void DepositToMaterialStorage(ushort invCell, uint amount, ushort targetMatCell, uint seq = 1)
+        private uint _sequence;
+        private uint NextSequence() { if (++_sequence == 0) ++_sequence; return _sequence; }
+        public void DepositToMaterialStorage(ushort invCell)
         {
-            var req = CGMaterialStorageRequest.CreateDeposit(seq, invCell, amount, targetMatCell);
-            byte[] raw = PacketFraming.SerializeStruct(CGHeaders.MaterialStorage, in req);
-            _network.SendRaw(raw);
+            if(invCell>=TotalInventorySlots) throw new ArgumentOutOfRangeException(nameof(invCell));
+            var req=CGMaterialStorageRequest.CreateDeposit(NextSequence(),invCell);
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.MaterialStorage,in req));
         }
-
-        public void WithdrawFromMaterialStorage(ushort matCell, uint amount, ushort targetInvCell, uint seq = 1)
+        public void WithdrawFromMaterialStorage(uint vnum, ushort amount)
         {
-            var req = CGMaterialStorageRequest.CreateWithdraw(seq, matCell, amount, targetInvCell);
-            byte[] raw = PacketFraming.SerializeStruct(CGHeaders.MaterialStorage, in req);
-            _network.SendRaw(raw);
+            if(vnum==0 || amount==0 || amount>200) throw new ArgumentOutOfRangeException(nameof(amount));
+            var req=CGMaterialStorageRequest.CreateWithdraw(NextSequence(),vnum,amount);
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.MaterialStorage,in req));
         }
-
-        public void DepositToAccountStorage(ushort invCell, ushort safeCell, uint seq = 1)
+        public void DepositToAccountStorage(ushort invCell)
         {
-            var req = CGAccountStorageRequest.CreateDeposit(seq, invCell, safeCell);
-            byte[] raw = PacketFraming.SerializeStruct(CGHeaders.AccountStorage, in req);
-            _network.SendRaw(raw);
+            if(invCell>=TotalInventorySlots) throw new ArgumentOutOfRangeException(nameof(invCell));
+            var req=CGAccountStorageRequest.CreateDeposit(NextSequence(),invCell);
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.AccountStorage,in req));
         }
-
-        public void WithdrawFromAccountStorage(ushort safeCell, ushort invCell, uint seq = 1)
+        public void WithdrawFromAccountStorage(uint itemId)
         {
-            var req = CGAccountStorageRequest.CreateWithdraw(seq, safeCell, invCell);
-            byte[] raw = PacketFraming.SerializeStruct(CGHeaders.AccountStorage, in req);
-            _network.SendRaw(raw);
+            if(itemId==0) throw new ArgumentOutOfRangeException(nameof(itemId));
+            var req=CGAccountStorageRequest.CreateWithdraw(NextSequence(),itemId);
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.AccountStorage,in req));
         }
 
         public int GetFirstEmptyInventoryCell()

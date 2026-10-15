@@ -30,6 +30,7 @@ namespace Rokin2.Game
         public EntityManager Entities { get; }
         public CombatSystem Combat { get; }
         public InventoryController Inventory { get; }
+        public DungeonFlowController DungeonFlow { get; }
 
         public SimplePlayerData[] AccountCharacters { get; private set; } = new SimplePlayerData[AuthConstants.PlayerPerAccount];
         public byte SelectedCharacterIndex { get; private set; } = 0;
@@ -45,6 +46,7 @@ namespace Rokin2.Game
             Entities = new EntityManager();
             Combat = new CombatSystem(_network);
             Inventory = new InventoryController(_network);
+            DungeonFlow = new DungeonFlowController(_network);
 
             _network.OnConnected += HandleConnected;
             _network.OnDisconnected += HandleDisconnected;
@@ -95,6 +97,7 @@ namespace Rokin2.Game
             Entities.Clear();
             Combat.ResetCombatStats();
             Inventory.Clear();
+            DungeonFlow.ClearDungeonState();
             Array.Clear(AccountCharacters, 0, AccountCharacters.Length);
             _loginKey = 0;
         }
@@ -165,6 +168,10 @@ namespace Rokin2.Game
 
             switch (header)
             {
+                case GCHeaders.DungeonFlow:
+                    if(span.Length==15 && PacketFraming.TryDeserializeStruct<GCDungeonHudPacket>(span,out var hud))
+                        DungeonFlow.HandleHudPacket(hud);
+                    break;
                 case GCHeaders.AuthSuccess:
                     if (!_gameConnection && State == GameState.LoggingIn && span.Length == 9 && span[8] == 1) {
                         uint key = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(span.Slice(4,4));
