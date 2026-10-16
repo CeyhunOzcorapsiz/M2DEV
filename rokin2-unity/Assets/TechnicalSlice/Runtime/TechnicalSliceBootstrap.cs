@@ -27,7 +27,7 @@ namespace Rokin2.TechnicalSlice
         private GameObject _floor;
         private SceneCoordinates _coordinates;
         private string _username = "", _password = "", _version = "0", _message = "Yerel sunucuya bağlanın.";
-        private bool _showPassword, _active, _moving, _predicted;
+        private bool _showPassword, _active, _moving, _predicted, _automatedRun;
         private WorldPosition _predictedPosition;
         private float _nextMove;
         private uint _selected;
@@ -36,6 +36,7 @@ namespace Rokin2.TechnicalSlice
         {
 #if ENABLE_UNITY_TECHNICAL_SLICE
             _active = true;
+            _automatedRun = Environment.GetCommandLineArgs().Contains("--rokin-live");
             Application.targetFrameRate = 60;
             var cameraObject = new GameObject("Slice Camera"); cameraObject.transform.SetParent(transform);
             _camera = cameraObject.AddComponent<Camera>(); _camera.tag = "MainCamera";
@@ -47,6 +48,7 @@ namespace Rokin2.TechnicalSlice
             _floor = CreatePrimitive("Diagnostic grid (not server terrain)", PrimitiveType.Plane, Color.gray, false);
             _floor.transform.localScale = new Vector3(8, 1, 8); _floor.transform.position = new Vector3(0, -.1f, 0);
             Bind(new GameEngine(new TcpNetworkClient()));
+            if (_automatedRun) gameObject.AddComponent<LiveAcceptanceRunner>().Begin(this);
             if (Environment.GetCommandLineArgs().Contains("--rokin-smoke")) StartCoroutine(CaptureSmoke());
 #endif
         }
@@ -106,7 +108,7 @@ namespace Rokin2.TechnicalSlice
             if (state == GameState.Connecting || state == GameState.Disconnected) {
                 _coordinates = null; _predicted = _moving = false; _selected = 0;
             }
-            if (state == GameState.Connected) {
+            if (state == GameState.Connected && !_automatedRun) {
                 try { Engine.Login(_username, _password); }
                 finally { ClearPassword(); }
             }
@@ -204,6 +206,7 @@ namespace Rokin2.TechnicalSlice
 
         private void HandleInput()
         {
+            if (_automatedRun) return;
             if (Engine.State != GameState.InGame || GUIUtility.keyboardControl != 0 || !Application.isFocused) return;
             var local = Engine.Entities.LocalPlayer;
             if (local == null || local.IsDead) return;
@@ -253,6 +256,7 @@ namespace Rokin2.TechnicalSlice
             if (Event.current.type == EventType.MouseDown && Event.current.mousePosition.x > 310) GUI.FocusControl(null);
             GUILayout.BeginArea(new Rect(12, 12, 290, Screen.height - 24), GUI.skin.box);
             GUILayout.Label("Rokin2 — PC teknik dilimi"); GUILayout.Label(Engine.State.ToString());
+            GUI.enabled = !_automatedRun;
             GUILayout.Label("Temsili test düzlemi; gerçek harita/animasyon değildir.");
             if (Engine.State == GameState.Disconnected || Engine.State == GameState.Connected) {
                 GUILayout.Label("Kullanıcı adı"); _username = GUILayout.TextField(_username, 30);
@@ -264,12 +268,12 @@ namespace Rokin2.TechnicalSlice
                 GUILayout.Label("Şifre kaydedilmez. Auth:11000 / Game:11011");
             } else if (Engine.State == GameState.CharacterSelect) {
                 for (byte slot = 0; slot < AuthConstants.PlayerPerAccount; slot++) {
-                    var character = Engine.AccountCharacters[slot]; GUI.enabled = character.ID != 0;
+                    var character = Engine.AccountCharacters[slot]; GUI.enabled = !_automatedRun && character.ID != 0;
                     if (GUILayout.Button(character.ID == 0 ? "Boş yuva" : $"{character.GetName()} — Lv{character.Level}")) {
                         GUI.FocusControl(null); Engine.SelectCharacter(slot);
                     }
                 }
-                GUI.enabled = true; GUILayout.Label("Bu dilim mevcut karakterle test edilir.");
+                GUI.enabled = !_automatedRun; GUILayout.Label("Bu dilim mevcut karakterle test edilir.");
             } else if (Engine.State == GameState.InGame) {
                 GUILayout.Label("WASD: tahmini hareket\nMob/metin seç + Space: saldırı\nYerdeki küpe tıkla: toplama");
                 GUILayout.Label("Hareket: " + (Engine.Clock.IsSynchronized ? "sunucu saati alındı" : "sunucu saati bekleniyor"));
@@ -281,8 +285,9 @@ namespace Rokin2.TechnicalSlice
                 if (GUILayout.Button("Relog — yeni giriş")) Engine.Relog();
             }
             if (Engine.State != GameState.Disconnected && GUILayout.Button("Bağlantıyı kapat")) Engine.Disconnect();
-            GUILayout.Label(_message); GUILayout.EndArea();
+            GUILayout.Label(_message); GUILayout.EndArea(); GUI.enabled = true;
         }
+        internal void ShowDiagnosticPrediction(WorldPosition position) { _predictedPosition = position; _predicted = true; }
         private void OnDestroy()
         {
             ClearPassword();

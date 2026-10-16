@@ -173,8 +173,9 @@ namespace Rokin2.Protocol.Tests
             mockNet.SentPackets.Clear();
             engine.Combat.Attack(20002);
 
-            Assert.Single(mockNet.SentPackets);
-            Assert.Equal(CGHeaders.Attack, mockNet.SentPackets[0].Header);
+            Assert.Equal(2, mockNet.SentPackets.Count);
+            Assert.Equal(CGHeaders.Target, mockNet.SentPackets[0].Header);
+            Assert.Equal(CGHeaders.Attack, mockNet.SentPackets[1].Header);
 
             // 8. Receive Damage Info from server
             var damageInfo = new GCDamageInfoPacket

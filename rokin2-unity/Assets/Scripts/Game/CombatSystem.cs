@@ -29,6 +29,10 @@ namespace Rokin2.Game
         public void Attack(uint targetVID, AttackType type = AttackType.Normal)
         {
             if (!_canSend()) return;
+            // The production server only returns a mob's DAMAGE_INFO to the
+            // attacker whose server-side target matches that mob.
+            var target = new CGTargetPacket { TargetVID = targetVID };
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.Target, in target));
             var packet = CGAttackPacket.Create(targetVID, type);
             byte[] raw = PacketFraming.SerializeStruct(CGHeaders.Attack, in packet);
             _network.SendRaw(raw);

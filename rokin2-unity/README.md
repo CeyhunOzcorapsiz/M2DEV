@@ -73,3 +73,42 @@ bağlantıyı sınar; çalışan game/db sunucusu kabulü değildir.
 Gerçek giriş → hareket → savaş → mühür → loot → relog, kalıcılık, iki oyunculu
 loot yarışı, Android ve WebGL kabulü `docs/tasks/u04-unity-teknik-dilim.md`
 üzerinden ayrıca yürütülür. U04 tamamlanmadan U05/U06'ya geçilmez.
+
+## Gerçek yerel sunucuya otomatik PC denemesi
+
+Bu araç yalnız bu bilgisayardaki geliştirme kurulumu içindir. Auth/game ve DB
+çekirdeklerinin haritaları yüklemeyi bitirmesini bekleyin; portun dinlemesi tek
+başına hazır olma kanıtı değildir. MariaDB CLI yolu `tools/unity/live_fixture.py`
+içinde belirtilir; bağlantı yalnız `127.0.0.1:3306`, yerel root kullanıcısıdır.
+Araç migration çalıştırmaz ve mevcut hesap/karakterlerin şifresini değiştirmez.
+
+PC build sonrasında depo kökünden:
+
+```powershell
+python tools/unity/live_fixture.py --pair build/unity-pc/Rokin2.exe --rokin-live -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+python -m unittest discover -s tools/unity/tests -v
+```
+
+İki yeni, GM olmayan test hesabı/karakteri oluşturulur. Şifreler yalnız bellek ve
+çocuk süreç ortamında bulunur; dosya/komut satırına yazılmaz. Karakterler map 41'de
+test için başlatılır. İsteğe bağlı `ROKIN_LIVE_SPAWN_X/Y` yalnız sınırlı yerel test
+bölgesinde kabul edilir. `ROKIN_LIVE_SERVER_VERSION` varsayılanı `1215955205`tir;
+gerçek sunucunun sürümü farklıysa açıkça ayarlayın, sunucu kontrolünü kapatmayın.
+
+Windows Unity player içinde bir oyuncu ve ayrı şifreli bağlantısı olan gözlemci
+giriş yapar; slot 0'ı seçer. MOVE ve WAIT ancak diğer istemci sunucudan aynı VID ve
+koordinatları alınca geçer. Canlı mob'a küçük normal adımlarla yaklaşılır; savaş
+başarısı seçilen hedef için pozitif GC hasarı gerektirir. GM/warp/bedelsiz eşya
+komutu kullanılmaz. Bu, klavye/fare veya animasyonun elle testi değildir.
+
+Her deneme `build/unity-live/runs/<run-id>/` altında ayrı JSON ve PNG bırakır;
+önceki başarısız denemelerin üstüne yazmaz. Windows Unity'nin çıkış kodu sıfır
+olsa da eksik, eski, başarısız veya hasarsız kanıt hata sayılır. Her iki test hesabı
+sonunda BLOCK durumuna getirilip doğrulanır; kayıtlar denetim için tutulur. Yerel
+quest'lerin kendiliğinden verdiği test eşyaları bu hesaplarda kalabilir. Mevcut
+oyuncuların eşyalarına dokunulmaz. Test sırasında yeni sunucu binary'si kullanmak,
+ana klasörün eski branch'ini veya başlatıcısını güncellemiş olmak değildir.
+
+`tools/unity/LiveServerProbe` aynı gerçek TCP girişini .NET altında teşhis etmek
+içindir; Unity veya tam oyun kabulünün yerine geçmez. Ayrıntılı sonuçlar:
+[16 Ekim yerel kabul raporu](../docs/reference/U04_LIVE_ACCEPTANCE_2026-10-16.md).

@@ -1,6 +1,7 @@
 # U04 — Unity teknik dilimi
 
-Durum: ağ katmanı review düzeltmesi uygulandı; oyun içinde doğrulanmadı.
+Durum: PC giriş/seçim/hareket/durma/savaş dar yerel kabulü geçti; mühür/loot/relog,
+gerçek içerik ve Android/WebGL kabulü açık. U04 tamamlanmadı.
 Branch: codex/u04-unity-teknik-dilim. Kaynak: docs/UNITY_PVE_PLAN.md.
 
 ## Uygulama ve kabul kapıları
@@ -14,7 +15,7 @@ Claude review: https://github.com/CeyhunOzcorapsiz/M2DEV/pull/82#issuecomment-61
 - [x] Auth → login key → ayrı şifreli game bağlantısı; varsayılan 11000/11011, yerel fixture testleri.
 - [x] Geçit saf bayt köprüsü; TLS'siz yalnız 127.0.0.1; IP/byte limitleri.
 - [x] CG/GC header sabitleri üretim tanımlarıyla eşleşiyor; CI çapraz kontrolü eklendi.
-- [ ] Unity Editor import ve PC build.
+- [x] Unity Editor import ve PC build (6000.0.85f1, 16 Ekim yerel kayıt).
 - [ ] PC giriş → hareket → savaş → mühür → loot → relog.
 - [ ] Gerçek Android cihaz akışı ve WebGL bağlantısı.
 
@@ -122,8 +123,9 @@ test derlemesine üretim header'ları eklendi. MSVC istemci CI'a eklenmedi.
 
 ### Çalıştırılmamış elle testler ve sonraki U04 sırası
 
-- [ ] Unity çalışma sahnesi/başlatıcı ve entity/ganimet görsel nesnelerini bu olaylara
-  bağla; kaynak/lisansı doğrulanmış geçici modellerle ilk Editor/PC açılışını yap.
+- [x] Unity çalışma sahnesi/başlatıcı ve entity/ganimet görsel nesneleri bağlandı;
+  Unity'nin kendi geçici geometrileriyle Editor/PC açılışı yapıldı. Gerçek oyun
+  modeli/terrain aktarımı henüz tamamlanmadı.
 - [ ] Sunucu saati/prediction düzeltmesi ve hareket görüntüsünü gerçek sahnede doğrula.
 - [ ] Mühür GC sonuçları, slot snapshot'ı ve savaş etkisini gerçek istemci akışına bağla.
 - [ ] Gerçek game/db ile mob/taş türü, ölüm/canlanma, yerden item toplama, sahiplik,
@@ -141,6 +143,15 @@ anlamına gelmez; U04 bitmedi.
 Branch: `codex/u04-pc-scene`; taban main `bff77266`. Durum: sahne ve test araçları
 kodlandı; Unity Editor ve lisans etkin. Yerel Editor, PlayMode ve Windows başlangıç
 kontrolleri geçti; gerçek game/db oynanış kabulü açık. Son düzeltmeler yalnız yerelde.
+
+16 Ekim son doğrulama: gerçek game/db ile PC giriş → karakter → hareket → durma →
+normal PvE saldırısı geçti (hedef GC hasarı 85, ikinci engine'den MOVE/WAIT
+doğrulaması). Tam U04 kabulü açık. Yeni quest paketleme ve TARGET bağlantısı
+**[KRİTİK] Claude yerel review'ı bekler**. 118 .NET, 3 PlayMode, 2 CTest ve
+4 kanıt denetimi testi geçti. Ayrıntı, build kimlikleri, ana klasör U10 dalı ve
+çalıştırılmamış testler: [yerel kabul raporu](../reference/U04_LIVE_ACCEPTANCE_2026-10-16.md).
+Kullanıcının son talimatı: Actions kotası dolu; yeni işler yalnız yerel commit ile
+teslim edilir ve dal + SHA paylaşılır. GitHub CI tetiklenmez.
 
 ### Teslim ve kabul kriterleri
 

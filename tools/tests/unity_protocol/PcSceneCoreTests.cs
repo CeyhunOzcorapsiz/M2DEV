@@ -10,6 +10,22 @@ namespace Rokin2.Protocol.Tests
     public class PcSceneCoreTests
     {
         [Fact]
+        public async Task AttackSelectsServerTargetFirst_AndSessionGatesBothPackets()
+        {
+            using var s = await WorldHarness.CreateAsync(inGame: false);
+            s.Engine.Combat.Attack(20002); Assert.Empty(s.Game.SentPackets);
+            s.Feed(0); s.Feed(SessionPackets.Phase(5)); s.Game.SentPackets.Clear();
+            s.Engine.Combat.Attack(20002);
+            Assert.Equal(2, s.Game.SentPackets.Count);
+            var selected = s.Game.SentPackets[0]; Assert.Equal(CGHeaders.Target, selected.Header);
+            Assert.Equal(8, selected.Packet.Length);
+            Assert.Equal(20002u, PacketFraming.DeserializeStruct<CGTargetPacket>(selected.Packet).TargetVID);
+            Assert.Equal(CGHeaders.Attack, s.Game.SentPackets[1].Header);
+            s.Engine.Disconnect(); s.Game.SentPackets.Clear();
+            s.Engine.Combat.Attack(20002); Assert.Empty(s.Game.SentPackets);
+        }
+
+        [Fact]
         public void ServerClockUsesMonotonicReceiptTimeAndWrapsWithoutUnityTimeScale()
         {
             uint local = 0xfffffff0; var clock = new ServerClock(() => local);
@@ -73,6 +89,9 @@ namespace Rokin2.Protocol.Tests
         {
             using var s = await WorldHarness.CreateAsync();
             s.Feed(new byte[] { 7, 0, 4, 0 }); Assert.Equal(GameState.Disconnected, s.Engine.State);
+            Assert.Equal("Invalid ping packet", s.Engine.LastDisconnectReason);
+            await s.Engine.ConnectAsync("auth.test");
+            Assert.Empty(s.Engine.LastDisconnectReason);
         }
     }
 }

@@ -40,6 +40,7 @@ int main()
     static_assert(sizeof(TPacketGCMove) == 27, "TPacketGCMove wire size mismatch (expected 27)");
 
     // Combat
+    static_assert(CG::TARGET == 0x0A01 && sizeof(TPacketCGTarget) == 8 && offsetof(TPacketCGTarget, dwVID) == 4);
     static_assert(sizeof(TPacketCGAttack) == 11, "TPacketCGAttack wire size mismatch (expected 11)");
     static_assert(sizeof(TPacketGCDamageInfo) == 13, "TPacketGCDamageInfo wire size mismatch (expected 13)");
     static_assert(sizeof(TPacketGCDead) == 8, "TPacketGCDead wire size mismatch (expected 8)");

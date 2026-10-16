@@ -11,6 +11,17 @@ extern int test_server;
 
 namespace quest
 {
+	namespace
+	{
+		template <size_t Width>
+		void WriteQuestText(TEMP_BUFFER& buffer, const std::string& text)
+		{
+			static_assert(Width > 0);
+			char field[Width]{};
+			std::memcpy(field, text.data(), std::min(text.size(), Width - 1));
+			buffer.write(field, static_cast<int>(Width));
+		}
+	}
 	PC::PC() :
 		m_bIsGivenReward(false),
 		m_bShouldSendDone(false),
@@ -241,8 +252,10 @@ namespace quest
 		qi.index = m_RunningQuestState->iIndex;
 		qi.flag = m_iSendToClient;
 
-		TEMP_BUFFER buf;
-		buf.write(&qi, sizeof(qi));
+		// Build the variable payload before copying the final wire header.
+		// Otherwise length remains sizeof(qi) on the wire and the next reader
+		// mistakes the quest title/flags for an encrypted packet header.
+		TEMP_BUFFER buf(128);
 
 		if (m_iSendToClient & QUEST_SEND_ISBEGIN)
 		{
@@ -254,16 +267,14 @@ namespace quest
 		}
 		if (m_iSendToClient & QUEST_SEND_TITLE)
 		{
-			m_RunningQuestState->_title.reserve(30+1);
-			buf.write(m_RunningQuestState->_title.c_str(), 30+1);
+			WriteQuestText<31>(buf, m_RunningQuestState->_title);
 			qi.length+=30+1;
 
 			sys_log(1, "QUEST Title %s", m_RunningQuestState->_title.c_str());
 		}
 		if (m_iSendToClient & QUEST_SEND_CLOCK_NAME)
 		{
-			m_RunningQuestState->_clock_name.reserve(16+1);
-			buf.write(m_RunningQuestState->_clock_name.c_str(), 16+1);
+			WriteQuestText<17>(buf, m_RunningQuestState->_clock_name);
 			qi.length+=16+1;
 
 			sys_log(1, "QUEST Clock Name %s", m_RunningQuestState->_clock_name.c_str());
@@ -277,8 +288,7 @@ namespace quest
 		}
 		if (m_iSendToClient & QUEST_SEND_COUNTER_NAME)
 		{
-			m_RunningQuestState->_counter_name.reserve(16+1);
-			buf.write(m_RunningQuestState->_counter_name.c_str(), 16+1);
+			WriteQuestText<17>(buf, m_RunningQuestState->_counter_name);
 			qi.length+=16+1;
 
 			sys_log(1, "QUEST Counter Name %s", m_RunningQuestState->_counter_name.c_str());
@@ -292,14 +302,16 @@ namespace quest
 		}
 		if (m_iSendToClient & QUEST_SEND_ICON_FILE)
 		{
-			m_RunningQuestState->_icon_file.reserve(24+1);
-			buf.write(m_RunningQuestState->_icon_file.c_str(), 24+1);
+			WriteQuestText<25>(buf, m_RunningQuestState->_icon_file);
 			qi.length+=24+1;
 
 			sys_log(1, "QUEST Icon File %s", m_RunningQuestState->_icon_file.c_str());
 		}
 
-		CQuestManager::instance().GetCurrentCharacterPtr()->GetDesc()->Packet(buf.read_peek(),buf.size());
+		TEMP_BUFFER packet(qi.length);
+		packet.write(&qi, sizeof(qi));
+		packet.write(buf.read_peek(), buf.size());
+		CQuestManager::instance().GetCurrentCharacterPtr()->GetDesc()->Packet(packet.read_peek(), packet.size());
 
 		m_iSendToClient = 0;
 

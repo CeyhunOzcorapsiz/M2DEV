@@ -36,6 +36,7 @@ namespace Rokin2.Protocol
         public const ushort UseSkill         = 0x0402;
         public const ushort Shoot            = 0x0403;
         public const ushort FlyTargeting     = 0x0404;
+        public const ushort Target           = 0x0A01;
 
         // Items & Inventory
         public const ushort ItemUse          = 0x0501;

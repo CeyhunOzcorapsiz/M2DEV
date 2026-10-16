@@ -36,6 +36,7 @@ namespace Rokin2.Game
         private string _clientVersion = string.Empty;
         private bool _versionSent;
         public GameState State { get; private set; } = GameState.Disconnected;
+        public string LastDisconnectReason { get; private set; } = string.Empty;
         public EntityManager Entities { get; }
         public CombatSystem Combat { get; }
         public InventoryController Inventory { get; }
@@ -131,6 +132,7 @@ namespace Rokin2.Game
             _gameConnection = false;
             _gameGateway = null;
             _active = true;
+            LastDisconnectReason = string.Empty;
             BindNetwork();
             long version = _sessionVersion;
             SetState(GameState.Connecting);
@@ -151,7 +153,7 @@ namespace Rokin2.Game
             WebSocketNetworkClient.ValidateEndpoint(authEndpoint); WebSocketNetworkClient.ValidateEndpoint(gameEndpoint);
             RetireConnection(); ClearSessionData(); _network = _authNetwork;
             _username = string.Empty; _gameGateway = gameEndpoint; _gameConnection = false;
-            _active = true; BindNetwork(); long version = _sessionVersion;
+            _active = true; LastDisconnectReason = string.Empty; BindNetwork(); long version = _sessionVersion;
             SetState(GameState.Connecting);
             if (!IsCurrent(version)) return;
             try { await ws.ConnectToUriAsync(authEndpoint); }
@@ -174,6 +176,7 @@ namespace Rokin2.Game
 
         private void HandleDisconnected(string reason)
         {
+            LastDisconnectReason = reason;
             RetireConnection();
             ClearSessionData();
             _username = string.Empty;
