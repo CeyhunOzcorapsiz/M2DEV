@@ -41,6 +41,9 @@ PC çıktısı `build/unity-pc/Rokin2.exe` olur. Aynı klasörde Editor logları
 `playmode.xml`, `build-result.txt`, smoke çalıştırıldığında `player.log`,
 `player-smoke.json` ve `scene-smoke.png` bulunur. Smoke yalnız başlangıç ekranı,
 renderer ve native şifreleme kitaplığı yüklemesini sınar; sunucuya bağlanmaz.
+Görüntü kontrolü görünür bir Windows penceresi açar ve bitince kapatır. Gizli
+penceredeki siyah frame'in sahte başarı üretmesini önlemek için PNG pikselleri
+kontrol edilir; tek renk/boş görüntü hata sayılır. Görsel inceleme ayrıca gereklidir.
 Önceki smoke/test kanıtları yeniden çalıştırmadan önce temizlenir.
 
 ## Yerel oyun denemesi

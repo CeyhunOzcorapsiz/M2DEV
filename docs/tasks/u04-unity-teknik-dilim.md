@@ -139,7 +139,8 @@ anlamına gelmez; U04 bitmedi.
 ## U04 PC sahne dilimi — 16 Ekim 2026
 
 Branch: `codex/u04-pc-scene`; taban main `bff77266`. Durum: sahne ve test araçları
-kodlandı; Unity Editor kuruldu. Lisans etkin olmadığı için Editor/PC kabulü açık.
+kodlandı; Unity Editor ve lisans etkin. Yerel Editor, PlayMode ve Windows başlangıç
+kontrolleri geçti; gerçek game/db oynanış kabulü açık. Son düzeltmeler yalnız yerelde.
 
 ### Teslim ve kabul kriterleri
 
@@ -165,15 +166,23 @@ kodlandı; Unity Editor kuruldu. Lisans etkin olmadığı için Editor/PC kabul�
 - [x] Unity Hub ve 6000.0.85f1 Editor kuruldu. Kurulum dosyasının Authenticode
   imzası Unity Technologies SF / Valid doğrulandı; kurulumun tamamlandığı ekran
   görüldü. URP, Editor ile gelen 17.0.4 sürümüne eşlendi.
+- [x] İlk gerçek import'ta test runner referanslarının iki kez eklenmesi düzeltildi.
+  Kullanılmayan Cinemachine 3.1.2'nin HDRP asmref hatası nedeniyle bu bağımlılık
+  kaldırıldı; mevcut kamera zaten standart Unity Camera kullanıyor.
+- [x] Editor Prepare başarılı; 3/3 sentetik PlayMode testi geçti (0 atlanan).
+- [x] Windows x64 Development build başarılı: 0 hata, 69 uyarı. Kanıt:
+  `build/unity-pc/build-result.txt` ve `build.log`; uyarısız derleme diye raporlanmaz.
+- [x] Gerçek Windows player/native crypto başlangıcı ve 1280×720 görüntü kontrolü.
+  Gizli pencerede siyah görüntü üretilmesi yakalandı; smoke görünür pencerede çalışır
+  ve tek renk/boş görüntüyü reddeder. Önceki siyah görüntü 1 örnek renk ile negatif
+  kontrolde reddedildi. Son `scene-smoke.png` görsel olarak da incelendi.
+  Bu kontrol game/db'ye bağlanmaz; gerçek oyun kabulü değildir.
 
 ### Çalıştırılmamış testler / sonraki adımlar
 
-- [ ] Kullanıcının Unity Hub hesabında lisansını etkinleştirmesi. İlk `Prepare`
-  denemesi **başarısız**, çıkış kodu **198**: `No valid Unity Editor license found`.
-  Kanıt: yerel `build/unity-pc/prepare.log`. Bu derleme sonucu değildir.
-- [ ] Lisans sonrası Editor import/paket çözümleme, flag açık/kapalı derleme ve açılış.
-- [ ] Üç sentetik PlayMode görsel testi; Windows x64 player build'i ve
-  başlangıç ekranı/native plugin smoke testi, gerçek screenshot/log kontrolü.
+- [ ] Flag kapalı çalışma sahnesinde bağlantı açılmadığının ayrı canlı kontrolü.
+  İlk flag kapalı Editor derlemesi ve sonraki açık PC build geçti; kapalı player
+  çalıştırması henüz yapılmadı.
 - [ ] Çalışan game/db ile doğru/yanlış şifre, karakter seçimi, iki relog,
   bağlantı kesilmesi ve eski entity/ganimetin temizlenmesi.
 - [ ] Gerçek karakter/mob/metin hareket ve ölüm, loot sahipliği/dolu envanter/
@@ -188,3 +197,15 @@ Unity/MSVC CI işi eklenmedi. Çalıştırma ve kanıt yolları:
 
 Bu U04 alt teslimidir. U04 fazı tamamlanmadı; Claude dilim review'ı ve faz sonu
 review beklenir. Kurulum dosyaları/önbellek ve özel imzalama anahtarı Git'e girmez.
+
+### GitHub Actions durdurma — kullanıcı talimatı, 16 Ekim 2026
+
+Kullanıcı 1.800/2.000 dakika (%90) kullanım uyarısı paylaştı ve ek ücret riskinden
+kaçınmak için Codex'in GitHub Actions kullanmasını durdurdu. Mail anındaki sayı
+güncel kota diye kabul edilmez. Fatura API erişimi yok; Chrome erişimi de verilmedi.
+Hesapta 0 USD bütçe/hard stop ayarı doğrulanamadı ve değiştirilmedi.
+
+Kullanıcı yeniden açıkça izin verene kadar **yeni PR, CI tetikleyen push, workflow
+dispatch ve rerun yok**. Geliştirme, commit ve test yalnız yerelde ilerler. #92'nin
+GitHub head'i `85694fca`; yukarıdaki gerçek Editor düzeltmeleri ve sonuçlar bu head'e
+henüz gönderilmedi. Eski yeşil CI, bu yeni yerel değişikliklerin CI sonucu sayılmaz.

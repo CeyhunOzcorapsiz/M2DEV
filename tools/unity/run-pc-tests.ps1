@@ -73,11 +73,24 @@ if ($Action -in @('Smoke', 'Launch')) {
         $oldEvidence = Join-Path $evidenceRoot $filename
         if (Test-Path -LiteralPath $oldEvidence) { Remove-Item -LiteralPath $oldEvidence }
     }
-    $playerProcess = Start-Process -FilePath $player -WindowStyle Hidden -ArgumentList @('--rokin-smoke', '-screen-fullscreen', '0', '-screen-width', '1280', '-screen-height', '720', '-logFile', ('"' + (Join-Path $evidenceRoot 'player.log') + '"')) -PassThru
+    # Hidden Unity windows can capture a black frame despite successful startup.
+    # The render check needs a visible window and must inspect the saved pixels.
+    $playerProcess = Start-Process -FilePath $player -WindowStyle Normal -ArgumentList @('--rokin-smoke', '-screen-fullscreen', '0', '-screen-width', '1280', '-screen-height', '720', '-logFile', ('"' + (Join-Path $evidenceRoot 'player.log') + '"')) -PassThru
     if (-not $playerProcess.WaitForExit(120000)) { throw "PC smoke timed out; inspect process $($playerProcess.Id)." }
     if ($playerProcess.ExitCode -ne 0) { throw 'PC smoke failed; inspect player.log' }
     $evidence = Get-Content -LiteralPath (Join-Path $evidenceRoot 'player-smoke.json') -Raw | ConvertFrom-Json
     if (-not $evidence.nativeCipherLoaded -or $evidence.connectedToGame -or $evidence.width -le 0 -or $evidence.height -le 0) { throw 'Invalid PC login-smoke evidence' }
     if (-not (Test-Path -LiteralPath (Join-Path $evidenceRoot 'scene-smoke.png'))) { throw 'PC screenshot missing' }
+    Add-Type -AssemblyName System.Drawing
+    $screenshot = [System.Drawing.Bitmap]::new((Join-Path $evidenceRoot 'scene-smoke.png'))
+    try {
+        $colors = [System.Collections.Generic.HashSet[int]]::new()
+        for ($pixelY = 4; $pixelY -lt $screenshot.Height; $pixelY += 8) {
+            for ($pixelX = 4; $pixelX -lt $screenshot.Width; $pixelX += 8) {
+                [void]$colors.Add($screenshot.GetPixel($pixelX, $pixelY).ToArgb())
+            }
+        }
+        if ($colors.Count -lt 16) { throw 'PC screenshot is blank/uniform; startup is not render acceptance.' }
+    } finally { $screenshot.Dispose() }
     Write-Output 'PC login/geometry smoke passed. Live login/combat/loot acceptance was NOT run.'
 }
