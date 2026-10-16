@@ -1,5 +1,12 @@
 # U04 — Unity teknik dilimi
 
+Son yerel review: Claude `5893ad23` için engel olmadığını bildirdi. Ardından
+fixture'ın geliştirme DB'sini kirletmesi notu için ayrı 3307 test instance'ı,
+ayarlanabilir SQL/oyun portları ve DB kimlik kontrolü eklendi. 23/24 hesaplarının
+temizliği planlandı; silinmedi. [Ayrım ve temizlik planı](../reference/U04_TEST_ISOLATION_2026-10-16.md).
+Sonraki kabul sırası: mühür → loot → iki yeniden giriş/kalıcılık. Bu kapılar
+henüz geçmiş sayılmaz; Actions kullanılmadan yerelde devam edilir.
+
 Durum: PC giriş/seçim/hareket/durma/savaş dar yerel kabulü geçti; mühür/loot/relog,
 gerçek içerik ve Android/WebGL kabulü açık. U04 tamamlanmadı.
 Branch: codex/u04-unity-teknik-dilim. Kaynak: docs/UNITY_PVE_PLAN.md.

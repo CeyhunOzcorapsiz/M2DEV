@@ -65,6 +65,7 @@ namespace Rokin2.TechnicalSlice
             if (!user.StartsWith("u04probe", StringComparison.Ordinal) || password.Length == 0)
                 throw new InvalidOperationException("Dedicated local fixture credentials required");
             engine.SetClientVersion(Environment.GetEnvironmentVariable("ROKIN_LIVE_SERVER_VERSION") ?? "1215955205");
+            engine.SetGamePort(Port("ROKIN_LIVE_GAME_PORT", 21011));
             engine.OnStateChanged += state => {
                 states.Add(state.ToString());
                 if (state == GameState.Disconnected) _failure = "Live session disconnected: " + engine.LastDisconnectReason;
@@ -91,6 +92,14 @@ namespace Rokin2.TechnicalSlice
             string value = Environment.GetEnvironmentVariable(key) ?? "";
             Environment.SetEnvironmentVariable(key, null); return value;
         }
+        private static int Port(string key, int fallback)
+        {
+            string value = Environment.GetEnvironmentVariable(key);
+            if (value == null) return fallback;
+            if (!int.TryParse(value, out int port) || port < 1 || port > 65535)
+                throw new InvalidOperationException("Invalid local acceptance port");
+            return port;
+        }
         private async Task Run()
         {
             _observer = new GameEngine(new TcpNetworkClient(), () => {
@@ -100,9 +109,10 @@ namespace Rokin2.TechnicalSlice
             });
             Attach(_observer, TakeSecret("ROKIN_LIVE_OBSERVER_USER"), TakeSecret("ROKIN_LIVE_OBSERVER_PASSWORD"), _evidence.observerStates);
             Attach(_actor, TakeSecret("ROKIN_LIVE_USER"), TakeSecret("ROKIN_LIVE_PASSWORD"), _evidence.actorStates);
-            await _observer.ConnectAsync("127.0.0.1", 11000);
+            int authPort = Port("ROKIN_LIVE_AUTH_PORT", 21000);
+            await _observer.ConnectAsync("127.0.0.1", authPort);
             await WaitFor(() => _observer.State == GameState.InGame, 30, "Observer world entry");
-            await _actor.ConnectAsync("127.0.0.1", 11000);
+            await _actor.ConnectAsync("127.0.0.1", authPort);
             await WaitFor(() => _actor.State == GameState.InGame, 30, "Actor world entry");
             await WaitFor(() => _actor.Clock.IsSynchronized && _actor.Entities.LocalPlayer != null, 15, "Server clock/main character");
             var local = _actor.Entities.LocalPlayer;

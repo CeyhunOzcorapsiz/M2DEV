@@ -50,6 +50,7 @@ internal static class Program
         var entered = new TaskCompletionSource<bool>();
         using var engine = new GameEngine(Transport(), () => Transport());
         engine.SetClientVersion(Environment.GetEnvironmentVariable("ROKIN_LIVE_SERVER_VERSION") ?? "1215955205");
+        engine.SetGamePort(int.Parse(Environment.GetEnvironmentVariable("ROKIN_LIVE_GAME_PORT") ?? "21011"));
         engine.OnStateChanged += state => {
             steps.Add(state.ToString()); Console.WriteLine("State: " + state);
             if (state == GameState.Connected) { engine.Login(username, password); password = ""; }
@@ -62,7 +63,7 @@ internal static class Program
         };
         engine.OnLoginFailed += status => entered.TrySetException(new InvalidOperationException("Login rejected: " + status));
         try {
-            await engine.ConnectAsync("127.0.0.1", 11000);
+            await engine.ConnectAsync("127.0.0.1", int.Parse(Environment.GetEnvironmentVariable("ROKIN_LIVE_AUTH_PORT") ?? "21000"));
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(30));
             await Task.Delay(15000);
             if (engine.State != GameState.InGame) throw new InvalidOperationException("Live session disconnected: " + engine.LastDisconnectReason);
