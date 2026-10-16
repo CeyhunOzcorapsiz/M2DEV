@@ -16,10 +16,15 @@ bootstrap_spec = importlib.util.spec_from_file_location('prepare_test_database',
 bootstrap = importlib.util.module_from_spec(bootstrap_spec)
 with patch.dict(sys.modules, {'live_fixture': fixture}):
     bootstrap_spec.loader.exec_module(bootstrap)
+runtime_spec = importlib.util.spec_from_file_location('prepare_test_runtime',
+    Path(__file__).parents[1] / 'prepare_test_runtime.py')
+runtime = importlib.util.module_from_spec(runtime_spec)
+with patch.dict(sys.modules, {'live_fixture': fixture}):
+    runtime_spec.loader.exec_module(runtime)
 
 
 class LiveEvidenceTests(unittest.TestCase):
-    def check_result(self, changes=None, missing=False, exit_code=0):
+    def check_result(self, changes=None, missing=False, exit_code=0, systems=False):
         with tempfile.TemporaryDirectory() as folder:
             evidence = dict(runId='current-run', success=True, liveServer=True,
                 unityPlayer=True, moveObservedByOtherClient=True,
@@ -28,6 +33,8 @@ class LiveEvidenceTests(unittest.TestCase):
             if not missing:
                 Path(folder, 'live-result.json').write_text(json.dumps(evidence), encoding='utf-8')
             environment = {'ROKIN_LIVE_EVIDENCE_DIR': folder, 'ROKIN_LIVE_RUN_ID': 'current-run'}
+            if systems:
+                environment['ROKIN_LIVE_SYSTEMS'] = '1'
             with patch.object(fixture.subprocess, 'run', return_value=SimpleNamespace(returncode=exit_code)):
                 return fixture.run_child(['Rokin2.exe', '--rokin-live'], environment)
 
@@ -48,6 +55,24 @@ class LiveEvidenceTests(unittest.TestCase):
     def test_matching_success_and_nonzero_process_exit(self):
         self.assertEqual(0, self.check_result())
         self.assertEqual(7, self.check_result(exit_code=7))
+
+    def test_systems_cannot_pass_with_only_movement_evidence(self):
+        self.assertEqual(1, self.check_result(systems=True))
+        evidence = dict(fullSystems=True, sealEquipped=True, sealUnequipped=True, sealReequipped=True,
+            tempoTriggered=True, wrongOwnerRejected=True, lootRemovedBoth=True, sessionCleared=True,
+            relogCount=2, tempoDamage=25, lootCount=1, ownerLootDistance=100, otherLootDistance=100)
+        self.assertEqual(0, self.check_result(evidence, systems=True))
+        for key in evidence.keys() - {'ownerLootDistance', 'otherLootDistance'}:
+            with self.subTest(key=key):
+                self.assertEqual(1, self.check_result(dict(evidence, **{key: 0}), systems=True))
+        for key in ('ownerLootDistance', 'otherLootDistance'):
+            self.assertEqual(1, self.check_result(dict(evidence, **{key: 250}), systems=True))
+
+    def test_systems_refuses_non_unity_probe_before_launch(self):
+        with patch.object(fixture.subprocess, 'run') as child:
+            with self.assertRaises(RuntimeError):
+                fixture.run_child(['probe.exe'], {'ROKIN_LIVE_SYSTEMS': '1'})
+            child.assert_not_called()
 
 
 class DatabaseIsolationTests(unittest.TestCase):
@@ -119,6 +144,28 @@ class BootstrapSafetyTests(unittest.TestCase):
         allowed = {(db, table) for db, tables in bootstrap.STATIC.items() for table in tables}
         self.assertFalse(allowed & {('account', 'account'), ('player', 'player'),
             ('player', 'item'), ('player', 'quest'), ('player', 'player_index'), ('common', 'gmlist')})
+
+
+class RuntimeSafetyTests(unittest.TestCase):
+    def test_private_config_rewrite_requires_exactly_one_key(self):
+        self.assertEqual('SQL_PLAYER = test', runtime.replace('SQL_PLAYER = old', 'SQL_PLAYER', 'test', '='))
+        for config in ('OTHER = value', 'SQL_PLAYER = old\nSQL_PLAYER = other'):
+            with self.subTest(config=config), self.assertRaises(RuntimeError):
+                runtime.replace(config, 'SQL_PLAYER', 'test', '=')
+
+    def test_existing_runtime_cannot_modify_sql_or_files(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(runtime, 'ROOT', Path(folder)):
+            target = Path(folder) / 'build/runtime'
+            target.mkdir(parents=True)
+            with patch.object(runtime, 'FixtureDatabase') as database:
+                with self.assertRaises(RuntimeError):
+                    runtime.prepare(Path(folder), target)
+                database.return_value.sql.assert_not_called()
+
+    def test_controlled_drop_edits_are_refused_outside_build(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(runtime, 'ROOT', Path(folder)):
+            with self.assertRaises(RuntimeError):
+                runtime.acceptance_assets(Path(folder) / 'installed-server')
 
 
 if __name__ == '__main__':

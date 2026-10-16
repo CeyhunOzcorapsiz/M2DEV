@@ -16,7 +16,7 @@ from live_fixture import ROOT, MYSQL, FixtureDatabase
 
 STATIC = {
     'player': ('item_proto', 'mob_proto', 'item_attr', 'item_attr_rare', 'skill_proto',
-               'refine_proto', 'shop', 'shop_item', 'object_proto', 'building_proto'),
+               'refine_proto', 'shop', 'shop_item', 'object_proto', 'building_proto', 'inventory_layout'),
     'common': ('locale',),
 }
 

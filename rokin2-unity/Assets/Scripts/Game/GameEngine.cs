@@ -43,6 +43,7 @@ namespace Rokin2.Game
         public DungeonFlowController DungeonFlow { get; }
         public GroundLootController GroundLoot { get; }
         public ServerClock Clock { get; } = new ServerClock();
+        public GCEmblemStatePacket? EmblemState { get; private set; }
 
         public SimplePlayerData[] AccountCharacters { get; private set; } = new SimplePlayerData[AuthConstants.PlayerPerAccount];
         public byte SelectedCharacterIndex { get; private set; } = 0;
@@ -51,6 +52,8 @@ namespace Rokin2.Game
         public event Action<GameState>? OnStateChanged;
         public event Action<string>? OnLoginFailed;
         public event Action? OnCharacterListReceived;
+        public event Action<SealVaultResult>? OnSealVaultResult;
+        public event Action<GCEmblemStatePacket>? OnEmblemState;
 
         public GameEngine(INetworkClient network, Func<INetworkClient>? gameNetworkFactory = null)
         {
@@ -99,6 +102,7 @@ namespace Rokin2.Game
 
         private void ClearSessionData()
         {
+            EmblemState = null;
             Entities.Clear();
             Combat.ResetCombatStats();
             Inventory.Clear();
@@ -287,6 +291,18 @@ namespace Rokin2.Game
 
             switch (header)
             {
+                case GCHeaders.SealVault:
+                    if (PacketFraming.TryDeserializeExactStruct<SealVaultResult>(span, out var seal) &&
+                        seal.Sequence != 0 && seal.Status <= (byte)SealStatus.Locked)
+                        OnSealVaultResult?.Invoke(seal);
+                    else HandleDisconnected("Invalid seal result packet");
+                    break;
+                case GCHeaders.EmblemState:
+                    if (PacketFraming.TryDeserializeExactStruct<GCEmblemStatePacket>(span, out var emblem) &&
+                        emblem.ResourceType <= 16) {
+                        EmblemState = emblem; OnEmblemState?.Invoke(emblem);
+                    } else HandleDisconnected("Invalid emblem state packet");
+                    break;
                 case GCHeaders.DungeonFlow:
                     if(span.Length==15 && PacketFraming.TryDeserializeStruct<GCDungeonHudPacket>(span,out var hud))
                         DungeonFlow.HandleHudPacket(hud);

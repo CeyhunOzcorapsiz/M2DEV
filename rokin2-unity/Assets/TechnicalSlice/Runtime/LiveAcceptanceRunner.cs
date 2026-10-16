@@ -24,6 +24,12 @@ namespace Rokin2.TechnicalSlice
             public uint actorVID, observerVID, targetVID;
             public int startX, startY, sentX, sentY, observedX, observedY, damage, actorVisuals, movementSteps, attackRequests;
             public bool moveObservedByOtherClient, stopObservedByOtherClient;
+            public bool fullSystems, sealEquipped, sealUnequipped, sealReequipped, tempoTriggered;
+            public bool wrongOwnerRejected, lootRemovedBoth, sessionCleared;
+            public int sealWearCell, tempoDamage, lootCount, relogCount;
+            public int ownerLootDistance, otherLootDistance;
+            public uint lootVID;
+            public List<uint> relogVIDs = new List<uint>();
             public string scope = "Programmatic typed packets in Windows Unity player; keyboard UX, real terrain/animation and dungeon acceptance remain open";
         }
         private readonly Evidence _evidence = new Evidence();
@@ -32,6 +38,8 @@ namespace Rokin2.TechnicalSlice
         private string _failure = "";
         private string _output;
         private bool _collectMovement;
+        private bool _expectedActorDisconnect;
+        private SealVaultResult? _sealReply;
 
         public void Begin(TechnicalSliceBootstrap view)
         {
@@ -60,16 +68,24 @@ namespace Rokin2.TechnicalSlice
             _observer?.Dispose(); _actor.Disconnect();
             Application.Quit(_evidence.success ? 0 : 1);
         }
-        private void Attach(GameEngine engine, string user, string password, List<string> states)
+        private void Attach(GameEngine engine, string user, string password, List<string> states, int logins = 1)
         {
             if (!user.StartsWith("u04probe", StringComparison.Ordinal) || password.Length == 0)
                 throw new InvalidOperationException("Dedicated local fixture credentials required");
             engine.SetClientVersion(Environment.GetEnvironmentVariable("ROKIN_LIVE_SERVER_VERSION") ?? "1215955205");
             engine.SetGamePort(Port("ROKIN_LIVE_GAME_PORT", 21011));
+            // Only this explicit acceptance runner retains a bounded in-memory
+            // credential queue. The engine/product login never remembers passwords.
+            var credentials = new Queue<string>(Enumerable.Repeat(password, logins));
+            password = "";
             engine.OnStateChanged += state => {
                 states.Add(state.ToString());
-                if (state == GameState.Disconnected) _failure = "Live session disconnected: " + engine.LastDisconnectReason;
-                if (state == GameState.Connected) { engine.Login(user, password); password = ""; }
+                if (state == GameState.Disconnected && !(engine == _actor && _expectedActorDisconnect))
+                    _failure = "Live session disconnected: " + engine.LastDisconnectReason;
+                if (state == GameState.Connected) {
+                    if (credentials.Count == 0) { _failure = "Acceptance login allowance exhausted"; return; }
+                    engine.Login(user, credentials.Dequeue());
+                }
                 if (state == GameState.CharacterSelect) engine.SelectCharacter(0);
             };
             engine.OnLoginFailed += status => _failure = "Fixture login rejected: " + status;
@@ -79,7 +95,7 @@ namespace Rokin2.TechnicalSlice
             float deadline = Time.realtimeSinceStartup + seconds;
             while (!condition()) {
                 if (!string.IsNullOrEmpty(_failure)) throw new InvalidOperationException(_failure);
-                if (_evidence.actorVID != 0 && _actor.State == GameState.Disconnected)
+                if (_evidence.actorVID != 0 && _actor.State == GameState.Disconnected && !_expectedActorDisconnect)
                     throw new InvalidOperationException("Actor disconnected: " + _actor.LastDisconnectReason);
                 if (_evidence.observerVID != 0 && _observer.State == GameState.Disconnected)
                     throw new InvalidOperationException("Observer disconnected: " + _observer.LastDisconnectReason);
@@ -102,13 +118,16 @@ namespace Rokin2.TechnicalSlice
         }
         private async Task Run()
         {
+            _evidence.fullSystems = Environment.GetEnvironmentVariable("ROKIN_LIVE_SYSTEMS") == "1";
             _observer = new GameEngine(new TcpNetworkClient(), () => {
                 var transport = new TcpNetworkClient();
                 transport.OnPacketReceived += ObserverPacket;
                 return transport;
             });
             Attach(_observer, TakeSecret("ROKIN_LIVE_OBSERVER_USER"), TakeSecret("ROKIN_LIVE_OBSERVER_PASSWORD"), _evidence.observerStates);
-            Attach(_actor, TakeSecret("ROKIN_LIVE_USER"), TakeSecret("ROKIN_LIVE_PASSWORD"), _evidence.actorStates);
+            Attach(_actor, TakeSecret("ROKIN_LIVE_USER"), TakeSecret("ROKIN_LIVE_PASSWORD"), _evidence.actorStates,
+                _evidence.fullSystems ? 3 : 1);
+            _actor.OnSealVaultResult += result => _sealReply = result;
             int authPort = Port("ROKIN_LIVE_AUTH_PORT", 21000);
             await _observer.ConnectAsync("127.0.0.1", authPort);
             await WaitFor(() => _observer.State == GameState.InGame, 30, "Observer world entry");
@@ -122,6 +141,7 @@ namespace Rokin2.TechnicalSlice
             // Let real login quests/inventory arrive before exercising movement.
             await Task.Delay(5000);
             if (!string.IsNullOrEmpty(_failure)) throw new InvalidOperationException(_failure);
+            if (_evidence.fullSystems) await ExerciseSeal();
             Entity Nearest(int x, int y) => _actor.Entities.AllEntities
                 .Where(e => !e.IsDead && (e.Type == CharacterType.Monster || e.Type == CharacterType.Stone))
                 .OrderBy(e => Math.Pow((double)e.X-x,2)+Math.Pow((double)e.Y-y,2)).FirstOrDefault();
@@ -153,8 +173,149 @@ namespace Rokin2.TechnicalSlice
                 await Task.Delay(700);
             }
             if (_evidence.damage <= 0) throw new InvalidOperationException("No positive authoritative PvE damage received");
+            if (_evidence.fullSystems) {
+                await ExerciseTempo(target);
+                await ExerciseLoot(target);
+                await ExerciseRelog(authPort);
+            }
             if (_actor.State != GameState.InGame || _observer.State != GameState.InGame)
                 throw new InvalidOperationException("A live session disconnected during acceptance");
+        }
+        private int Count(uint vnum) => _actor.Inventory.ItemsIn(WindowType.Inventory)
+            .Where(pair => pair.Value.Vnum == vnum).Sum(pair => (int)pair.Value.Count);
+        private bool SealWorn() => _actor.Inventory.ItemsIn(WindowType.Inventory)
+            .Any(pair => pair.Value.Vnum == 1205000) && _actor.EmblemState?.ResourceType == 1;
+        private bool SealUnique() => new[] { WindowType.Inventory, WindowType.Equipment, WindowType.DragonSoul }
+            .SelectMany(window => _actor.Inventory.ItemsIn(window)).Count(pair => pair.Value.Vnum == 1205000) == 1;
+        private async Task SealRequest(bool equip, ushort cell, uint sequence)
+        {
+            for (int attempt = 0; attempt < 10; attempt++) {
+                uint current = sequence + (uint)attempt;
+                _sealReply = null;
+                if (equip) _actor.Inventory.EquipSeal(current, cell, 0);
+                else _actor.Inventory.UnequipSeal(current, 0);
+                await WaitFor(() => _sealReply?.Sequence == current, 10, "Seal reply missing");
+                if (_sealReply.Value.Status == (byte)SealStatus.Ok) return;
+                if (_sealReply.Value.Status != (byte)SealStatus.Busy)
+                    throw new InvalidOperationException("Seal rejected: " + _sealReply.Value.Status);
+                await Task.Delay(1000);
+            }
+            throw new InvalidOperationException("Seal remained busy");
+        }
+        private async Task ExerciseSeal()
+        {
+            await WaitFor(() => _actor.Inventory.GetItem(WindowType.DragonSoul, 256)?.Vnum == 1205000 &&
+                _actor.Inventory.GetItem(WindowType.DragonSoul, 0)?.Vnum == 205001, 15, "Wide seal storage fixture missing");
+            await SealRequest(true, 256, 100);
+            await WaitFor(() => SealWorn() && _actor.Inventory.GetItem(WindowType.DragonSoul, 256) == null,
+                10, "Authoritative seal equip snapshot missing");
+            if (!SealUnique()) throw new InvalidOperationException("Seal duplicate after equip");
+            _evidence.sealWearCell = _actor.Inventory.ItemsIn(WindowType.Inventory).Single(pair => pair.Value.Vnum == 1205000).Key;
+            _evidence.sealEquipped = true;
+            await SealRequest(false, 0, 120);
+            await WaitFor(() => _actor.EmblemState?.ResourceType == 0 && _actor.Inventory.ItemsIn(WindowType.DragonSoul)
+                .Any(pair => pair.Value.Vnum == 1205000), 10, "Authoritative seal unequip snapshot missing");
+            if (!SealUnique()) throw new InvalidOperationException("Seal duplicate after unequip");
+            _evidence.sealUnequipped = true;
+            ushort cell = _actor.Inventory.ItemsIn(WindowType.DragonSoul).Single(pair => pair.Value.Vnum == 1205000).Key;
+            await SealRequest(true, cell, 140);
+            await WaitFor(SealWorn, 10, "Seal re-equip missing");
+            if (!SealUnique() || _actor.Inventory.GetItem(WindowType.DragonSoul, 0)?.Vnum != 205001)
+                throw new InvalidOperationException("Seal storage sentinel changed");
+            _evidence.sealReequipped = true;
+        }
+        private async Task ExerciseTempo(Entity target)
+        {
+            if (target.IsDead) throw new InvalidOperationException("Target died before emblem acceptance");
+            bool opened = false;
+            int baseline = 0;
+            void OnState(GCEmblemStatePacket state) {
+                if (!opened && (state.Flags & 1) != 0) { baseline = _evidence.damage; opened = true; }
+            }
+            _actor.OnEmblemState += OnState;
+            try {
+                _actor.Combat.UseSkill(1, target.VID);
+                await WaitFor(() => opened, 10, "Tempo cast window missing");
+                var state = _actor.EmblemState.Value;
+                if (!int.TryParse(Environment.GetEnvironmentVariable("ROKIN_LIVE_TEMPO_CENTER_MS"), out int center))
+                    throw new InvalidOperationException("Production tempo timing missing");
+                await Task.Delay(Math.Max(0, center - (int)(state.TotalMs - state.RemainingMs)));
+                _actor.Combat.PressTempo(1);
+                await WaitFor(() => _actor.EmblemState?.Stacks > 0 && _evidence.damage > baseline,
+                    5, "No authoritative tempo stack and damage");
+                _evidence.tempoDamage = _evidence.damage - baseline;
+                _evidence.tempoTriggered = true;
+            } finally { _actor.OnEmblemState -= OnState; }
+        }
+        private async Task ExerciseLoot(Entity target)
+        {
+            for (int attempt = 0; attempt < 45 && !target.IsDead; attempt++) {
+                _actor.Combat.Attack(target.VID); _evidence.attackRequests++;
+                await Task.Delay(700);
+            }
+            await WaitFor(() => target.IsDead, 10, "Controlled PvE target did not die");
+            await WaitFor(() => _actor.GroundLoot.Items.Any(item => item.Vnum == 27001 &&
+                item.OwnerName == _actor.Entities.LocalPlayer.Name), 10, "Owned ground loot missing");
+            var loot = _actor.GroundLoot.Items.First(item => item.Vnum == 27001 && item.OwnerName == _actor.Entities.LocalPlayer.Name);
+            _evidence.lootVID = loot.VID;
+            await WaitFor(() => _observer.GroundLoot.GetItem(loot.VID) != null, 10, "Observer ground loot missing");
+            // Put the other client inside pickup range too: a distance rejection
+            // must not be mistaken for proof of server-side ownership checks.
+            for (int step = 0; step < 20; step++) {
+                var other = _actor.Entities.GetEntity(_evidence.observerVID);
+                double dx = (double)loot.X - other.X, dy = (double)loot.Y - other.Y;
+                double distance = Math.Sqrt(dx*dx+dy*dy);
+                if (distance <= 180) break;
+                int x = other.X + (int)Math.Round(dx/distance*60), y = other.Y + (int)Math.Round(dy/distance*60);
+                byte rotation = (byte)((Math.Atan2(dx,-dy)*180/Math.PI+360)%360/5);
+                _observer.SendMove(MoveFuncType.Move, rotation, x, y, _observer.Clock.Now);
+                await Task.Delay(500);
+                _observer.SendMove(MoveFuncType.Wait, rotation, x, y, _observer.Clock.Now);
+                await WaitFor(() => _actor.Entities.GetEntity(_evidence.observerVID)?.X == x &&
+                    _actor.Entities.GetEntity(_evidence.observerVID)?.Y == y, 10, "Observer approach not broadcast");
+            }
+            var observerPosition = _actor.Entities.GetEntity(_evidence.observerVID);
+            _evidence.otherLootDistance = (int)Math.Sqrt(Math.Pow((double)observerPosition.X-loot.X,2)+Math.Pow((double)observerPosition.Y-loot.Y,2));
+            _evidence.ownerLootDistance = (int)Math.Sqrt(Math.Pow((double)_evidence.sentX-loot.X,2)+Math.Pow((double)_evidence.sentY-loot.Y,2));
+            if (_evidence.otherLootDistance > 200 || _evidence.ownerLootDistance > 200 ||
+                _observer.GroundLoot.GetItem(loot.VID)?.OwnerName != _actor.Entities.LocalPlayer.Name)
+                throw new InvalidOperationException("Ownership acceptance preconditions not satisfied");
+            int observerBefore = _observer.Inventory.ItemsIn(WindowType.Inventory)
+                .Where(pair => pair.Value.Vnum == 27001).Sum(pair => (int)pair.Value.Count);
+            if (!_observer.GroundLoot.TryPickup(loot.VID)) throw new InvalidOperationException("Observer pickup request not sent");
+            await Task.Delay(800);
+            _evidence.wrongOwnerRejected = _observer.GroundLoot.GetItem(loot.VID) != null &&
+                _observer.Inventory.ItemsIn(WindowType.Inventory).Where(pair => pair.Value.Vnum == 27001)
+                    .Sum(pair => (int)pair.Value.Count) == observerBefore;
+            if (!_evidence.wrongOwnerRejected) throw new InvalidOperationException("Wrong owner received loot");
+            int before = Count(27001);
+            if (!_actor.GroundLoot.TryPickup(loot.VID)) throw new InvalidOperationException("Owner pickup request not sent");
+            await WaitFor(() => _actor.GroundLoot.GetItem(loot.VID) == null && _observer.GroundLoot.GetItem(loot.VID) == null &&
+                Count(27001) == before + 1, 10, "Authoritative pickup inventory/delete missing");
+            _evidence.lootCount = Count(27001); _evidence.lootRemovedBoth = true;
+        }
+        private async Task ExerciseRelog(int authPort)
+        {
+            _evidence.sessionCleared = true;
+            for (int attempt = 0; attempt < 2; attempt++) {
+                _expectedActorDisconnect = true;
+                _actor.Relog();
+                bool cleared = !_actor.Entities.AllEntities.Any() && !_actor.GroundLoot.Items.Any() &&
+                    _actor.EmblemState == null && new[] { WindowType.Inventory, WindowType.Equipment, WindowType.DragonSoul }
+                        .All(window => !_actor.Inventory.ItemsIn(window).Any());
+                _evidence.sessionCleared &= cleared;
+                if (!cleared) throw new InvalidOperationException("Relog retained old session data");
+                // Allow server logout/save before authenticating again.
+                await Task.Delay(2500);
+                await _actor.ConnectAsync("127.0.0.1", authPort);
+                _expectedActorDisconnect = false;
+                await WaitFor(() => _actor.State == GameState.InGame && SealWorn() && Count(27001) == _evidence.lootCount,
+                    30, "Relog lost seal or loot");
+                if (!SealUnique() || _actor.Inventory.GetItem(WindowType.DragonSoul, 0)?.Vnum != 205001)
+                    throw new InvalidOperationException("Relog duplicated/changed seal storage");
+                _evidence.relogVIDs.Add(_actor.Entities.LocalPlayerVID);
+                _evidence.relogCount++;
+            }
         }
         private async Task MoveTo(int x, int y, double dx, double dy)
         {

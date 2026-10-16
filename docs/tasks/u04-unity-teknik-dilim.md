@@ -4,11 +4,15 @@ Son yerel review: Claude `5893ad23` için engel olmadığını bildirdi. Ardınd
 fixture'ın geliştirme DB'sini kirletmesi notu için ayrı 3307 test instance'ı,
 ayarlanabilir SQL/oyun portları ve DB kimlik kontrolü eklendi. 23/24 hesaplarının
 temizliği planlandı; silinmedi. [Ayrım ve temizlik planı](../reference/U04_TEST_ISOLATION_2026-10-16.md).
-Sonraki kabul sırası: mühür → loot → iki yeniden giriş/kalıcılık. Bu kapılar
-henüz geçmiş sayılmaz; Actions kullanılmadan yerelde devam edilir.
+16 Ekim devamı: gerçek Windows player'da mühür tak/çıkar/yeniden tak, Tempo
+hasarı, iki istemcili loot sahipliği ve iki relog dar kabulü geçti. SQL cache
+flush sonrasında kalıcılık da ayrıca kontrol edildi.
+[Kanıt ve kapsam](../reference/U04_SEAL_LOOT_RELOG_2026-10-16.md).
+Yeni teslim Claude yerel review bekliyor; Actions kullanılmıyor.
 
-Durum: PC giriş/seçim/hareket/durma/savaş dar yerel kabulü geçti; mühür/loot/relog,
-gerçek içerik ve Android/WebGL kabulü açık. U04 tamamlanmadı.
+Durum: PC giriş/seçim/hareket/durma/savaş/mühür/loot/relog dar yerel kabulü geçti;
+gerçek içerik, etkileşim/VFX, yarış varyantları ve Android/WebGL kabulü açık.
+U04 tamamlanmadı.
 Branch: codex/u04-unity-teknik-dilim. Kaynak: docs/UNITY_PVE_PLAN.md.
 
 ## Uygulama ve kabul kapıları
@@ -23,7 +27,8 @@ Claude review: https://github.com/CeyhunOzcorapsiz/M2DEV/pull/82#issuecomment-61
 - [x] Geçit saf bayt köprüsü; TLS'siz yalnız 127.0.0.1; IP/byte limitleri.
 - [x] CG/GC header sabitleri üretim tanımlarıyla eşleşiyor; CI çapraz kontrolü eklendi.
 - [x] Unity Editor import ve PC build (6000.0.85f1, 16 Ekim yerel kayıt).
-- [ ] PC giriş → hareket → savaş → mühür → loot → relog.
+- [x] Programmatik PC tanı sahnesinde gerçek sunucu: giriş → hareket → savaş → mühür → loot → iki relog, sonrasında SQL kalıcılık kontrolü.
+- [ ] Gerçek oyun içeriği/UI/animasyon ve elle PC kullanım kabulü; eş zamanlı loot yarışı varyantları.
 - [ ] Gerçek Android cihaz akışı ve WebGL bağlantısı.
 
 Tamamlanmamış kapılar faz tamamlandı olarak raporlanmaz. Sunucuya şifresiz istemci istisnası eklenmez.

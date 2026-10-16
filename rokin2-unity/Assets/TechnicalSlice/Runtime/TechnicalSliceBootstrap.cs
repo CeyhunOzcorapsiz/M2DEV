@@ -108,6 +108,8 @@ namespace Rokin2.TechnicalSlice
             if (state == GameState.Connecting || state == GameState.Disconnected) {
                 _coordinates = null; _predicted = _moving = false; _selected = 0;
             }
+            if (state == GameState.Connecting) _message = "Bağlantı kuruluyor…";
+            if (state == GameState.InGame) _message = "Oyun sunucusuna bağlandı.";
             if (state == GameState.Connected && !_automatedRun) {
                 try { Engine.Login(_username, _password); }
                 finally { ClearPassword(); }

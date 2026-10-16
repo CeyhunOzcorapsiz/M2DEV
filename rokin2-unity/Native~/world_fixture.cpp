@@ -13,6 +13,7 @@
 #define API extern "C" __attribute__((visibility("default")))
 #endif
 #include "game/packet_structs.h"
+#include "common/emblem_packets.h"
 
 namespace {
 template<class T> std::vector<uint8_t> Encode(T packet, uint16_t header) {
@@ -73,6 +74,15 @@ std::vector<uint8_t> Packet(int kind) {
     case 13: {
         TPacketGCItemSet p{}; p.pos.window_type = INVENTORY; p.pos.cell = 3; p.vnum = 60064; p.count = 1;
         return Encode(p, GC::ITEM_SET);
+    }
+    case 14: {
+        EmblemNet::State p{}; p.resourceType=1; p.stacks=2; p.maxStacks=6; p.flags=EmblemNet::WindowOpen;
+        p.remainingMs=800; p.totalMs=1250; return Encode(p, EmblemNet::GCState);
+    }
+    case 15: {
+        TPlayerSkill skills[SKILL_MAX_NUM]{}; skills[1].bLevel=1;
+        const auto* bytes=reinterpret_cast<const uint8_t*>(skills);
+        return {bytes, bytes+sizeof(skills)};
     }
     default: return {};
     }

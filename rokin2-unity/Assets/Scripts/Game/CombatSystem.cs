@@ -38,6 +38,22 @@ namespace Rokin2.Game
             _network.SendRaw(raw);
         }
 
+        public void UseSkill(uint skill, uint targetVID)
+        {
+            if (!_canSend()) return;
+            var target = new CGTargetPacket { TargetVID = targetVID };
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.Target, in target));
+            var packet = new CGUseSkillPacket { Skill=skill, TargetVID=targetVID };
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.UseSkill, in packet));
+        }
+
+        public void PressTempo(uint sequence)
+        {
+            if (!_canSend() || sequence == 0) return;
+            var packet = new CGEmblemInputPacket { Sequence=sequence, Action=1 };
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.EmblemInput, in packet));
+        }
+
         public void HandleDamageInfo(GCDamageInfoPacket damageInfo)
         {
             TotalDamage += damageInfo.Damage;

@@ -20,8 +20,8 @@ namespace Rokin2.Game
         private INetworkClient _network;
         private readonly Func<bool> _canSend;
         private readonly Dictionary<ushort, ItemInstance> _inventory = new();
-        private readonly Dictionary<byte, ItemInstance> _equipment = new();
-        private readonly Dictionary<byte, ItemInstance> _sealVault = new();
+        private readonly Dictionary<ushort, ItemInstance> _equipment = new();
+        private readonly Dictionary<ushort, ItemInstance> _sealVault = new();
 
         public event Action? OnInventoryUpdated;
 
@@ -64,11 +64,11 @@ namespace Rokin2.Game
             }
             else if (window == WindowType.Equipment)
             {
-                _equipment[(byte)itemSet.Pos.Cell] = item;
+                _equipment[itemSet.Pos.Cell] = item;
             }
             else if (window == WindowType.DragonSoul) // Seal Vault
             {
-                _sealVault[(byte)itemSet.Pos.Cell] = item;
+                _sealVault[itemSet.Pos.Cell] = item;
             }
 
             OnInventoryUpdated?.Invoke();
@@ -83,11 +83,11 @@ namespace Rokin2.Game
             }
             else if (window == WindowType.Equipment)
             {
-                _equipment.Remove((byte)itemDel.Pos.Cell);
+                _equipment.Remove(itemDel.Pos.Cell);
             }
             else if (window == WindowType.DragonSoul)
             {
-                _sealVault.Remove((byte)itemDel.Pos.Cell);
+                _sealVault.Remove(itemDel.Pos.Cell);
             }
 
             OnInventoryUpdated?.Invoke();
@@ -132,13 +132,20 @@ namespace Rokin2.Game
         {
             if (window == WindowType.Inventory && _inventory.TryGetValue(cell, out var item))
                 return item;
-            if (window == WindowType.Equipment && _equipment.TryGetValue((byte)cell, out var eq))
+            if (window == WindowType.Equipment && _equipment.TryGetValue(cell, out var eq))
                 return eq;
-            if (window == WindowType.DragonSoul && _sealVault.TryGetValue((byte)cell, out var seal))
+            if (window == WindowType.DragonSoul && _sealVault.TryGetValue(cell, out var seal))
                 return seal;
 
             return null;
         }
+
+        public IEnumerable<KeyValuePair<ushort, ItemInstance>> ItemsIn(WindowType window) => window switch {
+            WindowType.Inventory => _inventory,
+            WindowType.Equipment => _equipment,
+            WindowType.DragonSoul => _sealVault,
+            _ => Array.Empty<KeyValuePair<ushort, ItemInstance>>()
+        };
 
         public void Clear()
         {

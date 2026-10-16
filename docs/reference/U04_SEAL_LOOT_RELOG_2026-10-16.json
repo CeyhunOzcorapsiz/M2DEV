@@ -1,0 +1,323 @@
+{
+  "utc": "2026-10-16T14:11:52.711158+00:00",
+  "branch": "codex/u04-pc-scene",
+  "approvedAncestor": "5893ad23",
+  "isolationCommit": "44d95b4b",
+  "runs": [
+    {
+      "result": {
+        "success": true,
+        "liveServer": true,
+        "unityPlayer": true,
+        "error": "",
+        "unityVersion": "6000.0.85f1",
+        "actorDisconnectReason": "",
+        "observerDisconnectReason": "",
+        "runId": "6b2a8c1c6eb63bfad63dbbe2",
+        "utc": "2026-10-16T13:58:53.2699077Z",
+        "actorStates": [
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame",
+          "Disconnected",
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame",
+          "Disconnected",
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame"
+        ],
+        "observerStates": [
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame"
+        ],
+        "actorVID": 2963,
+        "observerVID": 2962,
+        "targetVID": 237,
+        "startX": 957300,
+        "startY": 247000,
+        "sentX": 957241,
+        "sentY": 246987,
+        "observedX": 957241,
+        "observedY": 246987,
+        "damage": 1347,
+        "actorVisuals": 273,
+        "movementSteps": 1,
+        "attackRequests": 16,
+        "moveObservedByOtherClient": true,
+        "stopObservedByOtherClient": true,
+        "fullSystems": true,
+        "sealEquipped": true,
+        "sealUnequipped": true,
+        "sealReequipped": true,
+        "tempoTriggered": true,
+        "wrongOwnerRejected": true,
+        "lootRemovedBoth": true,
+        "sessionCleared": true,
+        "sealWearCell": 212,
+        "tempoDamage": 72,
+        "lootCount": 1,
+        "relogCount": 2,
+        "lootVID": 35,
+        "relogVIDs": [
+          2964,
+          2965
+        ],
+        "scope": "Programmatic typed packets in Windows Unity player; keyboard UX, real terrain/animation and dungeon acceptance remain open"
+      },
+      "fixtures": [
+        {
+          "account_id": 28,
+          "player_id": 28,
+          "username": "u04probe1685c0621e41",
+          "seal_item_id": 1000056
+        },
+        {
+          "account_id": 29,
+          "player_id": 29,
+          "username": "u04probe340078294d8d"
+        }
+      ],
+      "durableItems": [
+        {
+          "id": "1000056",
+          "owner": "28",
+          "window": "EQUIPMENT",
+          "pos": "32",
+          "count": "1",
+          "vnum": "1205000",
+          "bound": "1"
+        },
+        {
+          "id": "1000057",
+          "owner": "28",
+          "window": "DRAGON_SOUL_INVENTORY",
+          "pos": "0",
+          "count": "1",
+          "vnum": "205001",
+          "bound": "0"
+        },
+        {
+          "id": "10000049",
+          "owner": "28",
+          "window": "INVENTORY",
+          "pos": "18",
+          "count": "1",
+          "vnum": "27001",
+          "bound": "0"
+        }
+      ],
+      "accountStatus": [
+        "28\tBLOCK",
+        "29\tBLOCK"
+      ]
+    },
+    {
+      "result": {
+        "success": true,
+        "liveServer": true,
+        "unityPlayer": true,
+        "error": "",
+        "unityVersion": "6000.0.85f1",
+        "actorDisconnectReason": "",
+        "observerDisconnectReason": "",
+        "runId": "3b45310957a536b01f8c1347",
+        "utc": "2026-10-16T14:06:18.8772949Z",
+        "actorStates": [
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame",
+          "Disconnected",
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame",
+          "Disconnected",
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame"
+        ],
+        "observerStates": [
+          "Connecting",
+          "Connected",
+          "LoggingIn",
+          "Connecting",
+          "LoggingIn",
+          "CharacterSelect",
+          "EnteringGame",
+          "InGame"
+        ],
+        "actorVID": 2949,
+        "observerVID": 2948,
+        "targetVID": 2,
+        "startX": 957300,
+        "startY": 247000,
+        "sentX": 957353,
+        "sentY": 247108,
+        "observedX": 957353,
+        "observedY": 247108,
+        "damage": 1347,
+        "actorVisuals": 265,
+        "movementSteps": 2,
+        "attackRequests": 16,
+        "moveObservedByOtherClient": true,
+        "stopObservedByOtherClient": true,
+        "fullSystems": true,
+        "sealEquipped": true,
+        "sealUnequipped": true,
+        "sealReequipped": true,
+        "tempoTriggered": true,
+        "wrongOwnerRejected": true,
+        "lootRemovedBoth": true,
+        "sessionCleared": true,
+        "sealWearCell": 212,
+        "tempoDamage": 72,
+        "lootCount": 1,
+        "relogCount": 2,
+        "ownerLootDistance": 176,
+        "otherLootDistance": 146,
+        "lootVID": 35,
+        "relogVIDs": [
+          2950,
+          2951
+        ],
+        "scope": "Programmatic typed packets in Windows Unity player; keyboard UX, real terrain/animation and dungeon acceptance remain open"
+      },
+      "fixtures": [
+        {
+          "account_id": 30,
+          "player_id": 30,
+          "username": "u04probe6f5f1f36882f",
+          "seal_item_id": 1000060
+        },
+        {
+          "account_id": 31,
+          "player_id": 31,
+          "username": "u04probea3e6c781f10b"
+        }
+      ],
+      "durableItems": [
+        {
+          "id": "1000060",
+          "owner": "30",
+          "window": "EQUIPMENT",
+          "pos": "32",
+          "count": "1",
+          "vnum": "1205000",
+          "bound": "1"
+        },
+        {
+          "id": "1000061",
+          "owner": "30",
+          "window": "DRAGON_SOUL_INVENTORY",
+          "pos": "0",
+          "count": "1",
+          "vnum": "205001",
+          "bound": "0"
+        },
+        {
+          "id": "10000082",
+          "owner": "30",
+          "window": "INVENTORY",
+          "pos": "18",
+          "count": "1",
+          "vnum": "27001",
+          "bound": "0"
+        }
+      ],
+      "accountStatus": [
+        "30\tBLOCK",
+        "31\tBLOCK"
+      ]
+    }
+  ],
+  "sha256": {
+    "build/unity-test-runtime/game/game.exe": "d1f420f92101621b2129a8645a3e5018fa24c7646fcf1f3a88b2d49a1b4f3cb3",
+    "build/unity-test-runtime/db/db.exe": "16cd2bf9b5eee1e6e260cbb024accfc4d0d0abd025731d472e9a61ca97c48a89",
+    "build/unity-pc/Rokin2_Data/Plugins/x86_64/rokin2_crypto.dll": "dc1b03b35a3de8e3ff952ae9a250beaa18d7b6e872f2153b7fbc13c44c1c39b4"
+  },
+  "loopbackListeners": [
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 22011
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 22000
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 21011
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 21000
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 19000
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 3307
+    }
+  ],
+  "originalDevelopmentDatabaseReadOnlyCheck": [
+    "24",
+    "24",
+    "1\tOK",
+    "2\tOK",
+    "23\tBLOCK",
+    "24\tBLOCK"
+  ],
+  "tests": {
+    "dotnetPassed": 123,
+    "pythonPassed": 16,
+    "cppPassed": 2,
+    "playModePassed": 3,
+    "pcBuild": "Succeeded",
+    "serverGameDbBuild": "Succeeded"
+  },
+  "limitations": [
+    "Diagnostic geometry, no real terrain/animation/VFX acceptance",
+    "No simultaneous loot race/Android/WebGL",
+    "Final reconnect status text fix compiled after live captures",
+    "Linux server build not run"
+  ]
+}

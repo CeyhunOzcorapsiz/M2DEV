@@ -88,6 +88,7 @@ PC build sonrasında depo kökünden:
 
 ```powershell
 python tools/unity/prepare_test_database.py
+python tools/unity/prepare_test_runtime.py --start
 python tools/unity/live_fixture.py --pair build/unity-pc/Rokin2.exe --rokin-live -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 python -m unittest discover -s tools/unity/tests -v
 ```
@@ -127,3 +128,35 @@ içindir; Unity veya tam oyun kabulünün yerine geçmez. Ayrıntılı sonuçlar
 [16 Ekim yerel kabul raporu](../docs/reference/U04_LIVE_ACCEPTANCE_2026-10-16.md).
 Sonraki güvenlik düzeltmesi ve eski 23/24 hesapları için temizlik planı:
 [test veritabanı ayrımı](../docs/reference/U04_TEST_ISOLATION_2026-10-16.md).
+
+`prepare_test_runtime.py` kurulu sunucunun içerik kopyasını `build/unity-test-runtime/`
+altında hazırlar, güncel tracked prototipleri kopyaya uygular; asıl kurulumun
+dosyalarını değiştirmez. `build/server-live/bin/game.exe` ve `db.exe` güncel
+kaynaklardan derlenmiş olmalıdır. Test DB servis parolası yalnız ignore edilen
+özel config alanında kalır; oyun hesabının parolası değildir. Mevcut runtime
+klasörünü veya kullanımda olan test portlarını ezmez. Süreç kayıtları
+`runtime.json` içindedir; kapatırken PID ile exe yolunu birlikte doğrulayın.
+Windows'ta `socket_bind` düzeltmesi olmadan loopback config yeterli değildir.
+
+Tam mühür/loot/relog kabulü için fixture DLL'sini ayrıca derleyin
+(`ROKIN2_CRYPTO_TEST_FIXTURE=ON`, `build/secure-native/Release`); bu DLL yalnız
+Python seeding/otomatik protokol testlerinde kullanılır, PC player'a kopyalanmaz.
+Player her zaman fixture export'u olmayan üretim DLL'sini kullanır:
+
+```powershell
+$env:ROKIN_LIVE_SPAWN_X='957300'
+$env:ROKIN_LIVE_SPAWN_Y='247000'
+python tools/unity/live_fixture.py --pair --systems -- build/unity-pc/Rokin2.exe --rokin-live -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+```
+
+Bu test yalnız kendi yeni karakterine mühür/öğrenilmiş beceri fixture'ı ekler.
+Kopya runtime'da mob 101/171 HP'si 1200, kontrollü limit drop'u 27001'dir;
+üretim denge/kazanım oranı kabulü değildir. Mühür hücresi 256 ve hücre-0
+sentinel'i, GC ile takma/çıkarma, gerçek Tempo hasarı, iki istemcili sahiplik,
+GC envanter/yerden silme ve iki relog sınanır. Zamanlama üretim
+`emblem_rules.h` dosyasından okunur. Test kullanıcı parolası yalnız teşhis
+runner'ında sınırlı bir bellek kuyruğunda tutulur; ürünün hatırla seçeneği
+parola saklamaz. Kalıcı SQL kontrolü normal DB cache flush sonrasında ayrıca
+yapılır; yalnız iki relog diske yazma kanıtı sayılmaz.
+
+Sonuç ve kalan kapılar: [mühür/loot/relog kabulü](../docs/reference/U04_SEAL_LOOT_RELOG_2026-10-16.md).
