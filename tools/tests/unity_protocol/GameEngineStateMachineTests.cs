@@ -117,6 +117,7 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(GameState.EnteringGame, engine.State);
             Assert.Single(mockNet.SentPackets);
             Assert.Equal(CGHeaders.CharacterSelect, mockNet.SentPackets[0].Header);
+            mockNet.SimulateReceiveRaw(GCHeaders.MainCharacter, WorldPacketFixture.Read(0));
             mockNet.SimulateReceiveRaw(GCHeaders.Phase, new byte[]{8,0,5,0,4});
             Assert.Equal(2, mockNet.SentPackets.Count);
             Assert.Equal(CGHeaders.EnterGame, mockNet.SentPackets[1].Header);

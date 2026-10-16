@@ -1,0 +1,7 @@
+{
+  "name": "Rokin2.TechnicalSlice.Tests",
+  "references": ["Rokin2.Client", "Rokin2.TechnicalSlice", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

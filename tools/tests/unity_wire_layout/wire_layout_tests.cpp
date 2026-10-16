@@ -26,6 +26,7 @@ int main()
     static_assert(sizeof(TPacketCGKeyResponse) == 68, "KeyResponse wire mismatch");
     static_assert(sizeof(TPacketGCKeyComplete) == 76, "KeyComplete wire mismatch");
     static_assert(sizeof(TPacketGCAuthSuccess) == 9, "AuthSuccess wire mismatch");
+    static_assert(sizeof(TPacketCGClientVersion) == 70 && sizeof(TPacketGCPing) == 8);
     static_assert(sizeof(TPacketCGLogin2) == 39, "TPacketCGLogin2 wire size mismatch (expected 39)");
     static_assert(sizeof(TPacketCGLogin3) == 52, "TPacketCGLogin3 wire size mismatch (expected 52)");
     static_assert(sizeof(TPacketCGPlayerSelect) == 5, "TPacketCGPlayerSelect wire size mismatch (expected 5)");

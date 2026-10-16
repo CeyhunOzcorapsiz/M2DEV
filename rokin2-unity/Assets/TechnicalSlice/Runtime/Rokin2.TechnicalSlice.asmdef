@@ -1,0 +1,6 @@
+{
+  "name": "Rokin2.TechnicalSlice",
+  "rootNamespace": "Rokin2.TechnicalSlice",
+  "references": ["Rokin2.Client", "Unity.InputSystem"],
+  "autoReferenced": true
+}

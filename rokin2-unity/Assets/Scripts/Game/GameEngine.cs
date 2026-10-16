@@ -32,12 +32,16 @@ namespace Rokin2.Game
         private uint _loginKey;
         private bool _gameConnection;
         private bool _enterSent;
+        private bool _loadingPhase, _mainReceived;
+        private string _clientVersion = string.Empty;
+        private bool _versionSent;
         public GameState State { get; private set; } = GameState.Disconnected;
         public EntityManager Entities { get; }
         public CombatSystem Combat { get; }
         public InventoryController Inventory { get; }
         public DungeonFlowController DungeonFlow { get; }
         public GroundLootController GroundLoot { get; }
+        public ServerClock Clock { get; } = new ServerClock();
 
         public SimplePlayerData[] AccountCharacters { get; private set; } = new SimplePlayerData[AuthConstants.PlayerPerAccount];
         public byte SelectedCharacterIndex { get; private set; } = 0;
@@ -89,6 +93,7 @@ namespace Rokin2.Game
             _network = _authNetwork;
             _connected = null; _disconnected = null; _packet = null;
             _loginKey = 0;
+            Clock.Reset(); _versionSent = false;
         }
 
         private void ClearSessionData()
@@ -101,6 +106,7 @@ namespace Rokin2.Game
             Array.Clear(AccountCharacters, 0, AccountCharacters.Length);
             SelectedCharacterIndex = 0;
             _enterSent = false;
+            _loadingPhase = _mainReceived = false;
         }
 
         private void SetState(GameState newState)
@@ -134,6 +140,11 @@ namespace Rokin2.Game
         }
 
         public void SetGamePort(int port) { if (port < 1 || port > 65535) throw new ArgumentOutOfRangeException(nameof(port)); _gamePort = port; }
+        public void SetClientVersion(string version)
+        {
+            CGClientVersionPacket.Create(version); // Validate before any connection sends it.
+            _clientVersion = version;
+        }
         public async Task ConnectGatewayAsync(Uri authEndpoint, Uri gameEndpoint) {
             if (_disposed) throw new ObjectDisposedException(nameof(GameEngine));
             if (!(_authNetwork is WebSocketNetworkClient ws)) throw new InvalidOperationException("WebSocket transport required");
@@ -200,6 +211,7 @@ namespace Rokin2.Game
 
             SelectedCharacterIndex = index;
             _enterSent = false; // Reset before sending: an immediate server reply must not resend EnterGame.
+            _loadingPhase = _mainReceived = false;
             long version = _sessionVersion;
             SetState(GameState.EnteringGame);
             if (!IsCurrent(version)) return;
@@ -226,6 +238,14 @@ namespace Rokin2.Game
                 // Do not fabricate a character-select phase while the server is still in GAME.
                 Disconnect();
             }
+        }
+
+        private void TryEnterLoadedWorld()
+        {
+            if (State != GameState.EnteringGame || !_loadingPhase || !_mainReceived || _enterSent) return;
+            _enterSent = true;
+            var enter = CGEnterGamePacket.Create();
+            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.EnterGame, in enter));
         }
 
         private async Task ConnectGameAsync(uint key) {
@@ -278,18 +298,27 @@ namespace Rokin2.Game
                 case GCHeaders.Phase:
                     if (span.Length != 5) { HandleDisconnected("Invalid server phase"); break; }
                     if (span[4] == 4 && State == GameState.EnteringGame && !_enterSent) {
-                        _enterSent = true; var enter = CGEnterGamePacket.Create();
-                        _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.EnterGame, in enter));
+                        _loadingPhase = true; TryEnterLoadedWorld();
                     }
                     if (span[4] == 5 && State == GameState.EnteringGame && _enterSent) SetState(GameState.InGame);
                     break;
                 case GCHeaders.MainCharacter:
                     if (PacketFraming.TryDeserializeExactStruct<GCMainCharacterPacket>(span, out var main) && main.VID != 0)
+                    {
+                        long session = _sessionVersion;
                         Entities.SetMainCharacter(main);
+                        if (!IsCurrent(session)) break; // A view callback may disconnect/rebind.
+                        if (!_versionSent && !string.IsNullOrEmpty(_clientVersion)) {
+                            var version = CGClientVersionPacket.Create(_clientVersion); _versionSent = true;
+                            _network.SendRaw(PacketFraming.SerializeStruct(CGHeaders.ClientVersion, in version));
+                            if (!IsCurrent(session)) break;
+                        }
+                        _mainReceived = true; TryEnterLoadedWorld();
+                    }
                     else HandleDisconnected("Invalid main character packet");
                     break;
                 case GCHeaders.Move:
-                    if (PacketFraming.TryDeserializeExactStruct<GCMovePacket>(span, out var move)) Entities.ApplyMove(move);
+                    if (PacketFraming.TryDeserializeExactStruct<GCMovePacket>(span, out var move)) { Clock.Observe(move.Time); Entities.ApplyMove(move); }
                     else HandleDisconnected("Invalid movement packet");
                     break;
                 case GCHeaders.SyncPosition:
@@ -391,8 +420,10 @@ namespace Rokin2.Game
                     break;
 
                 case GCHeaders.Ping:
-                    // Reply with Pong
-                    _network.Send(CGHeaders.Pong, ReadOnlySpan<byte>.Empty);
+                    if (PacketFraming.TryDeserializeExactStruct<GCPingPacket>(span, out var ping)) {
+                        Clock.Observe(ping.ServerTime);
+                        _network.Send(CGHeaders.Pong, ReadOnlySpan<byte>.Empty);
+                    } else HandleDisconnected("Invalid ping packet");
                     break;
             }
         }

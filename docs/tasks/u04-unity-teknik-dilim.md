@@ -79,7 +79,7 @@ review'ı ve yukarıdaki oyun içi kabul tamamlanmadan U05'e geçilmez.
 ## U04 dünya dilimi — karakter, hareket, ölüm ve ganimet
 
 Branch: `codex/u04-world-state`; taban güncel main (`247ca9ab`).
-Durum: uygulandı, otomatik testler geçti; Claude review ve oyun içi kabul bekliyor.
+Durum: #91 Claude onayıyla main'e merge edildi; oyun içi kabul bekliyor.
 
 ### Teslim ve kabul kriterleri
 
@@ -131,5 +131,58 @@ test derlemesine üretim header'ları eklendi. MSVC istemci CI'a eklenmedi.
 - [ ] PC'de kısa zindan → mühür etkisi → loot → relog kabulü; gerçek Android cihazı.
 - [ ] WebGL build ve [IP/kanal kabul kapıları](UNITY_WEB_RELEASE_GATES.md).
 
-U04 dünya dilimi Claude review'ı bekliyor. Bu kayıt renderer, animasyon, gerçek
-server loot transaction'ı veya cihaz kabulünün geçtiği anlamına gelmez; U04 bitmedi.
+U04 dünya dilimi [#91 Claude review](https://github.com/CeyhunOzcorapsiz/M2DEV/pull/91#issuecomment-6202911737)
+ile `5e2a0d7d` üzerinde onaylandı ve main'e merge edildi (`bff77266`). Bu kayıt
+renderer, animasyon, gerçek server loot transaction'ı veya cihaz kabulünün geçtiği
+anlamına gelmez; U04 bitmedi.
+
+## U04 PC sahne dilimi — 16 Ekim 2026
+
+Branch: `codex/u04-pc-scene`; taban main `bff77266`. Durum: sahne ve test araçları
+kodlandı; Unity Editor kurulumu henüz tamamlanmadığı için Editor/PC kabulü açık.
+
+### Teslim ve kabul kriterleri
+
+- [x] Feature flag `ENABLE_UNITY_TECHNICAL_SLICE`. Kapalıyken sahne ağ bağlantısı
+  başlatmaz. Açıkken mevcut şifreli TCP engine'ine bağlanan yerel giriş/seçim paneli.
+- [x] Entity/loot ekleme, güncelleme, ölüm ve kaldırma olaylarının sahne nesnelerine
+  bağlantısı; yeniden bind/kopmada eski görseller ve event abonelikleri temizlenir.
+- [x] Üretim PING (8 byte) ile uint32 sarımını koruyan, Unity timeScale'den bağımsız
+  saat; MOVE zamanı da tahmini günceller. Bu RTT telafili saat senkronizasyonu değildir.
+- [x] Büyük sunucu koordinatları float'a çevrilmeden önce yerel origin çıkarılır;
+  100 sunucu birimi/metre, Y/Z eksen dönüşümü testlidir.
+- [x] Gerçek sunucu LOADING → MAIN_CHARACTER sırası için EnterGame bekletilir;
+  yapılandırılmış CLIENT_VERSION (70 byte) önce gönderilir. Bozuk/taşan sürüm
+  reddedilir; sunucunun sürüm doğrulaması değiştirilmez.
+- [x] Yerel tahmini WASD, yalnız mob/metin için saldırı ve GC onaylı loot akışı
+  sahneye bağlandı. Kullanılan şekiller temsili Unity geometrileridir; harita,
+  terrain, gerçek hareket hızı ve savaş animasyonu kabulü değildir.
+- [x] Üretim DLL'sini doğrulayan Prepare/PlayMode/Build/Smoke/Launch aracı;
+  URP varlık üretimi ve tekrarlanabilir PC build/test çıktı yolları.
+- [x] 117 .NET testi (0 atlanan), .NET Standard 2.1 derlemesi (0 uyarı/hata),
+  2 C++ wire/başlık testi geçti. Şifreli TCP fixture'ında sürüm → EnterGame sırası
+  iki oturumda doğrulandı. Fixture çalışan game/db değildir.
+- [x] Unity Hub kuruldu; 6000.0.85f1 Editor kurulum dosyası tam indirildi ve
+  Authenticode imzası Unity Technologies SF / Valid doğrulandı. Windows izin
+  penceresi kullanıcıda görünmedi; bekleyen kurulum isteği iptal edildi.
+
+### Çalıştırılmamış testler / sonraki adımlar
+
+- [ ] Editor kurulumu ve kullanıcının Unity lisansını etkinleştirmesi.
+- [ ] Editor import/paket çözümleme, flag açık/kapalı derleme ve açılış.
+- [ ] Üç sentetik PlayMode görsel testi; Windows x64 player build'i ve
+  başlangıç ekranı/native plugin smoke testi, gerçek screenshot/log kontrolü.
+- [ ] Çalışan game/db ile doğru/yanlış şifre, karakter seçimi, iki relog,
+  bağlantı kesilmesi ve eski entity/ganimetin temizlenmesi.
+- [ ] Gerçek karakter/mob/metin hareket ve ölüm, loot sahipliği/dolu envanter/
+  iki oyuncu yarışı; kalıcılık. Gerçek modeller, terrain ve animasyon entegrasyonu.
+- [ ] Mühür GC sonuçları ve savaş etkisi, kısa zindan uçtan uca kabulü.
+- [ ] Android cihazı ve WebGL/IP/kanal kabul kapıları.
+
+Sunucu ve wire şemaları değişmedi; migration yok. .NET projesi yalnız
+`Assets/Scripts/**/*.cs` derler; Unity runtime/editor test sonucu gibi raporlanmaz.
+Unity/MSVC CI işi eklenmedi. Çalıştırma ve kanıt yolları:
+[PC sahne rehberi](../../rokin2-unity/README.md).
+
+Bu U04 alt teslimidir. U04 fazı tamamlanmadı; Claude dilim review'ı ve faz sonu
+review beklenir. Kurulum dosyaları/önbellek ve özel imzalama anahtarı Git'e girmez.

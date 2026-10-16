@@ -32,7 +32,10 @@ namespace Rokin2.Protocol.Tests
             result.Engine.Login("Tester", "fixture-only"); result.Auth.SimulateReceiveRaw(GCHeaders.AuthSuccess, SessionPackets.Auth());
             result.Game.SimulateReceiveRaw(GCHeaders.LoginSuccess4, SessionPackets.CharacterList()); result.Engine.SelectCharacter(0);
             result.Game.SimulateReceiveRaw(GCHeaders.Phase, SessionPackets.Phase(4));
-            if (inGame) result.Game.SimulateReceiveRaw(GCHeaders.Phase, SessionPackets.Phase(5));
+            if (inGame) {
+                result.Game.SimulateReceiveRaw(GCHeaders.MainCharacter, WorldPacketFixture.Read(0));
+                result.Game.SimulateReceiveRaw(GCHeaders.Phase, SessionPackets.Phase(5));
+            }
             result.Game.SentPackets.Clear(); return result;
         }
         public void Feed(int kind) => Feed(WorldPacketFixture.Read(kind));
@@ -69,6 +72,7 @@ namespace Rokin2.Protocol.Tests
         public async Task ProductionMovement_SamplesWrappedClock_ThenSyncCorrectsAndCancelsMotion()
         {
             using var s = await WorldHarness.CreateAsync();
+            s.Engine.Entities.Clear();
             s.Feed(4); Assert.Empty(s.Engine.Entities.AllEntities); // Unknown move cannot invent a spawn.
             s.Feed(0); s.Feed(1); s.Feed(4);
             var mob = s.Engine.Entities.GetEntity(20002)!;
@@ -146,7 +150,9 @@ namespace Rokin2.Protocol.Tests
             Assert.Equal(60064u, item.Vnum); Assert.Equal(150700, item.X); Assert.Equal(250600, item.Y); Assert.Equal(20, item.Z);
             Assert.Equal("Tester", item.OwnerName);
             Assert.False(s.Engine.GroundLoot.TryPickup(30003)); Assert.Empty(s.Game.SentPackets);
+            s.Feed(0);
             s.Game.SimulateReceiveRaw(GCHeaders.Phase, SessionPackets.Phase(5));
+            s.Game.SentPackets.Clear();
             Assert.False(s.Engine.GroundLoot.TryPickup(99999)); Assert.Empty(s.Game.SentPackets);
             Assert.True(s.Engine.GroundLoot.TryPickup(30003));
             var sent = Assert.Single(s.Game.SentPackets);
