@@ -23,6 +23,7 @@ function Invoke-Editor([string]$Stage, [string[]]$EditorArguments) {
     $arguments = @('-batchmode', '-projectPath', ('"' + $projectPath + '"'), '-logFile', ('"' + $logPath + '"')) + $EditorArguments
     $process = Start-Process -FilePath $UnityExe -ArgumentList $arguments -WindowStyle Hidden -PassThru
     if (-not $process.WaitForExit(1800000)) { throw "Unity $Stage exceeded 30 minutes; inspect process $($process.Id) and $logPath. No other Editor was stopped." }
+    if ($process.ExitCode -eq 198) { throw "Unity license is not active. Sign in/activate an eligible license in Unity Hub, then retry. Evidence: $logPath" }
     if ($process.ExitCode -ne 0) { throw "Unity $Stage failed ($($process.ExitCode)); see $logPath" }
 }
 if ($Action -in @('Prepare', 'PlayMode', 'Build')) {

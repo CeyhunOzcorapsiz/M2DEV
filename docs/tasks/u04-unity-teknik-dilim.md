@@ -139,7 +139,7 @@ anlamına gelmez; U04 bitmedi.
 ## U04 PC sahne dilimi — 16 Ekim 2026
 
 Branch: `codex/u04-pc-scene`; taban main `bff77266`. Durum: sahne ve test araçları
-kodlandı; Unity Editor kurulumu henüz tamamlanmadığı için Editor/PC kabulü açık.
+kodlandı; Unity Editor kuruldu. Lisans etkin olmadığı için Editor/PC kabulü açık.
 
 ### Teslim ve kabul kriterleri
 
@@ -162,14 +162,16 @@ kodlandı; Unity Editor kurulumu henüz tamamlanmadığı için Editor/PC kabul�
 - [x] 117 .NET testi (0 atlanan), .NET Standard 2.1 derlemesi (0 uyarı/hata),
   2 C++ wire/başlık testi geçti. Şifreli TCP fixture'ında sürüm → EnterGame sırası
   iki oturumda doğrulandı. Fixture çalışan game/db değildir.
-- [x] Unity Hub kuruldu; 6000.0.85f1 Editor kurulum dosyası tam indirildi ve
-  Authenticode imzası Unity Technologies SF / Valid doğrulandı. Windows izin
-  penceresi kullanıcıda görünmedi; bekleyen kurulum isteği iptal edildi.
+- [x] Unity Hub ve 6000.0.85f1 Editor kuruldu. Kurulum dosyasının Authenticode
+  imzası Unity Technologies SF / Valid doğrulandı; kurulumun tamamlandığı ekran
+  görüldü. URP, Editor ile gelen 17.0.4 sürümüne eşlendi.
 
 ### Çalıştırılmamış testler / sonraki adımlar
 
-- [ ] Editor kurulumu ve kullanıcının Unity lisansını etkinleştirmesi.
-- [ ] Editor import/paket çözümleme, flag açık/kapalı derleme ve açılış.
+- [ ] Kullanıcının Unity Hub hesabında lisansını etkinleştirmesi. İlk `Prepare`
+  denemesi **başarısız**, çıkış kodu **198**: `No valid Unity Editor license found`.
+  Kanıt: yerel `build/unity-pc/prepare.log`. Bu derleme sonucu değildir.
+- [ ] Lisans sonrası Editor import/paket çözümleme, flag açık/kapalı derleme ve açılış.
 - [ ] Üç sentetik PlayMode görsel testi; Windows x64 player build'i ve
   başlangıç ekranı/native plugin smoke testi, gerçek screenshot/log kontrolü.
 - [ ] Çalışan game/db ile doğru/yanlış şifre, karakter seçimi, iki relog,

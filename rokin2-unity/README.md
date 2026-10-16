@@ -11,6 +11,11 @@ Proje sürümü Unity **6000.0.85f1**, Windows x64'tür. Editor kurulumu ve Unit
 lisansı etkin olmalıdır. Projeyi açmadan önce `Native~/README.md` içindeki MSVC
 üretim plugin'ini `ROKIN2_CRYPTO_TEST_FIXTURE=OFF` ile derleyin.
 
+Editor çıkış kodu **198** ve `No valid Unity Editor license found` mesajı
+verirse Unity Hub'da hesap girişi ve uygun lisans etkinleştirmesi gerekir.
+Bu durum çözülmeden import/derleme/test geçmiş sayılmaz. Şifre veya lisans
+anahtarını dosyalara/PR'a koymayın.
+
 Depo kökünden:
 
 ```powershell
