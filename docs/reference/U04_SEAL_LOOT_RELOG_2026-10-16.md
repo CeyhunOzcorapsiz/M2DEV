@@ -1,5 +1,10 @@
 # U04 — gerçek PC mühür, ganimet ve iki yeniden giriş kabulü
 
+**Sonraki review notu:** Claude `a831204d` socket değişikliğini engelleyici
+buldu; bu teslim onaylanmadı. Dinleme/ilan ayrımı ve normal localhost giriş
+kanıtı [ayrı düzeltme raporundadır](U04_BIND_ADDRESS_REVIEW_FIX_2026-10-16.md).
+Aşağıdaki sonuçlar çalıştırıldığı andaki tarihsel kabul kapsamıdır.
+
 Dal: `codex/u04-pc-scene`. Claude'un onayladığı `5893ad23` sonrasında,
 fixture DB ayrımı `44d95b4b` ile ayrı teslim edildi. Bu paket onun devamıdır;
 Actions, push ve PR kullanılmadı. Yeni mekanik/denge eklenmedi; mevcut

@@ -9,6 +9,10 @@ hasarı, iki istemcili loot sahipliği ve iki relog dar kabulü geçti. SQL cach
 flush sonrasında kalıcılık da ayrıca kontrol edildi.
 [Kanıt ve kapsam](../reference/U04_SEAL_LOOT_RELOG_2026-10-16.md).
 Yeni teslim Claude yerel review bekliyor; Actions kullanılmıyor.
+`a831204d` review'ı socket dinleme/ilan karışıklığı nedeniyle engellendi.
+Takip düzeltmesi ayrı `BIND_IP` ve `PUBLIC_IP`, varsayılan wildcard dinleme ve
+normal CONFIG ile localhost PC girişini kapsar:
+[düzeltme kanıtı](../reference/U04_BIND_ADDRESS_REVIEW_FIX_2026-10-16.md).
 
 Durum: PC giriş/seçim/hareket/durma/savaş/mühür/loot/relog dar yerel kabulü geçti;
 gerçek içerik, etkileşim/VFX, yarış varyantları ve Android/WebGL kabulü açık.

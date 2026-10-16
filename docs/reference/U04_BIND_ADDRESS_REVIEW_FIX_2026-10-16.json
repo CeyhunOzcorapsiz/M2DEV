@@ -1,0 +1,265 @@
+{
+  "utc": "2026-10-16T15:50:32.506947+00:00",
+  "branch": "codex/u04-pc-scene",
+  "reviewedParent": "a831204d",
+  "profiles": [
+    {
+      "profile": "normal",
+      "utc": "2026-10-16T15:46:29.828121+00:00",
+      "listeners": [
+        {
+          "LocalAddress": "0.0.0.0",
+          "LocalPort": 12011
+        },
+        {
+          "LocalAddress": "0.0.0.0",
+          "LocalPort": 12000
+        },
+        {
+          "LocalAddress": "0.0.0.0",
+          "LocalPort": 11011
+        },
+        {
+          "LocalAddress": "0.0.0.0",
+          "LocalPort": 11000
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 9000
+        }
+      ],
+      "configs": {
+        "auth": {
+          "text": "HOSTNAME: auth\nCHANNEL: 1\nPORT: 11000\nP2P_PORT: 12000\nAUTH_SERVER: master\n",
+          "sha256": "d7c12be3d299a7535fcc2a9ff91066d4fdde27bfe9b8ff2a2f2cda195536b89f"
+        },
+        "game": {
+          "text": "HOSTNAME: channel1_1\nCHANNEL: 1\nPORT: 11011\nP2P_PORT: 12011\nMAP_ALLOW: 1 3 4 5 6 21 23 24 25 26 41 43 44 45 46 61 62 63 64 65 66 67 68 69 70 71 72 73 81 100 101 103 104 105 107 108 109 110 111 112 113 114 118 119 120 121 122 123 124 125 126 127 128 181 182 183 200 208 216 217 301 302 303 304 351 352 360 361\n",
+          "sha256": "39b5880a5fe46196dd9143ff1aad9f517c53daf9f8d111c10093b0b91bf0d0ec"
+        }
+      },
+      "autoDetectedPublicIP": [
+        "192.168.1.203"
+      ],
+      "worldMapRegistration": [
+        "[2026-10-16 18:45:01.457] [info] MapLocation::Insert : 41 192.168.1.203 11011"
+      ],
+      "sqlPort": 3307
+    },
+    {
+      "profile": "nat",
+      "utc": "2026-10-16T15:47:33.724505+00:00",
+      "listeners": [
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 22011
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 22000
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 21011
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 21000
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 19000
+        }
+      ],
+      "configs": {
+        "auth": {
+          "text": "HOSTNAME: auth\nCHANNEL: 1\nPORT: 21000\nP2P_PORT: 22000\nAUTH_SERVER: master\n\nBIND_IP: 127.0.0.1\nPUBLIC_IP: 203.0.113.31\n",
+          "sha256": "1cd0a30bda55834e0583ca2b93b6f116ac51617f0e246f1ec0e6ef71c19ddc58"
+        },
+        "game": {
+          "text": "HOSTNAME: channel1_1\nCHANNEL: 1\nPORT: 21011\nP2P_PORT: 22011\nMAP_ALLOW: 41\n\nBIND_IP: 127.0.0.1\nPUBLIC_IP: 203.0.113.31\n",
+          "sha256": "57f56f380865e7a2eaf5e6cebdd464591ad905fc982a6e4a2f6486faf41f64c2"
+        }
+      },
+      "autoDetectedPublicIP": [
+        "192.168.1.203"
+      ],
+      "worldMapRegistration": [
+        "[2026-10-16 18:46:49.067] [info] MapLocation::Insert : 41 203.0.113.31 21011"
+      ],
+      "sqlPort": 3307
+    },
+    {
+      "profile": "isolated",
+      "utc": "2026-10-16T15:49:53.368530+00:00",
+      "listeners": [
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 22011
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 22000
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 21011
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 21000
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 19000
+        }
+      ],
+      "configs": {
+        "auth": {
+          "text": "HOSTNAME: auth\nCHANNEL: 1\nPORT: 21000\nP2P_PORT: 22000\nAUTH_SERVER: master\n\nBIND_IP: 127.0.0.1\nPUBLIC_IP: 127.0.0.1\n",
+          "sha256": "7c0afbf0a5f2e2de63edee30a4e4df9c2d43979cc94ab73892b9de36ccd1960f"
+        },
+        "game": {
+          "text": "HOSTNAME: channel1_1\nCHANNEL: 1\nPORT: 21011\nP2P_PORT: 22011\nMAP_ALLOW: 41\n\nBIND_IP: 127.0.0.1\nPUBLIC_IP: 127.0.0.1\n",
+          "sha256": "873e874ea379885f036b9185d4d2fdeaa10a50e5bb65a68094bfe8a0b203b72a"
+        }
+      },
+      "autoDetectedPublicIP": [
+        "192.168.1.203"
+      ],
+      "worldMapRegistration": [
+        "[2026-10-16 18:47:48.860] [info] MapLocation::Insert : 41 127.0.0.1 21011"
+      ],
+      "sqlPort": 3307
+    }
+  ],
+  "normalWindowsUnityRun": {
+    "success": true,
+    "liveServer": true,
+    "unityPlayer": true,
+    "error": "",
+    "unityVersion": "6000.0.85f1",
+    "actorDisconnectReason": "",
+    "observerDisconnectReason": "",
+    "runId": "da8e0055a3942c17fa8271f6",
+    "utc": "2026-10-16T15:45:18.6509896Z",
+    "actorStates": [
+      "Connecting",
+      "Connected",
+      "LoggingIn",
+      "Connecting",
+      "LoggingIn",
+      "CharacterSelect",
+      "EnteringGame",
+      "InGame"
+    ],
+    "observerStates": [
+      "Connecting",
+      "Connected",
+      "LoggingIn",
+      "Connecting",
+      "LoggingIn",
+      "CharacterSelect",
+      "EnteringGame",
+      "InGame"
+    ],
+    "actorVID": 64725,
+    "observerVID": 64724,
+    "targetVID": 11963,
+    "startX": 957300,
+    "startY": 247000,
+    "sentX": 957060,
+    "sentY": 247014,
+    "observedX": 957060,
+    "observedY": 247014,
+    "damage": 85,
+    "actorVisuals": 261,
+    "movementSteps": 4,
+    "attackRequests": 1,
+    "moveObservedByOtherClient": true,
+    "stopObservedByOtherClient": true,
+    "fullSystems": false,
+    "sealEquipped": false,
+    "sealUnequipped": false,
+    "sealReequipped": false,
+    "tempoTriggered": false,
+    "wrongOwnerRejected": false,
+    "lootRemovedBoth": false,
+    "sessionCleared": false,
+    "sealWearCell": 0,
+    "tempoDamage": 0,
+    "lootCount": 0,
+    "relogCount": 0,
+    "ownerLootDistance": 0,
+    "otherLootDistance": 0,
+    "lootVID": 0,
+    "relogVIDs": [],
+    "scope": "Programmatic typed packets in Windows Unity player; keyboard UX, real terrain/animation and dungeon acceptance remain open"
+  },
+  "normalFixtures": [
+    {
+      "account_id": 32,
+      "player_id": 32,
+      "username": "u04probed74856fe6f58"
+    },
+    {
+      "account_id": 33,
+      "player_id": 33,
+      "username": "u04probe8c6cc5d4d596"
+    }
+  ],
+  "isolatedDotnetProbe": {
+    "success": true,
+    "unityPlayer": false,
+    "steps": [
+      "Connecting",
+      "Connected",
+      "LoggingIn",
+      "Connecting",
+      "LoggingIn",
+      "CharacterSelect",
+      "EnteringGame",
+      "InGame"
+    ],
+    "character": {
+      "VID": 2958,
+      "Name": "U04a40559c79c17",
+      "X": 957650,
+      "Y": 247350,
+      "MovingSpeed": 100
+    },
+    "clockKnown": true
+  },
+  "isolatedFixtureAccountStatus": [
+    "32\tBLOCK",
+    "33\tBLOCK",
+    "34\tBLOCK"
+  ],
+  "developmentDatabaseReadOnlyCheck": [
+    "24",
+    "24",
+    "1\tOK",
+    "2\tOK",
+    "23\tBLOCK",
+    "24\tBLOCK"
+  ],
+  "sha256": {
+    "build/server-live/bin/game.exe": "50c9c1bd1447df89c62b91d1c35614159228888704c8b88c4c677f5c90f66915",
+    "build/server-live/bin/db.exe": "28d138e330301d49674a9a238302d788968a15b330177c78e69f23ed266333b3",
+    "build/unity-pc/Rokin2_Data/Plugins/x86_64/rokin2_crypto.dll": "dc1b03b35a3de8e3ff952ae9a250beaa18d7b6e872f2153b7fbc13c44c1c39b4",
+    "build/unity-pc/Rokin2_Data/Managed/Rokin2.Client.dll": "74f4e67de7e1dcf4b4d0ddc481684256ab4decf684871bc373196aa07c743173",
+    "build/unity-pc/Rokin2_Data/Managed/Rokin2.TechnicalSlice.dll": "69929d986dec7aff1636af7b8c8f824a1177a9a1e4584685b2dc2e69e1a48740"
+  },
+  "tests": {
+    "socketBind": "passed: production socket.cpp, six address variants",
+    "pythonPassed": 17,
+    "windowsGameDbBuild": "passed",
+    "dotnetProbeBuild": "passed"
+  },
+  "limitations": [
+    "SQL redirected to isolated 3307; installed binaries/configs unchanged",
+    "No manual legacy C++ client or _oyna.bat UI acceptance",
+    "No external/cloud NAT access test",
+    "No Linux build or Actions"
+  ]
+}

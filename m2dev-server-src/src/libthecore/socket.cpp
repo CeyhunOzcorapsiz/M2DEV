@@ -155,9 +155,9 @@ int socket_bind(const char * ip, int port, int protocol)
 
     memset(&sa, 0, sizeof(sa));
     sa.sin_family	= AF_INET;
-    // Respect the configured interface on every platform. In particular, a
-    // loopback-only test DB/game must not become a LAN listener on Windows.
-    sa.sin_addr.s_addr	= inet_addr(ip);
+    // Null/empty/"0" means wildcard. A concrete listening interface must be
+    // respected on every platform; callers must not pass an advertised NAT IP.
+    sa.sin_addr.s_addr = (!ip || !*ip || strcmp(ip, "0") == 0) ? INADDR_ANY : inet_addr(ip);
     if (sa.sin_addr.s_addr == INADDR_NONE)
     {
         sys_err("socket_bind: invalid IPv4 bind address");

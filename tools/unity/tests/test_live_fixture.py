@@ -147,6 +147,17 @@ class BootstrapSafetyTests(unittest.TestCase):
 
 
 class RuntimeSafetyTests(unittest.TestCase):
+    def test_isolated_runtime_replaces_both_addresses_without_touching_other_settings(self):
+        source = 'PORT: 11011\nBIND_IP: 192.168.1.203\nPUBLIC_IP: 203.0.113.31\nMAP_ALLOW: 41\n'
+        updated = runtime.isolated_addresses(source)
+        self.assertEqual(1, updated.count('BIND_IP: 127.0.0.1'))
+        self.assertEqual(1, updated.count('PUBLIC_IP: 127.0.0.1'))
+        self.assertNotIn('192.168.1.203', updated)
+        self.assertNotIn('203.0.113.31', updated)
+        self.assertIn('PORT: 11011\n', updated)
+        self.assertIn('MAP_ALLOW: 41\n', updated)
+        self.assertEqual(updated, runtime.isolated_addresses(updated))
+
     def test_private_config_rewrite_requires_exactly_one_key(self):
         self.assertEqual('SQL_PLAYER = test', runtime.replace('SQL_PLAYER = old', 'SQL_PLAYER', 'test', '='))
         for config in ('OTHER = value', 'SQL_PLAYER = old\nSQL_PLAYER = other'):

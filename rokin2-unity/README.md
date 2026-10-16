@@ -137,6 +137,10 @@ kaynaklardan derlenmiş olmalıdır. Test DB servis parolası yalnız ignore edi
 klasörünü veya kullanımda olan test portlarını ezmez. Süreç kayıtları
 `runtime.json` içindedir; kapatırken PID ile exe yolunu birlikte doğrulayın.
 Windows'ta `socket_bind` düzeltmesi olmadan loopback config yeterli değildir.
+Dinleme ve ilan adresleri ayrıdır: game `BIND_IP` yok/boş/`0` ise wildcard
+dinler; `PUBLIC_IP` ilan adresidir ve bind için kullanılmaz. İzole runtime her
+ikisini açıkça `127.0.0.1` yapar. Ayrıntı ve normal localhost giriş kanıtı:
+[review düzeltmesi](../docs/reference/U04_BIND_ADDRESS_REVIEW_FIX_2026-10-16.md).
 
 Tam mühür/loot/relog kabulü için fixture DLL'sini ayrıca derleyin
 (`ROKIN2_CRYPTO_TEST_FIXTURE=ON`, `build/secure-native/Release`); bu DLL yalnız

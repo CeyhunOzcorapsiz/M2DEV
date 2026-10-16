@@ -24,6 +24,12 @@ def replace(text, key, value, separator=':'):
     return result
 
 
+def isolated_addresses(config):
+    # Independent directives: BIND_IP must never overwrite the advertised IP.
+    config = re.sub(r'(?im)^\s*(?:BIND_IP|PUBLIC_IP)\s*:.*\n?', '', config)
+    return config + '\nBIND_IP: 127.0.0.1\nPUBLIC_IP: 127.0.0.1\n'
+
+
 def overlay_tracked_assets(cwd):
     # Installed assets can predate reviewed prototypes/retirement data. Overlay
     # current tracked content into the COPY; preserve generated private SQL config.
@@ -104,7 +110,9 @@ def prepare(source, destination, start=False):
         game_config = replace(game_config, key, f'127.0.0.1 {user} {password} {schema} {db.port}')
     game_config = replace(game_config, 'DB_PORT', '19000')
     game_config = replace(game_config, 'ADMINPAGE_PASSWORD', secrets.token_hex(16))
-    game_config += '\nBIND_IP: 127.0.0.1\n'
+    # Binding is not advertising. Avoid inheriting an old BIND_IP/PUBLIC_IP
+    # entry from the installed setup; the disposable runtime declares both.
+    game_config = isolated_addresses(game_config)
     db_config = (source / 'share/conf/db.txt').read_text(encoding='utf-8')
     for key, schema in (('SQL_ACCOUNT', 'account'), ('SQL_PLAYER', 'player'),
                         ('SQL_COMMON', 'common'), ('SQL_HOTBACKUP', 'hotbackup')):
@@ -130,7 +138,7 @@ def prepare(source, destination, start=False):
             config = (source / folder / 'CONFIG').read_text(encoding='utf-8')
             config = replace(config, 'PORT', str(port))
             config = replace(config, 'P2P_PORT', str(p2p))
-            config += '\nBIND_IP: 127.0.0.1\n'
+            config = isolated_addresses(config)
             if name == 'game':
                 config = replace(config, 'MAP_ALLOW', '41')
             (cwd / 'CONFIG').write_text(config, encoding='utf-8')

@@ -40,6 +40,9 @@ int		g_iUserLimit = 32768;
 
 char		g_szPublicIP[16] = "0";
 char		g_szInternalIP[16] = "0";
+// Listening interface is independent from the address advertised to clients.
+// An absent/empty/"0" BIND_IP retains wildcard listening for local/NAT setups.
+char		g_szBindIP[16] = "0";
 
 #ifdef ENABLE_PROXY_IP
 std::string	g_stProxyIP = "";
@@ -663,6 +666,11 @@ void config_init(const string& st_localeServiceName)
 
 		TOKEN("bind_ip")
 		{
+			strlcpy(g_szBindIP, value_string, sizeof(g_szBindIP));
+		}
+
+		TOKEN("public_ip")
+		{
 			strlcpy(g_szPublicIP, value_string, sizeof(g_szPublicIP));
 		}
 
@@ -780,6 +788,18 @@ void config_init(const string& st_localeServiceName)
 			continue;
 		}
 
+		// Per-core CONFIG overrides the shared conf/game.txt addresses.
+		TOKEN("bind_ip")
+		{
+			strlcpy(g_szBindIP, value_string, sizeof(g_szBindIP));
+			continue;
+		}
+		TOKEN("public_ip")
+		{
+			strlcpy(g_szPublicIP, value_string, sizeof(g_szPublicIP));
+			continue;
+		}
+
 		TOKEN("channel")
 		{
 			str_to_number(g_bChannel, value_string);
@@ -816,6 +836,7 @@ void config_init(const string& st_localeServiceName)
 
 	//처리가 끝났으니 파일을 닫자.
 	fclose(fpOnlyForDB);
+	fprintf(stdout, "NETWORK: BIND_IP=%s PUBLIC_IP=%s\n", *g_szBindIP ? g_szBindIP : "0", g_szPublicIP);
 
 	// CONFIG_SQL_INFO_ERROR
 	if (!isCommonSQL)

@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.19)
+project(socket_bind_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(socket_bind_tests socket_bind_tests.cpp
+    ../../../m2dev-server-src/src/libthecore/socket.cpp)
+target_compile_features(socket_bind_tests PRIVATE cxx_std_20)
+target_include_directories(socket_bind_tests PRIVATE ../../../m2dev-server-src/src)
+if(WIN32)
+    target_compile_definitions(socket_bind_tests PRIVATE OS_WINDOWS WIN32_LEAN_AND_MEAN
+        _CRT_SECURE_NO_WARNINGS _WINSOCK_DEPRECATED_NO_WARNINGS)
+    target_link_libraries(socket_bind_tests PRIVATE ws2_32)
+endif()
+if(MSVC)
+    target_compile_options(socket_bind_tests PRIVATE /Zc:preprocessor)
+endif()
+add_test(NAME socket_bind_addresses COMMAND socket_bind_tests)
