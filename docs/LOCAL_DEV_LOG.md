@@ -207,3 +207,54 @@
 - `m2dev-client/assets/root/uirestart.py`
 
 ---
+
+## 📌 Kayıt 4: D4.2 & D4.3 — Yönlendirme: Canavar Bilgi Kartı (D4.2) ve "Ne Yapmalıyım?" İlerleme Rehberi Paneli (D4.3)
+
+- **Tarih:** 18 Ekim 2026, 00:27
+- **Yerel Dal (Branch):** `codex/mob-info-journey-guide`
+- **Durum:** ✅ Yerel MSVC 2022 derlendi (0 hata), Metin2_Release.exe güncellendi ve dağıtıldı, Python syntax ve modern UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. C++ İstemci Veri Kancaları (`PythonNonPlayerModule.cpp`)
+- [PythonNonPlayerModule.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonNonPlayerModule.cpp) içine yeni API fonksiyonları eklendi:
+  - `nonplayer.GetVnumByVID(vid)`: Hedeflenen varlığın mob vnum değerini C++ çekirdeğinden döndürür.
+  - `nonplayer.GetMobTable(vnum)`: `mob_proto` içindeki seviye, derece (rank), HP, defans, exp, gold, 17 race/element bayrağı, 11 direnç ve 6 efsun değerini Python sözlüğü (dict) olarak döndürür.
+  - 17 element ve ırk sabiti ihraç edildi (`RACE_FLAG_ATT_ELEC`, `RACE_FLAG_ATT_FIRE`, `RACE_FLAG_ATT_ICE`, `RACE_FLAG_ATT_WIND`, `RACE_FLAG_ATT_EARTH`, `RACE_FLAG_ATT_DARK`, `RACE_FLAG_ANIMAL`, `RACE_FLAG_UNDEAD`, `RACE_FLAG_DEVIL`, `RACE_FLAG_HUMAN`, `RACE_FLAG_ORC`, `RACE_FLAG_MILGYO` vb.).
+
+### 2. Canavar ve Boss Bilgi Kartı (D4.2 — `uimobinfo.py`, `mobinfodata.py`)
+- [mobinfodata.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/mobinfodata.py): Element ve zayıflık ayrıştırıcı, yaygın canavarlar, metin taşları ve patronlar için değerli ganimet eşleme tablosu.
+- [uimobinfo.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uimobinfo.py): Glassmorphic canavar bilgi kartı:
+  - Canavar adı, seviye ve patron/kral rozetleri.
+  - Maksimum HP, defans, taban exp ve yang aralığı.
+  - Element rozetleri (🔥 Ateş, ❄️ Buz, ⚡ Şimşek, 🌪️ Rüzgar, ⛰️ Toprak, 🌑 Karanlık).
+  - Etkili efsunlar ve zayıflıklar (Örn: 😈 Şeytan, 💀 Ölümsüz, 🐾 Hayvan, 👹 Ork vb.).
+  - Önemli ve değerli ganimetler listesi (nadirliğe göre renklendirilmiş).
+  - Keşif Haritası bağlantı butonu (`[ Keşif Haritasında Bul (F5) ]`).
+- **Hedef Tahtası Entegrasyonu:** [uitarget.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uitarget.py) içinde bir canavar veya boss hedeflendiğinde HP barının yanında `[ Bilgi ]` butonu görüntülenir; tıklandığında anında hedef canavarın detaylı kartı açılır.
+
+### 3. "Ne Yapmalıyım?" İlerleme Rehberi Paneli (D4.3 — `uiwhattodo.py`)
+- [uiwhattodo.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiwhattodo.py) eklendi.
+- Karakterin anlık seviyesine göre dinamik olarak hesaplanan 4 akıllı tavsiye kartı:
+  1. **🎯 En Verimli Kasılma Alanı (Optimal Leveling):** Seviye bandına en uygun harita, canavar grupları ve tek tıkla doğrudan ışınlanma sağlayan `[ Oraya Işınlan ]` butonu (`/discovery_warp`).
+  2. **⚔️ Öncelikli Güçlenme & Farm Hedefi (Gear & Power):** Seviyeye uygun silah/zırh yükseltme, efsunlama ve biyolog teslimat hedefleri.
+  3. **🏰 Önerilen Zindan & Boss Hedefi:** Seviyeye uygun zindanlar (Maymun Zindanı, Şeytan Kulesi, Barones, Katakomb, Kristal Oda vb.).
+  4. **💡 Taktiksel Tavsiye & İpuçları:** İlerleme ipuçları ve araçlara hızlı erişim kısayolları (`Keşif Haritası F5`, `Build Profilleri B`, `DPS Ölçer Shift+F12`).
+
+### 4. Sistem ve Kısayol Entegrasyonları
+- [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py): `journey` ("Yolculuk Rehberi") girdisi aktif hale getirilip `ToggleJourneyGuideWindow`'a bağlandı.
+- [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py): `OpenMobInfoWindow` ve `ToggleJourneyGuideWindow` metotları ile `Close()` bellek temizliği eklendi.
+- [game.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/game.py): `self.targetBoard.BindInterface(self.interface)` bağlandı; `H` tuşu Yolculuk Rehberi penceresini açacak şekilde eşlendi (`app.DIK_H`).
+- [uichat.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uichat.py): `/guide`, `/neyapmaliyim`, `/rota` sohbet komutları eklendi.
+
+### Değişen / Eklenen Dosyalar
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client-src/src/UserInterface/PythonNonPlayerModule.cpp`
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/mobinfodata.py` *(Yeni)*
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uichat.py`
+- `m2dev-client/assets/root/uimobinfo.py` *(Yeni)*
+- `m2dev-client/assets/root/uitarget.py`
+- `m2dev-client/assets/root/uiwhattodo.py` *(Yeni)*
+
+---

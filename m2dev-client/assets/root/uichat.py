@@ -258,6 +258,10 @@ class ChatLine(ui.EditLine):
 			self.interface.OpenDeathRecapWindow()
 			self.__ResetChat()
 			return
+		elif (cmd in ("/guide", "/neyapmaliyim", "/rota")) and getattr(self, "interface", None):
+			self.interface.ToggleJourneyGuideWindow()
+			self.__ResetChat()
+			return
 		self.__SendChatPacket(text, chat.CHAT_TYPE_TALKING)
 		self.__ResetChat()
 

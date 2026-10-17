@@ -164,6 +164,18 @@ class TargetBoard(TargetPanel):
 		self.vid = 0
 		self.eventWhisper = None
 		self.isShowButton = False
+		self.interface = None
+
+		btnMobInfo = ui.Button()
+		btnMobInfo.SetParent(self)
+		btnMobInfo.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
+		btnMobInfo.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
+		btnMobInfo.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
+		btnMobInfo.SetText("Bilgi")
+		btnMobInfo.SetToolTipText("Canavar Elementi, Zayıflığı ve Ganimetleri")
+		btnMobInfo.SetEvent(ui.__mem_func__(self.__OnClickMobInfo))
+		btnMobInfo.Hide()
+		self.btnMobInfo = btnMobInfo
 
 		self.__Initialize()
 		self.ResetTargetBoard()
@@ -283,6 +295,8 @@ class TargetBoard(TargetPanel):
 				self.closeButton.SetWindowHorizontalAlignLeft()
 			else:
 				self.closeButton.SetWindowHorizontalAlignRight()
+		if hasattr(self, "btnMobInfo") and self.btnMobInfo:
+			self.btnMobInfo.Hide()
 		self.SetSize(250, 40)
 
 	def SetTargetVID(self, vid):
@@ -302,6 +316,23 @@ class TargetBoard(TargetPanel):
 			nameFront += "(" + self.GRADE_NAME[grade] + ") "
 
 		self.SetTargetName(nameFront + name)
+		if hasattr(self, "btnMobInfo") and self.btnMobInfo:
+			self.btnMobInfo.Show()
+
+	def BindInterface(self, interface):
+		self.interface = interface
+
+	def __OnClickMobInfo(self):
+		if getattr(self, "interface", None) and hasattr(self.interface, "OpenMobInfoWindow"):
+			self.interface.OpenMobInfoWindow(vid=self.vid)
+		else:
+			try:
+				import uimobinfo
+				if not hasattr(self, "wndMobInfo") or not self.wndMobInfo:
+					self.wndMobInfo = uimobinfo.MobInfoWindow()
+				self.wndMobInfo.OpenForVID(self.vid)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Canavar Bilgisi Hatası] " + str(e))
 
 	def GetTargetVID(self):
 		return self.vid
@@ -322,7 +353,7 @@ class TargetBoard(TargetPanel):
 		measure = ui.TextLine()
 		measure.SetDefaultFontName()
 		measure.SetText(self.nameString)
-		width = min(max(280, measure.GetTextSize()[0] + 56), max(120, wndMgr.GetScreenWidth() - 32))
+		width = min(max(310, measure.GetTextSize()[0] + 96), max(120, wndMgr.GetScreenWidth() - 32))
 		self.SetSize(width, 54)
 		self.name.SetWindowHorizontalAlignLeft()
 		self.name.SetHorizontalAlignLeft()
@@ -330,13 +361,16 @@ class TargetBoard(TargetPanel):
 		if app.IsRTL():
 			self.name.SetHorizontalAlignRight()
 			self.name.SetPosition(width - 16, 8)
-		self.name.SetText(uimodern.FitText(self.nameString, width - 56))
+		self.name.SetText(uimodern.FitText(self.nameString, width - 96))
 		self.hpGauge.SetWindowHorizontalAlignLeft()
 		self.hpGauge.SetPosition(16, 34)
 		self.hpGauge.MakeGauge(width - 80, "red")
 		self.hpText.SetPosition(width - 54, 29)
 		self.closeButton.SetWindowHorizontalAlignLeft()
 		self.closeButton.SetPosition(8 if app.IsRTL() else width - 27, 8)
+		if hasattr(self, "btnMobInfo") and self.btnMobInfo:
+			self.btnMobInfo.SetWindowHorizontalAlignLeft()
+			self.btnMobInfo.SetPosition(34 if app.IsRTL() else width - 74, 8)
 		self.UpdatePosition()
 
 	def SetHP(self, hpPercentage):

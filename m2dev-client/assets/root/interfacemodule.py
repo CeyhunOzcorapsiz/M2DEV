@@ -68,6 +68,8 @@ class Interface(object):
 		self.wndDPSMeter = None
 		self.wndDeathRecap = None
 		self.wndBuildProfiles = None
+		self.wndMobInfo = None
+		self.wndJourneyGuide = None
 		self.windowOpenPosition = 0
 		self.dlgWhisperWithoutTarget = None
 		self.inputDialog = None
@@ -419,6 +421,12 @@ class Interface(object):
 		if getattr(self, "wndBuildProfiles", None):
 			self.wndBuildProfiles.Destroy()
 			self.wndBuildProfiles = None
+		if getattr(self, "wndMobInfo", None):
+			self.wndMobInfo.Destroy()
+			self.wndMobInfo = None
+		if getattr(self, "wndJourneyGuide", None):
+			self.wndJourneyGuide.Destroy()
+			self.wndJourneyGuide = None
 		if self.dlgWhisperWithoutTarget:
 			self.dlgWhisperWithoutTarget.Destroy()
 			del self.dlgWhisperWithoutTarget
@@ -2013,6 +2021,32 @@ class Interface(object):
 			self.wndBuildProfiles.Close()
 		else:
 			self.wndBuildProfiles.Open()
+
+	def OpenMobInfoWindow(self, vid=0, vnum=0):
+		if not self.wndMobInfo:
+			try:
+				import uimobinfo
+				self.wndMobInfo = uimobinfo.MobInfoWindow(self)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Canavar Bilgisi Hatası] " + str(e))
+				return
+		if vid > 0:
+			self.wndMobInfo.OpenForVID(vid)
+		elif vnum > 0:
+			self.wndMobInfo.OpenForVnum(vnum)
+
+	def ToggleJourneyGuideWindow(self):
+		if not self.wndJourneyGuide:
+			try:
+				import uiwhattodo
+				self.wndJourneyGuide = uiwhattodo.JourneyGuideWindow(self)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Yolculuk Rehberi Hatası] " + str(e))
+				return
+		if self.wndJourneyGuide.IsShow():
+			self.wndJourneyGuide.Close()
+		else:
+			self.wndJourneyGuide.Open()
 
 	def ToggleSwitchbot(self):
 		if not self.wndSwitchbot:

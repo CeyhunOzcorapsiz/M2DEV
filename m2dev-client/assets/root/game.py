@@ -94,6 +94,7 @@ class GameWindow(ui.ScriptWindow):
 
 		self.targetBoard = uiTarget.TargetBoard()
 		self.targetBoard.SetWhisperEvent(ui.__mem_func__(self.interface.OpenWhisperDialog))
+		self.targetBoard.BindInterface(self.interface)
 		self.targetBoard.Hide()
 
 		self.console = consoleModule.ConsoleWindow()
@@ -346,6 +347,7 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_F11]	= lambda: self.interface.ToggleOfflineShopWindow()
 		onPressKeyDict[app.DIK_F12]	= lambda: self.interface.ToggleDPSMeterWindow() if app.IsPressed(app.DIK_LSHIFT) else self.interface.ToggleLiveLootWindow()
 		onPressKeyDict[app.DIK_B]	= lambda: self.interface.ToggleBuildProfilesWindow()
+		onPressKeyDict[app.DIK_H]	= lambda: self.interface.ToggleJourneyGuideWindow()
 		onPressKeyDict[app.DIK_U]	= lambda: self.interface.ToggleEmblemWindow()
 		onPressKeyDict[app.DIK_Y]	= lambda: self.interface.ToggleAlternativeArtsHUD()
 
