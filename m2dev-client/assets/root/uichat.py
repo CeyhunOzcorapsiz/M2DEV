@@ -245,6 +245,19 @@ class ChatLine(ui.EditLine):
 		self.lastShoutTime = app.GetTime()
 
 	def __SendTalkingChatPacket(self, text):
+		clean = text.strip().lower()
+		if clean in ("/wardrobe", "/gardırop", "/gardirob", "/transmog") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleWardrobeWindow()
+			self.__ResetChat()
+			return
+		elif clean in ("/photo", "/fotograf", "/foto") and hasattr(self, "interface") and self.interface:
+			self.interface.TogglePhotoModeWindow()
+			self.__ResetChat()
+			return
+		elif clean in ("/season", "/sezon", "/battlepass") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleSeasonPassWindow()
+			self.__ResetChat()
+			return
 		self.__SendChatPacket(text, chat.CHAT_TYPE_TALKING)
 		self.__ResetChat()
 
