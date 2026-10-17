@@ -3,6 +3,9 @@
 #include "PythonBackground.h"
 #include "InstanceBase.h"
 #include "GameLib/RaceManager.h"
+#if defined(ENABLE_GRAPHICS_READABILITY)
+#include "PythonTelegraph.h"
+#endif
 
 //////////////////////////////////////////////////////////////////////////
 // RaceData 관련 시작
@@ -719,6 +722,107 @@ PyObject * chrmgrIsPossibleEmoticon(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildValue("i", result);
 }
 
+#if defined(ENABLE_GRAPHICS_READABILITY)
+PyObject * chrmgrAddTelegraphCircle(PyObject* poSelf, PyObject* poArgs)
+{
+	int id;
+	float x, y, radius;
+	int duration_ms;
+	float r = 1.0f, g = 0.2f, b = 0.2f, a = 0.5f;
+	if (!PyTuple_GetInteger(poArgs, 0, &id))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 1, &x))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 2, &y))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 3, &radius))
+		return Py_BadArgument();
+	if (!PyTuple_GetInteger(poArgs, 4, &duration_ms))
+		return Py_BadArgument();
+	PyTuple_GetFloat(poArgs, 5, &r);
+	PyTuple_GetFloat(poArgs, 6, &g);
+	PyTuple_GetFloat(poArgs, 7, &b);
+	PyTuple_GetFloat(poArgs, 8, &a);
+
+	CPythonTelegraph::Instance().AddCircleTelegraph((DWORD)id, x, y, radius, (DWORD)duration_ms, D3DXCOLOR(r, g, b, a));
+	return Py_BuildNone();
+}
+
+PyObject * chrmgrAddTelegraphCone(PyObject* poSelf, PyObject* poArgs)
+{
+	int id;
+	float x, y, angle_deg, fov_deg, length;
+	int duration_ms;
+	float r = 1.0f, g = 0.2f, b = 0.2f, a = 0.5f;
+	if (!PyTuple_GetInteger(poArgs, 0, &id))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 1, &x))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 2, &y))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 3, &angle_deg))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 4, &fov_deg))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 5, &length))
+		return Py_BadArgument();
+	if (!PyTuple_GetInteger(poArgs, 6, &duration_ms))
+		return Py_BadArgument();
+	PyTuple_GetFloat(poArgs, 7, &r);
+	PyTuple_GetFloat(poArgs, 8, &g);
+	PyTuple_GetFloat(poArgs, 9, &b);
+	PyTuple_GetFloat(poArgs, 10, &a);
+
+	CPythonTelegraph::Instance().AddConeTelegraph((DWORD)id, x, y, angle_deg, fov_deg, length, (DWORD)duration_ms, D3DXCOLOR(r, g, b, a));
+	return Py_BuildNone();
+}
+
+PyObject * chrmgrAddTelegraphRect(PyObject* poSelf, PyObject* poArgs)
+{
+	int id;
+	float x, y, angle_deg, width, length;
+	int duration_ms;
+	float r = 1.0f, g = 0.2f, b = 0.2f, a = 0.5f;
+	if (!PyTuple_GetInteger(poArgs, 0, &id))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 1, &x))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 2, &y))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 3, &angle_deg))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 4, &width))
+		return Py_BadArgument();
+	if (!PyTuple_GetFloat(poArgs, 5, &length))
+		return Py_BadArgument();
+	if (!PyTuple_GetInteger(poArgs, 6, &duration_ms))
+		return Py_BadArgument();
+	PyTuple_GetFloat(poArgs, 7, &r);
+	PyTuple_GetFloat(poArgs, 8, &g);
+	PyTuple_GetFloat(poArgs, 9, &b);
+	PyTuple_GetFloat(poArgs, 10, &a);
+
+	CPythonTelegraph::Instance().AddRectTelegraph((DWORD)id, x, y, angle_deg, width, length, (DWORD)duration_ms, D3DXCOLOR(r, g, b, a));
+	return Py_BuildNone();
+}
+
+PyObject * chrmgrRemoveTelegraph(PyObject* poSelf, PyObject* poArgs)
+{
+	int id;
+	if (!PyTuple_GetInteger(poArgs, 0, &id))
+		return Py_BadArgument();
+
+	CPythonTelegraph::Instance().RemoveTelegraph((DWORD)id);
+	return Py_BuildNone();
+}
+
+PyObject * chrmgrClearTelegraphs(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonTelegraph::Instance().Clear();
+	return Py_BuildNone();
+}
+#endif
+
 void initchrmgr()
 {
 	static PyMethodDef s_methods[] =
@@ -765,6 +869,14 @@ void initchrmgr()
 		{ "RefreshAllPCTextTail",		chrmgrRefreshAllPCTextTail,				METH_VARARGS },
 		{ "RegisterNameColor",			chrmgrRegisterNameColor,				METH_VARARGS },
 		{ "RegisterTitleColor",			chrmgrRegisterTitleColor,				METH_VARARGS },
+
+#if defined(ENABLE_GRAPHICS_READABILITY)
+		{ "AddTelegraphCircle",			chrmgrAddTelegraphCircle,				METH_VARARGS },
+		{ "AddTelegraphCone",			chrmgrAddTelegraphCone,					METH_VARARGS },
+		{ "AddTelegraphRect",			chrmgrAddTelegraphRect,					METH_VARARGS },
+		{ "RemoveTelegraph",			chrmgrRemoveTelegraph,					METH_VARARGS },
+		{ "ClearTelegraphs",			chrmgrClearTelegraphs,					METH_VARARGS },
+#endif
 
 		{ NULL,							NULL,									NULL },
 	};	

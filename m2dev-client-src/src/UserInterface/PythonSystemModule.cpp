@@ -303,6 +303,38 @@ PyObject * systemSetEffectLOD(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+#ifdef ENABLE_GRAPHICS_READABILITY
+PyObject * systemGetDamageStyle(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetDamageStyle());
+}
+
+PyObject * systemSetDamageStyle(PyObject * poSelf, PyObject * poArgs)
+{
+	int iStyle;
+	if (!PyTuple_GetInteger(poArgs, 0, &iStyle))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetDamageStyle(iStyle);
+	return Py_BuildNone();
+}
+
+PyObject * systemGetOtherEffectLevel(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetOtherEffectLevel());
+}
+
+PyObject * systemSetOtherEffectLevel(PyObject * poSelf, PyObject * poArgs)
+{
+	int iLevel;
+	if (!PyTuple_GetInteger(poArgs, 0, &iLevel))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetOtherEffectLevel(iLevel);
+	return Py_BuildNone();
+}
+#endif
+
 PyObject * systemSetConfig(PyObject * poSelf, PyObject * poArgs)
 {
 	int res_index;
@@ -601,6 +633,12 @@ void initsystem()
 		{ "SetPetVisibility",			systemSetPetVisibility,			METH_VARARGS },
 		{ "GetEffectLOD",				systemGetEffectLOD,				METH_VARARGS },
 		{ "SetEffectLOD",				systemSetEffectLOD,				METH_VARARGS },
+#endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+		{ "GetDamageStyle",				systemGetDamageStyle,			METH_VARARGS },
+		{ "SetDamageStyle",				systemSetDamageStyle,			METH_VARARGS },
+		{ "GetOtherEffectLevel",		systemGetOtherEffectLevel,		METH_VARARGS },
+		{ "SetOtherEffectLevel",		systemSetOtherEffectLevel,		METH_VARARGS },
 #endif
 
 		{ NULL,							NULL,							NULL }

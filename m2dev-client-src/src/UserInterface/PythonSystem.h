@@ -100,6 +100,10 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			int				iPetVisibility;
 			int				iEffectLOD;
 #endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+			int				iDamageStyle;
+			int				iOtherEffectLevel;
+#endif
 		} TConfig;
 
 	public:
@@ -155,6 +159,12 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetPetVisibility(int iMode);
 		int								GetEffectLOD();
 		void							SetEffectLOD(int iLOD);
+#endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+		int								GetDamageStyle();
+		void							SetDamageStyle(int iStyle);
+		int								GetOtherEffectLevel();
+		void							SetOtherEffectLevel(int iLevel);
 #endif
 
 		// Window

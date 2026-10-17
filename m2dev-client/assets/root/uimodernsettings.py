@@ -18,6 +18,7 @@ CHANNEL_TAB = 4 if DISPLAY else 3
 SCALE = hasattr(systemSetting, "GetUIScale")
 RECONNECT = hasattr(systemSetting, "GetAutoReconnect")
 PERF_CROWD = hasattr(systemSetting, "GetVisiblePlayerLimit")
+READABILITY = hasattr(systemSetting, "GetDamageStyle")
 SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge shadow", 0),
     ("Sis mesafesi fog", 0), ("Kamera mesafesi", 0), ("Zemin işleme CPU GPU", 0),
     ("Müzik ses parça", 1), ("Efektler ses", 1), ("Sohbet chat", 2),
@@ -40,6 +41,9 @@ def SearchSettings(query):
     if PERF_CROWD:
         catalog.extend((("Oyuncu sınırı kalabalık fps", 2), ("Pet gösterimi yoldaş", 2),
                         ("Efekt lod detay", 2)))
+    if READABILITY:
+        catalog.extend((("Hasar stili agregasyon k16 birleşik kritik", 2),
+                        ("Efekt öncelik telegraph parti kendi", 2)))
     if DISPLAY:
         catalog.extend((("Pencere modu kenarlıksız tam ekran", 3), ("Monitör ekran seçimi", 3),
                         ("Pencere konumu ortala kaydet", 3)))
@@ -87,6 +91,9 @@ def ReadSettings():
         values["playerLimit"] = limitIndex
         values["petVisibility"] = min(2, max(0, int(systemSetting.GetPetVisibility())))
         values["effectLOD"] = min(2, max(0, int(systemSetting.GetEffectLOD())))
+    if READABILITY:
+        values["damageStyle"] = min(3, max(0, int(systemSetting.GetDamageStyle())))
+        values["otherEffectLevel"] = min(2, max(0, int(systemSetting.GetOtherEffectLevel())))
     return values
 
 def SetSettings(values, includeTiling=False):
@@ -109,6 +116,11 @@ def SetSettings(values, includeTiling=False):
             systemSetting.SetPetVisibility(values["petVisibility"])
         if "effectLOD" in values:
             systemSetting.SetEffectLOD(values["effectLOD"])
+    if READABILITY:
+        if "damageStyle" in values:
+            systemSetting.SetDamageStyle(values["damageStyle"])
+        if "otherEffectLevel" in values:
+            systemSetting.SetOtherEffectLevel(values["otherEffectLevel"])
     import uiPrivateShopBuilder
     uiPrivateShopBuilder.UpdateADBoard()
     if includeTiling:
@@ -198,14 +210,19 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.Text(sound, 12, 170, "Parça seçimi ayrı bir işlemdir ve hemen kaydedilir.")
         if PERF_CROWD:
             for index, (key, name, getter, setter) in enumerate(FLAGS):
-                self.Choice(game, key, name, ("Kapalı", "Açık"), 14 + index * 36, compact=True)
-            self.Choice(game, "playerLimit", "Oyuncu sınırı", ("Sınırsız", "32", "64", "128"), 158, compact=True)
-            self.Choice(game, "petVisibility", "Pet gösterimi", ("Tümü", "Benim", "Gizle"), 196, compact=True)
-            self.Choice(game, "effectLOD", "Efekt detayı", ("Düşük", "Orta", "Yüksek"), 234, compact=True)
+                xOff = 0 if index < 2 else 260
+                yPos = 14 + (index % 2) * 36
+                self.Choice(game, key, name, ("Kapalı", "Açık"), yPos, compact=True, xOffset=xOff)
+            self.Choice(game, "playerLimit", "Oyuncu sınırı", ("Sınırsız", "32", "64", "128"), 86, compact=True)
+            self.Choice(game, "petVisibility", "Pet gösterimi", ("Tümü", "Benim", "Gizle"), 122, compact=True)
+            self.Choice(game, "effectLOD", "Efekt detayı", ("Düşük", "Orta", "Yüksek"), 158, compact=True)
+            if READABILITY:
+                self.Choice(game, "damageStyle", "Hasar stili", ("Klasik", "Birleşik", "Kritik", "Gizli"), 194, compact=True)
+                self.Choice(game, "otherEffectLevel", "Diğer efekt", ("Tümü", "Parti", "Kendi"), 230, compact=True)
             if SCALE:
-                self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 272, compact=True)
+                self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 266, compact=True)
             if RECONNECT and not CHANNEL:
-                self.Choice(game, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 296, compact=True)
+                self.Choice(game, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 294, compact=True)
         else:
             for index, (key, name, getter, setter) in enumerate(FLAGS):
                 self.Choice(game, key, name, ("Kapalı", "Açık"), 36 + index * 48)
@@ -325,11 +342,11 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         button.Show()
         return button
 
-    def Choice(self, panel, key, name, names, y, compact=False):
-        self.Text(panel, 12, y + 5, name)
+    def Choice(self, panel, key, name, names, y, compact=False, xOffset=0):
+        self.Text(panel, 12 + xOffset, y + 5, name)
         buttons = []
         for index, text in enumerate(names):
-            x = 140 + (80 * (index % 3) if compact else 120 * index)
+            x = 140 + xOffset + (80 * (index % 3) if compact else 120 * index)
             rowY = y + (index // 3) * 30 if compact else y
             buttons.append(self.Button(panel, x, rowY, text,
                 lambda key=key, index=index: self.Change(key, index),
@@ -395,6 +412,9 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
             self.pending["uiScale"] = 0
         if RECONNECT:
             self.pending["reconnect"] = 0
+        if READABILITY:
+            self.pending["damageStyle"] = 1
+            self.pending["otherEffectLevel"] = 0
         self.Render()
         self.status.SetText("Varsayılan görünüm hazır; kaydetmek için Uygula.")
 

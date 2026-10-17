@@ -60,7 +60,31 @@ void CPythonApplication::__UpdateCamera()
 	{
 		float fDistance, fPitch, fRotation, fHeight;
 		GetCamera(&fDistance, &fPitch, &fRotation, &fHeight);
+#if defined(ENABLE_GRAPHICS_READABILITY)
+		static float s_fBossFramingHeightOffset = 0.0f;
+		float fTargetBossOffset = 0.0f;
+		DWORD dwTargetVID = m_pyPlayer.GetTargetVID();
+		if (dwTargetVID != 0)
+		{
+			CInstanceBase * pkTarget = m_kChrMgr.GetInstancePtr(dwTargetVID);
+			if (pkTarget && pkTarget->IsEnemy())
+			{
+				float fMobHeight = (float)pkTarget->GetGraphicThingInstanceRef().GetHeight();
+				const CPythonNonPlayer::TMobTable * pMobTable = CPythonNonPlayer::Instance().GetTable(pkTarget->GetRace());
+				bool bIsBoss = (pMobTable && pMobTable->bRank >= 4);
+				if (bIsBoss || fMobHeight > 250.0f)
+				{
+					fTargetBossOffset = (std::min)(fMobHeight * 0.35f, 180.0f);
+				}
+			}
+		}
+		float fFrameDT = (std::min)(CTimer::Instance().GetElapsedSecond(), 0.1f);
+		s_fBossFramingHeightOffset += (fTargetBossOffset - s_fBossFramingHeightOffset) * (std::min)(1.0f, fFrameDT * 4.0f);
+
+		m_pyGraphic.SetPositionCamera(m_v3CenterPosition.x, m_v3CenterPosition.y, m_v3CenterPosition.z + pMainCamera->GetTargetHeight() + s_fBossFramingHeightOffset, fDistance, fPitch, fRotation);
+#else
 		m_pyGraphic.SetPositionCamera(m_v3CenterPosition.x, m_v3CenterPosition.y, m_v3CenterPosition.z + pMainCamera->GetTargetHeight(), fDistance, fPitch, fRotation);
+#endif
 	}
 
 	if (0.0f != m_fRotationSpeed)

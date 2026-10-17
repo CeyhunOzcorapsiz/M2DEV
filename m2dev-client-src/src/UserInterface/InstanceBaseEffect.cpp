@@ -68,6 +68,31 @@ void CInstanceBase::AddDamageEffect(DWORD damage, BYTE flag, BOOL bSelf, BOOL bT
 {
 	if(CPythonSystem::Instance().IsShowDamage())
 	{
+#if defined(ENABLE_GRAPHICS_READABILITY)
+		int iDamageStyle = CPythonSystem::Instance().GetDamageStyle();
+		if (iDamageStyle == 3) // Hidden
+			return;
+
+		if (iDamageStyle == 2 && !(flag & (DAMAGE_CRITICAL | DAMAGE_DODGE | DAMAGE_BLOCK)))
+			return;
+
+		DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
+		if ((iDamageStyle == 1 || iDamageStyle == 0) && !m_DamageQueue.empty() && (dwCurTime - m_dwLastDamageTime < 100))
+		{
+			SEffectDamage & rLast = m_DamageQueue.back();
+			if (rLast.bSelf == bSelf && rLast.bTarget == bTarget &&
+				!(flag & (DAMAGE_DODGE | DAMAGE_BLOCK)) &&
+				!(rLast.flag & (DAMAGE_DODGE | DAMAGE_BLOCK)))
+			{
+				rLast.damage += damage;
+				rLast.flag |= flag;
+				m_dwLastDamageTime = dwCurTime;
+				return;
+			}
+		}
+		m_dwLastDamageTime = dwCurTime;
+#endif
+
 		SEffectDamage sDamage;
 		sDamage.bSelf = bSelf;
 		sDamage.bTarget = bTarget;
@@ -116,8 +141,12 @@ void CInstanceBase::ProcessDamage()
 	}
 	else if (flag & DAMAGE_CRITICAL)
 	{
+#if defined(ENABLE_GRAPHICS_READABILITY)
+		rkEftMgr.CreateEffect(ms_adwCRCAffectEffect[EFFECT_DAMAGE_CRITICAL],v3Pos,v3Rot);
+#else
 		//rkEftMgr.CreateEffect(ms_adwCRCAffectEffect[EFFECT_DAMAGE_CRITICAL],v3Pos,v3Rot);
 		//return; 숫자도 표시.
+#endif
 	}
 
 	std::string strDamageType;

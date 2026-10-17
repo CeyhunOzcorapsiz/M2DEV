@@ -257,6 +257,14 @@ DWORD CActorInstance::AttachEffectByName(DWORD dwParentPartIndex, const char * c
 
 DWORD CActorInstance::AttachEffectByID(DWORD dwParentPartIndex, const char * c_pszBoneName, DWORD dwEffectID, const D3DXVECTOR3 * c_pv3Position)
 {
+	if (ms_iOtherPlayerEffectLevel > 0 && !m_isMain)
+	{
+		if (ms_iOtherPlayerEffectLevel >= 2)
+			return 0;
+		if (ms_iOtherPlayerEffectLevel == 1 && !m_isPartyMember)
+			return 0;
+	}
+
 	TAttachingEffect ae;
 	ae.iLifeType = EFFECT_LIFE_INFINITE;
 	ae.dwEndTime = 0;

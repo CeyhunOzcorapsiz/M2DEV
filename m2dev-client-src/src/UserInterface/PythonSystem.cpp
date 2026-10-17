@@ -4,6 +4,9 @@
 #ifdef ENABLE_MODERN_UI
 #include <io.h>
 #endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+#include "GameLib/ActorInstance.h"
+#endif
 
 #define DEFAULT_VALUE_ALWAYS_SHOW_NAME		true
 
@@ -338,6 +341,10 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.iPetVisibility = 0;
 	m_Config.iEffectLOD = 1;
 #endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+	m_Config.iDamageStyle = 1;
+	m_Config.iOtherEffectLevel = 0;
+#endif
 }
 
 bool CPythonSystem::IsWindowed()
@@ -522,6 +529,12 @@ bool CPythonSystem::LoadConfig()
 		else if (!stricmp(command, "EFFECT_LOD"))
 			m_Config.iEffectLOD = atoi(value);
 #endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+		else if (!stricmp(command, "DAMAGE_STYLE"))
+			m_Config.iDamageStyle = atoi(value);
+		else if (!stricmp(command, "OTHER_EFFECT_LEVEL"))
+			m_Config.iOtherEffectLevel = atoi(value);
+#endif
 	}
 
 #ifdef ENABLE_WINDOW_RESIZE
@@ -650,6 +663,10 @@ bool CPythonSystem::SaveConfig()
 	fprintf(fp, "HIDE_SHOP_BODIES\t%d\n", m_Config.bHideShopBodies ? 1 : 0);
 	fprintf(fp, "PET_VISIBILITY\t%d\n", m_Config.iPetVisibility);
 	fprintf(fp, "EFFECT_LOD\t%d\n", m_Config.iEffectLOD);
+#endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+	fprintf(fp, "DAMAGE_STYLE\t%d\n", m_Config.iDamageStyle);
+	fprintf(fp, "OTHER_EFFECT_LEVEL\t%d\n", m_Config.iOtherEffectLevel);
 #endif
 	fprintf(fp, "\n");
 
@@ -850,5 +867,28 @@ int CPythonSystem::GetEffectLOD()
 void CPythonSystem::SetEffectLOD(int iLOD)
 {
 	m_Config.iEffectLOD = iLOD;
+}
+#endif
+
+#ifdef ENABLE_GRAPHICS_READABILITY
+int CPythonSystem::GetDamageStyle()
+{
+	return m_Config.iDamageStyle;
+}
+
+void CPythonSystem::SetDamageStyle(int iStyle)
+{
+	m_Config.iDamageStyle = iStyle;
+}
+
+int CPythonSystem::GetOtherEffectLevel()
+{
+	return m_Config.iOtherEffectLevel;
+}
+
+void CPythonSystem::SetOtherEffectLevel(int iLevel)
+{
+	m_Config.iOtherEffectLevel = iLevel;
+	CActorInstance::SetOtherPlayerEffectLevel(iLevel);
 }
 #endif

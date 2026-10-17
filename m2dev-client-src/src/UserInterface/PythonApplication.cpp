@@ -203,6 +203,10 @@ void CPythonApplication::RenderGame()
 
 	m_pyBackground.EndEnvironment();
 
+#if defined(ENABLE_GRAPHICS_READABILITY)
+	m_pyTelegraph.Render();
+#endif
+
 	m_kEftMgr.Render();
 	m_pyItem.Render();
 	m_FlyingManager.Render();
@@ -242,6 +246,9 @@ void CPythonApplication::UpdateGame()
 	m_GameEventManager.Update();
 
 	m_kChrMgr.Update();
+#if defined(ENABLE_GRAPHICS_READABILITY)
+	m_pyTelegraph.Update();
+#endif
 
 	m_kEftMgr.Update();
 	m_kEftMgr.UpdateSound();
@@ -1118,6 +1125,9 @@ void CPythonApplication::Destroy()
 	m_kItemMgr.Destroy();
 
 	m_pyBackground.Destroy();
+#if defined(ENABLE_GRAPHICS_READABILITY)
+	m_pyTelegraph.Clear();
+#endif
 
 	m_kEftMgr.Destroy();
 	m_LightManager.Destroy();

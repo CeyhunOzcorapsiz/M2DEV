@@ -1042,6 +1042,9 @@ class CInstanceBase
 
 		typedef std::list<SEffectDamage> CommandDamageQueue;
 		CommandDamageQueue m_DamageQueue;
+#if defined(ENABLE_GRAPHICS_READABILITY)
+		DWORD m_dwLastDamageTime;
+#endif
 
 		void ProcessDamage();
 

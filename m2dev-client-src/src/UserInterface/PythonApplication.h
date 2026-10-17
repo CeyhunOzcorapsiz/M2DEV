@@ -32,6 +32,9 @@
 #include "PythonMessenger.h"
 #include "PythonSafeBox.h"
 #include "PythonGuild.h"
+#if defined(ENABLE_GRAPHICS_READABILITY)
+#include "PythonTelegraph.h"
+#endif
 
 #include "GuildMarkDownloader.h"
 #include "GuildMarkUploader.h"
@@ -377,6 +380,9 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		CNetworkDevice				m_netDevice;
 
 		CPythonSystem				m_pySystem;
+#if defined(ENABLE_GRAPHICS_READABILITY)
+		CPythonTelegraph			m_pyTelegraph;
+#endif
 
 
 		PyObject *					m_poMouseHandler;

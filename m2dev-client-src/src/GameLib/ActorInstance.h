@@ -228,6 +228,11 @@ class CActorInstance : public IActorInstance, public IFlyTargetableObject
 		void Stop(float fBlendingTime=0.15f);
 
 		void SetMainInstance();
+		void SetPartyMember(bool bPartyMember);
+		bool IsPartyMember() const;
+		bool IsMain() const;
+		static void SetOtherPlayerEffectLevel(int iLevel);
+		static int GetOtherPlayerEffectLevel();
 
 		void SetParalysis(bool isParalysis);
 		void SetFaint(bool isFaint);
@@ -753,6 +758,8 @@ class CActorInstance : public IActorInstance, public IFlyTargetableObject
 		BOOL						m_isRealDead;
 		BOOL						m_isWalking;
 		BOOL						m_isMain;
+		BOOL						m_isPartyMember;
+		static int					ms_iOtherPlayerEffectLevel;
 
 		// Effect
 		DWORD						m_dwBattleHitEffectID;

@@ -146,7 +146,11 @@ void CActorInstance::ProcessMotionEventEffectEvent(const CRaceMotionData::TMotio
 				matWorld = *pBoneMat;
 				matWorld *= matLocalPosition;
 				matWorld *= m_worldMatrix;
-				/////////////////////////////////////////////////////////////////////
+				if (ms_iOtherPlayerEffectLevel > 0 && !m_isMain)
+				{
+					if (ms_iOtherPlayerEffectLevel >= 2 || (ms_iOtherPlayerEffectLevel == 1 && !m_isPartyMember))
+						return;
+				}
 
 				int iIndex = CEffectManager::Instance().CreateEffect(c_pEffectData->dwEffectIndex,
 														c_pEffectData->v3EffectPosition,

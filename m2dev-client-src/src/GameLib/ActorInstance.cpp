@@ -101,6 +101,33 @@ IBackground& CActorInstance::GetBackground()
 }
 
 
+int CActorInstance::ms_iOtherPlayerEffectLevel = 0;
+
+void CActorInstance::SetOtherPlayerEffectLevel(int iLevel)
+{
+	ms_iOtherPlayerEffectLevel = iLevel;
+}
+
+int CActorInstance::GetOtherPlayerEffectLevel()
+{
+	return ms_iOtherPlayerEffectLevel;
+}
+
+void CActorInstance::SetPartyMember(bool bPartyMember)
+{
+	m_isPartyMember = bPartyMember ? TRUE : FALSE;
+}
+
+bool CActorInstance::IsPartyMember() const
+{
+	return m_isPartyMember == TRUE;
+}
+
+bool CActorInstance::IsMain() const
+{
+	return m_isMain == TRUE;
+}
+
 void CActorInstance::SetMainInstance()
 {
 	m_isMain=true;
@@ -525,6 +552,7 @@ void CActorInstance::Revive()
 	m_isStun = FALSE;
 	m_isWalking = FALSE;
 	m_isMain = FALSE;
+	m_isPartyMember = FALSE;
 	m_isResistFallen = FALSE;
 
 	__InitializeCollisionData();
@@ -899,6 +927,7 @@ void CActorInstance::__InitializeStateData()
 	m_isRealDead = FALSE;
 	m_isWalking = FALSE;
 	m_isMain = FALSE;
+	m_isPartyMember = FALSE;
 	m_isStun = FALSE;
 	m_isHiding = FALSE;
 	m_isResistFallen = FALSE;

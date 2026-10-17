@@ -2123,6 +2123,7 @@ void CInstanceBase::SetKiller(bool bFlag)
 void CInstanceBase::SetPartyMemberFlag(bool bFlag)
 {
 	m_isPartyMember = bFlag;
+	m_GraphicThingInstance.SetPartyMember(bFlag);
 }
 
 void CInstanceBase::SetStateFlags(DWORD dwStateFlags)
@@ -3130,6 +3131,9 @@ void CInstanceBase::__Initialize()
 	m_byPKMode = 0;
 	m_isKiller = false;
 	m_isPartyMember = false;
+#if defined(ENABLE_GRAPHICS_READABILITY)
+	m_dwLastDamageTime = 0;
+#endif
 
 	m_bEnableTCPState = TRUE;
 

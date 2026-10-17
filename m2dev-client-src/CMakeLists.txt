@@ -102,6 +102,10 @@ option(ENABLE_PERFORMANCE_CROWD "Enable crowd actor culling, player limit, and e
 if(ENABLE_PERFORMANCE_CROWD)
     add_compile_definitions(ENABLE_PERFORMANCE_CROWD)
 endif()
+option(ENABLE_GRAPHICS_READABILITY "Enable boss telegraphs, effect priority, and damage aggregation (GFX-04, DÜNYA-03)" ON)
+if(ENABLE_GRAPHICS_READABILITY)
+    add_compile_definitions(ENABLE_GRAPHICS_READABILITY)
+endif()
 
 set(CMAKE_MODULE_PATH
 	${CMAKE_MODULE_PATH}
