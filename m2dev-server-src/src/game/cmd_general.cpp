@@ -2183,5 +2183,117 @@ ACMD(do_offline_shop)
 }
 #endif
 
+// ============================================================================
+// Keşif Haritası (Discovery Map) — Sunucu Taraflı Güvenli Işınlanma (C1, D4)
+// ============================================================================
+struct TDiscoveryZone
+{
+	int id;
+	const char* name;
+	int min_level;
+	long x[4];
+	long y[4];
+	bool is_empire;
+};
+
+static const TDiscoveryZone s_discoveryZones[] = {
+	// Şehirler (Towns)
+	{ 1, "1. Köy (Başkent)", 1, { 0, 474300, 63800, 959900 }, { 0, 954800, 166400, 269200 }, true },
+	{ 2, "2. Köy (Pazar/Farm)", 10, { 0, 353100, 145500, 863900 }, { 0, 882900, 240000, 246000 }, true },
+	{ 3, "Lonca Bölgesi", 20, { 0, 135600, 179500, 271800 }, { 0, 4300, 1000, 13000 }, true },
+
+	// Seviye Haritaları (1-300)
+	{ 10, "Seungryong Vadisi (Lv 30-50)", 30, { 0, 402100, 270400, 321300 }, { 0, 673900, 739900, 808000 }, true },
+	{ 11, "Yongbi Çölü (Lv 40-60)", 40, { 0, 217800, 221900, 344000 }, { 0, 627200, 502700, 502500 }, true },
+	{ 12, "Hwang Tapınağı (Lv 40-60)", 40, { 553600, 553600, 553600, 553600 }, { 144100, 144100, 144100, 144100 }, false },
+	{ 13, "Sohan Dağı (Lv 50-70)", 50, { 0, 434200, 375200, 491800 }, { 0, 290600, 174900, 173600 }, true },
+	{ 14, "Doyyumhwan / Ateş Diyarı (Lv 60-75)", 60, { 0, 599400, 597800, 730700 }, { 0, 756300, 622200, 689800 }, true },
+	{ 15, "Hayalet Orman (Lv 65-75)", 65, { 290000, 290000, 290000, 290000 }, { 5600, 5600, 5600, 5600 }, false },
+	{ 16, "Kızıl Orman (Lv 75-85)", 75, { 1119500, 1119500, 1119500, 1119500 }, { 70200, 70200, 70200, 70200 }, false },
+	{ 17, "Sürgün Mağarası 1 (Lv 75-90)", 75, { 10000, 10000, 10000, 10000 }, { 1225000, 1225000, 1225000, 1225000 }, false },
+	{ 18, "Sürgün Mağarası 2 (Lv 80-95)", 80, { 177700, 177700, 177700, 177700 }, { 1215900, 1215900, 1215900, 1215900 }, false },
+	{ 19, "Ejderha Burnu (Lv 90-105)", 90, { 1104300, 1104300, 1104300, 1104300 }, { 1788500, 1788500, 1788500, 1788500 }, false },
+	{ 20, "Gautama Uçurumu (Lv 95-105)", 95, { 1086900, 1086900, 1086900, 1086900 }, { 1655800, 1655800, 1655800, 1655800 }, false },
+	{ 21, "Yıldırım Dağları (Lv 95-105)", 95, { 1086900, 1086900, 1086900, 1086900 }, { 1655800, 1655800, 1655800, 1655800 }, false },
+	{ 22, "Nefrit Körfezi (Lv 100-120)", 100, { 1134000, 1134000, 1134000, 1134000 }, { 1530000, 1530000, 1530000, 1530000 }, false },
+	{ 23, "Yüksek Seviye Farm Haritası (Lv 105-300)", 105, { 9887100, 9887100, 9887100, 9887100 }, { 9887100, 9887100, 9887100, 9887100 }, false },
+
+	// Zindanlar (Dungeons)
+	{ 30, "Şeytan Kulesi Girişi (Lv 40+)", 40, { 590500, 590500, 590500, 590500 }, { 110500, 110500, 110500, 110500 }, false },
+	{ 31, "Örümcek Zindanı 2 (Lv 50+)", 50, { 91700, 91700, 91700, 91700 }, { 525300, 525300, 525300, 525300 }, false },
+	{ 32, "Örümcek Zindanı 3 (Lv 70+)", 70, { 88100, 88100, 88100, 88100 }, { 614800, 614800, 614800, 614800 }, false },
+	{ 33, "Şeytan Katakombu (Lv 75+)", 75, { 259800, 259800, 259800, 259800 }, { 677600, 677600, 677600, 677600 }, false },
+	{ 34, "Ejderha Odası Girişi (Lv 85+)", 85, { 181700, 181700, 181700, 181700 }, { 1220700, 1220700, 1220700, 1220700 }, false },
+
+	// Özel Alanlar (Special Zones)
+	{ 40, "Dev Test Laboratuvarı", 1, { 15000, 15000, 15000, 15000 }, { 15000, 15000, 15000, 15000 }, false },
+	{ 41, "OX Yarışma Alanı", 1, { 896500, 896500, 896500, 896500 }, { 24600, 24600, 24600, 24600 }, false },
+};
+
+ACMD(do_discovery_warp)
+{
+	if (!ch || ch->IsDead() || ch->IsObserverMode())
+		return;
+
+	if (ch->GetDungeon())
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Zindandayken keşif haritası ile ışınlanamazsınız."));
+		return;
+	}
+
+	char arg1[256];
+	one_argument(argument, arg1, sizeof(arg1));
+	if (!*arg1)
+		return;
+
+	int zoneId = 0;
+	str_to_number(zoneId, arg1);
+
+	const TDiscoveryZone* pZone = NULL;
+	for (size_t i = 0; i < sizeof(s_discoveryZones) / sizeof(s_discoveryZones[0]); ++i)
+	{
+		if (s_discoveryZones[i].id == zoneId)
+		{
+			pZone = &s_discoveryZones[i];
+			break;
+		}
+	}
+
+	if (!pZone)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Geçersiz keşif haritası bölgesi."));
+		return;
+	}
+
+	if (ch->GetLevel() < pZone->min_level)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Bu bölgeye ışınlanmak için seviyeniz yetersiz! (Gereken Seviye: %d)"), pZone->min_level);
+		return;
+	}
+
+	DWORD dwCurTime = get_dword_time();
+	if (ch->GetQuestFlag("discovery_warp.cooldown") > dwCurTime)
+	{
+		DWORD dwRemain = (ch->GetQuestFlag("discovery_warp.cooldown") - dwCurTime) / 1000;
+		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Tekrar ışınlanmak için %d saniye beklemelisiniz."), dwRemain + 1);
+		return;
+	}
+
+	BYTE empire = ch->GetEmpire();
+	if (empire < 1 || empire > 3)
+		empire = 1;
+
+	long warpX = pZone->is_empire ? pZone->x[empire] : pZone->x[0];
+	long warpY = pZone->is_empire ? pZone->y[empire] : pZone->y[0];
+
+	ch->SetQuestFlag("discovery_warp.cooldown", dwCurTime + 5000); // 5 sec cooldown
+	ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("%s bölgesine ışınlanıyorsunuz..."), pZone->name);
+
+	if (zoneId == 40) // Dev Test Lab
+		ch->WarpSet(warpX, warpY, 103);
+	else
+		ch->WarpSet(warpX, warpY);
+}
+
 
 

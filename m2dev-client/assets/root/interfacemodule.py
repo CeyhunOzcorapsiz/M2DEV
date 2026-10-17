@@ -64,6 +64,7 @@ class Interface(object):
 		self.wndLiveLoot = None
 		self.wndEmblem = None
 		self.wndSystemHub = None
+		self.wndExplorationMap = None
 		self.windowOpenPosition = 0
 		self.dlgWhisperWithoutTarget = None
 		self.inputDialog = None
@@ -402,6 +403,9 @@ class Interface(object):
 		if self.wndSystemHub:
 			self.wndSystemHub.Destroy()
 			self.wndSystemHub = None
+		if getattr(self, "wndExplorationMap", None):
+			self.wndExplorationMap.Destroy()
+			self.wndExplorationMap = None
 		if self.dlgWhisperWithoutTarget:
 			self.dlgWhisperWithoutTarget.Destroy()
 			del self.dlgWhisperWithoutTarget
@@ -914,6 +918,8 @@ class Interface(object):
 			self.wndExpandedTaskBar.SetTop()
 
 	def HideAllWindows(self):
+		if getattr(self, "wndExplorationMap", None):
+			self.wndExplorationMap.Close()
 		if self.wndSystemHub:
 			self.wndSystemHub.Close()
 		if self.wndTaskBar:
@@ -1945,6 +1951,19 @@ class Interface(object):
 			self.wndSystemHub.Close()
 		else:
 			self.wndSystemHub.Open()
+
+	def ToggleExplorationMapWindow(self):
+		if not self.wndExplorationMap:
+			try:
+				import uiexplorationmap
+				self.wndExplorationMap = uiexplorationmap.ExplorationMapWindow(self)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Keşif Haritası Hatası] " + str(e))
+				return
+		if self.wndExplorationMap.IsShow():
+			self.wndExplorationMap.Close()
+		else:
+			self.wndExplorationMap.Open()
 
 	def ToggleSwitchbot(self):
 		if not self.wndSwitchbot:

@@ -58,8 +58,10 @@ quest give_basic_weapon begin
 				horse.set_level(11)
 				pc.give_bound_starter_item(60089, 1)   -- Horse Picture
 
+				-- Apprentice Chest I (Çırak Sandığı I)
+				pc.give_item2(50187, 1)
 
-				chat("Rokin2 PvE dunyasina hos geldiniz! Baslangic bagli ekipmanlariniz cantaniza eklendi. Ilk muhur icin Gardiyanla gorusun.")
+				chat("Rokin2 PvE dunyasina hos geldiniz! Baslangic ekipmanlariniz ve Cirak Sandiginiz cantaniza eklendi. Ilk muhur icin Gardiyanla gorusun.")
 			end
 		end
 	end

@@ -176,6 +176,7 @@ ACMD(do_battle_pass);
 #ifdef ENABLE_OFFLINE_SHOP
 ACMD(do_offline_shop);
 #endif
+ACMD(do_discovery_warp);
 
 ACMD(do_inputall)
 {
@@ -344,6 +345,7 @@ struct command_info cmd_info[] =
 #ifdef ENABLE_OFFLINE_SHOP
 	{ "offline_shop", do_offline_shop,	0,			POS_DEAD,	GM_PLAYER	},
 #endif
+	{ "discovery_warp", do_discovery_warp, 0,		POS_DEAD,	GM_PLAYER	},
 
 	// Group Command
 	{ "ungroup",	do_ungroup,		0,			POS_DEAD,	GM_PLAYER	},

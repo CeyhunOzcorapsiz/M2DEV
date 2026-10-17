@@ -336,7 +336,7 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_F2]	= lambda: self.__PressQuickSlot(5)
 		onPressKeyDict[app.DIK_F3]	= lambda: self.__PressQuickSlot(6)
 		onPressKeyDict[app.DIK_F4]	= lambda: self.__PressQuickSlot(7)
-		onPressKeyDict[app.DIK_F5]	= lambda: self.interface.ToggleSwitchbot()
+		onPressKeyDict[app.DIK_F5]	= lambda: self.interface.ToggleSwitchbot() if app.IsPressed(app.DIK_LSHIFT) else self.interface.ToggleExplorationMapWindow()
 		onPressKeyDict[app.DIK_F6]	= lambda: self.interface.ToggleLootFilter()
 		onPressKeyDict[app.DIK_F7]	= lambda: self.interface.ToggleStarMapWindow()
 		onPressKeyDict[app.DIK_X]	= lambda: self.interface.ToggleStarMapWindow()

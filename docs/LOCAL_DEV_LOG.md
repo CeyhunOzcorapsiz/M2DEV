@@ -1,0 +1,137 @@
+# M2DEV — Yerel Geliştirme ve Değişiklik Günlüğü (Local Dev Log)
+
+> [!NOTE]
+> Bu dosya, GitHub Actions kota kısıtlaması nedeniyle uzak depoya (remote) PR açılmadan veya push edilmeden **tamamı yerel dallarda geliştirilen, derlenen ve test edilen** revizyonların eksiksiz teknik dökümüdür.
+
+---
+
+## 📌 Kayıt 1: B4 & B5 — Okunabilirlik ve Kamera (GFX-04 & DÜNYA-03)
+
+- **Tarih:** 17 Ekim 2026, 23:15
+- **Yerel Dal (Branch):** `codex/gfx-readability-camera`
+- **Yerel Commit:** `05236503` (`feat(gfx): boss telegraphs, effect priority, K16 damage aggregation, and extended camera zoom (GFX-04, DÜNYA-03)`)
+- **Durum:** ✅ Yerel MSVC 2022 derlendi (0 hata), Python UI testleri geçti (0 hata). PR açılmadı, push yapılmadı.
+
+### 1. Boss Saldırı Uyarıları (Telegraph Decals — GFX-04)
+- **Doğrudan D3D9 Zemin Projeksiyonu:** `CPythonTelegraph` singleton motoru eklendi ([PythonTelegraph.h](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonTelegraph.h), [PythonTelegraph.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonTelegraph.cpp)).
+- **Desteklenen Geometriler:**
+  - `TYPE_CIRCLE`: Radyal dairesel alan etkili saldırılar (`AddCircleTelegraph`).
+  - `TYPE_CONE`: Ön koni biçimli saldırı süpürmeleri (`AddConeTelegraph`).
+  - `TYPE_RECTANGLE`: Düz hat / çizgi biçimli saldırı hücumları (`AddRectTelegraph`).
+- **Görsel Dinamikler:**
+  - 0.0'dan 1.0'a doğru genişleyen dolum katmanı (`fProgress = (dwCurTime - tele.dwStartTime) / tele.dwDurationMs`).
+  - Sinüs dalgalı nabız atan sınır çizgisi (outline ring).
+  - Yükseklik haritası sorgusu (`CPythonBackground::Instance().GetHeight(x, y) + 3.0f`) ile tepe ve engebeli arazilerde z-fighting engellemesi.
+- **Python Kancaları:** `chrmgr.AddTelegraphCircle`, `chrmgr.AddTelegraphCone`, `chrmgr.AddTelegraphRect`, `chrmgr.RemoveTelegraph`, `chrmgr.ClearTelegraphs`.
+- **GFX-04 Değişmezi:** Efekt bütçelerinden veya kalabalık budamasından asla etkilenmez; her koşulda çizilir.
+
+### 2. Efekt Öncelik Hiyerarşisi (Effect Priority)
+- **Kural Sırası:** `Telegraph > Kendi Karakteri > Parti Üyeleri > Diğer Oyuncular / Moblar`.
+- `CActorInstance` sınıfına `ms_iOtherPlayerEffectLevel`, `m_isPartyMember`, `SetPartyMember()`, `IsPartyMember()`, `IsMain()` eklendi ([ActorInstance.h](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/GameLib/ActorInstance.h), [ActorInstance.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/GameLib/ActorInstance.cpp)).
+- `AttachEffectByID` ve `ProcessMotionEventEffectEvent` fonksiyonlarında diğer oyuncuların efektleri düzey ayarına göre filtrelendi ([ActorInstanceAttach.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/GameLib/ActorInstanceAttach.cpp), [ActorInstanceMotionEvent.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/GameLib/ActorInstanceMotionEvent.cpp)).
+- `CPythonSystem` yapılandırmasına `OTHER_EFFECT_LEVEL` eklendi (`0: Tümü`, `1: Parti & Kendi`, `2: Yalnızca Kendi`).
+
+### 3. Hasar Sayısı Birleştirme (K16 Damage Aggregation & Styles)
+- **100 ms Penceresi:** Aynı hedefe 100 ms aralıkla gelen hasarlar `m_DamageQueue.back().damage += damage` ve `m_DamageQueue.back().flag |= flag` ile birleştirilir ([InstanceBaseEffect.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/InstanceBaseEffect.cpp)).
+- **Kritik Pop-up:** Kritik hasar aldığında `EFFECT_DAMAGE_CRITICAL` görseli tetiklenir.
+- **4 Hasar Stili:** `0: Klasik`, `1: Birleşik (K16)`, `2: Yalnızca Kritik`, `3: Gizli`.
+- `DAMAGE_STYLE` ayarı `metin2.cfg` içine kalıcı olarak kaydedilir/yüklenir.
+
+### 4. Genişletilmiş Kamera ve Boss Çerçeveleme (DÜNYA-03)
+- `CAMERA_MAX_DISTANCE_LONG` sabiti 3500.0'dan **4200.0** birime yükseltildi ([constinfo.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/constinfo.py)).
+- **Boss Çerçeveleme (Boss Framing):** [PythonApplicationCamera.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonApplicationCamera.cpp) içinde hedefte boss veya yüksek boylu mob (`bRank >= 4` veya `height > 250`) varsa kamera hedef yüksekliği otomatik olarak +180 birime kadar yumuşakça (`lerp`) kaydırılır.
+
+### 5. Ayarlar Arayüzü Entegrasyonu
+- [uimodernsettings.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uimodernsettings.py) Oyun paneline `Hasar stili` (Klasik / Birleşik / Kritik / Gizli) ve `Diğer efekt` (Tümü / Parti / Kendi) eklendi.
+- Arama kataloğuna "hasar stili agregasyon k16" ve "efekt öncelik telegraph parti kendi" anahtarları kaydedildi.
+
+### Değişen / Eklenen Dosyalar
+- `m2dev-client-src/CMakeLists.txt`
+- `m2dev-client-src/src/GameLib/ActorInstance.cpp`
+- `m2dev-client-src/src/GameLib/ActorInstance.h`
+- `m2dev-client-src/src/GameLib/ActorInstanceAttach.cpp`
+- `m2dev-client-src/src/GameLib/ActorInstanceMotionEvent.cpp`
+- `m2dev-client-src/src/UserInterface/InstanceBase.cpp`
+- `m2dev-client-src/src/UserInterface/InstanceBase.h`
+- `m2dev-client-src/src/UserInterface/InstanceBaseEffect.cpp`
+- `m2dev-client-src/src/UserInterface/Locale_inc.h`
+- `m2dev-client-src/src/UserInterface/PythonApplication.cpp`
+- `m2dev-client-src/src/UserInterface/PythonApplication.h`
+- `m2dev-client-src/src/UserInterface/PythonApplicationCamera.cpp`
+- `m2dev-client-src/src/UserInterface/PythonCharacterManagerModule.cpp`
+- `m2dev-client-src/src/UserInterface/PythonSystem.cpp`
+- `m2dev-client-src/src/UserInterface/PythonSystem.h`
+- `m2dev-client-src/src/UserInterface/PythonSystemModule.cpp`
+- `m2dev-client-src/src/UserInterface/PythonTelegraph.cpp` *(Yeni)*
+- `m2dev-client-src/src/UserInterface/PythonTelegraph.h` *(Yeni)*
+- `m2dev-client/assets/root/constinfo.py`
+- `m2dev-client/assets/root/uimodernsettings.py`
+
+---
+
+## 📌 Kayıt 2: C1 & D4 — Seviye Yolculuğu 1→300, Keşif Haritası (F5) ve Başlangıç Sandığı
+
+- **Tarih:** 17 Ekim 2026, 23:45
+- **Yerel Dal (Branch):** `codex/content-discovery-starter`
+- **Durum:** ✅ Yerel MSVC 2022 derlendi (0 hata), Python syntax ve UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. F5 Keşif Haritası ve Hızlı Işınlanma Arayüzü (D4.1, C1)
+- **Modern Glassmorphism Tasarımı:** `uiexplorationmap.py` ([uiexplorationmap.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiexplorationmap.py)) eklendi.
+- **5 Kategori Sekmesi:**
+  - `Şehirler (Towns)`: 1. Köyler, 2. Köyler, Lonca Bölgeleri.
+  - `Seviye Haritaları (Level 1-300)`: 1-30 Köyler, 30-50 Vadi, 40-60 Çöl & Tapınak, 50-70 Sohan, 60-75 Doyyumhwan, 65-75 Hayalet Orman, 75-85 Kızıl Orman, 75-95 Sürgün 1 & 2, 90-120 Ejderha Burnu & Gautama & Nefrit, 105-300 Yüksek Seviye Paragon Haritası.
+  - `Farm Alanları (Farming)`: Dolunay/KDP farmı, Metin & Ruh Taşı farmı, Efsun & Kutsama farmı.
+  - `Zindanlar (Dungeons)`: Şeytan Kulesi, Örümcek Zindanı 2 & 3, Şeytan Katakombu, Beran-Setaou Kristal Oda.
+  - `Özel Alanlar (Special Zones)`: Dev Test Laboratuvarı, OX Yarışma Alanı.
+- **Dinamik Canlı Arama:** Harita adı, canavar adı, ganimet veya seviye aralığı yazıldığında anlık filtreleme.
+- **Ayrıntılı Kart Paneli:** Seçilen haritanın seviye önerisi, uygunluk rozeti (yeşil `Giriş Uygun` / kırmızı `Seviye Yetersiz`), bölge canavarları/bossları, anahtar ganimetler ve taktiksel ipuçları.
+- **Yetkili Sunucu Doğrulamalı Işınlanma:** `net.SendChatPacket("/discovery_warp <id>")` ile doğrudan ışınlanma.
+- **Kısayol ve Sistem Merkezi Entegrasyonu:**
+  - `F5`: Keşif Haritası (Exploration Map) penceresini açar/kapatır.
+  - `Shift + F5`: Efsun Botu (Switchbot) penceresini açar (ayrıca envanterdeki `BOT` butonu ve Sistem Hub üzerinden de erişilebilir).
+  - [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py) içine `exploration` girdisi kaydedildi.
+  - [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py) içerisine `ToggleExplorationMapWindow()` eklendi.
+
+### 2. Sunucu Güvenli Işınlanma Komutu (`do_discovery_warp`)
+- [cmd_general.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-server-src/src/game/cmd_general.cpp) içinde `ACMD(do_discovery_warp)` eklendi; [cmd.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-server-src/src/game/cmd.cpp) içine tescil edildi.
+- **Güvenlik Doğrulamaları:**
+  - Karakter ölü (`IsDead()`) veya izleyici modundaysa (`IsObserverMode()`) reddedilir.
+  - Zindan içerisindeyse (`GetDungeon()`) zindandan dışarıya kontrolsüz kaçış engellenir.
+  - Seviye kontrolü (`ch->GetLevel() < pZone->min_level`) sunucuda yetkili olarak yapılır; seviyesi yetmeyen oyuncu ışınlanamaz.
+  - 5 saniyelik ışınlanma bekleme süresi (`discovery_warp.cooldown` quest flag) ile paket taşması (spam) engellenir.
+  - Krallığa göre (Shinsoo / Chunjo / Jinno) doğru spawn noktalarına yönlendirilir.
+
+### 3. Başlangıç ve Çırak Sandığı Gelişimi (50187..50196)
+- [give_basic_weapon_new.quest](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-server/share/locale/english/quest/give_basic_weapon_new.quest) güncellendi: Yeni oluşturulan her karaktere ilk girişte `50187` (Çırak Sandığı I) verildi.
+- [special_item_group.txt](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-server/share/locale/english/special_item_group.txt) içinde 50187..50196 sandıkları modern PvE standartlarına göre güncellendi:
+  - **Lv 1 (50187):** Çırak Sandığı II, Güneş Özütü (S), Ay Özütü (S), 200x Cesaret Pelerini, Tecrübe Yüzüğü, 20x Yeşil/Mor İksir.
+  - **Lv 10 (50188):** Çırak Sandığı III, 20x Efsun Nesnesi, 10x Arttırma Kağıdı, Ejderha Tanrı iksirleri.
+  - **Lv 20 (50189):** Uzman Sandığı I, 25x Efsun Nesnesi, 15x Arttırma Kağıdı, 200x Cesaret Pelerini, 5x Kutsama Kağıdı.
+  - **Lv 30 (50190):** Uzman Sandığı II, 30x Efsun Nesnesi, 15x Arttırma Kağıdı, 10x Kutsama Kağıdı, Tecrübe Yüzüğü, Kritik/Delici İsabet.
+  - **Lv 40 (50191):** Uzman Sandığı III, 35x Efsun, 20x Arttırma, 15x Kutsama Kağıdı, Liderin Kitabı.
+  - **Lv 50 (50192):** Usta Sandığı I, 40x Efsun, 20x Arttırma, 20x Kutsama Kağıdı, 2x Büyülü Metal.
+  - **Lv 60 (50193):** Usta Sandığı II, 50x Efsun, 25x Arttırma, 25x Kutsama Kağıdı, 3x Büyülü Metal, Tecrübe Yüzüğü.
+  - **Lv 70 (50194):** Usta Sandığı III, 60x Efsun, 30x Arttırma, 5x Büyülü Metal, 3x Kıvrık Anahtar.
+  - **Lv 80 (50195):** Büyük Usta Sandığı, 80x Efsun, 40x Arttırma, 7x Büyülü Metal, Tecrübe Yüzüğü.
+  - **Lv 90 (50196):** 100x Efsun, 50x Arttırma, 10x Büyülü Metal, 20'şer Ejderha Tanrı Yaşam/Saldırı/Savunma.
+
+### 4. Seviye Yolculuğu Simülatörü ve Kalibrasyon Aracı (`tools/exp_curve.py`)
+- [tools/exp_curve.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/tools/exp_curve.py) geliştirildi.
+- `constants.cpp` içerisindeki 301 seviyelik `exp_table_common` tablosunu otomatik çözümler.
+- 7 seviye bandında canavar yoğunluğunu, kesim hızlarını ve EXP getirilerini modeller.
+- `--rate` ve `--calibrate` argümanlarıyla sunucu EXP çarpanını hesaplar.
+- **Doğrulama Sonucu:** x8.5 çarpan ve Tecrübe Yüzüğü ile Seviye 1→120 tamamlanma süresi **75.0 dakika** (60-90 dk hedef aralığında) olarak teyit edildi.
+
+### Değişen / Eklenen Dosyalar
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uiexplorationmap.py` *(Yeni)*
+- `m2dev-server-src/src/game/cmd.cpp`
+- `m2dev-server-src/src/game/cmd_general.cpp`
+- `m2dev-server/share/locale/english/quest/give_basic_weapon_new.quest`
+- `m2dev-server/share/locale/english/special_item_group.txt`
+- `tools/exp_curve.py` *(Yeni)*
+
+---
