@@ -10,7 +10,7 @@ import snd
 import chat
 import wndMgr
 import localeInfo
-from uimodern import ModernBoardWithTitleBar, ModernButton, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 MAX_WAVES = 20
 
@@ -43,6 +43,7 @@ class WaveDefenseWidget(ui.Window):
         self.waveStartTime = 0.0
 
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
 
     def __del__(self):
         ui.Window.__del__(self)
@@ -64,7 +65,7 @@ class WaveDefenseWidget(ui.Window):
         title.Show()
 
         # Close btn
-        self.btnClose = ModernButton()
+        self.btnClose = CreateButton()
         self.btnClose.SetParent(self.bg)
         self.btnClose.SetPosition(self.WIDTH - 24, 6)
         self.btnClose.SetSize(16, 16)
@@ -117,7 +118,7 @@ class WaveDefenseWidget(ui.Window):
         self.lblThreat.Show()
 
         # Bottom Action Buttons
-        self.btnStartNext = ModernButton()
+        self.btnStartNext = CreateButton()
         self.btnStartNext.SetParent(self.bg)
         self.btnStartNext.SetPosition(10, 110)
         self.btnStartNext.SetSize(155, 24)
@@ -125,7 +126,7 @@ class WaveDefenseWidget(ui.Window):
         self.btnStartNext.SetEvent(ui.__mem_func__(self.TriggerNextWave))
         self.btnStartNext.Show()
 
-        self.btnTactics = ModernButton()
+        self.btnTactics = CreateButton()
         self.btnTactics.SetParent(self.bg)
         self.btnTactics.SetPosition(175, 110)
         self.btnTactics.SetSize(155, 24)
@@ -136,20 +137,8 @@ class WaveDefenseWidget(ui.Window):
         self.__RefreshWidget()
 
     def TriggerNextWave(self):
-        if self.currentWave < MAX_WAVES:
-            self.currentWave += 1
-            self.totalMonsters = 20 + self.currentWave * 5
-            self.remainingMonsters = self.totalMonsters
-            self.waveStartTime = app.GetTime()
-            try:
-                snd.PlaySound("sound/ui/pickup.wav")
-            except Exception:
-                pass
-            lore = WAVE_LORE.get(self.currentWave, "Dalga %d Başladı! Kristali Koru!" % self.currentWave)
-            chat.AppendChat(chat.CHAT_TYPE_NOTICE, "[Savunma Dalgası] " + lore)
-            self.__RefreshWidget()
-        else:
-            chat.AppendChat(chat.CHAT_TYPE_NOTICE, "[Savunma Dalgası] Tüm 20 dalga tamamlandı! Savunma zaferle bitti!")
+        chat.AppendChat(chat.CHAT_TYPE_INFO,
+                        "[Savunma] Sunucu dalga sistemi henüz hazır değil. Dalga başlatılmadı.")
 
     def ShowTactics(self):
         chat.AppendChat(chat.CHAT_TYPE_INFO, "[Taktik] Tanklar canavarları kristalden uzaklaştırmalı; şamanlar koruma kalkanı sağlamalıdır.")

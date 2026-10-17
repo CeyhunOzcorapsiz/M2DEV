@@ -14,7 +14,7 @@ import player
 import wndMgr
 import localeInfo
 import ancientportalsdata
-from uimodern import ModernBoardWithTitleBar, ModernButton, ModernScrollbar, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 CONFIG_FILE = "config/ancient_portals.json"
 
@@ -28,7 +28,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
         self.SetCenterPosition()
         self.AddFlag("movable")
         self.AddFlag("float")
-        self.SetTitle("Kadim Geçitler: Atlas Ağı & Zorluk Kademeleri")
+        self.SetTitleName("Kadim Geçitler Taslağı (Henüz Açık Değil)")
 
         self.selectedZoneId = 1
         self.selectedTier = 1
@@ -37,6 +37,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
 
         self.__LoadConfig()
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
         self.__RefreshView()
 
     def __del__(self):
@@ -106,7 +107,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
             zElem.SetText("[%s] Min Lv: %d" % (z["element"], z["min_level"]))
             zElem.Show()
 
-            zBtn = ModernButton()
+            zBtn = CreateButton()
             zBtn.SetParent(cardBar)
             zBtn.SetPosition(0, 0)
             zBtn.SetSize(254, 58)
@@ -148,7 +149,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
         tierBox.SetColor(0x33101f30)
         tierBox.Show()
 
-        self.btnPrevTier = ModernButton()
+        self.btnPrevTier = CreateButton()
         self.btnPrevTier.SetParent(tierBox)
         self.btnPrevTier.SetPosition(8, 10)
         self.btnPrevTier.SetSize(32, 28)
@@ -166,7 +167,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
         self.lblTierStats.SetPosition(50, 26)
         self.lblTierStats.Show()
 
-        self.btnNextTier = ModernButton()
+        self.btnNextTier = CreateButton()
         self.btnNextTier.SetParent(tierBox)
         self.btnNextTier.SetPosition(280, 10)
         self.btnNextTier.SetSize(32, 28)
@@ -219,7 +220,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
 
         self.infButtons = []
         for i, inf in enumerate(ancientportalsdata.INFUSION_RUNES):
-            btn = ModernButton()
+            btn = CreateButton()
             btn.SetParent(infBox)
             btn.SetPosition(8 + (i % 2) * 154, 28 + (i // 2) * 32)
             btn.SetSize(148, 26)
@@ -229,7 +230,7 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
             self.infButtons.append((inf["id"], btn))
 
         # Enter Portal Button
-        self.btnEnter = ModernButton()
+        self.btnEnter = CreateButton()
         self.btnEnter.SetParent(self.configPanel)
         self.btnEnter.SetPosition(14, 326)
         self.btnEnter.SetSize(320, 38)
@@ -302,24 +303,9 @@ class AncientPortalsWindow(ModernBoardWithTitleBar):
                 btn.SetText("[ ] " + btn.GetText().replace("[X] ", "").replace("[ ] ", ""))
 
     def __EnterPortal(self):
-        zone = ancientportalsdata.GetZone(self.selectedZoneId)
-        myLevel = player.GetStatus(player.LEVEL) if hasattr(player, "LEVEL") else 75
-
-        if myLevel < zone["min_level"]:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Kadim Geçit] Seviyen yetersiz! Gereken minimum seviye: %d" % zone["min_level"])
-            return
-
-        try:
-            snd.PlaySound("sound/ui/pickup.wav")
-        except Exception:
-            pass
-
-        tier = self.selectedTier
-        chat.AppendChat(chat.CHAT_TYPE_NOTICE, "[Kadim Geçit] '%s' (Kademe %d) zindanına giriş yapılıyor..." % (zone["name"], tier))
-        # Record best attempt
-        self.bestTiers[str(self.selectedZoneId)] = max(self.bestTiers.get(str(self.selectedZoneId), 1), tier)
-        self.__SaveConfig()
-        self.Close()
+        # No server admission endpoint exists yet: do not save fake progression.
+        chat.AppendChat(chat.CHAT_TYPE_INFO,
+                        "[Kadim Geçit] Bu içerik henüz açık değil. Giriş veya ilerleme kaydı yapılmadı.")
 
     def Open(self):
         self.Show()
