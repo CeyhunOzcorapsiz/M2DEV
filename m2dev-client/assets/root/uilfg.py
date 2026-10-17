@@ -22,23 +22,7 @@ DUNGEONS = [
 ROLES = ["🌐 Herhangi", "🛡️ Tank", "⚔️ Hasar (DPS)", "💖 Şifacı / Destek"]
 
 # Shared active lobby registry
-ACTIVE_LOBBIES = [
-    {
-        "id": 1, "dungeon_name": "Kristal Oda (Beran-Setaou)", "host_name": "[KR]Savasci",
-        "min_lvl": 75, "role": "💖 Şifacı / Destek", "cur_members": 5, "max_members": 8,
-        "note": "Kıvrıklar hazır, Şaman/Kritikçi aranıyor!"
-    },
-    {
-        "id": 2, "dungeon_name": "Şeytan Kulesi", "host_name": "DemirciUstasi",
-        "min_lvl": 40, "role": "🌐 Herhangi", "cur_members": 3, "max_members": 8,
-        "note": "9. Kat Azrail tırmanışı, hızlı farm."
-    },
-    {
-        "id": 3, "dungeon_name": "Örümcek Barones İni", "host_name": "ZehirliOkcu",
-        "min_lvl": 50, "role": "🛡️ Tank", "cur_members": 4, "max_members": 8,
-        "note": "Geçit biletleri tam, sağlam tank aranır."
-    },
-]
+ACTIVE_LOBBIES = []  # Await the server lobby service; never seed fictitious players.
 
 class LFGWindow(ui.Window):
     def __init__(self, interface=None):
@@ -372,25 +356,7 @@ class LFGWindow(ui.Window):
             self.interface.OpenWhisperDialog(hostName)
 
     def __OnClickSubmitLobby(self):
-        charName = player.GetName() if hasattr(player, "GetName") else "Karakter"
-        d = DUNGEONS[self.selectedDungeonIdx]
-        role = ROLES[self.selectedRoleIdx]
-        note = self.noteInput.GetText().strip() or "Hızlı zindan tamamlaması."
-
-        # Add or update user's lobby in ACTIVE_LOBBIES
-        newLobby = {
-            "id": len(ACTIVE_LOBBIES) + 1,
-            "dungeon_name": d["name"],
-            "host_name": charName,
-            "min_lvl": d["min_lvl"],
-            "role": role,
-            "cur_members": 1,
-            "max_members": d["max_party"],
-            "note": note
-        }
-        ACTIVE_LOBBIES.insert(0, newLobby)
-        chat.AppendChat(chat.CHAT_TYPE_NOTICE, f"[LFG Lobisi] '{d['name']}' için lobi başarıyla oluşturuldu!")
-        self.__SwitchTab(0)
+        chat.AppendChat(chat.CHAT_TYPE_INFO, "[LFG] Lobi yayını henüz kullanıma hazır değil. Lobi oluşturulmadı.")
 
     def OnPressEscapeKey(self):
         self.Close()

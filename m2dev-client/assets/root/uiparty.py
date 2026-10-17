@@ -588,15 +588,8 @@ class PartyMenu(ui.ThinBoard):
 			pass
 
 	def OnClickCycleLootMode(self):
-		if not self.isLeader:
-			import chat
-			chat.AppendChat(chat.CHAT_TYPE_INFO, "[Parti] Ganimet kuralını yalnızca parti lideri değiştirebilir.")
-			return
-		self.lootMode = (self.lootMode + 1) % len(self.LOOT_NAMES)
-		modeName = self.LOOT_NAMES[self.lootMode]
-		self.lootButton.SetText("Drop: " + modeName)
 		import chat
-		chat.AppendChat(chat.CHAT_TYPE_PARTY, "[Parti] Ganimet paylaşım kuralı güncellendi: %s" % modeName)
+		chat.AppendChat(chat.CHAT_TYPE_INFO, "[Parti] Ganimet kuralı değişikliği henüz hazır değil; mevcut sunucu kuralı geçerli.")
 
 class PartyWindow(ui.Window):
 
