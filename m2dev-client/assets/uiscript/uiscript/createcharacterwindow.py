@@ -1,12 +1,32 @@
 import uiScriptLocale
 
+if "SCREEN_WIDTH" not in globals():
+	SCREEN_WIDTH = 1024
+if "SCREEN_HEIGHT" not in globals():
+	SCREEN_HEIGHT = 768
+
 ROOT_PATH = "d:/ymir work/ui/public/"
 LOCALE_PATH = "locale/cz/ui/select/"
-BOARD_X = SCREEN_WIDTH * (65) / 800
-BOARD_Y = SCREEN_HEIGHT * (215) / 600
+MODERN = "d:/ymir work/ui/modern/"
 
-PLUS_BUTTON_WIDTH = 20
-TEMPORARY_HEIGHT = 24 + 5
+# Color Tokens (Consistent with A1 & Modern Design System)
+COLOR_PANEL   = 0xD810141C
+COLOR_RAISED  = 0xFF1A202B
+COLOR_ACCENT  = 0xFFD2B46E
+COLOR_TEXT    = 0xFFF2EDE3
+COLOR_MUTED   = 0xFF89929F
+COLOR_BORDER  = 0xFF2A3441
+COLOR_LINE    = 0xFF354152
+
+LEFT_PANEL_W = 220
+LEFT_PANEL_H = min(540, SCREEN_HEIGHT - 90)
+LEFT_PANEL_X = 35
+LEFT_PANEL_Y = (SCREEN_HEIGHT - LEFT_PANEL_H) // 2
+
+RIGHT_PANEL_W = 320
+RIGHT_PANEL_H = min(540, SCREEN_HEIGHT - 90)
+RIGHT_PANEL_X = SCREEN_WIDTH - RIGHT_PANEL_W - 35
+RIGHT_PANEL_Y = (SCREEN_HEIGHT - RIGHT_PANEL_H) // 2
 
 window = {
 	"name" : "CreateCharacterWindow",
@@ -19,547 +39,325 @@ window = {
 
 	"children" :
 	(
-		## Board
+		## Fullscreen Background & Subtle Tint
 		{
 			"name" : "BackGround", "type" : "expanded_image", "x" : 0, "y" : 0,
 			"x_scale" : float(SCREEN_WIDTH) / 1024.0, "y_scale" : float(SCREEN_HEIGHT) / 768.0,
 			"image" : "d:/ymir work/ui/intro/select/select.sub",
 		},
-		## Name
 		{
-			"name" : "name_warrior",
-			"type" : "image",
-
-			"x" : BOARD_X - 27,
-			"y" : BOARD_Y - 174 + 25,
-
-			"image" : LOCALE_PATH+"name_warrior.sub",
-		},
-		{
-			"name" : "name_assassin",
-			"type" : "image",
-
-			"x" : BOARD_X - 27,
-			"y" : BOARD_Y - 174 + 25,
-
-			"image" : LOCALE_PATH+"name_assassin.sub",
-		},
-		{
-			"name" : "name_sura",
-			"type" : "image",
-
-			"x" : BOARD_X - 27,
-			"y" : BOARD_Y - 174 + 25,
-
-			"image" : LOCALE_PATH+"name_sura.sub",
-		},
-		{
-			"name" : "name_shaman",
-			"type" : "image",
-
-			"x" : BOARD_X - 27,
-			"y" : BOARD_Y - 174 + 25,
-
-			"image" : LOCALE_PATH+"name_shaman.sub",
+			"name" : "Alpha", "type" : "expanded_image", "x" : 0, "y" : 0,
+			"x_scale" : float(SCREEN_WIDTH) / 100.0, "y_scale" : float(SCREEN_HEIGHT) / 69.0,
+			"image" : "d:/ymir work/ui/intro/select/background_alpha.sub",
 		},
 
-		## Character Board
+		## Top Header Banner
 		{
-			"name" : "character_board",
-			"type" : "thinboard",
+			"name" : "TopHeaderBar", "type" : "bar", "x" : 0, "y" : 0, "width" : SCREEN_WIDTH, "height" : 54,
+			"color" : 0xC00A0D14,
+			"children" :
+			(
+				{"name" : "HeaderTitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 10, "text" : "KARAKTER OLUSTUR", "all_align" : "center", "color" : COLOR_ACCENT},
+				{"name" : "HeaderSubtitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 30, "text" : "Sinifini, ekolunu ve gorunumunu secerek macerana basla", "all_align" : "center", "color" : COLOR_MUTED},
+				{"name" : "HeaderBorder", "type" : "line", "x" : 0, "y" : 53, "width" : SCREEN_WIDTH, "height" : 0, "color" : COLOR_BORDER},
+			),
+		},
 
-			"x" : BOARD_X,
-			"y" : BOARD_Y,
-
-			"width" : 208,
-			"height" : 300 + TEMPORARY_HEIGHT,
+		## ========================================================
+		## LEFT PANEL: CLASS & APPEARANCE SELECTION
+		## ========================================================
+		{
+			"name" : "LeftPanel", "type" : "bar",
+			"x" : LEFT_PANEL_X, "y" : LEFT_PANEL_Y,
+			"width" : LEFT_PANEL_W, "height" : LEFT_PANEL_H,
+			"color" : COLOR_PANEL,
 
 			"children" :
 			(
+				## Outer Accent Border
+				{"name" : "LP_Top", "type" : "line", "x" : 0, "y" : 0, "width" : LEFT_PANEL_W, "height" : 0, "color" : COLOR_BORDER},
+				{"name" : "LP_Bottom", "type" : "line", "x" : 0, "y" : LEFT_PANEL_H - 1, "width" : LEFT_PANEL_W, "height" : 0, "color" : COLOR_BORDER},
+				{"name" : "LP_Left", "type" : "line", "x" : 0, "y" : 0, "width" : 0, "height" : LEFT_PANEL_H, "color" : COLOR_BORDER},
+				{"name" : "LP_Right", "type" : "line", "x" : LEFT_PANEL_W - 1, "y" : 0, "width" : 0, "height" : LEFT_PANEL_H, "color" : COLOR_BORDER},
+
+				## Header
+				{"name" : "ClassSectionCaption", "type" : "text", "x" : 14, "y" : 12, "text" : "SINIF SECIMI", "color" : COLOR_ACCENT},
+
+				## Class 0: Warrior
 				{
-					"name" : "text_board",
-					"type" : "bar",
-
-					"x" : 8,
-					"y" : 10,
-
-					"width" : 189,
-					"height" : 122,
-
-					"children" :
-					(
-						{
-							"name" : "prev_button",
-							"type" : "button",
-
-							"x" : 95,
-							"y" : 95,
-
-							"text" : uiScriptLocale.CREATE_PREV,
-
-							"default_image" : ROOT_PATH + "Small_Button_01.sub",
-							"over_image" : ROOT_PATH + "Small_Button_02.sub",
-							"down_image" : ROOT_PATH + "Small_Button_03.sub",
-						},
-						{
-							"name" : "next_button",
-							"type" : "button",
-
-							"x" : 140,
-							"y" : 95,
-
-							"text" : uiScriptLocale.CREATE_NEXT,
-
-							"default_image" : ROOT_PATH + "Small_Button_01.sub",
-							"over_image" : ROOT_PATH + "Small_Button_02.sub",
-							"down_image" : ROOT_PATH + "Small_Button_03.sub",
-						},
-						{
-							"name" : "right_line",
-							"type" : "line",
-
-							"x" : 189-1,
-							"y" : -1,
-
-							"width" : 0,
-							"height" : 122,
-
-							"color" : 0xffAAA6A1,
-						},
-						{
-							"name" : "bottom_line",
-							"type" : "line",
-
-							"x" : 0,
-							"y" : 122-1,
-
-							"width" : 189,
-							"height" : 0,
-
-							"color" : 0xffAAA6A1,
-						},
-						{
-							"name" : "left_line",
-							"type" : "line",
-
-							"x" : 0,
-							"y" : 0,
-
-							"width" : 0,
-							"height" : 122-1,
-
-							"color" : 0xff2A2521,
-						},
-						{
-							"name" : "top_line",
-							"type" : "line",
-
-							"x" : 0,
-							"y" : 0,
-
-							"width" : 189,
-							"height" : 0,
-
-							"color" : 0xff2A2521,
-						},
-					),
+					"name" : "class_button_0", "type" : "radio_button",
+					"x" : 12, "y" : 36,
+					"text" : "Savasci  [1]",
+					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
+					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
+					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
+				{"name" : "class_sub_0", "type" : "text", "x" : 20, "y" : 58, "text" : "Bedensel  -  Zihinsel", "color" : COLOR_MUTED},
+
+				## Class 1: Assassin
 				{
-					"name" : "hth",
-					"type" : "text",
-
-					"x" : 15,
-					"y" : 138,
-
-					"text" : uiScriptLocale.CREATE_HP,
-
-					"children" :
-					(
-						{
-							"name" : "hth_gauge",
-							"type" : "gauge",
-
-							"x" : 30,
-							"y" : 4,
-
-							"width" : 100 + PLUS_BUTTON_WIDTH,
-							"color" : "red",
-						},
-						{
-							"name" : "hth_slot",
-							"type" : "slotbar",
-
-							"x" : 137 + PLUS_BUTTON_WIDTH,
-							"y" : -1,
-							"width" : 24,
-							"height" : 16,
-
-							"children" :
-							(
-								{
-									"name" : "hth_value",
-									"type" : "text",
-
-									"x" : 0,
-									"y" : 1,
-									"all_align" : "center",
-
-									"text" : "99",
-								},
-							),
-						},
-					),
+					"name" : "class_button_1", "type" : "radio_button",
+					"x" : 12, "y" : 80,
+					"text" : "Ninja  [2]",
+					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
+					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
+					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
+				{"name" : "class_sub_1", "type" : "text", "x" : 20, "y" : 102, "text" : "Yakin Dovus  -  Okcu", "color" : COLOR_MUTED},
+
+				## Class 2: Sura
 				{
-					"name" : "int",
-					"type" : "text",
-
-					"x" : 15,
-					"y" : 157,
-
-					"text" : uiScriptLocale.CREATE_SP,
-
-					"children" :
-					(
-						{
-							"name" : "int_gauge",
-							"type" : "gauge",
-
-							"x" : 30,
-							"y" : 4,
-
-							"width" : 100 + PLUS_BUTTON_WIDTH,
-							"color" : "pink",
-						},
-						{
-							"name" : "int_slot",
-							"type" : "slotbar",
-
-							"x" : 137 + PLUS_BUTTON_WIDTH,
-							"y" : -1,
-							"width" : 24,
-							"height" : 16,
-
-							"children" :
-							(
-								{
-									"name" : "int_value",
-									"type" : "text",
-
-									"x" : 0,
-									"y" : 1,
-									"all_align" : "center",
-
-									"text" : "99",
-								},
-							),
-						},
-					),
+					"name" : "class_button_2", "type" : "radio_button",
+					"x" : 12, "y" : 124,
+					"text" : "Sura  [3]",
+					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
+					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
+					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
+				{"name" : "class_sub_2", "type" : "text", "x" : 20, "y" : 146, "text" : "Buyulu Silah  -  Kara Buyu", "color" : COLOR_MUTED},
+
+				## Class 3: Shaman
 				{
-					"name" : "str",
-					"type" : "text",
-
-					"x" : 15,
-					"y" : 176,
-
-					"text" : uiScriptLocale.CREATE_ATT_GRADE,
-
-					"children" :
-					(
-						{
-							"name" : "str_gauge",
-							"type" : "gauge",
-
-							"x" : 30,
-							"y" : 4,
-
-							"width" : 100 + PLUS_BUTTON_WIDTH,
-							"color" : "purple",
-						},
-						{
-							"name" : "str_slot",
-							"type" : "slotbar",
-
-							"x" : 137 + PLUS_BUTTON_WIDTH,
-							"y" : -1,
-							"width" : 24,
-							"height" : 16,
-
-							"children" :
-							(
-								{
-									"name" : "str_value",
-									"type" : "text",
-
-									"x" : 0,
-									"y" : 1,
-									"all_align" : "center",
-
-									"text" : "99",
-								},
-							),
-						},
-					),
+					"name" : "class_button_3", "type" : "radio_button",
+					"x" : 12, "y" : 168,
+					"text" : "Saman  [4]",
+					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
+					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
+					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
+				{"name" : "class_sub_3", "type" : "text", "x" : 20, "y" : 190, "text" : "Ejderha Gucu  -  Iyilestirme", "color" : COLOR_MUTED},
+
+				## Appearance Divider
+				{"name" : "AppDivider", "type" : "line", "x" : 12, "y" : 220, "width" : LEFT_PANEL_W - 24, "height" : 0, "color" : COLOR_LINE},
+				{"name" : "AppearanceCaption", "type" : "text", "x" : 14, "y" : 232, "text" : "GORUNUM AYARLARI", "color" : COLOR_ACCENT},
+
+				## Gender Selection
+				{"name" : "character_gender", "type" : "text", "x" : 14, "y" : 258, "text" : "Cinsiyet:", "color" : COLOR_TEXT},
 				{
-					"name" : "dex",
-					"type" : "text",
-
-					"x" : 15,
-					"y" : 195,
-
-					"text" : uiScriptLocale.CREATE_DEX_GRADE,
-
-					"children" :
-					(
-						{
-							"name" : "dex_gauge",
-							"type" : "gauge",
-
-							"x" : 30,
-							"y" : 4,
-
-							"width" : 100 + PLUS_BUTTON_WIDTH,
-							"color" : "blue",
-						},
-						{
-							"name" : "dex_slot",
-							"type" : "slotbar",
-
-							"x" : 137 + PLUS_BUTTON_WIDTH,
-							"y" : -1,
-							"width" : 24,
-							"height" : 16,
-
-							"children" :
-							(
-								{
-									"name" : "dex_value",
-									"type" : "text",
-
-									"x" : 0,
-									"y" : 1,
-									"all_align" : "center",
-
-									"text" : "99",
-								},
-							),
-						},
-					),
-				},
-
-				{
-					"name" : "hth_button",
-					"type" : "button",
-
-					"x" : 184,
-					"y" : 139,
-
-					"default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub",
-					"over_image" : "d:/ymir work/ui/game/windows/btn_plus_over.sub",
-					"down_image" : "d:/ymir work/ui/game/windows/btn_plus_down.sub",
-				},
-				{
-					"name" : "int_button",
-					"type" : "button",
-
-					"x" : 184,
-					"y" : 158,
-
-					"default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub",
-					"over_image" : "d:/ymir work/ui/game/windows/btn_plus_over.sub",
-					"down_image" : "d:/ymir work/ui/game/windows/btn_plus_down.sub",
-				},
-				{
-					"name" : "str_button",
-					"type" : "button",
-
-					"x" : 184,
-					"y" : 177,
-
-					"default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub",
-					"over_image" : "d:/ymir work/ui/game/windows/btn_plus_over.sub",
-					"down_image" : "d:/ymir work/ui/game/windows/btn_plus_down.sub",
-				},
-				{
-					"name" : "dex_button",
-					"type" : "button",
-
-					"x" : 184,
-					"y" : 196,
-
-					"default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub",
-					"over_image" : "d:/ymir work/ui/game/windows/btn_plus_over.sub",
-					"down_image" : "d:/ymir work/ui/game/windows/btn_plus_down.sub",
-				},
-
-				{
-					"name" : "character_name",
-					"type" : "text",
-
-					"x" : 43,
-					"y" : 218,
-
-					"text" : uiScriptLocale.CREATE_NAME,
-
-					"text_horizontal_align" : "center",
-
-					"children" :
-					(
-						{
-							"name" : "character_name_slot",
-							"type" : "image",
-
-							"x" : 40 - 1,
-							"y" : -2,
-
-							"image" : "d:/ymir work/ui/public/parameter_slot_04.sub",
-						},
-						{
-							"name" : "character_name_value",
-							"type" : "editline",
-
-							"x" : 40 - 1 + 3,
-							"y" : 0,
-
-							"input_limit" : 12,
-
-							"width" : 90,
-							"height" : 20,
-						},
-					),
-				},
-
-				{
-					"name" : "character_gender",
-					"type" : "text",
-
-					"x" : 43,
-					"y" : 247,
-
-					"text" : uiScriptLocale.CREATE_SEX,
-
-					"text_horizontal_align" : "center",
-				},
-				{
-					"name" : "gender_button_01",
-					"type" : "radio_button",
-
-					"x" : 79,
-					"y" : 247,
-
-					"text" : uiScriptLocale.CREATE_MAN,
-
+					"name" : "gender_button_01", "type" : "radio_button",
+					"x" : 14, "y" : 278, "text" : uiScriptLocale.CREATE_MAN,
 					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
 					"over_image"	: ROOT_PATH + "Middle_Button_02.sub",
 					"down_image"	: ROOT_PATH + "Middle_Button_03.sub",
 				},
 				{
-					"name" : "gender_button_02",
-					"type" : "radio_button",
-
-					"x" : 139,
-					"y" : 247,
-
-					"text" : uiScriptLocale.CREATE_WOMAN,
-
+					"name" : "gender_button_02", "type" : "radio_button",
+					"x" : 110, "y" : 278, "text" : uiScriptLocale.CREATE_WOMAN,
 					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
 					"over_image"	: ROOT_PATH + "Middle_Button_02.sub",
 					"down_image"	: ROOT_PATH + "Middle_Button_03.sub",
 				},
 
+				## Shape / Style Selection
+				{"name" : "character_shape", "type" : "text", "x" : 14, "y" : 318, "text" : "Model Stili:", "color" : COLOR_TEXT},
 				{
-					"name" : "character_shape",
-					"type" : "text",
-
-					"x" : 43,
-					"y" : 270,
-
-					"text" : uiScriptLocale.CREATE_SHAPE,
-
-					"text_horizontal_align" : "center",
-				},
-				{
-					"name" : "shape_button_01",
-					"type" : "radio_button",
-
-					"x" : 79,
-					"y" : 239 + TEMPORARY_HEIGHT,
-
-					"text" : "1",
-
+					"name" : "shape_button_01", "type" : "radio_button",
+					"x" : 14, "y" : 338, "text" : "Stil 1",
 					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
 					"over_image" : ROOT_PATH + "Middle_Button_02.sub",
 					"down_image" : ROOT_PATH + "Middle_Button_03.sub",
 				},
 				{
-					"name" : "shape_button_02",
-					"type" : "radio_button",
-
-					"x" : 139,
-					"y" : 239 + TEMPORARY_HEIGHT,
-
-					"text" : "2",
-
+					"name" : "shape_button_02", "type" : "radio_button",
+					"x" : 110, "y" : 338, "text" : "Stil 2",
 					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
 					"over_image" : ROOT_PATH + "Middle_Button_02.sub",
 					"down_image" : ROOT_PATH + "Middle_Button_03.sub",
 				},
 
-				{
-					"name" : "create_button",
-					"type" : "button",
-
-					"x" : 11,
-					"y" : 265 + TEMPORARY_HEIGHT,
-
-					"text" : uiScriptLocale.CREATE_CREATE,
-
-					"default_image" : ROOT_PATH + "Large_Button_01.sub",
-					"over_image" : ROOT_PATH + "Large_Button_02.sub",
-					"down_image" : ROOT_PATH + "Large_Button_03.sub",
-				},
-				{
-					"name" : "cancel_button",
-					"type" : "button",
-
-					"x" : 109,
-					"y" : 265 + TEMPORARY_HEIGHT,
-
-					"text" : uiScriptLocale.CANCEL,
-
-					"default_image" : ROOT_PATH + "Large_Button_01.sub",
-					"over_image" : ROOT_PATH + "Large_Button_02.sub",
-					"down_image" : ROOT_PATH + "Large_Button_03.sub",
+				## Hotkey Tips
+				{"name" : "TipsBox", "type" : "bar", "x" : 12, "y" : LEFT_PANEL_H - 64, "width" : LEFT_PANEL_W - 24, "height" : 52, "color" : COLOR_RAISED,
+					"children" :
+					(
+						{"name" : "Tip1", "type" : "text", "x" : 8, "y" : 8, "text" : "[1-4]  Sinif Degistir", "color" : COLOR_MUTED},
+						{"name" : "Tip2", "type" : "text", "x" : 8, "y" : 28, "text" : "[<  >] Karusel Dondur", "color" : COLOR_MUTED},
+					),
 				},
 			),
 		},
 
-		## Buttons
+		## ========================================================
+		## RIGHT PANEL: DETAILS, SUBCLASSES, STATS & NAME
+		## ========================================================
 		{
-			"name" : "left_button",
-			"type" : "button",
+			"name" : "RightPanel", "type" : "bar",
+			"x" : RIGHT_PANEL_X, "y" : RIGHT_PANEL_Y,
+			"width" : RIGHT_PANEL_W, "height" : RIGHT_PANEL_H,
+			"color" : COLOR_PANEL,
 
-			"x" : SCREEN_WIDTH * (450 - 22*3) / 800,
-			"y" : SCREEN_HEIGHT * (505) / 600,
+			"children" :
+			(
+				## Outer Accent Border
+				{"name" : "RP_Top", "type" : "line", "x" : 0, "y" : 0, "width" : RIGHT_PANEL_W, "height" : 0, "color" : COLOR_BORDER},
+				{"name" : "RP_Bottom", "type" : "line", "x" : 0, "y" : RIGHT_PANEL_H - 1, "width" : RIGHT_PANEL_W, "height" : 0, "color" : COLOR_BORDER},
+				{"name" : "RP_Left", "type" : "line", "x" : 0, "y" : 0, "width" : 0, "height" : RIGHT_PANEL_H, "color" : COLOR_BORDER},
+				{"name" : "RP_Right", "type" : "line", "x" : RIGHT_PANEL_W - 1, "y" : 0, "width" : 0, "height" : RIGHT_PANEL_H, "color" : COLOR_BORDER},
 
+				## Class Header
+				{"name" : "ClassDetailsCaption", "type" : "text", "x" : 14, "y" : 10, "text" : "SINIF DETAYI", "color" : COLOR_ACCENT},
+				{"name" : "class_name_display", "type" : "text", "x" : 14, "y" : 28, "text" : "SAVASCI", "color" : COLOR_TEXT},
+
+				## Subclasses Box (Ekol Tanıtımı)
+				{
+					"name" : "subclass_box", "type" : "bar",
+					"x" : 12, "y" : 48,
+					"width" : RIGHT_PANEL_W - 24, "height" : 82,
+					"color" : COLOR_RAISED,
+					"children" :
+					(
+						{"name" : "subclass1_name", "type" : "text", "x" : 8, "y" : 6, "text" : "Bedensel Guc (Arahan)", "color" : COLOR_ACCENT},
+						{"name" : "subclass1_desc", "type" : "text", "x" : 8, "y" : 22, "text" : "Hava Kilici ve Ofke ile yuksek yakin dovus DPS'i.", "color" : COLOR_TEXT},
+						{"name" : "subclass_sep", "type" : "line", "x" : 8, "y" : 42, "width" : RIGHT_PANEL_W - 40, "height" : 0, "color" : COLOR_LINE},
+						{"name" : "subclass2_name", "type" : "text", "x" : 8, "y" : 46, "text" : "Zihinsel Guc (Partisan)", "color" : COLOR_ACCENT},
+						{"name" : "subclass2_desc", "type" : "text", "x" : 8, "y" : 62, "text" : "Guclu Beden ile sarsilmaz savunma ve alan hasari.", "color" : COLOR_TEXT},
+					),
+				},
+
+				## Lore & Description Board (Preserves original text_board & pagination)
+				{
+					"name" : "text_board", "type" : "bar",
+					"x" : 12, "y" : 136,
+					"width" : RIGHT_PANEL_W - 24, "height" : 78,
+					"color" : 0xFF141A23,
+					"children" :
+					(
+						{
+							"name" : "prev_button", "type" : "button",
+							"x" : RIGHT_PANEL_W - 24 - 100, "y" : 54, "text" : uiScriptLocale.CREATE_PREV,
+							"default_image" : ROOT_PATH + "Small_Button_01.sub",
+							"over_image" : ROOT_PATH + "Small_Button_02.sub",
+							"down_image" : ROOT_PATH + "Small_Button_03.sub",
+						},
+						{
+							"name" : "next_button", "type" : "button",
+							"x" : RIGHT_PANEL_W - 24 - 52, "y" : 54, "text" : uiScriptLocale.CREATE_NEXT,
+							"default_image" : ROOT_PATH + "Small_Button_01.sub",
+							"over_image" : ROOT_PATH + "Small_Button_02.sub",
+							"down_image" : ROOT_PATH + "Small_Button_03.sub",
+						},
+						{"name" : "right_line", "type" : "line", "x" : RIGHT_PANEL_W - 25, "y" : 0, "width" : 0, "height" : 78, "color" : COLOR_BORDER},
+						{"name" : "bottom_line", "type" : "line", "x" : 0, "y" : 77, "width" : RIGHT_PANEL_W - 24, "height" : 0, "color" : COLOR_BORDER},
+						{"name" : "left_line", "type" : "line", "x" : 0, "y" : 0, "width" : 0, "height" : 78, "color" : COLOR_BORDER},
+						{"name" : "top_line", "type" : "line", "x" : 0, "y" : 0, "width" : RIGHT_PANEL_W - 24, "height" : 0, "color" : COLOR_BORDER},
+					),
+				},
+
+				## Stats Section
+				{"name" : "StatsCaption", "type" : "text", "x" : 14, "y" : 220, "text" : "BASLANGIC STATLARI", "color" : COLOR_MUTED},
+
+				# HTH (Canlılık / CON)
+				{"name" : "hth", "type" : "text", "x" : 14, "y" : 240, "text" : uiScriptLocale.CREATE_HP, "color" : COLOR_TEXT},
+				{"name" : "hth_gauge", "type" : "gauge", "x" : 52, "y" : 242, "width" : 190, "color" : "red"},
+				{
+					"name" : "hth_slot", "type" : "slotbar", "x" : 252, "y" : 239, "width" : 28, "height" : 16,
+					"children" : ({"name" : "hth_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
+				},
+
+				# INT (Zeka / SP)
+				{"name" : "int", "type" : "text", "x" : 14, "y" : 262, "text" : uiScriptLocale.CREATE_SP, "color" : COLOR_TEXT},
+				{"name" : "int_gauge", "type" : "gauge", "x" : 52, "y" : 264, "width" : 190, "color" : "pink"},
+				{
+					"name" : "int_slot", "type" : "slotbar", "x" : 252, "y" : 261, "width" : 28, "height" : 16,
+					"children" : ({"name" : "int_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
+				},
+
+				# STR (Güç / ATT)
+				{"name" : "str", "type" : "text", "x" : 14, "y" : 284, "text" : uiScriptLocale.CREATE_ATT_GRADE, "color" : COLOR_TEXT},
+				{"name" : "str_gauge", "type" : "gauge", "x" : 52, "y" : 286, "width" : 190, "color" : "purple"},
+				{
+					"name" : "str_slot", "type" : "slotbar", "x" : 252, "y" : 283, "width" : 28, "height" : 16,
+					"children" : ({"name" : "str_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
+				},
+
+				# DEX (Çeviklik)
+				{"name" : "dex", "type" : "text", "x" : 14, "y" : 306, "text" : uiScriptLocale.CREATE_DEX_GRADE, "color" : COLOR_TEXT},
+				{"name" : "dex_gauge", "type" : "gauge", "x" : 52, "y" : 308, "width" : 190, "color" : "blue"},
+				{
+					"name" : "dex_slot", "type" : "slotbar", "x" : 252, "y" : 305, "width" : 28, "height" : 16,
+					"children" : ({"name" : "dex_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
+				},
+
+				## Stat buttons (Hidden for compatibility)
+				{"name" : "hth_button", "type" : "button", "x" : -100, "y" : -100, "default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub"},
+				{"name" : "int_button", "type" : "button", "x" : -100, "y" : -100, "default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub"},
+				{"name" : "str_button", "type" : "button", "x" : -100, "y" : -100, "default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub"},
+				{"name" : "dex_button", "type" : "button", "x" : -100, "y" : -100, "default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub"},
+
+				## Character Name Input & Live Validation
+				{"name" : "NameInputCaption", "type" : "text", "x" : 14, "y" : 332, "text" : "KARAKTER ADI:", "color" : COLOR_MUTED},
+				{
+					"name" : "character_name_box", "type" : "bar",
+					"x" : 12, "y" : 352, "width" : RIGHT_PANEL_W - 24, "height" : 28,
+					"color" : COLOR_RAISED,
+					"children" :
+					(
+						{"name" : "character_name_slot", "type" : "image", "x" : 4, "y" : 3, "image" : "d:/ymir work/ui/public/parameter_slot_04.sub"},
+						{
+							"name" : "character_name_value", "type" : "editline",
+							"x" : 10, "y" : 6, "width" : RIGHT_PANEL_W - 48, "height" : 18,
+							"input_limit" : 12, "color" : COLOR_TEXT,
+						},
+					),
+				},
+				## Live Validation Status Helper
+				{"name" : "name_validation_text", "type" : "text", "x" : 14, "y" : 386, "text" : "Karakter adini girin (3-12 karakter)", "color" : COLOR_MUTED},
+
+				## Action Buttons
+				{
+					"name" : "create_button", "type" : "button",
+					"x" : 12, "y" : RIGHT_PANEL_H - 96,
+					"text" : "Karakteri Olustur [Enter]", "text_color" : COLOR_TEXT,
+					"default_image" : MODERN + "primary_large_default.tga",
+					"over_image" : MODERN + "primary_large_hover.tga",
+					"down_image" : MODERN + "primary_large_pressed.tga",
+					"disable_image" : MODERN + "primary_large_disabled.tga",
+				},
+				{
+					"name" : "cancel_button", "type" : "button",
+					"x" : 12, "y" : RIGHT_PANEL_H - 46,
+					"text" : "Iptal [ESC]", "text_color" : COLOR_TEXT,
+					"default_image" : MODERN + "secondary_middle_default.tga",
+					"over_image" : MODERN + "secondary_middle_hover.tga",
+					"down_image" : MODERN + "secondary_middle_pressed.tga",
+					"disable_image" : MODERN + "secondary_middle_disabled.tga",
+				},
+			),
+		},
+
+		## Legacy Name Images (Bound for alpha fade compatibility in introcreate.py)
+		{
+			"name" : "name_warrior", "type" : "image",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_warrior.sub",
+		},
+		{
+			"name" : "name_assassin", "type" : "image",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_assassin.sub",
+		},
+		{
+			"name" : "name_sura", "type" : "image",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_sura.sub",
+		},
+		{
+			"name" : "name_shaman", "type" : "image",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_shaman.sub",
+		},
+
+		## ========================================================
+		## CENTER CAROUSEL ROTATION ARROWS
+		## ========================================================
+		{
+			"name" : "left_button", "type" : "button",
+			"x" : SCREEN_WIDTH // 2 - 70, "y" : SCREEN_HEIGHT - 60,
 			"default_image" : "d:/ymir work/ui/intro/select/dragon_left_button_01.sub",
 			"over_image" : "d:/ymir work/ui/intro/select/dragon_left_button_02.sub",
 			"down_image" : "d:/ymir work/ui/intro/select/dragon_left_button_03.sub",
 		},
 		{
-			"name" : "right_button",
-			"type" : "button",
-
-			"x" : SCREEN_WIDTH * (580 - 22) / 800,
-			"y" : SCREEN_HEIGHT * (505) / 600,
-
+			"name" : "right_button", "type" : "button",
+			"x" : SCREEN_WIDTH // 2 + 35, "y" : SCREEN_HEIGHT - 60,
 			"default_image" : "d:/ymir work/ui/intro/select/dragon_right_button_01.sub",
 			"over_image" : "d:/ymir work/ui/intro/select/dragon_right_button_02.sub",
 			"down_image" : "d:/ymir work/ui/intro/select/dragon_right_button_03.sub",
 		},
-
-
 	),
 }
