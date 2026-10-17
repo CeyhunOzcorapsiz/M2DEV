@@ -147,6 +147,12 @@ class GameWindow(ui.ScriptWindow):
 		constInfo.SET_DEFAULT_USE_ITEM_WEAPON_TABLE_ATTACK_BONUS()
 		constInfo.SET_DEFAULT_USE_SKILL_EFFECT_ENABLE()
 
+		try:
+			import atmosphere
+			atmosphere.ApplyMapAtmosphere(background.GetCurrentMapName())
+		except:
+			pass
+
 		# TWO_HANDED_WEAPON_ATTACK_SPEED_UP
 		constInfo.SET_TWO_HANDED_WEAPON_ATT_SPEED_DECREASE_VALUE()
 		# END_OF_TWO_HANDED_WEAPON_ATTACK_SPEED_UP
@@ -898,6 +904,12 @@ class GameWindow(ui.ScriptWindow):
 
 		if self.interface:
 			self.interface.SetMapName(mapName)
+
+		try:
+			import atmosphere
+			atmosphere.ApplyMapAtmosphere(background.GetCurrentMapName())
+		except:
+			pass
 	# END_OF_SHOW_LOCAL_MAP_NAME	
 
 	def BINARY_OpenAtlasWindow(self):
@@ -2325,10 +2337,6 @@ class GameWindow(ui.ScriptWindow):
 		if "light"==mode:
 			background.SetEnvironmentData(0)
 		elif "dark"==mode:
-
-			if not self.__IsXMasMap():
-				return
-
 			background.RegisterEnvironmentData(1, constInfo.ENVIRONMENT_NIGHT)
 			background.SetEnvironmentData(1)
 
@@ -2336,10 +2344,6 @@ class GameWindow(ui.ScriptWindow):
 		if "light"==mode:
 			self.curtain.SAFE_FadeOut(self.__DayMode_OnCompleteChangeToLight)
 		elif "dark"==mode:
-
-			if not self.__IsXMasMap():
-				return
-
 			self.curtain.SAFE_FadeOut(self.__DayMode_OnCompleteChangeToDark)
 
 	def __DayMode_OnCompleteChangeToLight(self):

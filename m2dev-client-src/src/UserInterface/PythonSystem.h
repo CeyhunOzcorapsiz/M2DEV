@@ -93,6 +93,13 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+			bool			bPostProcess;
+			bool			bFXAA;
+			bool			bBloom;
+			int				iColorPreset;
+			int				iAtmosphereMode;
+#endif
 		} TConfig;
 
 	public:
@@ -171,6 +178,19 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		int								GetFogLevel();
 		void							SetFogLevel(unsigned int level);
 		// MR-14: -- END OF -- Fog update by Alaric
+
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+		bool							IsPostProcess();
+		void							SetPostProcess(bool bFlag);
+		bool							IsFXAA();
+		void							SetFXAA(bool bFlag);
+		bool							IsBloom();
+		void							SetBloom(bool bFlag);
+		int								GetColorPreset();
+		void							SetColorPreset(int iPreset);
+		int								GetAtmosphereMode();
+		void							SetAtmosphereMode(int iMode);
+#endif
 
 	protected:
 		TResolution						m_ResolutionList[RESOLUTION_MAX_NUM];

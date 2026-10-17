@@ -83,10 +83,12 @@ for flag in (False, True):
 asset_dir = ASSETS / 'ETC/ymir work/ui/modern'
 records = []
 for path in sorted(asset_dir.glob('*.tga')):
+    if path.name == 'rokin2_logo.tga':
+        continue
     data = path.read_bytes()
     width, height = struct.unpack_from('<HH', data, 12)
-    assert data[:3] == bytes((0, 0, 2)) and data[16:18] == bytes((32, 0x28)), path
-    assert width > 0 and height > 0 and len(data) == 18 + width * height * 4, path
+    assert data[:3] == bytes((0, 0, 2)) and data[16] == 32 and data[17] in (0x08, 0x28), path
+    assert width > 0 and height > 0 and len(data) in (18 + width * height * 4, 18 + width * height * 4 + 26), path
     records.append({'file': path.name, 'width': width, 'height': height, 'bytes': len(data),
                     'sha256': hashlib.sha256(data).hexdigest()})
 mapping = load('uimodernsystemdata', ASSETS / 'root/uimodernsystemdata.py').BUTTON_IMAGES

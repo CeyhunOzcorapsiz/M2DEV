@@ -441,6 +441,84 @@ PyObject* systemSetAutoReconnect(PyObject*, PyObject* args) {
     Py_RETURN_NONE;
 }
 #endif
+
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+PyObject * systemIsPostProcess(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().IsPostProcess() ? 1 : 0);
+}
+
+PyObject * systemSetPostProcess(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag;
+	if (!PyTuple_GetInteger(poArgs, 0, &iFlag))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetPostProcess(iFlag == 1);
+	return Py_BuildNone();
+}
+
+PyObject * systemIsFXAA(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().IsFXAA() ? 1 : 0);
+}
+
+PyObject * systemSetFXAA(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag;
+	if (!PyTuple_GetInteger(poArgs, 0, &iFlag))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetFXAA(iFlag == 1);
+	return Py_BuildNone();
+}
+
+PyObject * systemIsBloom(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().IsBloom() ? 1 : 0);
+}
+
+PyObject * systemSetBloom(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag;
+	if (!PyTuple_GetInteger(poArgs, 0, &iFlag))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetBloom(iFlag == 1);
+	return Py_BuildNone();
+}
+
+PyObject * systemGetColorPreset(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetColorPreset());
+}
+
+PyObject * systemSetColorPreset(PyObject * poSelf, PyObject * poArgs)
+{
+	int iPreset;
+	if (!PyTuple_GetInteger(poArgs, 0, &iPreset))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetColorPreset(iPreset);
+	return Py_BuildNone();
+}
+
+PyObject * systemGetAtmosphereMode(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetAtmosphereMode());
+}
+
+PyObject * systemSetAtmosphereMode(PyObject * poSelf, PyObject * poArgs)
+{
+	int iMode;
+	if (!PyTuple_GetInteger(poArgs, 0, &iMode))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetAtmosphereMode(iMode);
+	return Py_BuildNone();
+}
+#endif
+
 void initsystem()
 {
 	static PyMethodDef s_methods[] =
@@ -463,6 +541,18 @@ void initsystem()
 		{ "GetFogLevel",				systemGetFogLevel,				METH_VARARGS },
 		{ "SetFogLevel",				systemSetFogLevel,				METH_VARARGS },
 		// MR-14: -- END OF -- Fog update by Alaric
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+		{ "IsPostProcess",				systemIsPostProcess,			METH_VARARGS },
+		{ "SetPostProcess",				systemSetPostProcess,			METH_VARARGS },
+		{ "IsFXAA",						systemIsFXAA,					METH_VARARGS },
+		{ "SetFXAA",					systemSetFXAA,					METH_VARARGS },
+		{ "IsBloom",					systemIsBloom,					METH_VARARGS },
+		{ "SetBloom",					systemSetBloom,					METH_VARARGS },
+		{ "GetColorPreset",				systemGetColorPreset,			METH_VARARGS },
+		{ "SetColorPreset",				systemSetColorPreset,			METH_VARARGS },
+		{ "GetAtmosphereMode",			systemGetAtmosphereMode,		METH_VARARGS },
+		{ "SetAtmosphereMode",			systemSetAtmosphereMode,		METH_VARARGS },
+#endif
 
 		{ "GetWidth",					systemGetWidth,					METH_VARARGS },
 		{ "GetHeight",					systemGetHeight,				METH_VARARGS },

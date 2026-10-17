@@ -164,6 +164,10 @@ void CPythonApplication::Exit()
 
 void CPythonApplication::RenderGame()
 {
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+	CPostProcessManager::Instance().BeginScene();
+#endif
+
 	float fAspect = m_kWndMgr.GetAspect();
 	float fFarClip = m_pyBackground.GetFarClip();
 
@@ -212,6 +216,10 @@ void CPythonApplication::RenderGame()
 	m_pyBackground.EndEnvironment();
 
 	m_pyBackground.RenderAfterLensFlare();
+
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+	CPostProcessManager::Instance().EndScene();
+#endif
 }
 
 void CPythonApplication::UpdateGame()
@@ -451,9 +459,16 @@ bool CPythonApplication::Process()
 			if (m_pyGraphic.IsLostDevice()) [[unlikely]] {
 				CPythonBackground& rkBG = CPythonBackground::Instance();
 				rkBG.ReleaseCharacterShadowTexture();
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+				CPostProcessManager::Instance().ReleaseDeviceObjects();
+#endif
 
-				if (m_pyGraphic.RestoreDevice())					
+				if (m_pyGraphic.RestoreDevice()) {					
 					rkBG.CreateCharacterShadowTexture();
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+					CPostProcessManager::Instance().RestoreDeviceObjects();
+#endif
+				}
 				else
 					canRender = false;				
 			}
@@ -609,9 +624,10 @@ bool CPythonApplication::CreateDevice(int width, int height, int Windowed, int b
 	switch (iRet)
 	{
 		case CGraphicDevice::CREATE_OK:
-			return true;
-
 		case CGraphicDevice::CREATE_REFRESHRATE:
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+			CPostProcessManager::Instance().Create(width, height);
+#endif
 			return true;
 
 		case CGraphicDevice::CREATE_ENUM:
@@ -652,6 +668,9 @@ bool CPythonApplication::CreateDevice(int width, int height, int Windowed, int b
 				{
 					CGrannyLODController::SetMinLODMode(true);
 				}
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+				CPostProcessManager::Instance().Create(width, height);
+#endif
 				return true;
 			}
 

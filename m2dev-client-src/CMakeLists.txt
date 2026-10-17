@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.19)
+cmake_minimum_required(VERSION 3.19)
 
 project(m2dev-client-src)
 
@@ -35,6 +35,10 @@ endif()
 option(ENABLE_COMBAT_VFX "Enable K19 layered hit effects from locale/common/vfx_profile.txt" OFF)
 if(ENABLE_COMBAT_VFX)
     add_compile_definitions(ENABLE_COMBAT_VFX)
+endif()
+option(ENABLE_GRAPHICS_POSTPROCESS "Enable post-process pipeline: FXAA, bloom, tonemapping, vignette (GFX-01)" ON)
+if(ENABLE_GRAPHICS_POSTPROCESS)
+    add_compile_definitions(ENABLE_GRAPHICS_POSTPROCESS)
 endif()
 option(ENABLE_MARKET_HISTORY "Enable Pazar Aynasi+ price history client" OFF)
 if(ENABLE_MARKET_HISTORY)
