@@ -52,6 +52,8 @@ CHAT_SEND_CHAT	Send chat
 CHAT_SEND_MEMO	Send whisper[Shift+Enter]	
 CHAT_SHOUT	Call	
 CHAT_SHOUT_LIMIT	You can only call every 15 seconds.	
+CHAT_MARKET	Market	
+CHAT_SYSTEM	System	
 CREATE_ERROR_GM_NAME	You are not allowed to use 'GM' in your character name.	
 CREATE_ERROR_INSULT_NAME	This name is invalid.	
 CREATE_EXIST_SAME_NAME	Another character already has this name.	
