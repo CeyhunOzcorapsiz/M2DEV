@@ -115,8 +115,8 @@ class LoadingWindow(ui.ScriptWindow):
 			print(("LoadingWindow.Open.LoadImage - %s File Load Error" % (imgFileName)))
 			self.loadingImage.Hide()
 
-		width = float(wndMgr.GetScreenWidth()) / float(self.loadingImage.GetWidth())
-		height = float(wndMgr.GetScreenHeight()) / float(self.loadingImage.GetHeight())
+		width = float(wndMgr.GetScreenWidth()) / max(1.0, float(self.loadingImage.GetWidth()))
+		height = float(wndMgr.GetScreenHeight()) / max(1.0, float(self.loadingImage.GetHeight()))
 		self.loadingImage.SetScale(width, height)
 
 		# If coordinates were set prior to Open() (e.g. SetTestGamePhase), update map info
