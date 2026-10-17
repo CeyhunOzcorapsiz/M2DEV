@@ -456,6 +456,24 @@ class PartyMenu(ui.ThinBoard):
 		parity.Show()
 		self.modeButtonList[player.PARTY_EXP_DISTRIBUTION_PARITY] = parity
 
+		self.lootTitle = ui.MakeTextLine(self)
+		self.lootTitle.SetText("Ganimet Kuralı")
+
+		self.lootMode = 0
+		self.LOOT_NAMES = ["Serbest", "Sırayla", "Rastgele"]
+
+		lootBtn = ui.Button()
+		lootBtn.SetParent(self)
+		lootBtn.SetWindowHorizontalAlignCenter()
+		lootBtn.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
+		lootBtn.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
+		lootBtn.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
+		lootBtn.SetText("Drop: Serbest")
+		lootBtn.SetToolTipText("Parti Ganimet Paylaşım Modu")
+		lootBtn.SetEvent(ui.__mem_func__(self.OnClickCycleLootMode))
+		lootBtn.Show()
+		self.lootButton = lootBtn
+
 		self.ChangePartyParameter(self.distributionMode)
 
 	def __CreateButtons(self):
@@ -500,6 +518,11 @@ class PartyMenu(ui.ThinBoard):
 		for button in list(self.modeButtonList.values()):
 			button.SetPosition(0, yPos)
 			yPos += 25
+
+		if hasattr(self, "lootTitle") and self.lootTitle:
+			self.lootTitle.SetPosition(0, yPos + 4)
+		if hasattr(self, "lootButton") and self.lootButton:
+			self.lootButton.SetPosition(0, yPos + 20)
 
 		self.UpdateRect()
 
@@ -564,6 +587,17 @@ class PartyMenu(ui.ThinBoard):
 		except:
 			pass
 
+	def OnClickCycleLootMode(self):
+		if not self.isLeader:
+			import chat
+			chat.AppendChat(chat.CHAT_TYPE_INFO, "[Parti] Ganimet kuralını yalnızca parti lideri değiştirebilir.")
+			return
+		self.lootMode = (self.lootMode + 1) % len(self.LOOT_NAMES)
+		modeName = self.LOOT_NAMES[self.lootMode]
+		self.lootButton.SetText("Drop: " + modeName)
+		import chat
+		chat.AppendChat(chat.CHAT_TYPE_PARTY, "[Parti] Ganimet paylaşım kuralı güncellendi: %s" % modeName)
+
 class PartyWindow(ui.Window):
 
 	def __init__(self):
@@ -607,7 +641,7 @@ class PartyWindow(ui.Window):
 
 	def __CreatePartyMenu(self):
 		partyMenu = PartyMenu()
-		partyMenu.SetSize(106, 70 + 70)
+		partyMenu.SetSize(106, 195)
 		partyMenu.Hide()
 		self.partyMenu = partyMenu
 

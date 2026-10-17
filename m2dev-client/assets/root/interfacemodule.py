@@ -70,6 +70,8 @@ class Interface(object):
 		self.wndBuildProfiles = None
 		self.wndMobInfo = None
 		self.wndJourneyGuide = None
+		self.wndTitleBadge = None
+		self.wndLFG = None
 		self.windowOpenPosition = 0
 		self.dlgWhisperWithoutTarget = None
 		self.inputDialog = None
@@ -427,6 +429,12 @@ class Interface(object):
 		if getattr(self, "wndJourneyGuide", None):
 			self.wndJourneyGuide.Destroy()
 			self.wndJourneyGuide = None
+		if getattr(self, "wndTitleBadge", None):
+			self.wndTitleBadge.Destroy()
+			self.wndTitleBadge = None
+		if getattr(self, "wndLFG", None):
+			self.wndLFG.Destroy()
+			self.wndLFG = None
 		if self.dlgWhisperWithoutTarget:
 			self.dlgWhisperWithoutTarget.Destroy()
 			del self.dlgWhisperWithoutTarget
@@ -2047,6 +2055,32 @@ class Interface(object):
 			self.wndJourneyGuide.Close()
 		else:
 			self.wndJourneyGuide.Open()
+
+	def ToggleTitleBadgeWindow(self):
+		if not self.wndTitleBadge:
+			try:
+				import uititlebadge
+				self.wndTitleBadge = uititlebadge.TitleBadgeWindow(self)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Unvan Penceresi Hatası] " + str(e))
+				return
+		if self.wndTitleBadge.IsShow():
+			self.wndTitleBadge.Close()
+		else:
+			self.wndTitleBadge.Open()
+
+	def ToggleLFGWindow(self):
+		if not self.wndLFG:
+			try:
+				import uilfg
+				self.wndLFG = uilfg.LFGWindow(self)
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Grup Bulucu Hatası] " + str(e))
+				return
+		if self.wndLFG.IsShow():
+			self.wndLFG.Close()
+		else:
+			self.wndLFG.Open()
 
 	def ToggleSwitchbot(self):
 		if not self.wndSwitchbot:

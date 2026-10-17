@@ -262,6 +262,14 @@ class ChatLine(ui.EditLine):
 			self.interface.ToggleJourneyGuideWindow()
 			self.__ResetChat()
 			return
+		elif (cmd in ("/title", "/unvan")) and getattr(self, "interface", None):
+			self.interface.ToggleTitleBadgeWindow()
+			self.__ResetChat()
+			return
+		elif (cmd in ("/lfg", "/grup", "/parti_bul")) and getattr(self, "interface", None):
+			self.interface.ToggleLFGWindow()
+			self.__ResetChat()
+			return
 		self.__SendChatPacket(text, chat.CHAT_TYPE_TALKING)
 		self.__ResetChat()
 

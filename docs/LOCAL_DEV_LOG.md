@@ -258,3 +258,54 @@
 - `m2dev-client/assets/root/uiwhattodo.py` *(Yeni)*
 
 ---
+
+## 📌 Kayıt 5: D2 — Topluluk Araçları: Unvan & Rozet Sistemi (D2.1), Zindan Grup Bulucu LFG (D2.2) & Parti Ganimet Kuralları (D2.3)
+
+- **Tarih:** 18 Ekim 2026, 00:35
+- **Yerel Dal (Branch):** `codex/community-titles-lfg`
+- **Durum:** ✅ Yerel Python syntax ve modern UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. Unvan ve Rozet Sistemi (D2.1 — `uititlebadge.py`)
+- [uititlebadge.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uititlebadge.py) eklendi.
+- **14 Prestij Unvanı & Rozet Kataloğu:**
+  - **PvE & Zindan:** *Ejderha Katili* (🐉), *Azrail'in Sonu* (💀), *Barones Avcısı* (🕷️), *Zindan Fatihi* (🏰).
+  - **Keşif & Yolculuk:** *Kadim Kaşif* (🧭), *Sürgün Yolcusu* (⚡), *Büyük Usta* (🌟), *Yıldızların Efendisi* (✨).
+  - **Zanaat & Gelişim:** *Usta Biyolog* (🌿), *Demirci Dostu* (🔨), *Efsun Mimarı* (🔮), *Kadim Simyager* (💎).
+  - **Topluluk:** *Pazar Baronu* (💰), *Şanlı Lider* (👑).
+- **Canlı İsim Önizleme Kartı:** Seçilen unvanın renkli rozetiyle karakter ismi üzerinde nasıl duracağı anlık olarak sergilenir (`[ 🐉 Ejderha Katili ] KarakterAdı`).
+- **Kalıcı Yapılandırma:** Aktif unvan seçimi `config/title_data.json` içinde karakter adına özel saklanır (`SaveActiveTitle`, `GetActiveTitle`).
+- **Erişim:** `/title`, `/unvan` sohbet komutları veya Sistem Hub.
+
+### 2. Zindan Grup Bulucu ve LFG Lobisi (D2.2 — `uilfg.py`)
+- [uilfg.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uilfg.py) eklendi.
+- **İki Sekmeli Lobi Merkezi:**
+  - **Açık Lobiler:** Tüm aktif zindan takımlarının listesi (Zindan Adı, Lider, Seviye Sınırı, Aranan Rol, Doluluk ve Açıklama). Tek tıkla `[ Katıl ]` (liderle fısıltı açar) ve `[ Yenile ]`.
+  - **+ Yeni Lobi Kur:** Zindan seçimi (Kule, Barones, Katakomb, Kristal Oda, Nemere, Razadör, Kadim Zindanlar), aranan rol (🛡️ Tank, ⚔️ DPS, 💖 Şifacı/Destek, 🌐 Herhangi), minimum seviye sınırı ve özel açıklama girişi.
+- **Erişim:** `L` kısayolu (`DIK_L`), `/lfg`, `/grup` sohbet komutları veya Sistem Hub.
+
+### 3. Parti Ganimet Dağıtım Kuralları (D2.3 — `uiparty.py`)
+- [uiparty.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiparty.py) içine parti ganimet paylaşım kontrolleri eklendi:
+  - Parti menüsüne `Ganimet Kuralı` butonu entegre edildi.
+  - Parti lideri tek tıkla 3 mod arasında geçiş yapabilir:
+    - `Drop: Serbest` (Herkes kendi düşürdüğü ganimeti alır).
+    - `Drop: Sırayla` (Ganimetler parti üyelerine sırayla paylaştırılır).
+    - `Drop: Rastgele` (Ganimetler parti üyelerine şans zarıyla dağıtılır).
+  - Kural değiştiğinde parti kanalında (`CHAT_TYPE_PARTY`) tüm üyelere otomatik bildirim metni gönderilir.
+
+### 4. Sistem ve Kısayol Entegrasyonları
+- [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py): `ToggleTitleBadgeWindow` ve `ToggleLFGWindow` pencereleri kaydedildi, `Close()` bellek temizliği bağlandı.
+- [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py): `titles` ve `lfg` katalog girdileri eklendi.
+- [game.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/game.py): `L` tuşu LFG penceresini açacak şekilde eşlendi (`app.DIK_L`).
+- [uichat.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uichat.py): `/title`, `/unvan`, `/lfg`, `/grup`, `/parti_bul` komutları yerel arayüze bağlandı.
+
+### Değişen / Eklenen Dosyalar
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uichat.py`
+- `m2dev-client/assets/root/uilfg.py` *(Yeni)*
+- `m2dev-client/assets/root/uiparty.py`
+- `m2dev-client/assets/root/uititlebadge.py` *(Yeni)*
+
+---

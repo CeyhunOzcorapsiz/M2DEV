@@ -21,6 +21,7 @@ __pycache__/
 # Build directories and compiler outputs
 /m2dev-server-src/build/
 /m2dev-client-src/build/
+/build-overhaul/
 **/build/
 # zstd's source-controlled CMake build scripts are inputs, not generated output.
 !m2dev-client-src/vendor/zstd-1.5.7/build/

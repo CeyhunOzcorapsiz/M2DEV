@@ -348,6 +348,7 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_F12]	= lambda: self.interface.ToggleDPSMeterWindow() if app.IsPressed(app.DIK_LSHIFT) else self.interface.ToggleLiveLootWindow()
 		onPressKeyDict[app.DIK_B]	= lambda: self.interface.ToggleBuildProfilesWindow()
 		onPressKeyDict[app.DIK_H]	= lambda: self.interface.ToggleJourneyGuideWindow()
+		onPressKeyDict[app.DIK_L]	= lambda: self.interface.ToggleLFGWindow()
 		onPressKeyDict[app.DIK_U]	= lambda: self.interface.ToggleEmblemWindow()
 		onPressKeyDict[app.DIK_Y]	= lambda: self.interface.ToggleAlternativeArtsHUD()
 
