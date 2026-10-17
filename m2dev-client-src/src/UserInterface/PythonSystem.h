@@ -93,6 +93,13 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+#ifdef ENABLE_PERFORMANCE_CROWD
+			int				iVisiblePlayerLimit;
+			bool			bHideShopTitles;
+			bool			bHideShopBodies;
+			int				iPetVisibility;
+			int				iEffectLOD;
+#endif
 		} TConfig;
 
 	public:
@@ -137,6 +144,18 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetAlwaysShowNameFlag(int iFlag);
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
+#ifdef ENABLE_PERFORMANCE_CROWD
+		int								GetVisiblePlayerLimit();
+		void							SetVisiblePlayerLimit(int iLimit);
+		bool							IsHideShopTitles();
+		void							SetHideShopTitles(bool bFlag);
+		bool							IsHideShopBodies();
+		void							SetHideShopBodies(bool bFlag);
+		int								GetPetVisibility();
+		void							SetPetVisibility(int iMode);
+		int								GetEffectLOD();
+		void							SetEffectLOD(int iLOD);
+#endif
 
 		// Window
 		void							SaveWindowStatus(int iIndex, int iVisible, int iMinimized, int ix, int iy, int iHeight);

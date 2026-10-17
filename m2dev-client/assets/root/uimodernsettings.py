@@ -17,6 +17,7 @@ CHANNEL = hasattr(net, "SendChannelTransfer")
 CHANNEL_TAB = 4 if DISPLAY else 3
 SCALE = hasattr(systemSetting, "GetUIScale")
 RECONNECT = hasattr(systemSetting, "GetAutoReconnect")
+PERF_CROWD = hasattr(systemSetting, "GetVisiblePlayerLimit")
 SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge shadow", 0),
     ("Sis mesafesi fog", 0), ("Kamera mesafesi", 0), ("Zemin işleme CPU GPU", 0),
     ("Müzik ses parça", 1), ("Efektler ses", 1), ("Sohbet chat", 2),
@@ -36,6 +37,9 @@ def SearchSettings(query):
         catalog.append(("Otomatik yeniden bağlanma bağlantı reconnect", CHANNEL_TAB if CHANNEL else 2))
     if CHANNEL:
         catalog.append(("Kanal değişimi bağlantı channel",CHANNEL_TAB))
+    if PERF_CROWD:
+        catalog.extend((("Oyuncu sınırı kalabalık fps", 2), ("Pet gösterimi yoldaş", 2),
+                        ("Efekt lod detay", 2)))
     if DISPLAY:
         catalog.extend((("Pencere modu kenarlıksız tam ekran", 3), ("Monitör ekran seçimi", 3),
                         ("Pencere konumu ortala kaydet", 3)))
@@ -77,6 +81,12 @@ def ReadSettings():
     if RESOLUTIONS:
         width, height = systemSetting.GetCurrentResolution()[:2]
         values.update(displayWidth=width, displayHeight=height, _resolutionDirty=False)
+    if PERF_CROWD:
+        limit = systemSetting.GetVisiblePlayerLimit()
+        limitIndex = 0 if limit == 0 else (1 if limit == 32 else (2 if limit == 64 else 3))
+        values["playerLimit"] = limitIndex
+        values["petVisibility"] = min(2, max(0, int(systemSetting.GetPetVisibility())))
+        values["effectLOD"] = min(2, max(0, int(systemSetting.GetEffectLOD())))
     return values
 
 def SetSettings(values, includeTiling=False):
@@ -91,6 +101,14 @@ def SetSettings(values, includeTiling=False):
     snd.SetSoundVolume(values["sound"])
     for key, label, getter, setter in FLAGS:
         getattr(systemSetting, setter)(values[key])
+    if PERF_CROWD:
+        if "playerLimit" in values:
+            limitMap = (0, 32, 64, 128)
+            systemSetting.SetVisiblePlayerLimit(limitMap[values["playerLimit"] % len(limitMap)])
+        if "petVisibility" in values:
+            systemSetting.SetPetVisibility(values["petVisibility"])
+        if "effectLOD" in values:
+            systemSetting.SetEffectLOD(values["effectLOD"])
     import uiPrivateShopBuilder
     uiPrivateShopBuilder.UpdateADBoard()
     if includeTiling:
@@ -178,15 +196,25 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.trackLabel = self.Text(sound, 264, 131, "")
         self.RefreshMusic()
         self.Text(sound, 12, 170, "Parça seçimi ayrı bir işlemdir ve hemen kaydedilir.")
-        self.Text(sound, 12, 198, "Ses düzeylerini denemek için Önizle; saklamak için Uygula.")
-        for index, (key, name, getter, setter) in enumerate(FLAGS):
-            self.Choice(game, key, name, ("Kapalı", "Açık"), 36 + index * 48)
-        if SCALE:
-            self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 232)
-            self.Text(game, 12, 266, "* Yeniden başlatılır. Küçük pencerelerde güvenli %100 kullanılır.")
-        if RECONNECT:
-            connection = self.panels[CHANNEL_TAB] if CHANNEL else game
-            self.Choice(connection, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 20 if CHANNEL else 286)
+        if PERF_CROWD:
+            for index, (key, name, getter, setter) in enumerate(FLAGS):
+                self.Choice(game, key, name, ("Kapalı", "Açık"), 14 + index * 36, compact=True)
+            self.Choice(game, "playerLimit", "Oyuncu sınırı", ("Sınırsız", "32", "64", "128"), 158, compact=True)
+            self.Choice(game, "petVisibility", "Pet gösterimi", ("Tümü", "Benim", "Gizle"), 196, compact=True)
+            self.Choice(game, "effectLOD", "Efekt detayı", ("Düşük", "Orta", "Yüksek"), 234, compact=True)
+            if SCALE:
+                self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 272, compact=True)
+            if RECONNECT and not CHANNEL:
+                self.Choice(game, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 296, compact=True)
+        else:
+            for index, (key, name, getter, setter) in enumerate(FLAGS):
+                self.Choice(game, key, name, ("Kapalı", "Açık"), 36 + index * 48)
+            if SCALE:
+                self.Choice(game, "uiScale", "UI ölçeği*", ("%100", "%125", "%150"), 232)
+                self.Text(game, 12, 266, "* Yeniden başlatılır. Küçük pencerelerde güvenli %100 kullanılır.")
+            if RECONNECT:
+                connection = self.panels[CHANNEL_TAB] if CHANNEL else game
+                self.Choice(connection, "reconnect", "Yeniden bağlan", ("Kapalı", "Açık"), 20 if CHANNEL else 286)
         if CHANNEL:
             connection=self.panels[CHANNEL_TAB]
             self.channelLabel=self.Text(connection,12,80,"")
@@ -426,6 +454,19 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         self.StopPreview()
         for key, value in zip(("shadow", "fog", "camera"), PROFILES[name]):
             self.pending[key] = value
+        if PERF_CROWD:
+            if name == "Düşük":
+                self.pending["playerLimit"] = 1
+                self.pending["petVisibility"] = 2
+                self.pending["effectLOD"] = 0
+            elif name == "Orta":
+                self.pending["playerLimit"] = 2
+                self.pending["petVisibility"] = 1
+                self.pending["effectLOD"] = 1
+            elif name == "Yüksek":
+                self.pending["playerLimit"] = 0
+                self.pending["petVisibility"] = 0
+                self.pending["effectLOD"] = 2
         self.Render()
 
     def Render(self):

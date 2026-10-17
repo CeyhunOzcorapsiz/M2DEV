@@ -2,6 +2,7 @@
 #include "pythoncharactermanager.h"
 #include "PythonBackground.h"
 #include "PythonNonPlayer.h"
+#include "PythonSystem.h"
 #include "AbstractPlayer.h"
 #include "packet.h"
 
@@ -481,8 +482,94 @@ void CPythonCharacterManager::__RenderSortedAliveActorList()
 	fSortFunc.v3CameraPosition = pCamera->GetEye();
 
 	std::sort(s_kVct_pkInstAliveSort.begin(), s_kVct_pkInstAliveSort.end(), fSortFunc);
+
+#ifdef ENABLE_PERFORMANCE_CROWD
+	CPythonSystem& rkSys = CPythonSystem::Instance();
+	const int iPlayerLimit = rkSys.GetVisiblePlayerLimit();
+	const int iPetVisibility = rkSys.GetPetVisibility();
+	const bool bHideShopBodies = rkSys.IsHideShopBodies();
+	const int iEffectLOD = rkSys.GetEffectLOD();
+
+	CInstanceBase* pkInstMain = GetMainInstancePtr();
+	CInstanceBase* pkInstPicked = OLD_GetPickedInstancePtr();
+
+	int iRenderedPCs = 0;
+	const D3DXVECTOR3& v3CamPos = pCamera->GetEye();
+
+	float fMaxTraceDistSq = 1e12f;
+	if (iEffectLOD == 0) // Low
+		fMaxTraceDistSq = 1200.0f * 1200.0f;
+	else if (iEffectLOD == 1) // Medium
+		fMaxTraceDistSq = 2500.0f * 2500.0f;
+
+	for (size_t idx = 0; idx < s_kVct_pkInstAliveSort.size(); ++idx)
+	{
+		CInstanceBase* pkInst = s_kVct_pkInstAliveSort[idx];
+		if (!pkInst)
+			continue;
+
+		bool bCull = false;
+
+		// 1. Pet visibility
+		if (pkInst->IsPet())
+		{
+			if (iPetVisibility == 2)
+			{
+				bCull = true;
+			}
+			else if (iPetVisibility == 1)
+			{
+				if (pkInstMain && pkInst->NEW_GetDistanceFromDestInstanceSquared(*pkInstMain) > (450.0f * 450.0f))
+					bCull = true;
+			}
+		}
+
+		// 2. Private shop bodies
+		if (!bCull && bHideShopBodies && pkInst->IsPrivateShop())
+		{
+			if (pkInst != pkInstPicked)
+				bCull = true;
+		}
+
+		// 3. Player count limit
+		if (!bCull && pkInst->IsPC())
+		{
+			bool bIsProtected = (pkInst == pkInstMain) ||
+			                    (pkInst == pkInstPicked) ||
+			                    pkInst->IsPartyMember() ||
+			                    (pkInstMain && pkInst->GetGuildID() != 0 && pkInst->GetGuildID() == pkInstMain->GetGuildID());
+
+			if (!bIsProtected)
+			{
+				iRenderedPCs++;
+				if (iPlayerLimit > 0 && iRenderedPCs > iPlayerLimit)
+					bCull = true;
+			}
+		}
+
+		pkInst->SetCulled(bCull);
+
+		if (!bCull)
+		{
+			pkInst->Render();
+
+			// Effect LOD check for weapon traces
+			D3DXVECTOR3 v3Pos;
+			pkInst->NEW_GetPixelPosition(&v3Pos);
+			v3Pos.y *= -1;
+			D3DXVECTOR3 v3Diff = v3Pos - v3CamPos;
+			float fDistSq = D3DXVec3Dot(&v3Diff, &v3Diff);
+
+			if (fDistSq <= fMaxTraceDistSq)
+			{
+				pkInst->RenderTrace();
+			}
+		}
+	}
+#else
 	std::for_each(s_kVct_pkInstAliveSort.begin(), s_kVct_pkInstAliveSort.end(), FCharacterInstanceRender());
 	std::for_each(s_kVct_pkInstAliveSort.begin(), s_kVct_pkInstAliveSort.end(), FCharacterInstanceRenderTrace());
+#endif
 }
 
 void CPythonCharacterManager::__RenderSortedDeadActorList()

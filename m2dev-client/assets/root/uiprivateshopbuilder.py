@@ -100,6 +100,17 @@ class PrivateShopAdvertisementBoard(ui.ThinBoard):
 		if not self.vid:
 			return
 
+		if hasattr(systemSetting, "IsHideShopTitles") and systemSetting.IsHideShopTitles():
+			if player.GetMainCharacterIndex() == self.vid:
+				self.Show()
+				x, y = chr.GetProjectPosition(self.vid, 220)
+				if hasattr(wndMgr, "PhysicalToLogical"):
+					x, y = wndMgr.PhysicalToLogical(x, y)
+				self.SetPosition(x - self.GetWidth()/2, y - self.GetHeight()/2)
+			else:
+				self.Hide()
+			return
+
 		if systemSetting.IsShowSalesText():
 			self.Show()
 			x, y = chr.GetProjectPosition(self.vid, 220)

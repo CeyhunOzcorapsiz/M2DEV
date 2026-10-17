@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.19)
+cmake_minimum_required(VERSION 3.19)
 
 project(m2dev-client-src)
 
@@ -98,6 +98,10 @@ if(ENABLE_CHANNEL_CHANGE AND NOT ENABLE_AUTO_RECONNECT)
     message(FATAL_ERROR "Channel transfer requires the validated fresh-auth reconnect flow")
 endif()
 option(ENABLE_WINDOW_RESIZE "Enable tested window resize and reset rollback path" OFF)
+option(ENABLE_PERFORMANCE_CROWD "Enable crowd actor culling, player limit, and effect LOD (GFX-03)" ON)
+if(ENABLE_PERFORMANCE_CROWD)
+    add_compile_definitions(ENABLE_PERFORMANCE_CROWD)
+endif()
 
 set(CMAKE_MODULE_PATH
 	${CMAKE_MODULE_PATH}

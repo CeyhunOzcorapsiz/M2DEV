@@ -331,6 +331,13 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bAlwaysShowName	= DEFAULT_VALUE_ALWAYS_SHOW_NAME;
 	m_Config.bShowDamage		= true;
 	m_Config.bShowSalesText		= true;
+#ifdef ENABLE_PERFORMANCE_CROWD
+	m_Config.iVisiblePlayerLimit = 64;
+	m_Config.bHideShopTitles = false;
+	m_Config.bHideShopBodies = false;
+	m_Config.iPetVisibility = 0;
+	m_Config.iEffectLOD = 1;
+#endif
 }
 
 bool CPythonSystem::IsWindowed()
@@ -503,6 +510,18 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowDamage = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SHOW_SALESTEXT"))
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
+#ifdef ENABLE_PERFORMANCE_CROWD
+		else if (!stricmp(command, "VISIBLE_PLAYER_LIMIT"))
+			m_Config.iVisiblePlayerLimit = atoi(value);
+		else if (!stricmp(command, "HIDE_SHOP_TITLES"))
+			m_Config.bHideShopTitles = atoi(value) == 1;
+		else if (!stricmp(command, "HIDE_SHOP_BODIES"))
+			m_Config.bHideShopBodies = atoi(value) == 1;
+		else if (!stricmp(command, "PET_VISIBILITY"))
+			m_Config.iPetVisibility = atoi(value);
+		else if (!stricmp(command, "EFFECT_LOD"))
+			m_Config.iEffectLOD = atoi(value);
+#endif
 	}
 
 #ifdef ENABLE_WINDOW_RESIZE
@@ -625,6 +644,13 @@ bool CPythonSystem::SaveConfig()
     fprintf(fp, "CAMERA_DISTANCE_INDEX\t%d\n", m_Config.cameraDistanceIndex);
 #endif
 	// MR-14: -- END OF -- Fog update by Alaric
+#ifdef ENABLE_PERFORMANCE_CROWD
+	fprintf(fp, "VISIBLE_PLAYER_LIMIT\t%d\n", m_Config.iVisiblePlayerLimit);
+	fprintf(fp, "HIDE_SHOP_TITLES\t%d\n", m_Config.bHideShopTitles ? 1 : 0);
+	fprintf(fp, "HIDE_SHOP_BODIES\t%d\n", m_Config.bHideShopBodies ? 1 : 0);
+	fprintf(fp, "PET_VISIBILITY\t%d\n", m_Config.iPetVisibility);
+	fprintf(fp, "EFFECT_LOD\t%d\n", m_Config.iEffectLOD);
+#endif
 	fprintf(fp, "\n");
 
 #ifdef ENABLE_MODERN_UI
@@ -774,3 +800,55 @@ CPythonSystem::~CPythonSystem()
 {
 	assert(m_poInterfaceHandler==NULL && "CPythonSystem MUST CLEAR!");
 }
+
+#ifdef ENABLE_PERFORMANCE_CROWD
+int CPythonSystem::GetVisiblePlayerLimit()
+{
+	return m_Config.iVisiblePlayerLimit;
+}
+
+void CPythonSystem::SetVisiblePlayerLimit(int iLimit)
+{
+	m_Config.iVisiblePlayerLimit = iLimit;
+}
+
+bool CPythonSystem::IsHideShopTitles()
+{
+	return m_Config.bHideShopTitles;
+}
+
+void CPythonSystem::SetHideShopTitles(bool bFlag)
+{
+	m_Config.bHideShopTitles = bFlag;
+}
+
+bool CPythonSystem::IsHideShopBodies()
+{
+	return m_Config.bHideShopBodies;
+}
+
+void CPythonSystem::SetHideShopBodies(bool bFlag)
+{
+	m_Config.bHideShopBodies = bFlag;
+}
+
+int CPythonSystem::GetPetVisibility()
+{
+	return m_Config.iPetVisibility;
+}
+
+void CPythonSystem::SetPetVisibility(int iMode)
+{
+	m_Config.iPetVisibility = iMode;
+}
+
+int CPythonSystem::GetEffectLOD()
+{
+	return m_Config.iEffectLOD;
+}
+
+void CPythonSystem::SetEffectLOD(int iLOD)
+{
+	m_Config.iEffectLOD = iLOD;
+}
+#endif

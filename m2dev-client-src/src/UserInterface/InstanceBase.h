@@ -1114,6 +1114,15 @@ class CInstanceBase
 	public:
 		DWORD GetLevel() const { return m_dwLevel; }
 		void SetLevel(DWORD dwLvl);
+#ifdef ENABLE_PERFORMANCE_CROWD
+		bool IsCulled() const { return m_bCulled; }
+		void SetCulled(bool bCulled) { m_bCulled = bCulled; }
+		bool IsPet();
+		bool IsPrivateShop();
+	protected:
+		bool m_bCulled;
+	public:
+#endif
 };
 
 inline int RaceToJob(int race)
