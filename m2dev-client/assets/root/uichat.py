@@ -245,6 +245,15 @@ class ChatLine(ui.EditLine):
 		self.lastShoutTime = app.GetTime()
 
 	def __SendTalkingChatPacket(self, text):
+		clean = text.strip().lower()
+		if clean in ("/portal", "/gecit", "/geçit", "/kadim") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleAncientPortalsWindow()
+			self.__ResetChat()
+			return
+		elif clean in ("/defense", "/savunma", "/dalga", "/arena") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleWaveDefenseWidget()
+			self.__ResetChat()
+			return
 		self.__SendChatPacket(text, chat.CHAT_TYPE_TALKING)
 		self.__ResetChat()
 

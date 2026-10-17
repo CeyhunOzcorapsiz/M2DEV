@@ -33,6 +33,8 @@ ENTRIES = (
     entry("lootfilter", "collection", "Toplama Filtresi", "Loot Filter", "Mevcut loot filtresi. Kısayol: F6", "Existing loot filter. Shortcut: F6", "ToggleLootFilter", aliases="pickup filter toplama"),
     entry("companion", "collection", "Yoldaş Merkezi", "Companion Centre", "Planlı: pet rolleri, ekipman ve sefer. FAZ 7/11 bekleniyor.", "Planned: pet roles, equipment and expeditions. Requires phases 7/11.", aliases="pet mastery companion yoldaş yoldas sefer"),
     entry("styles", "collection", "Görünüm Arşivi", "Style Archive", "Planlı: kozmetik koleksiyon ve kaynak önizlemesi. Kalıcı savaş gücü vermez.", "Planned: cosmetic collection and source previews. Grants no permanent combat power.", aliases="costume skin cosmetic kostüm kostum görünüm gorunum"),
+    entry("portals", "explore", "Kadim Geçitler", "Ancient Portals", "Modifikatörlü harita ağı, 10 kademe zorluk ve mutatörler.", "Modifier-based map network, 10 tiers of difficulty and mutators.", "ToggleAncientPortalsWindow", aliases="portal geçit gecit kadim atlas tier zindan"),
+    entry("wavedefense", "explore", "Kristal Savunması", "Wave Defense", "Kristal savunma arenası, 20 dalga ve kooperatif grup mücadelesi.", "Wave defense arena, 20 waves and cooperative group challenges.", "ToggleWaveDefenseWidget", aliases="savunma dalga arena wave defense kristal"),
 )
 BY_KEY = dict((item["key"], item) for item in ENTRIES)
 
