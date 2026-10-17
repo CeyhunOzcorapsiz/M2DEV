@@ -35,6 +35,10 @@ void CPythonApplication::OnSizeChange(int width, int height)
 	manager.SetResolution(width, height);
 	manager.SetScreenSize(width, height);
 #endif
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+	if (width > 0 && height > 0)
+		CPostProcessManager::Instance().OnResize(width, height);
+#endif
 }
 
 #ifdef ENABLE_WINDOW_RESIZE

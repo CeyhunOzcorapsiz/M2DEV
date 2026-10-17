@@ -77,3 +77,111 @@ void CPixelShader::Set()
 {
 	STATEMANAGER.SetPixelShader(m_handle);
 }
+
+void CPixelShader::Reset()
+{
+	STATEMANAGER.SetPixelShader(nullptr);
+}
+
+bool CPixelShader::CreateFromHLSLString(const char* szSource, const char* szEntryPoint, const char* szProfile)
+{
+	Destroy();
+
+	if (!szSource || !*szSource)
+		return false;
+
+	LPD3DXBUFFER lpd3dxShaderBuffer = nullptr;
+	LPD3DXBUFFER lpd3dxErrorBuffer = nullptr;
+
+	HRESULT hr = D3DXCompileShader(
+		szSource,
+		(UINT)strlen(szSource),
+		nullptr,
+		nullptr,
+		szEntryPoint ? szEntryPoint : "main",
+		szProfile ? szProfile : "ps_3_0",
+		0,
+		&lpd3dxShaderBuffer,
+		&lpd3dxErrorBuffer,
+		nullptr
+	);
+
+	if (FAILED(hr))
+	{
+		if (lpd3dxErrorBuffer)
+		{
+			const char* err = (const char*)lpd3dxErrorBuffer->GetBufferPointer();
+			TraceError("HLSL shader compile error: %s", err);
+			lpd3dxErrorBuffer->Release();
+		}
+		if (lpd3dxShaderBuffer)
+			lpd3dxShaderBuffer->Release();
+		return false;
+	}
+
+	if (lpd3dxErrorBuffer)
+		lpd3dxErrorBuffer->Release();
+
+	CDirect3DXBuffer shaderBuffer(lpd3dxShaderBuffer);
+
+	if (FAILED(ms_lpd3dDevice->CreatePixelShader(
+		(DWORD*)shaderBuffer.GetPointer(),
+		&m_handle)))
+	{
+		return false;
+	}
+
+	return true;
+}
+
+bool CPixelShader::CreateFromHLSLFile(const char* c_szFileName, const char* szEntryPoint, const char* szProfile)
+{
+	Destroy();
+
+	if (!c_szFileName || !*c_szFileName)
+		return false;
+
+	std::wstring wFileName = Utf8ToWide(c_szFileName);
+
+	LPD3DXBUFFER lpd3dxShaderBuffer = nullptr;
+	LPD3DXBUFFER lpd3dxErrorBuffer = nullptr;
+
+	HRESULT hr = D3DXCompileShaderFromFileW(
+		wFileName.c_str(),
+		nullptr,
+		nullptr,
+		szEntryPoint ? szEntryPoint : "main",
+		szProfile ? szProfile : "ps_3_0",
+		0,
+		&lpd3dxShaderBuffer,
+		&lpd3dxErrorBuffer,
+		nullptr
+	);
+
+	if (FAILED(hr))
+	{
+		if (lpd3dxErrorBuffer)
+		{
+			const char* err = (const char*)lpd3dxErrorBuffer->GetBufferPointer();
+			TraceError("HLSL compile from file error (%s): %s", c_szFileName, err);
+			lpd3dxErrorBuffer->Release();
+		}
+		if (lpd3dxShaderBuffer)
+			lpd3dxShaderBuffer->Release();
+		return false;
+	}
+
+	if (lpd3dxErrorBuffer)
+		lpd3dxErrorBuffer->Release();
+
+	CDirect3DXBuffer shaderBuffer(lpd3dxShaderBuffer);
+
+	if (FAILED(ms_lpd3dDevice->CreatePixelShader(
+		(DWORD*)shaderBuffer.GetPointer(),
+		&m_handle)))
+	{
+		return false;
+	}
+
+	return true;
+}

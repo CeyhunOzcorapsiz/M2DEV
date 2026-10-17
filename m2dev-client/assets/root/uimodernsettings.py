@@ -9,7 +9,7 @@ import background
 import constInfo
 import uimodern
 
-PROFILES = {"Düşük": (0, 0, 0), "Orta": (3, 1, 0), "Yüksek": (4, 2, 1)}
+PROFILES = {"Düşük": (0, 0, 0, 0, 0, 0), "Orta": (3, 1, 0, 1, 1, 0), "Yüksek": (4, 2, 1, 2, 1, 0)}
 DISPLAY = hasattr(app, "PreviewDisplay")
 RESOLUTIONS = DISPLAY and hasattr(app, "GetDisplayResolutions")
 CONTROLS = hasattr(app, "GetGamepadState")
@@ -18,7 +18,9 @@ CHANNEL_TAB = 4 if DISPLAY else 3
 SCALE = hasattr(systemSetting, "GetUIScale")
 RECONNECT = hasattr(systemSetting, "GetAutoReconnect")
 SEARCH_OPTIONS = (("Kalite profili grafik düşük orta yüksek", 0), ("Gölge shadow", 0),
-    ("Sis mesafesi fog", 0), ("Kamera mesafesi", 0), ("Zemin işleme CPU GPU", 0),
+    ("Sis mesafesi fog", 0), ("Görüntü kalitesi post-process bloom efekt", 0),
+    ("Kenar yumuşatma fxaa anti-aliasing", 0), ("Atmosfer gün gece hava durumu", 0),
+    ("Kamera mesafesi", 0), ("Zemin işleme CPU GPU", 0),
     ("Müzik ses parça", 1), ("Efektler ses", 1), ("Sohbet chat", 2),
     ("Oyuncu adları isim", 2), ("Hasar sayıları", 2), ("Pazar yazıları", 2))
 SEARCH_FOLD = str.maketrans("ıöüşçğâîûáéíóú", "iouscgaiuaeiou")
@@ -67,6 +69,12 @@ def ReadSettings():
               "_tilingRaw": rawTiling}
     for key, label, getter, setter in FLAGS:
         values[key] = bool(getattr(systemSetting, getter)())
+    postprocess = (systemSetting.IsPostProcess() if hasattr(systemSetting, "IsPostProcess")
+                   else (app.GetPostProcess() if hasattr(app, "GetPostProcess") else 1))
+    bloom = (systemSetting.IsBloom() if hasattr(systemSetting, "IsBloom") else 1)
+    values["postprocess"] = 0 if not postprocess else (2 if bloom else 1)
+    values["fxaa"] = 1 if (systemSetting.IsFXAA() if hasattr(systemSetting, "IsFXAA") else True) else 0
+    values["atmosphere"] = min(2, max(0, int(systemSetting.GetAtmosphereMode()))) if hasattr(systemSetting, "GetAtmosphereMode") else 0
     if SCALE:
         values["uiScale"] = (100, 125, 150).index(systemSetting.GetUIScale())
     if RECONNECT:
@@ -97,6 +105,30 @@ def SetSettings(values, includeTiling=False):
         background.EnableSoftwareTiling(1 if values["tiling"] == 0 else 0)
         if hasattr(systemSetting, "SetSoftwareTilingSetting"):
             systemSetting.SetSoftwareTilingSetting(values["_tilingRaw"])
+    ppMode = values.get("postprocess", 1)
+    bPostProcess = ppMode > 0
+    bBloom = ppMode == 2
+    bFXAA = bool(values.get("fxaa", 1))
+    iAtmosphere = values.get("atmosphere", 0)
+    if hasattr(systemSetting, "SetPostProcess"):
+        systemSetting.SetPostProcess(bPostProcess)
+    if hasattr(app, "SetPostProcess"):
+        app.SetPostProcess(bPostProcess)
+    if hasattr(systemSetting, "SetBloom"):
+        systemSetting.SetBloom(bBloom)
+    if hasattr(app, "SetBloom"):
+        app.SetBloom(bBloom)
+    if hasattr(systemSetting, "SetFXAA"):
+        systemSetting.SetFXAA(bFXAA)
+    if hasattr(app, "SetFXAA"):
+        app.SetFXAA(bFXAA)
+    if hasattr(systemSetting, "SetAtmosphereMode"):
+        systemSetting.SetAtmosphereMode(iAtmosphere)
+    try:
+        import atmosphere
+        atmosphere.ApplyMapAtmosphere(background.GetCurrentMapName() if hasattr(background, "GetCurrentMapName") else "")
+    except:
+        pass
 
 def SetLocalPreferences(values):
     # Scale is staged until save and applies on restart; never mutate a live layout.
@@ -156,13 +188,14 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
         for index, name in enumerate(PROFILES):
             self.profileButtons.append(self.Button(graphic, 140 + 120 * index, 12, name,
                 lambda name=name: self.Profile(name)))
-        self.Choice(graphic, "shadow", "Gölge", ("Kapalı", "Zemin", "Oyuncu", "Tümü", "1024", "2048"), 52, compact=True)
-        self.Choice(graphic, "fog", "Sis mesafesi", ("Yakın", "Orta", "Uzak"), 132)
-        self.Choice(graphic, "camera", "Kamera", ("Yakın", "Uzak"), 176)
-        self.Choice(graphic, "tiling", "Zemin işleme", ("CPU", "GPU"), 220)
-        self.Text(graphic, 12, 254, "CPU/GPU değişikliği yeniden giriş gerektirir; önizlemeye dahil değildir.")
-        resolution = systemSetting.GetCurrentResolution()
-        self.Text(graphic, 12, 278, ("Ekran: %s × %s; pencereli boyutu kenarlardan sürükleyerek değiştir." if DISPLAY else "Ekran: %s × %s; çözünürlüğü oyun dışındaki yapılandırmadan değiştir.") % tuple(resolution[:2]))
+        self.Choice(graphic, "shadow", "Gölge", ("Kapalı", "Zemin", "Oyuncu", "Tümü", "1024", "2048"), 44, compact=True)
+        self.Choice(graphic, "fog", "Sis mesafesi", ("Yakın", "Orta", "Uzak"), 104)
+        self.Choice(graphic, "postprocess", "Görüntü kalitesi", ("Kapalı", "Sade", "Sinematik"), 136)
+        self.Choice(graphic, "fxaa", "Kenar yumuşatma", ("Kapalı", "FXAA"), 168)
+        self.Choice(graphic, "atmosphere", "Atmosfer (Gece)", ("Otomatik", "Gündüz", "Gece"), 200)
+        self.Choice(graphic, "camera", "Kamera", ("Yakın", "Uzak"), 232)
+        self.Choice(graphic, "tiling", "Zemin işleme", ("CPU", "GPU"), 264)
+        self.Text(graphic, 12, 296, "CPU/GPU yeniden başlatma gerektirir; efektler anında uygulanır.")
         self.sliders = {}
         self.percent = {}
         for key, name, y in (("music", "Müzik", 38), ("sound", "Efektler", 82)):
@@ -424,7 +457,8 @@ class SettingsDialog(uimodern.ModernBoardWithTitleBar):
 
     def Profile(self, name):
         self.StopPreview()
-        for key, value in zip(("shadow", "fog", "camera"), PROFILES[name]):
+        profileKeys = ("shadow", "fog", "camera", "postprocess", "fxaa", "atmosphere")
+        for key, value in zip(profileKeys, PROFILES[name]):
             self.pending[key] = value
         self.Render()
 
