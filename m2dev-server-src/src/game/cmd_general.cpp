@@ -2232,7 +2232,7 @@ static const TDiscoveryZone s_discoveryZones[] = {
 
 ACMD(do_discovery_warp)
 {
-	if (!ch || ch->IsDead() || ch->IsObserverMode())
+	if (!ch || ch->IsDead() || ch->IsObserverMode() || !ch->CanWarp() || ch->IsHack())
 		return;
 
 	if (ch->GetDungeon())
@@ -2265,16 +2265,25 @@ ACMD(do_discovery_warp)
 		return;
 	}
 
+	// Retain NPC, ticket and instance admission checks. The GM lab has its own
+	// typed request and must never be entered through an unscoped raw warp.
+	if (zoneId == 17 || zoneId == 18 || zoneId == 23 || zoneId >= 30)
+	{
+		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Bu bolge icin mevcut giris NPC'sini veya GM test panelini kullanin."));
+		return;
+	}
+
 	if (ch->GetLevel() < pZone->min_level)
 	{
 		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Bu bölgeye ışınlanmak için seviyeniz yetersiz! (Gereken Seviye: %d)"), pZone->min_level);
 		return;
 	}
 
-	DWORD dwCurTime = get_dword_time();
-	if (ch->GetQuestFlag("discovery_warp.cooldown") > dwCurTime)
+	const int now = static_cast<int>(get_global_time());
+	const int cooldownUntil = ch->GetQuestFlag("discovery_warp.cooldown_until_v2");
+	if (cooldownUntil > now)
 	{
-		DWORD dwRemain = (ch->GetQuestFlag("discovery_warp.cooldown") - dwCurTime) / 1000;
+		const int dwRemain = cooldownUntil - now - 1;
 		ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("Tekrar ışınlanmak için %d saniye beklemelisiniz."), dwRemain + 1);
 		return;
 	}
@@ -2286,13 +2295,8 @@ ACMD(do_discovery_warp)
 	long warpX = pZone->is_empire ? pZone->x[empire] : pZone->x[0];
 	long warpY = pZone->is_empire ? pZone->y[empire] : pZone->y[0];
 
-	ch->SetQuestFlag("discovery_warp.cooldown", dwCurTime + 5000); // 5 sec cooldown
-	ch->ChatPacket(CHAT_TYPE_INFO, LC_TEXT("%s bölgesine ışınlanıyorsunuz..."), pZone->name);
-
-	if (zoneId == 40) // Dev Test Lab
-		ch->WarpSet(warpX, warpY, 103);
-	else
-		ch->WarpSet(warpX, warpY);
+	if (ch->WarpSet(warpX, warpY))
+		ch->SetQuestFlag("discovery_warp.cooldown_until_v2", now + 5);
 }
 
 
