@@ -36,6 +36,7 @@ namespace Rokin2.Protocol
         public const ushort UseSkill         = 0x0402;
         public const ushort Shoot            = 0x0403;
         public const ushort FlyTargeting     = 0x0404;
+        public const ushort Target           = 0x0A01;
 
         // Items & Inventory
         public const ushort ItemUse          = 0x0501;
@@ -55,6 +56,7 @@ namespace Rokin2.Protocol
         public const ushort Mailbox          = 0x0340;
         public const ushort InventorySort    = 0x0350;
         public const ushort SealVault = SealVaultConstants.CGHeader;
+        public const ushort EmblemInput = SealVaultConstants.EmblemInputHeader;
         public const ushort Achievements     = 0x03E0;
         public const ushort MarketHistory    = 0x03B0;
     }

@@ -95,6 +95,7 @@ namespace Rokin2.Protocol.Tests
             engine.SelectCharacter(3); Assert.Equal(GameState.CharacterSelect, engine.State);
             engine.SelectCharacter(0);
             first.Receive(GCHeaders.Phase, SessionPackets.Phase(5)); Assert.Equal(GameState.EnteringGame, engine.State);
+            first.Receive(GCHeaders.MainCharacter, WorldPacketFixture.Read(0));
             first.Receive(GCHeaders.Phase, SessionPackets.Phase(4));
             first.Receive(GCHeaders.Phase, SessionPackets.Phase(4));
             first.Receive(GCHeaders.Phase, SessionPackets.Phase(5));
@@ -140,8 +141,9 @@ namespace Rokin2.Protocol.Tests
             game.Receive(GCHeaders.LoginSuccess4, SessionPackets.CharacterList());
             Mutate(); Assert.Single(game.Sent);
             engine.SelectCharacter(0); Mutate(); Assert.Equal(2, game.Sent.Count);
+            game.Receive(GCHeaders.MainCharacter, WorldPacketFixture.Read(0));
             game.Receive(GCHeaders.Phase, SessionPackets.Phase(4)); game.Receive(GCHeaders.Phase, SessionPackets.Phase(5));
-            int before = game.Sent.Count; Mutate(); Assert.Equal(before + 6, game.Sent.Count);
+            int before = game.Sent.Count; Mutate(); Assert.Equal(before + 7, game.Sent.Count);
             engine.Disconnect(); before = game.Sent.Count; Mutate(); Assert.Equal(before, game.Sent.Count);
         }
 

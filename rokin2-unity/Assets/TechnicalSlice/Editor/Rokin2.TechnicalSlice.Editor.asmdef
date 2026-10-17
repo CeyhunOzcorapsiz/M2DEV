@@ -1,0 +1,6 @@
+{
+  "name": "Rokin2.TechnicalSlice.Editor",
+  "references": ["Rokin2.Client", "Rokin2.TechnicalSlice", "Unity.RenderPipelines.Universal.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

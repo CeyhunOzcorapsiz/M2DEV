@@ -609,15 +609,13 @@ int start(int argc, char **argv)
 	
 	main_fdw = fdwatch_new(4096);
 
-	if ((tcp_socket = socket_tcp_bind(g_szPublicIP, mother_port)) == INVALID_SOCKET)
+	if ((tcp_socket = socket_tcp_bind(g_szBindIP, mother_port)) == INVALID_SOCKET)
 	{
 		perror("socket_tcp_bind: tcp_socket");
 		return 0;
 	}
 
-	// if internal ip exists, p2p socket uses internal ip, if not use public ip
-	//if ((p2p_socket = socket_tcp_bind(*g_szInternalIP ? g_szInternalIP : g_szPublicIP, p2p_port)) == INVALID_SOCKET)
-	if ((p2p_socket = socket_tcp_bind(g_szPublicIP, p2p_port)) == INVALID_SOCKET)
+	if ((p2p_socket = socket_tcp_bind(g_szBindIP, p2p_port)) == INVALID_SOCKET)
 	{
 		perror("socket_tcp_bind: p2p_socket");
 		return 0;

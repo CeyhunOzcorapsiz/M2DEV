@@ -70,7 +70,7 @@ namespace Rokin2.Network {
                 lock(_gate) {
                     if(_events.Count==0) {_eventDrainScheduled=false;return;}
                     var action=_events.Dequeue();
-                    try {action();} catch(Exception) {Disconnect("Packet handler failed");}
+                    try {action();} catch(Exception error) {Disconnect("Packet handler failed ("+error.GetType().Name+")");}
                 }
             }
         }
@@ -83,7 +83,7 @@ namespace Rokin2.Network {
                     lock(_gate) {if(_connection!=c) return; c.Session.Feed(buffer.AsSpan(0,count));}
                 }
                 Close(c,"Server closed connection");
-            } catch(Exception) {Close(c,"Secure connection closed or handshake timed out");}
+            } catch(Exception error) {Close(c,"Secure receive failed ("+error.GetType().Name+")");}
         }
         private void Queue(Connection c,byte[] bytes) {
             if(_connection!=c) return;

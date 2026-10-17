@@ -7,6 +7,8 @@ namespace Rokin2.Protocol
         public const ushort CGHeader = 0x0360;
         public const ushort GCHeader = 0x0361;
         public const byte SlotCount = 14;
+        public const ushort EmblemStateHeader = 0x0371;
+        public const ushort EmblemInputHeader = 0x0370;
     }
 
     public enum SealCategory : byte
@@ -39,6 +41,23 @@ namespace Rokin2.Protocol
         NoDust = 11,
         NoYang = 12,
         Locked = 13
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct CGEmblemInputPacket
+    {
+        public ushort Header, Length;
+        public uint Sequence;
+        public byte Action;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct GCEmblemStatePacket
+    {
+        public ushort Header, Length;
+        public byte ResourceType, Stacks, MaxStacks, Charges, MaxCharges;
+        public ushort Flags;
+        public uint RemainingMs, TotalMs;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

@@ -36,6 +36,7 @@ namespace Rokin2.Protocol.Tests
             auth.SimulateReceiveRaw(GCHeaders.AuthSuccess,SessionPackets.Auth());
             net.SimulateReceiveRaw(GCHeaders.LoginSuccess4,SessionPackets.CharacterList());
             engine.SelectCharacter(0);
+            net.SimulateReceiveRaw(GCHeaders.MainCharacter,WorldPacketFixture.Read(0));
             net.SimulateReceiveRaw(GCHeaders.Phase,SessionPackets.Phase(4));
             net.SimulateReceiveRaw(GCHeaders.Phase,SessionPackets.Phase(5));
             var hud=new GCDungeonHudPacket { Header=GCHeaders.DungeonFlow,Length=15,Stage=2,Kind=1,Progress=3,Target=5 };

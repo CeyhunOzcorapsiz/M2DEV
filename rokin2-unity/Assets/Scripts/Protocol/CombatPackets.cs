@@ -23,6 +23,21 @@ namespace Rokin2.Protocol
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct CGUseSkillPacket
+    {
+        public ushort Header, Length;
+        public uint Skill, TargetVID;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct CGTargetPacket
+    {
+        public ushort Header;
+        public ushort Length;
+        public uint TargetVID;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
     public struct CGAttackPacket
     {
         public ushort Header;

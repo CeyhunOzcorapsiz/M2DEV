@@ -155,13 +155,15 @@ int socket_bind(const char * ip, int port, int protocol)
 
     memset(&sa, 0, sizeof(sa));
     sa.sin_family	= AF_INET;
-//윈도우 서버는 개발용으로만 쓰기 때문에 BIND ip를 INADDR_ANY로 고정
-//(테스트의 편의성을 위해)
-#ifdef OS_FREEBSD
-    sa.sin_addr.s_addr	= inet_addr(ip);
-#else
-	sa.sin_addr.s_addr	= INADDR_ANY;
-#endif 
+    // Null/empty/"0" means wildcard. A concrete listening interface must be
+    // respected on every platform; callers must not pass an advertised NAT IP.
+    sa.sin_addr.s_addr = (!ip || !*ip || strcmp(ip, "0") == 0) ? INADDR_ANY : inet_addr(ip);
+    if (sa.sin_addr.s_addr == INADDR_NONE)
+    {
+        sys_err("socket_bind: invalid IPv4 bind address");
+        socket_close(s);
+        return -1;
+    }
     sa.sin_port		= htons((unsigned short) port);
 
     if (bind(s, (struct sockaddr *) &sa, sizeof(sa)) < 0)

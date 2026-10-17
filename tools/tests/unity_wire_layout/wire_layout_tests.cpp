@@ -17,6 +17,7 @@
 #include "common/packet_headers.h"
 #include "common/tables.h"
 #include "game/packet_structs.h"
+#include "common/emblem_packets.h"
 #include "common/seal_vault.h"
 
 int main()
@@ -26,6 +27,7 @@ int main()
     static_assert(sizeof(TPacketCGKeyResponse) == 68, "KeyResponse wire mismatch");
     static_assert(sizeof(TPacketGCKeyComplete) == 76, "KeyComplete wire mismatch");
     static_assert(sizeof(TPacketGCAuthSuccess) == 9, "AuthSuccess wire mismatch");
+    static_assert(sizeof(TPacketCGClientVersion) == 70 && sizeof(TPacketGCPing) == 8);
     static_assert(sizeof(TPacketCGLogin2) == 39, "TPacketCGLogin2 wire size mismatch (expected 39)");
     static_assert(sizeof(TPacketCGLogin3) == 52, "TPacketCGLogin3 wire size mismatch (expected 52)");
     static_assert(sizeof(TPacketCGPlayerSelect) == 5, "TPacketCGPlayerSelect wire size mismatch (expected 5)");
@@ -39,6 +41,10 @@ int main()
     static_assert(sizeof(TPacketGCMove) == 27, "TPacketGCMove wire size mismatch (expected 27)");
 
     // Combat
+    static_assert(sizeof(EmblemNet::State)==19 && EmblemNet::GCState==0x0371);
+    static_assert(sizeof(EmblemNet::Input)==9 && EmblemNet::CGInput==0x0370);
+    static_assert(sizeof(TPacketCGUseSkill)==12);
+    static_assert(CG::TARGET == 0x0A01 && sizeof(TPacketCGTarget) == 8 && offsetof(TPacketCGTarget, dwVID) == 4);
     static_assert(sizeof(TPacketCGAttack) == 11, "TPacketCGAttack wire size mismatch (expected 11)");
     static_assert(sizeof(TPacketGCDamageInfo) == 13, "TPacketGCDamageInfo wire size mismatch (expected 13)");
     static_assert(sizeof(TPacketGCDead) == 8, "TPacketGCDead wire size mismatch (expected 8)");

@@ -45,6 +45,7 @@ extern std::string	g_stLocaleFilename;
 
 extern char		g_szPublicIP[16];
 extern char		g_szInternalIP[16];
+extern char		g_szBindIP[16];
 
 #ifdef ENABLE_PROXY_IP
 extern std::string	g_stProxyIP;

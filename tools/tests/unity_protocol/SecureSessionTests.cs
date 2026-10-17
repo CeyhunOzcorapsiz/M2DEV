@@ -145,11 +145,15 @@ public class SecureSessionTests
                     var select=await ReadEncrypted(stream,peer,5);
                     Assert.Equal(CGHeaders.CharacterSelect,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(select));
                     Assert.Equal(0,select[4]);
-                    await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.Phase,new byte[]{4})));
+                    await stream.WriteAsync(peer.Encrypt(Packet(GCHeaders.Phase,new byte[]{4})
+                        .Concat(Rokin2.Protocol.Tests.WorldPacketFixture.Read(0)).ToArray()));
+                    var version=await ReadEncrypted(stream,peer,70);
+                    Assert.Equal(CGHeaders.ClientVersion,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(version));
+                    Assert.Equal("20261016",System.Text.Encoding.ASCII.GetString(version,37,8));
                     var enter=await ReadEncrypted(stream,peer,4);
                     Assert.Equal(CGHeaders.EnterGame,System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(enter));
                     // Actual production C++ structs pass through the real cipher and TCP framing.
-                    var world=new[]{0,1,4,7,8}.SelectMany(Rokin2.Protocol.Tests.WorldPacketFixture.Read)
+                    var world=new[]{1,4,7,8}.SelectMany(Rokin2.Protocol.Tests.WorldPacketFixture.Read)
                         .Concat(Packet(GCHeaders.Phase,new byte[]{5})).ToArray();
                     await stream.WriteAsync(peer.Encrypt(world));
                     var pickup=await ReadEncrypted(stream,peer,8);
@@ -162,6 +166,7 @@ public class SecureSessionTests
             }
         });
         using var engine=new Rokin2.Game.GameEngine(new TcpNetworkClient());
+        engine.SetClientVersion("20261016");
         engine.SetGamePort(((IPEndPoint)gameListener.LocalEndpoint).Port);
         var entered=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var looted=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
