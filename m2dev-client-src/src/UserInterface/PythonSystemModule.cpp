@@ -226,6 +226,83 @@ PyObject * systemIsShowSalesText(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildValue("i", CPythonSystem::Instance().IsShowSalesText());
 }
 
+#ifdef ENABLE_PERFORMANCE_CROWD
+PyObject * systemGetVisiblePlayerLimit(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetVisiblePlayerLimit());
+}
+
+PyObject * systemSetVisiblePlayerLimit(PyObject * poSelf, PyObject * poArgs)
+{
+	int iLimit;
+	if (!PyTuple_GetInteger(poArgs, 0, &iLimit))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetVisiblePlayerLimit(iLimit);
+	return Py_BuildNone();
+}
+
+PyObject * systemIsHideShopTitles(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().IsHideShopTitles() ? 1 : 0);
+}
+
+PyObject * systemSetHideShopTitles(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag;
+	if (!PyTuple_GetInteger(poArgs, 0, &iFlag))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetHideShopTitles(iFlag != 0);
+	return Py_BuildNone();
+}
+
+PyObject * systemIsHideShopBodies(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().IsHideShopBodies() ? 1 : 0);
+}
+
+PyObject * systemSetHideShopBodies(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag;
+	if (!PyTuple_GetInteger(poArgs, 0, &iFlag))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetHideShopBodies(iFlag != 0);
+	return Py_BuildNone();
+}
+
+PyObject * systemGetPetVisibility(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetPetVisibility());
+}
+
+PyObject * systemSetPetVisibility(PyObject * poSelf, PyObject * poArgs)
+{
+	int iMode;
+	if (!PyTuple_GetInteger(poArgs, 0, &iMode))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetPetVisibility(iMode);
+	return Py_BuildNone();
+}
+
+PyObject * systemGetEffectLOD(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetEffectLOD());
+}
+
+PyObject * systemSetEffectLOD(PyObject * poSelf, PyObject * poArgs)
+{
+	int iLOD;
+	if (!PyTuple_GetInteger(poArgs, 0, &iLOD))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetEffectLOD(iLOD);
+	return Py_BuildNone();
+}
+#endif
+
 PyObject * systemSetConfig(PyObject * poSelf, PyObject * poArgs)
 {
 	int res_index;
@@ -513,6 +590,18 @@ void initsystem()
 
 		{ "GetShadowLevel",				systemGetShadowLevel,			METH_VARARGS },
 		{ "SetShadowLevel",				systemSetShadowLevel,			METH_VARARGS },
+#ifdef ENABLE_PERFORMANCE_CROWD
+		{ "GetVisiblePlayerLimit",		systemGetVisiblePlayerLimit,	METH_VARARGS },
+		{ "SetVisiblePlayerLimit",		systemSetVisiblePlayerLimit,	METH_VARARGS },
+		{ "IsHideShopTitles",			systemIsHideShopTitles,			METH_VARARGS },
+		{ "SetHideShopTitles",			systemSetHideShopTitles,		METH_VARARGS },
+		{ "IsHideShopBodies",			systemIsHideShopBodies,			METH_VARARGS },
+		{ "SetHideShopBodies",			systemSetHideShopBodies,		METH_VARARGS },
+		{ "GetPetVisibility",			systemGetPetVisibility,			METH_VARARGS },
+		{ "SetPetVisibility",			systemSetPetVisibility,			METH_VARARGS },
+		{ "GetEffectLOD",				systemGetEffectLOD,				METH_VARARGS },
+		{ "SetEffectLOD",				systemSetEffectLOD,				METH_VARARGS },
+#endif
 
 		{ NULL,							NULL,							NULL }
 	};

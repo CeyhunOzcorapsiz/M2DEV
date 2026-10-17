@@ -3143,6 +3143,9 @@ void CInstanceBase::__Initialize()
 	m_bDamageEffectType = false;
 	m_dwDuelMode = DUEL_NONE;
 	m_dwEmoticonTime = 0;
+#ifdef ENABLE_PERFORMANCE_CROWD
+	m_bCulled = false;
+#endif
 }
 
 CInstanceBase::CInstanceBase()
@@ -3177,3 +3180,21 @@ void CInstanceBase::ClearSkillTarget()
 	m_dwSkillTargetVID = 0;
 }
 // END OF celine skill fix
+
+#ifdef ENABLE_PERFORMANCE_CROWD
+bool CInstanceBase::IsPet()
+{
+	DWORD dwRace = GetRace();
+	if ((dwRace >= 34001 && dwRace <= 34099) || (dwRace >= 20120 && dwRace <= 20149))
+		return true;
+	return false;
+}
+
+bool CInstanceBase::IsPrivateShop()
+{
+	DWORD dwRace = GetRace();
+	if (dwRace >= 30000 && dwRace <= 30008)
+		return true;
+	return false;
+}
+#endif

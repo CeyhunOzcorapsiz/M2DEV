@@ -6,6 +6,7 @@
 #include "resource.h"
 #include "PythonTextTail.h"
 #include "PythonCharacterManager.h"
+#include "PythonSystem.h"
 #include "PythonGuild.h"
 #include "Locale.h"
 #include "MarkManager.h"
@@ -400,6 +401,17 @@ void CPythonTextTail::ShowCharacterTextTail(DWORD VirtualID)
 
 	if (pInstance->IsGuildWall())
 		return;
+
+#ifdef ENABLE_PERFORMANCE_CROWD
+	if (pInstance->IsCulled())
+		return;
+
+	if (CPythonSystem::Instance().IsHideShopTitles() && pInstance->IsPrivateShop())
+	{
+		if (pInstance != CPythonCharacterManager::Instance().OLD_GetPickedInstancePtr())
+			return;
+	}
+#endif
 
 	if (pInstance->CanPickInstance())
 		m_CharacterTextTailList.push_back(pTextTail);		

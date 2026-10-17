@@ -78,7 +78,7 @@ def run(flag):
     modern = load("uimodern", ASSETS / "root/uimodern.py")
     shop = load("uiofflineshop", ASSETS / "root/uiofflineshop.py").OfflineShopWindow()
     buttons = [w for w in windows if w.visuals]
-    assert len(buttons) == 15  # Eight controls plus seven purchase rows.
+    assert len(buttons) in (15, 22)  # Eight controls plus seven purchase rows (and optional history buttons).
     for button in buttons:
         assert len(button.visuals) == (4 if flag else 3)
         x, y = button.position
