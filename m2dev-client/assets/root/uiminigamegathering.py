@@ -14,7 +14,7 @@ import snd
 import chat
 import wndMgr
 import localeInfo
-from uimodern import ModernBoardWithTitleBar, ModernButton, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 CONFIG_FILE = "config/gathering_mastery.json"
 
@@ -57,6 +57,7 @@ class GatheringMinigameWindow(ModernBoardWithTitleBar):
 
         self.__LoadConfig()
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
         self.StartGame(MODE_FISHING)
 
     def __del__(self):
@@ -154,7 +155,7 @@ class GatheringMinigameWindow(ModernBoardWithTitleBar):
         self.pointer.Show()
 
         # Big Strike / Catch Button
-        self.btnAction = ModernButton()
+        self.btnAction = CreateButton()
         self.btnAction.SetParent(self)
         self.btnAction.SetPosition(bx, 138)
         self.btnAction.SetSize(self.BAR_WIDTH, 42)
@@ -182,7 +183,7 @@ class GatheringMinigameWindow(ModernBoardWithTitleBar):
         self.lblReward.Show()
 
         # Bottom retry / mode button
-        self.btnRetry = ModernButton()
+        self.btnRetry = CreateButton()
         self.btnRetry.SetParent(self)
         self.btnRetry.SetPosition(16, 274)
         self.btnRetry.SetSize(self.WIDTH - 32, 28)
@@ -193,17 +194,17 @@ class GatheringMinigameWindow(ModernBoardWithTitleBar):
     def StartGame(self, mode):
         self.mode = mode
         if mode == MODE_FISHING:
-            self.SetTitle("Balıkçılık Yan Mesleği: Ritim & Çekiş")
+            self.SetTitleName("Balıkçılık Alıştırması (Eşya Vermez)")
             lvl = self.fishingMastery
             exp = self.fishingExp
             titleName = "Balıkçılık"
         else:
-            self.SetTitle("Madencilik Yan Mesleği: Kusursuz Vuruş")
+            self.SetTitleName("Madencilik Alıştırması (Eşya Vermez)")
             lvl = self.miningMastery
             exp = self.miningExp
             titleName = "Madencilik"
 
-        self.lblMastery.SetText("%s Ustalığı: Seviye %d | Zanaat Deneyimi: %d / %d DP" % (titleName, lvl, exp, lvl * 200))
+        self.lblMastery.SetText("%s Ustalığı: Seviye %d | Yerel alıştırma puanı: %d / %d DP" % (titleName, lvl, exp, lvl * 200))
         self.__RestartRound()
 
     def __RestartRound(self):
@@ -230,25 +231,25 @@ class GatheringMinigameWindow(ModernBoardWithTitleBar):
             itemReward, expGain = rewards["perfect"]
             self.resultCard.SetColor(0x442e7d32)  # Green
             self.lblOutcome.SetText("★ KUSURSUZ VURUŞ! (PERFECT) ★")
-            self.lblReward.SetText("Kazanıldı: %s (+%d Zanaat DP)" % (itemReward, expGain))
+            self.lblReward.SetText("Örnek: %s (+%d Alıştırma Puanı)" % (itemReward, expGain))
             self.__AddExp(expGain)
             try:
                 snd.PlaySound("sound/ui/pickup.wav")
             except Exception:
                 pass
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Yan Meslek] Kusursuz başarı! %s elde edildi." % itemReward)
+            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Yan Meslek] Kusursuz başarı! %s örneği; gerçek eşya verilmedi." % itemReward)
         elif 0.35 <= pos <= 0.65:
             # GOOD!
             itemReward, expGain = rewards["good"]
             self.resultCard.SetColor(0x441b4d2e)  # Medium Green
             self.lblOutcome.SetText("BAŞARILI AV!")
-            self.lblReward.SetText("Kazanıldı: %s (+%d Zanaat DP)" % (itemReward, expGain))
+            self.lblReward.SetText("Örnek: %s (+%d Alıştırma Puanı)" % (itemReward, expGain))
             self.__AddExp(expGain)
             try:
                 snd.PlaySound("sound/ui/pickup.wav")
             except Exception:
                 pass
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Yan Meslek] Başarılı! %s elde edildi." % itemReward)
+            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Yan Meslek] Başarılı! %s örneği; gerçek eşya verilmedi." % itemReward)
         else:
             # MISS!
             itemReward, expGain = rewards["miss"]
@@ -284,7 +285,7 @@ class GatheringMinigameWindow(ModernBoardWithTitleBar):
             lvl = self.miningMastery
             exp = self.miningExp
 
-        self.lblMastery.SetText("%s Ustalığı: Seviye %d | Zanaat Deneyimi: %d / %d DP" % (title, lvl, exp, lvl * 200))
+        self.lblMastery.SetText("%s Ustalığı: Seviye %d | Yerel alıştırma puanı: %d / %d DP" % (title, lvl, exp, lvl * 200))
         self.__SaveConfig()
 
     def OnUpdate(self):

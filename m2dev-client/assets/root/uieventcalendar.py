@@ -11,7 +11,7 @@ import chat
 import wndMgr
 import localeInfo
 import eventcalendardata
-from uimodern import ModernBoardWithTitleBar, ModernButton, ModernScrollbar, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 class EventCalendarWindow(ModernBoardWithTitleBar):
     WIDTH = 640
@@ -24,7 +24,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
         self.SetCenterPosition()
         self.AddFlag("movable")
         self.AddFlag("float")
-        self.SetTitle("Haftalık Etkinlik Takvimi & Sunucu Programı")
+        self.SetTitleName("Etkinlik Takvimi Taslağı (Canlı Değil)")
 
         lt = time.localtime()
         self.selectedDay = lt.tm_wday  # Default to current day
@@ -33,6 +33,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
         self.scrollPos = 0
 
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
         self.__RefreshView()
 
     def __del__(self):
@@ -67,7 +68,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
         startY = 78
 
         for i, (trName, enName) in enumerate(eventcalendardata.WEEKDAY_NAMES):
-            btn = ModernButton()
+            btn = CreateButton()
             btn.SetParent(self)
             btn.SetPosition(startX + i * (tabW + 3), startY)
             btn.SetSize(tabW, tabH)
@@ -116,7 +117,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
             descSnippet.SetPosition(10, 48)
             descSnippet.Show()
 
-            rowBtn = ModernButton()
+            rowBtn = CreateButton()
             rowBtn.SetParent(rowBar)
             rowBtn.SetPosition(0, 0)
             rowBtn.SetSize(300, 74)
@@ -208,7 +209,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
         self.cardRewards.Show()
 
         # Action Buttons
-        self.btnRemind = ModernButton()
+        self.btnRemind = CreateButton()
         self.btnRemind.SetParent(self.cardBoard)
         self.btnRemind.SetPosition(14, 260)
         self.btnRemind.SetSize(242, 28)
@@ -216,7 +217,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
         self.btnRemind.SetEvent(ui.__mem_func__(self.__ShareInChat))
         self.btnRemind.Show()
 
-        self.btnDiscovery = ModernButton()
+        self.btnDiscovery = CreateButton()
         self.btnDiscovery.SetParent(self.cardBoard)
         self.btnDiscovery.SetPosition(14, 296)
         self.btnDiscovery.SetSize(242, 28)
@@ -241,7 +242,7 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
         active, nextEv = eventcalendardata.GetActiveAndNextEvent()
         if active:
             self.statusDot.SetColor(0xff4caf50)  # Green
-            self.statusText.SetText("ŞU AN AKTİF: %s (%s - %s)" % (active["title"], active["start"], active["end"]))
+            self.statusText.SetText("TASLAK SAATİ: %s (%s - %s)" % (active["title"], active["start"], active["end"]))
         elif nextEv:
             self.statusDot.SetColor(0xffff9800)  # Orange
             self.statusText.SetText("YAKLAŞAN: %s (Bugün %s)" % (nextEv["title"], nextEv["start"]))

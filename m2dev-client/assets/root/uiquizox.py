@@ -12,7 +12,7 @@ import chat
 import wndMgr
 import localeInfo
 import quizdata
-from uimodern import ModernBoardWithTitleBar, ModernButton, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 QUESTION_TIMEOUT = 15.0
 
@@ -26,7 +26,7 @@ class QuizOxWindow(ModernBoardWithTitleBar):
         self.SetCenterPosition()
         self.AddFlag("movable")
         self.AddFlag("float")
-        self.SetTitle("Bilgi Yarışması & OX Arenası (Wiki Trivia)")
+        self.SetTitleName("Bilgi Alıştırması (Sunucu OX Yarışması Değil)")
 
         self.curQuestion = None
         self.answered = False
@@ -37,6 +37,7 @@ class QuizOxWindow(ModernBoardWithTitleBar):
         self.questionStartTime = 0.0
 
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
         self.NextQuestion()
 
     def __del__(self):
@@ -106,7 +107,7 @@ class QuizOxWindow(ModernBoardWithTitleBar):
         btnH = 54
         yBtns = 200
 
-        self.btnO = ModernButton()
+        self.btnO = CreateButton()
         self.btnO.SetParent(self)
         self.btnO.SetPosition(16, yBtns)
         self.btnO.SetSize(btnW, btnH)
@@ -114,7 +115,7 @@ class QuizOxWindow(ModernBoardWithTitleBar):
         self.btnO.SetEvent(lambda: self.__SubmitAnswer(True))
         self.btnO.Show()
 
-        self.btnX = ModernButton()
+        self.btnX = CreateButton()
         self.btnX.SetParent(self)
         self.btnX.SetPosition(298, yBtns)
         self.btnX.SetSize(btnW, btnH)
@@ -146,7 +147,7 @@ class QuizOxWindow(ModernBoardWithTitleBar):
         self.lblExplanation2.Show()
 
         # Next Question Button
-        self.btnNext = ModernButton()
+        self.btnNext = CreateButton()
         self.btnNext.SetParent(self)
         self.btnNext.SetPosition(16, 352)
         self.btnNext.SetSize(self.WIDTH - 32, 30)
