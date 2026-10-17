@@ -245,6 +245,19 @@ class ChatLine(ui.EditLine):
 		self.lastShoutTime = app.GetTime()
 
 	def __SendTalkingChatPacket(self, text):
+		cmd = text.strip().lower()
+		if cmd == "/dps" and getattr(self, "interface", None):
+			self.interface.ToggleDPSMeterWindow()
+			self.__ResetChat()
+			return
+		elif cmd == "/build" and getattr(self, "interface", None):
+			self.interface.ToggleBuildProfilesWindow()
+			self.__ResetChat()
+			return
+		elif cmd == "/death" and getattr(self, "interface", None):
+			self.interface.OpenDeathRecapWindow()
+			self.__ResetChat()
+			return
 		self.__SendChatPacket(text, chat.CHAT_TYPE_TALKING)
 		self.__ResetChat()
 

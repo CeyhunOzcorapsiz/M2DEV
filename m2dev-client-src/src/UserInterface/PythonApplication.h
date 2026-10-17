@@ -35,6 +35,9 @@
 #if defined(ENABLE_GRAPHICS_READABILITY)
 #include "PythonTelegraph.h"
 #endif
+#if defined(ENABLE_COMBAT_TRACKER)
+#include "PythonCombatTracker.h"
+#endif
 
 #include "GuildMarkDownloader.h"
 #include "GuildMarkUploader.h"
@@ -382,6 +385,9 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		CPythonSystem				m_pySystem;
 #if defined(ENABLE_GRAPHICS_READABILITY)
 		CPythonTelegraph			m_pyTelegraph;
+#endif
+#if defined(ENABLE_COMBAT_TRACKER)
+		CPythonCombatTracker		m_pyCombatTracker;
 #endif
 
 

@@ -47,8 +47,28 @@ class RestartDialog(ui.ScriptWindow):
 
 	def OpenDialog(self):
 		self.Show()
+		if not hasattr(self, "btnDeathRecap") or not self.btnDeathRecap:
+			try:
+				import uimodern
+				btn = uimodern.CreateButton("secondary", "middle")
+				btn.SetParent(self)
+				btn.SetPosition(self.GetWidth() // 2 - 45, self.GetHeight() + 6)
+				btn.SetText("Ölüm Analizi")
+				btn.SetEvent(self._OnClickDeathRecap)
+				btn.Show()
+				self.btnDeathRecap = btn
+			except Exception:
+				pass
+		else:
+			self.btnDeathRecap.Show()
+
+	def _OnClickDeathRecap(self):
+		if getattr(self, "interface", None):
+			self.interface.OpenDeathRecapWindow()
 
 	def Close(self):
+		if hasattr(self, "btnDeathRecap") and self.btnDeathRecap:
+			self.btnDeathRecap.Hide()
 		self.Hide()
 		return True
 

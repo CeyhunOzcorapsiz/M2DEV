@@ -31,6 +31,9 @@
 #ifdef ENABLE_COMBAT_VFX
 #include "CombatVfx.h"
 #endif
+#ifdef ENABLE_COMBAT_TRACKER
+#include "PythonCombatTracker.h"
+#endif
 
 BOOL gs_bEmpireLanuageEnable = TRUE;
 
@@ -1304,6 +1307,9 @@ bool CPythonNetworkStream::RecvDeadPacket()
 			{
 				PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "OnGameOver", Py_BuildValue("()"));
 			}
+#ifdef ENABLE_COMBAT_TRACKER
+			CPythonCombatTracker::Instance().OnMainCharacterDead();
+#endif
 			CPythonPlayer::Instance().NotifyDeadMainCharacter();
 		}
 
@@ -2211,6 +2217,17 @@ bool CPythonNetworkStream::RecvDamageInfoPacket()
 		// The server sends damage info only to the attacker and the victim: not self = our hit.
 		if (!bSelf && DamageInfoPacket.damage > 0 && !pInstTarget->IsPC())
 			CombatVfx::OnOwnHit(pInstTarget, DamageInfoPacket.flag);
+#endif
+#ifdef ENABLE_COMBAT_TRACKER
+		if (!bSelf && DamageInfoPacket.damage > 0)
+		{
+			CPythonCombatTracker::Instance().OnDealDamage(DamageInfoPacket.dwVID, DamageInfoPacket.damage, DamageInfoPacket.flag);
+		}
+		else if (bSelf && DamageInfoPacket.damage > 0)
+		{
+			DWORD dwAttackerVID = (m_pInstTarget && m_pInstTarget != pInstTarget) ? m_pInstTarget->GetVirtualID() : 0;
+			CPythonCombatTracker::Instance().OnTakeDamage(dwAttackerVID, DamageInfoPacket.damage, DamageInfoPacket.flag);
+		}
 #endif
 	}
 

@@ -135,3 +135,75 @@
 - `tools/exp_curve.py` *(Yeni)*
 
 ---
+
+## 📌 Kayıt 3: D3 — Karakter Araçları: DPS Ölçer (D3.2), Ölüm Analizi (D3.3) & Build Profilleri (D3.1)
+
+- **Tarih:** 18 Ekim 2026, 00:20
+- **Yerel Dal (Branch):** `codex/char-tools-dps-profiles`
+- **Durum:** ✅ Yerel MSVC 2022 derlendi (0 hata), Metin2_Release.exe oluşturuldu ve dağıtıldı, Python syntax ve modern UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. C++ Savaş Takip Motoru (`CPythonCombatTracker`)
+- **Singleton Mimari:** [PythonCombatTracker.h](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonCombatTracker.h) ve [PythonCombatTracker.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonCombatTracker.cpp) eklendi.
+- [Locale_inc.h](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/Locale_inc.h) içinde `#define ENABLE_COMBAT_TRACKER` tanımlandı.
+- **Ağ ve Olay Kancaları:** [PythonNetworkStreamPhaseGame.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonNetworkStreamPhaseGame.cpp) içinde:
+  - `TPacketGCDamageInfo` paketinde `bSelf == true` durumunda `OnTakeDamage()`, `bSelf == false` durumunda `OnDealDamage()` tetiklendi.
+  - `RecvDeadPacket()` içinde ana karakter öldüğünde `OnMainCharacterDead()` tetiklendi.
+- **Python Kancaları:** [PythonCharacterManagerModule.cpp](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client-src/src/UserInterface/PythonCharacterManagerModule.cpp) içine `chrmgr.GetDPSStats()`, `chrmgr.ResetDPSSession()`, `chrmgr.ToggleDPSSession(bool)`, `chrmgr.GetCombatSecondsSinceLastAction()`, `chrmgr.GetDeathRecap()` eklendi.
+
+### 2. Canlı DPS Ölçer HUD Widget'ı (D3.2 — `uidpsmeter.py`)
+- [uidpsmeter.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uidpsmeter.py) eklendi.
+- **Canlı Metrikler:**
+  - Anlık rolling DPS (son 2 saniyelik hareketli pencere).
+  - Ortalama DPS (seans hasarı / toplam süre).
+  - Zirve (Peak) DPS.
+  - Toplam hasar, toplam isabetli vuruş.
+  - Kritik vuruş yüzdesi (`%`) ve Delici vuruş yüzdesi (`%`).
+  - Seans süresi kronometresi.
+- **Kontroller:** Sıfırla (Reset) ve Duraklat/Devam Et (Pause/Resume) butonları.
+- **Erişim:** `Shift + F12`, `/dps` sohbet komutu veya Sistem Hub.
+
+### 3. Ölüm Analizi ve Darbe Zaman Çizelgesi (D3.3 — `uideathrecap.py`)
+- [uideathrecap.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uideathrecap.py) eklendi.
+- **Analiz Bileşenleri:**
+  - Son ölümcül darbe kartı (öldüren canavar/oyuncu adı, ölümcül hasar miktarı, normal/kritik/delici bayrağı).
+  - Son 5 saniyede alınan toplam kümülatif hasar göstergesi.
+  - Son 8 hasar olayını içeren kronolojik zaman çizelgesi (vuran, hasar, bayrak, kaç ms önce gerçekleştiği).
+- **Canlanma Ekranı Entegrasyonu:** [uirestart.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uirestart.py) içine kırmızı temalı "Ölüm Analizi" butonu eklendi; oyuncu öldüğünde canlanmadan önce veya sonra darbe analizini inceleyebilir.
+- **Erişim:** Yeniden başlama diyaloğundaki buton, `/death` sohbet komutu veya Sistem Hub.
+
+### 4. Build Profilleri ve 1-Tık Güvenli Değişim (D3.1 — `uibuildprofiles.py`)
+- [uibuildprofiles.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uibuildprofiles.py) eklendi.
+- **Özellikler:**
+  - 3 bağımsız profil slotu (varsayılan: Farm, Boss, Zindan).
+  - Profilleri özel olarak isimlendirme (Rename dialog).
+  - Üzerindeki tüm kuşanılmış eşyaları profilde saklama ve görsel ikonlarla önizleme.
+  - Tek tıkla güvenli envanter takası (`net.SendItemUsePacket`).
+  - **Savaş Kilidi (Combat Lock):** Son hasar verme veya alma üzerinden 3.0 saniye geçmemişse (`chrmgr.GetCombatSecondsSinceLastAction() < 3.0f`) değişim engellenir, oyuncuya uyarı mesajı verilir.
+  - Mühür Kasası (Seal Vault) yükleme profilleriyle tam senkronizasyon.
+- **Erişim:** `B` kısayolu, `/build` sohbet komutu veya Sistem Hub.
+
+### 5. Sistem & Arayüz Entegrasyonları
+- [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py): Pencereler kaydedildi, `ToggleDPSMeterWindow`, `OpenDeathRecapWindow`, `ToggleBuildProfilesWindow` ve `Close()` yıkım temizlikleri eklendi.
+- [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py): `buildstudio`, `dpsmeter`, `deathrecap` arama ve menü girdileri tanımlandı.
+- [game.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/game.py): `DIK_B` ve `Shift + DIK_F12` kısayol eşlemeleri yapıldı.
+- [uichat.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uichat.py): `/dps`, `/build`, `/death` komutları yerel arayüze bağlandı.
+
+### Değişen / Eklenen Dosyalar
+- `.gitignore`
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client-src/src/UserInterface/Locale_inc.h`
+- `m2dev-client-src/src/UserInterface/PythonApplication.h`
+- `m2dev-client-src/src/UserInterface/PythonCharacterManagerModule.cpp`
+- `m2dev-client-src/src/UserInterface/PythonCombatTracker.cpp` *(Yeni)*
+- `m2dev-client-src/src/UserInterface/PythonCombatTracker.h` *(Yeni)*
+- `m2dev-client-src/src/UserInterface/PythonNetworkStreamPhaseGame.cpp`
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uibuildprofiles.py` *(Yeni)*
+- `m2dev-client/assets/root/uichat.py`
+- `m2dev-client/assets/root/uideathrecap.py` *(Yeni)*
+- `m2dev-client/assets/root/uidpsmeter.py` *(Yeni)*
+- `m2dev-client/assets/root/uirestart.py`
+
+---

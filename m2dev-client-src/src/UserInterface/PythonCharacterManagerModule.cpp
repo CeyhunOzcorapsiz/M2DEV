@@ -823,6 +823,73 @@ PyObject * chrmgrClearTelegraphs(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+#if defined(ENABLE_COMBAT_TRACKER)
+#include "PythonCombatTracker.h"
+
+PyObject* chrmgrGetDPSStats(PyObject* poSelf, PyObject* poArgs)
+{
+	TDPSStats dps = CPythonCombatTracker::Instance().GetDPSStats();
+	DWORD curDPS = CPythonCombatTracker::Instance().GetCurrentDPS();
+	DWORD elapsedMs = CPythonCombatTracker::Instance().GetCombatTimeMs();
+	DWORD avgDPS = (elapsedMs > 1000) ? (DWORD)((unsigned long long)dps.dwTotalDamage * 1000 / elapsedMs) : dps.dwTotalDamage;
+
+	return Py_BuildValue("(iiiiiiii)",
+		(int)dps.dwTotalDamage,
+		(int)(elapsedMs / 1000),
+		(int)curDPS,
+		(int)avgDPS,
+		(int)dps.dwPeakDPS,
+		(int)dps.dwTotalHits,
+		(int)dps.dwCritHits,
+		(int)dps.dwPierceHits
+	);
+}
+
+PyObject* chrmgrResetDPSSession(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonCombatTracker::Instance().ResetDPS();
+	return Py_BuildNone();
+}
+
+PyObject* chrmgrToggleDPSSession(PyObject* poSelf, PyObject* poArgs)
+{
+	int active = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &active))
+		return Py_BadArgument();
+
+	CPythonCombatTracker::Instance().SetDPSActive(active != 0);
+	return Py_BuildNone();
+}
+
+PyObject* chrmgrGetCombatSecondsSinceLastAction(PyObject* poSelf, PyObject* poArgs)
+{
+	float sec = CPythonCombatTracker::Instance().GetSecondsSinceLastAction();
+	return Py_BuildValue("f", sec);
+}
+
+PyObject* chrmgrGetDeathRecap(PyObject* poSelf, PyObject* poArgs)
+{
+	TDeathRecap recap = CPythonCombatTracker::Instance().GetDeathRecap();
+	DWORD curTime = CTimer::Instance().GetCurrentMillisecond();
+
+	PyObject* poList = PyList_New(recap.recentHits.size());
+	for (size_t i = 0; i < recap.recentHits.size(); ++i)
+	{
+		const TDamageHitLog& hit = recap.recentHits[i];
+		DWORD timeAgoMs = (curTime >= hit.dwTimeMs) ? (curTime - hit.dwTimeMs) : 0;
+		PyList_SetItem(poList, i, Py_BuildValue("(siii)", hit.strAttackerName.c_str(), (int)hit.dwDamage, (int)hit.bFlag, (int)timeAgoMs));
+	}
+
+	return Py_BuildValue("(siisO)",
+		recap.strKillerName.c_str(),
+		(int)recap.dwFatalDamage,
+		(int)recap.bFatalFlag,
+		(int)recap.dwRecentTotalDamage,
+		poList
+	);
+}
+#endif
+
 void initchrmgr()
 {
 	static PyMethodDef s_methods[] =
@@ -876,6 +943,14 @@ void initchrmgr()
 		{ "AddTelegraphRect",			chrmgrAddTelegraphRect,					METH_VARARGS },
 		{ "RemoveTelegraph",			chrmgrRemoveTelegraph,					METH_VARARGS },
 		{ "ClearTelegraphs",			chrmgrClearTelegraphs,					METH_VARARGS },
+#endif
+
+#if defined(ENABLE_COMBAT_TRACKER)
+		{ "GetDPSStats",				chrmgrGetDPSStats,						METH_VARARGS },
+		{ "ResetDPSSession",			chrmgrResetDPSSession,					METH_VARARGS },
+		{ "ToggleDPSSession",			chrmgrToggleDPSSession,					METH_VARARGS },
+		{ "GetCombatSecondsSinceLastAction", chrmgrGetCombatSecondsSinceLastAction, METH_VARARGS },
+		{ "GetDeathRecap",				chrmgrGetDeathRecap,					METH_VARARGS },
 #endif
 
 		{ NULL,							NULL,									NULL },

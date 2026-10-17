@@ -65,6 +65,9 @@ class Interface(object):
 		self.wndEmblem = None
 		self.wndSystemHub = None
 		self.wndExplorationMap = None
+		self.wndDPSMeter = None
+		self.wndDeathRecap = None
+		self.wndBuildProfiles = None
 		self.windowOpenPosition = 0
 		self.dlgWhisperWithoutTarget = None
 		self.inputDialog = None
@@ -232,6 +235,7 @@ class Interface(object):
 
 		self.dlgRestart = uiRestart.RestartDialog()
 		self.dlgRestart.LoadDialog()
+		self.dlgRestart.SetInterface(self)
 		self.dlgRestart.Hide()
 
 		self.dlgSystem = uiSystem.SystemDialog()
@@ -406,6 +410,15 @@ class Interface(object):
 		if getattr(self, "wndExplorationMap", None):
 			self.wndExplorationMap.Destroy()
 			self.wndExplorationMap = None
+		if getattr(self, "wndDPSMeter", None):
+			self.wndDPSMeter.Destroy()
+			self.wndDPSMeter = None
+		if getattr(self, "wndDeathRecap", None):
+			self.wndDeathRecap.Destroy()
+			self.wndDeathRecap = None
+		if getattr(self, "wndBuildProfiles", None):
+			self.wndBuildProfiles.Destroy()
+			self.wndBuildProfiles = None
 		if self.dlgWhisperWithoutTarget:
 			self.dlgWhisperWithoutTarget.Destroy()
 			del self.dlgWhisperWithoutTarget
@@ -1964,6 +1977,42 @@ class Interface(object):
 			self.wndExplorationMap.Close()
 		else:
 			self.wndExplorationMap.Open()
+
+	def ToggleDPSMeterWindow(self):
+		if not self.wndDPSMeter:
+			try:
+				import uidpsmeter
+				self.wndDPSMeter = uidpsmeter.DPSMeterWindow()
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[DPS Ölçer Hatası] " + str(e))
+				return
+		if self.wndDPSMeter.IsShow():
+			self.wndDPSMeter.Close()
+		else:
+			self.wndDPSMeter.Open()
+
+	def OpenDeathRecapWindow(self):
+		if not self.wndDeathRecap:
+			try:
+				import uideathrecap
+				self.wndDeathRecap = uideathrecap.DeathRecapWindow()
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Ölüm Analizi Hatası] " + str(e))
+				return
+		self.wndDeathRecap.Open()
+
+	def ToggleBuildProfilesWindow(self):
+		if not self.wndBuildProfiles:
+			try:
+				import uibuildprofiles
+				self.wndBuildProfiles = uibuildprofiles.BuildProfilesWindow()
+			except Exception as e:
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Build Profilleri Hatası] " + str(e))
+				return
+		if self.wndBuildProfiles.IsShow():
+			self.wndBuildProfiles.Close()
+		else:
+			self.wndBuildProfiles.Open()
 
 	def ToggleSwitchbot(self):
 		if not self.wndSwitchbot:
