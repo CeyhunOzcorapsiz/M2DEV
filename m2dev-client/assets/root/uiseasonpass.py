@@ -13,27 +13,9 @@ import chat
 import wndMgr
 import localeInfo
 import seasondata
-from uimodern import ModernBoardWithTitleBar, ModernButton, ModernScrollbar, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 CONFIG_FILE = "config/season_progress.json"
-
-DEFAULT_PROGRESS = {
-    "tier": 4,
-    "exp": 650,
-    "claimed": [1, 2],
-    "missions": {
-        "d1": 32,
-        "d2": 1,
-        "d3": 2,
-        "d4": 0,
-        "d5": 14,
-        "d6": 1,
-        "w1": 180,
-        "w2": 4,
-        "w3": 7,
-        "w4": 3,
-    }
-}
 
 class SeasonPassWindow(ModernBoardWithTitleBar):
     WIDTH = 640
@@ -50,7 +32,7 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
         self.SetCenterPosition()
         self.AddFlag("movable")
         self.AddFlag("float")
-        self.SetTitle("Sezon Yolculuğu: %s" % seasondata.SEASON_TITLE)
+        self.SetTitleName("Sezon Taslağı: %s" % seasondata.SEASON_TITLE)
 
         self.currentTab = self.TAB_REWARDS
         self.curTier = 1
@@ -61,48 +43,18 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
 
         self.__LoadConfig()
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
         self.__RefreshView()
 
     def __del__(self):
         ModernBoardWithTitleBar.__del__(self)
 
     def __LoadConfig(self):
-        try:
-            if not os.path.exists("config"):
-                os.makedirs("config")
-            if os.path.exists(CONFIG_FILE):
-                with open(CONFIG_FILE, "r") as f:
-                    data = json.load(f)
-                    self.curTier = data.get("tier", 1)
-                    self.curExp = data.get("exp", 0)
-                    self.claimedTiers = set(data.get("claimed", []))
-                    self.missions = data.get("missions", DEFAULT_PROGRESS["missions"])
-            else:
-                self.curTier = DEFAULT_PROGRESS["tier"]
-                self.curExp = DEFAULT_PROGRESS["exp"]
-                self.claimedTiers = set(DEFAULT_PROGRESS["claimed"])
-                self.missions = dict(DEFAULT_PROGRESS["missions"])
-                self.__SaveConfig()
-        except Exception:
-            self.curTier = 1
-            self.curExp = 0
-            self.claimedTiers = set()
-            self.missions = {}
-
-    def __SaveConfig(self):
-        try:
-            if not os.path.exists("config"):
-                os.makedirs("config")
-            data = {
-                "tier": self.curTier,
-                "exp": self.curExp,
-                "claimed": list(self.claimedTiers),
-                "missions": self.missions,
-            }
-            with open(CONFIG_FILE, "w") as f:
-                json.dump(data, f, indent=2)
-        except Exception:
-            pass
+        # Await authoritative season state; never trust local JSON as progression.
+        self.curTier = 0
+        self.curExp = 0
+        self.claimedTiers = set()
+        self.missions = {}
 
     def __BuildUI(self):
         # Header / Status Card (Top)
@@ -146,7 +98,7 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
         self.lblGaugeText.Show()
 
         # Navigation Tabs
-        self.btnTabRewards = ModernButton()
+        self.btnTabRewards = CreateButton()
         self.btnTabRewards.SetParent(self)
         self.btnTabRewards.SetPosition(16, 98)
         self.btnTabRewards.SetSize(150, 26)
@@ -154,7 +106,7 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
         self.btnTabRewards.SetEvent(lambda: self.__SwitchTab(self.TAB_REWARDS))
         self.btnTabRewards.Show()
 
-        self.btnTabMissions = ModernButton()
+        self.btnTabMissions = CreateButton()
         self.btnTabMissions.SetParent(self)
         self.btnTabMissions.SetPosition(172, 98)
         self.btnTabMissions.SetSize(150, 26)
@@ -195,7 +147,7 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
             descText.SetPosition(90, 24)
             descText.Show()
 
-            btnClaim = ModernButton()
+            btnClaim = CreateButton()
             btnClaim.SetParent(rowBar)
             btnClaim.SetPosition(440, 10)
             btnClaim.SetSize(100, 26)
@@ -257,7 +209,7 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
             })
 
         # Scrollbar
-        self.scrollbar = ModernScrollbar()
+        self.scrollbar = ui.ScrollBar()
         self.scrollbar.SetParent(self.contentPanel)
         self.scrollbar.SetPosition(self.WIDTH - 52, 8)
         self.scrollbar.SetScrollBarSize(316)
@@ -359,49 +311,8 @@ class SeasonPassWindow(ModernBoardWithTitleBar):
                 row["bar"].Hide()
 
     def __ClaimRewardByRow(self, rowIdx):
-        row = self.rewardRows[rowIdx]
-        tier = row.get("tierIndex")
-        if not tier:
-            return
-
-        if tier in self.claimedTiers:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Sezon] Bu ödül zaten teslim alındı.")
-            return
-
-        if tier > self.curTier:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Sezon] Bu seviyeye henüz ulaşmadın.")
-            return
-
-        self.claimedTiers.add(tier)
-        self.__SaveConfig()
-
-        data = seasondata.GetTierData(tier)
-        try:
-            snd.PlaySound("sound/ui/pickup.wav")
-        except Exception:
-            pass
-
-        # If it's a cosmetic/transmog, unlock in wardrobe
-        if data["type"] == "KOZMETİK":
-            try:
-                import wardrobedata
-                wConfig = "config/wardrobe_unlocked.json"
-                unlocked = set()
-                if os.path.exists(wConfig):
-                    with open(wConfig, "r") as f:
-                        unlocked = set(json.load(f).get("unlocked", []))
-                # Map tier 15 -> 2002 (45005), tier 20 -> 1003 (41011)
-                if tier == 15:
-                    unlocked.add(2002)
-                elif tier == 20:
-                    unlocked.add(1003)
-                with open(wConfig, "w") as f:
-                    json.dump({"unlocked": list(unlocked)}, f, indent=2)
-            except Exception:
-                pass
-
-        chat.AppendChat(chat.CHAT_TYPE_INFO, "[Sezon] Seviye %d ödülü teslim alındı: %s" % (tier, data["name"]))
-        self.__RefreshView()
+        chat.AppendChat(chat.CHAT_TYPE_INFO,
+                        "[Sezon] Ödül teslimi henüz kullanıma hazır değil. Hiçbir ödül alınmış sayılmadı.")
 
     def Open(self):
         self.Show()

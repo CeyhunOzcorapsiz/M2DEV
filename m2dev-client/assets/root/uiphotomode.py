@@ -15,7 +15,7 @@ import snd
 import chat
 import wndMgr
 import localeInfo
-from uimodern import ModernButton, COLORS
+from uimodern import CreateButton, COLORS
 
 FILTER_NAMES = [
     "Doğal (Klasik)",
@@ -38,6 +38,7 @@ class PhotoModeWindow(ui.Window):
 
         self.interface = None
         self.savedCamera = None
+        self.hiddenWindows = []
         self.curDist = 1200.0
         self.curPitch = 25.0
         self.curRot = 0.0
@@ -118,7 +119,7 @@ class PhotoModeWindow(ui.Window):
         # Row 1 Controls: Zoom, Pitch, Rotation, Height
         y1 = 28
         # Zoom (-) and (+)
-        btnZoomOut = ModernButton()
+        btnZoomOut = CreateButton()
         btnZoomOut.SetParent(self.controlBar)
         btnZoomOut.SetPosition(14, y1)
         btnZoomOut.SetSize(52, 22)
@@ -126,7 +127,7 @@ class PhotoModeWindow(ui.Window):
         btnZoomOut.SetEvent(lambda: self.__AdjustCamera(dDist=150.0))
         btnZoomOut.Show()
 
-        btnZoomIn = ModernButton()
+        btnZoomIn = CreateButton()
         btnZoomIn.SetParent(self.controlBar)
         btnZoomIn.SetPosition(68, y1)
         btnZoomIn.SetSize(52, 22)
@@ -135,7 +136,7 @@ class PhotoModeWindow(ui.Window):
         btnZoomIn.Show()
 
         # Pitch (Açı)
-        btnPitchDown = ModernButton()
+        btnPitchDown = CreateButton()
         btnPitchDown.SetParent(self.controlBar)
         btnPitchDown.SetPosition(128, y1)
         btnPitchDown.SetSize(48, 22)
@@ -143,7 +144,7 @@ class PhotoModeWindow(ui.Window):
         btnPitchDown.SetEvent(lambda: self.__AdjustCamera(dPitch=-5.0))
         btnPitchDown.Show()
 
-        btnPitchUp = ModernButton()
+        btnPitchUp = CreateButton()
         btnPitchUp.SetParent(self.controlBar)
         btnPitchUp.SetPosition(178, y1)
         btnPitchUp.SetSize(48, 22)
@@ -152,7 +153,7 @@ class PhotoModeWindow(ui.Window):
         btnPitchUp.Show()
 
         # Rotation (Döndür)
-        btnRotL = ModernButton()
+        btnRotL = CreateButton()
         btnRotL.SetParent(self.controlBar)
         btnRotL.SetPosition(234, y1)
         btnRotL.SetSize(46, 22)
@@ -160,7 +161,7 @@ class PhotoModeWindow(ui.Window):
         btnRotL.SetEvent(lambda: self.__AdjustCamera(dRot=-15.0))
         btnRotL.Show()
 
-        btnRotR = ModernButton()
+        btnRotR = CreateButton()
         btnRotR.SetParent(self.controlBar)
         btnRotR.SetPosition(282, y1)
         btnRotR.SetSize(46, 22)
@@ -169,7 +170,7 @@ class PhotoModeWindow(ui.Window):
         btnRotR.Show()
 
         # Height (Yükseklik)
-        btnHDown = ModernButton()
+        btnHDown = CreateButton()
         btnHDown.SetParent(self.controlBar)
         btnHDown.SetPosition(336, y1)
         btnHDown.SetSize(44, 22)
@@ -177,7 +178,7 @@ class PhotoModeWindow(ui.Window):
         btnHDown.SetEvent(lambda: self.__AdjustCamera(dHeight=-25.0))
         btnHDown.Show()
 
-        btnHUp = ModernButton()
+        btnHUp = CreateButton()
         btnHUp.SetParent(self.controlBar)
         btnHUp.SetPosition(382, y1)
         btnHUp.SetSize(44, 22)
@@ -186,7 +187,7 @@ class PhotoModeWindow(ui.Window):
         btnHUp.Show()
 
         # Filter cycle button
-        self.btnFilter = ModernButton()
+        self.btnFilter = CreateButton()
         self.btnFilter.SetParent(self.controlBar)
         self.btnFilter.SetPosition(434, y1)
         self.btnFilter.SetSize(110, 22)
@@ -195,7 +196,7 @@ class PhotoModeWindow(ui.Window):
         self.btnFilter.Show()
 
         # Watermark toggle
-        self.btnWm = ModernButton()
+        self.btnWm = CreateButton()
         self.btnWm.SetParent(self.controlBar)
         self.btnWm.SetPosition(548, y1)
         self.btnWm.SetSize(72, 22)
@@ -204,7 +205,7 @@ class PhotoModeWindow(ui.Window):
         self.btnWm.Show()
 
         # Clean View Button (Hide Control Bar)
-        btnClean = ModernButton()
+        btnClean = CreateButton()
         btnClean.SetParent(self.controlBar)
         btnClean.SetPosition(624, y1)
         btnClean.SetSize(54, 22)
@@ -213,13 +214,15 @@ class PhotoModeWindow(ui.Window):
         btnClean.Show()
 
         # Shutter Shoot Button (Deklanşör)
-        btnShutter = ModernButton()
+        btnShutter = CreateButton()
         btnShutter.SetParent(self.controlBar)
         btnShutter.SetPosition(682, y1)
         btnShutter.SetSize(66, 22)
         btnShutter.SetText("FOTO ÇEK")
         btnShutter.SetEvent(ui.__mem_func__(self.CaptureScreenshot))
         btnShutter.Show()
+        self.controls = [title, btnZoomOut, btnZoomIn, btnPitchDown, btnPitchUp,
+                         btnRotL, btnRotR, btnHDown, btnHUp, btnClean, btnShutter]
 
     def __AdjustCamera(self, dDist=0.0, dPitch=0.0, dRot=0.0, dHeight=0.0):
         self.curDist = max(200.0, min(3800.0, self.curDist + dDist))
@@ -229,10 +232,7 @@ class PhotoModeWindow(ui.Window):
         app.SetCamera(self.curDist, self.curPitch, self.curRot, self.curHeight)
 
     def __CycleFilter(self):
-        self.filterIndex = (self.filterIndex + 1) % len(FILTER_NAMES)
-        name = FILTER_NAMES[self.filterIndex]
-        self.btnFilter.SetText(name[:14])
-        self.__ShowToast("Filtre Uygulandı: " + name)
+        self.__ShowToast("Fotoğraf filtresi henüz kullanıma hazır değil.")
 
     def __ToggleWatermark(self):
         self.showWatermark = not self.showWatermark
@@ -288,8 +288,8 @@ class PhotoModeWindow(ui.Window):
             self.__ShowToast("Ekran görüntüsü kaydedildi: screenshot/%s" % os.path.basename(name))
             chat.AppendChat(chat.CHAT_TYPE_INFO, "[Fotoğraf Modu] Kaydedildi: screenshot/%s" % os.path.basename(name))
         else:
-            self.__ShowToast("Ekran görüntüsü kaydedildi.")
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Fotoğraf Modu] Fotoğraf çekildi.")
+            self.__ShowToast("Ekran görüntüsü kaydedilemedi.")
+            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Fotoğraf Modu] Kayıt başarısız; klasör yazma iznini kontrol edin.")
 
     def OnUpdate(self):
         if self.flashTimer > 0 and app.GetTime() > self.flashTimer:
@@ -297,6 +297,8 @@ class PhotoModeWindow(ui.Window):
             self.toastBar.Hide()
 
     def Open(self, interface=None):
+        if self.IsShow():
+            return
         if interface:
             self.interface = interface
 
@@ -307,18 +309,14 @@ class PhotoModeWindow(ui.Window):
         except Exception:
             self.savedCamera = None
 
-        # Hide Game HUD windows
+        # Remember only windows that were visible before entering photo mode.
+        self.hiddenWindows = []
         if self.interface:
-            if getattr(self.interface, "wndTaskBar", None):
-                self.interface.wndTaskBar.Hide()
-            if getattr(self.interface, "wndMiniMap", None):
-                self.interface.wndMiniMap.Hide()
-            if getattr(self.interface, "wndChat", None):
-                self.interface.wndChat.Hide()
-            if getattr(self.interface, "wndCharacter", None) and self.interface.wndCharacter.IsShow():
-                self.interface.wndCharacter.Hide()
-            if getattr(self.interface, "wndInventory", None) and self.interface.wndInventory.IsShow():
-                self.interface.wndInventory.Hide()
+            for name in ("wndTaskBar", "wndMiniMap", "wndChat", "wndCharacter", "wndInventory"):
+                window = getattr(self.interface, name, None)
+                if window and window.IsShow():
+                    self.hiddenWindows.append(window)
+                    window.Hide()
 
         self.isCleanView = False
         self.controlBar.Show()
@@ -336,14 +334,10 @@ class PhotoModeWindow(ui.Window):
             except Exception:
                 pass
 
-        # Restore Game HUD windows
-        if self.interface:
-            if getattr(self.interface, "wndTaskBar", None):
-                self.interface.wndTaskBar.Show()
-            if getattr(self.interface, "wndMiniMap", None):
-                self.interface.wndMiniMap.Show()
-            if getattr(self.interface, "wndChat", None):
-                self.interface.wndChat.Show()
+        for window in self.hiddenWindows:
+            window.Show()
+        self.hiddenWindows = []
+        self.savedCamera = None
 
         self.Hide()
         chat.AppendChat(chat.CHAT_TYPE_INFO, "[Fotoğraf Modu] Kapatıldı; normal görünüme dönüldü.")

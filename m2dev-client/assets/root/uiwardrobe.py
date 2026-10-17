@@ -16,7 +16,7 @@ import player
 import wndMgr
 import localeInfo
 import wardrobedata
-from uimodern import ModernBoardWithTitleBar, ModernButton, ModernScrollbar, COLORS
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
 CONFIG_FILE = "config/wardrobe_unlocked.json"
 ACTIVE_CONFIG_FILE = "config/wardrobe_active.json"
@@ -34,7 +34,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
         self.SetCenterPosition()
         self.AddFlag("movable")
         self.AddFlag("float")
-        self.SetTitle("Gardırop & Transmog Arşivi")
+        self.SetTitleName("Gardırop Kataloğu (Önizleme Taslağı)")
 
         self.currentCategory = wardrobedata.CAT_ALL
         self.searchQuery = ""
@@ -46,39 +46,16 @@ class WardrobeWindow(ModernBoardWithTitleBar):
 
         self.__LoadConfig()
         self.__BuildUI()
+        self.SetCloseEvent(self.Close)
         self.__RefreshList()
 
     def __del__(self):
         ModernBoardWithTitleBar.__del__(self)
 
     def __LoadConfig(self):
-        try:
-            if not os.path.exists("config"):
-                os.makedirs("config")
-            if os.path.exists(CONFIG_FILE):
-                with open(CONFIG_FILE, "r") as f:
-                    data = json.load(f)
-                    self.unlockedIds = set(data.get("unlocked", DEFAULT_UNLOCKED))
-            else:
-                self.__SaveConfig()
-
-            if os.path.exists(ACTIVE_CONFIG_FILE):
-                with open(ACTIVE_CONFIG_FILE, "r") as f:
-                    self.activeTransmogs = json.load(f)
-        except Exception:
-            self.unlockedIds = set(DEFAULT_UNLOCKED)
-            self.activeTransmogs = {}
-
-    def __SaveConfig(self):
-        try:
-            if not os.path.exists("config"):
-                os.makedirs("config")
-            with open(CONFIG_FILE, "w") as f:
-                json.dump({"unlocked": list(self.unlockedIds)}, f, indent=2)
-            with open(ACTIVE_CONFIG_FILE, "w") as f:
-                json.dump(self.activeTransmogs, f, indent=2)
-        except Exception:
-            pass
+        # Local JSON is not proof of account ownership or a server appearance.
+        self.unlockedIds = set()
+        self.activeTransmogs = {}
 
     def __BuildUI(self):
         # Header / Stats Bar
@@ -110,7 +87,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
         startX = 16
         startY = 70
         for i, (catId, label) in enumerate(categories):
-            btn = ModernButton()
+            btn = CreateButton()
             btn.SetParent(self)
             btn.SetPosition(startX + i * (btnWidth + 4), startY)
             btn.SetSize(btnWidth, btnHeight)
@@ -176,7 +153,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
             statusBadge.SetPosition(225, 12)
             statusBadge.Show()
 
-            rowBtn = ModernButton()
+            rowBtn = CreateButton()
             rowBtn.SetParent(rowBar)
             rowBtn.SetPosition(0, 0)
             rowBtn.SetSize(284, 42)
@@ -194,7 +171,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
             })
 
         # Scrollbar
-        self.scrollbar = ModernScrollbar()
+        self.scrollbar = ui.ScrollBar()
         self.scrollbar.SetParent(self.listBoard)
         self.scrollbar.SetPosition(294, 6)
         self.scrollbar.SetScrollBarSize(318)
@@ -273,7 +250,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
         self.cardStatus.Show()
 
         # Action Buttons
-        self.btnTryOn = ModernButton()
+        self.btnTryOn = CreateButton()
         self.btnTryOn.SetParent(self.cardBoard)
         self.btnTryOn.SetPosition(14, 260)
         self.btnTryOn.SetSize(126, 28)
@@ -281,7 +258,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
         self.btnTryOn.SetEvent(ui.__mem_func__(self.__OnTryOn))
         self.btnTryOn.Show()
 
-        self.btnReset = ModernButton()
+        self.btnReset = CreateButton()
         self.btnReset.SetParent(self.cardBoard)
         self.btnReset.SetPosition(148, 260)
         self.btnReset.SetSize(126, 28)
@@ -289,7 +266,7 @@ class WardrobeWindow(ModernBoardWithTitleBar):
         self.btnReset.SetEvent(ui.__mem_func__(self.__OnResetPreview))
         self.btnReset.Show()
 
-        self.btnApply = ModernButton()
+        self.btnApply = CreateButton()
         self.btnApply.SetParent(self.cardBoard)
         self.btnApply.SetPosition(14, 296)
         self.btnApply.SetSize(260, 30)
@@ -413,54 +390,16 @@ class WardrobeWindow(ModernBoardWithTitleBar):
             self.cardStatus.SetText("Durum: Henüz kilitli (Kaynak üzerinden aç)")
 
     def __OnTryOn(self):
-        if not self.selectedItem:
-            return
-        it = self.selectedItem
-        try:
-            vid = player.GetMainCharacterIndex()
-            chr.SelectInstance(vid)
-            cat = it["category"]
-            sid = it["shape_id"]
-
-            if cat == wardrobedata.CAT_COSTUME:
-                chr.SetArmor(sid)
-            elif cat == wardrobedata.CAT_HAIR:
-                chr.ChangeHair(sid)
-            elif cat == wardrobedata.CAT_WEAPON:
-                chr.SetWeapon(sid)
-
-            self.previewActive = True
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop] '%s' görünümü mankende önizleniyor." % it["name"])
-        except Exception as e:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop Hatası] " + str(e))
+        # chr.Refresh is a native no-op, so editing the live actor is unsafe.
+        chat.AppendChat(chat.CHAT_TYPE_INFO,
+                        "[Gardırop] Ayrı manken önizlemesi henüz kullanıma hazır değil.")
 
     def __OnResetPreview(self):
-        try:
-            vid = player.GetMainCharacterIndex()
-            chr.SelectInstance(vid)
-            chr.Refresh()
-            self.previewActive = False
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop] Önizleme sıfırlandı; orijinal görünüm yüklendi.")
-        except Exception as e:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop Hatası] " + str(e))
+        self.previewActive = False
 
     def __OnApplyTransmog(self):
-        if not self.selectedItem:
-            return
-        it = self.selectedItem
-        if it["id"] not in self.unlockedIds:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop] Bu görünüm henüz kilitli! Önce kaynağını tamamla.")
-            return
-
-        catKey = str(it["category"])
-        self.activeTransmogs[catKey] = it["id"]
-        self.__SaveConfig()
-        self.__UpdateRowData()
-        self.__UpdateCardData()
-
-        # Apply visibly
-        self.__OnTryOn()
-        chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop] '%s' aktif transmog olarak ayarlandı." % it["name"])
+        chat.AppendChat(chat.CHAT_TYPE_INFO,
+                        "[Gardırop] Kalıcı görünüm henüz kullanıma hazır değil. Görünüm kaydedilmedi.")
 
     def OnUpdate(self):
         query = self.editLine.GetText() if self.editLine else ""
