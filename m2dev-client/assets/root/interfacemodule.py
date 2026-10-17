@@ -2222,3 +2222,45 @@ class Interface(object):
 		else:
 			self.wndEmblem.Open()
 
+	def ToggleEventCalendarWindow(self):
+		if not hasattr(self, 'wndEventCalendar') or not self.wndEventCalendar:
+			try:
+				import uieventcalendar
+				self.wndEventCalendar = uieventcalendar.EventCalendarWindow()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Takvim Hatası] " + str(e))
+				return
+		if self.wndEventCalendar.IsShow():
+			self.wndEventCalendar.Close()
+		else:
+			self.wndEventCalendar.Open()
+
+	def ToggleQuizOxWindow(self):
+		if not hasattr(self, 'wndQuizOx') or not self.wndQuizOx:
+			try:
+				import uiquizox
+				self.wndQuizOx = uiquizox.QuizOxWindow()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[OX Hatası] " + str(e))
+				return
+		if self.wndQuizOx.IsShow():
+			self.wndQuizOx.Close()
+		else:
+			self.wndQuizOx.Open()
+
+	def ToggleGatheringMinigame(self, mode=1):
+		if not hasattr(self, 'wndGathering') or not self.wndGathering:
+			try:
+				import uiminigamegathering
+				self.wndGathering = uiminigamegathering.GatheringMinigameWindow()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Yan Meslek Hatası] " + str(e))
+				return
+		if self.wndGathering.IsShow():
+			self.wndGathering.Close()
+		else:
+			self.wndGathering.Open(mode)
+

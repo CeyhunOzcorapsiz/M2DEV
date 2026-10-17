@@ -342,11 +342,12 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_X]	= lambda: self.interface.ToggleStarMapWindow()
 		onPressKeyDict[app.DIK_F8]	= lambda: self.interface.ToggleBiologistWindow()
 		onPressKeyDict[app.DIK_F9]	= lambda: self.__ToggleDungeonOrTestLab()
-		onPressKeyDict[app.DIK_F10]	= lambda: self.interface.ToggleBattlePassWindow()
+		onPressKeyDict[app.DIK_F10]	= lambda: self.interface.ToggleEventCalendarWindow()
 		onPressKeyDict[app.DIK_F11]	= lambda: self.interface.ToggleOfflineShopWindow()
 		onPressKeyDict[app.DIK_F12]	= lambda: self.interface.ToggleLiveLootWindow()
 		onPressKeyDict[app.DIK_U]	= lambda: self.interface.ToggleEmblemWindow()
 		onPressKeyDict[app.DIK_Y]	= lambda: self.interface.ToggleAlternativeArtsHUD()
+		onPressKeyDict[app.DIK_O]	= lambda: self.interface.ToggleQuizOxWindow()
 
 		onPressKeyDict[app.DIK_LALT]		= lambda: self.ShowName()
 		onPressKeyDict[app.DIK_LCONTROL]	= lambda: self.ShowMouseImage()

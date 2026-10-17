@@ -33,6 +33,9 @@ ENTRIES = (
     entry("lootfilter", "collection", "Toplama Filtresi", "Loot Filter", "Mevcut loot filtresi. Kısayol: F6", "Existing loot filter. Shortcut: F6", "ToggleLootFilter", aliases="pickup filter toplama"),
     entry("companion", "collection", "Yoldaş Merkezi", "Companion Centre", "Planlı: pet rolleri, ekipman ve sefer. FAZ 7/11 bekleniyor.", "Planned: pet roles, equipment and expeditions. Requires phases 7/11.", aliases="pet mastery companion yoldaş yoldas sefer"),
     entry("styles", "collection", "Görünüm Arşivi", "Style Archive", "Planlı: kozmetik koleksiyon ve kaynak önizlemesi. Kalıcı savaş gücü vermez.", "Planned: cosmetic collection and source previews. Grants no permanent combat power.", aliases="costume skin cosmetic kostüm kostum görünüm gorunum"),
+    entry("calendar", "explore", "Etkinlik Takvimi", "Event Calendar", "Haftalık sunucu etkinlikleri, anlık aktif drop ve bonuslar. Kısayol: F10", "Weekly server event schedule, active drops and bonuses. Shortcut: F10", "ToggleEventCalendarWindow", aliases="etkinlik event takvim drop ayışığı ox"),
+    entry("quiz", "explore", "OX Bilgi Yarışması", "OX Trivia Quiz", "Metin2 wiki ve genel kültür bilgi yarışması, seri ve ödül sistemi.", "Metin2 wiki and trivia challenge with streaks and cosmetics.", "ToggleQuizOxWindow", aliases="ox quiz bilgi yarisma yarışma wiki"),
+    entry("gathering", "craft", "Yan Meslekler", "Gathering & Fishing", "Balıkçılık ve madencilik ritim mini-oyunu ve zanaat ustalığı.", "Active timing minigame for fishing and mining mastery.", "ToggleGatheringMinigame", aliases="balık balik maden fish mine balıkçılık madencilik"),
 )
 BY_KEY = dict((item["key"], item) for item in ENTRIES)
 
