@@ -625,8 +625,7 @@ class ChatWindow(ui.Window):
 			chat.CHAT_TYPE_WHISPER,
 		)
 		for tabIdx, cid in enumerate(self.tabChatIDs):
-			if cid != chat.CHAT_SET_CHAT_WINDOW:
-				chat.CreateChatSet(cid)
+			chat.CreateChatSet(cid)
 			chat.SetBoardState(cid, chat.BOARD_STATE_VIEW)
 
 			allowed = set(self.TAB_MODES[tabIdx])
