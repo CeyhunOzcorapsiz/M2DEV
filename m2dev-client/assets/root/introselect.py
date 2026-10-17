@@ -131,6 +131,7 @@ class SelectCharacterWindow(ui.Window):
 		self.slotCards = []
 		self.lastSlotClickTime = 0
 		self.deleteConfirmNameBoard = None
+		self.confirmedDeleteTarget = None
 
 	def __del__(self):
 		ui.Window.__del__(self)
@@ -514,6 +515,7 @@ class SelectCharacterWindow(ui.Window):
 		return 1
 
 	def PopupDeleteConfirmName(self):
+		self.confirmedDeleteTarget = None
 		id = self.GetCharacterSlotID(self.slot)
 		if 0 == id:
 			self.PopupMessage(localeInfo.SELECT_EMPTY_SLOT)
@@ -536,18 +538,22 @@ class SelectCharacterWindow(ui.Window):
 		nameInputBoard.SetCancelEvent(ui.__mem_func__(self.CancelDeleteConfirmName))
 		nameInputBoard.Open()
 		self.deleteConfirmNameBoard = nameInputBoard
+		nameInputBoard.deleteTarget = (self.slot, id, charName)
 
 	def AcceptDeleteConfirmName(self):
 		if not self.deleteConfirmNameBoard:
 			return
 		inputName = self.deleteConfirmNameBoard.GetText()
-		expectedName = net.GetAccountCharacterSlotDataString(self.slot, net.ACCOUNT_CHARACTER_SLOT_NAME)
+		target = self.deleteConfirmNameBoard.deleteTarget
+		expectedName = target[2]
 		self.CancelDeleteConfirmName()
 
-		if not inputName or inputName.strip() != expectedName.strip():
+		if (not inputName or inputName.strip() != expectedName.strip()
+			or self.slot != target[0] or self.GetCharacterSlotID(target[0]) != target[1]):
 			self.PopupMessage(getattr(localeInfo, "SELECT_DELETE_NAME_MISMATCH", "Girdiginiz isim karakter adiyla eslesmiyor! Silme islemi iptal edildi."))
 			return
 
+		self.confirmedDeleteTarget = target
 		if NOT_NEED_DELETE_CODE:
 			self.PopupDeleteQuestion()
 		else:
@@ -569,6 +575,8 @@ class SelectCharacterWindow(ui.Window):
 
 	def RequestDeleteCharacter(self):
 		self.dlgQuestion.Hide()
+		if not self.IsDeleteTargetCurrent():
+			return
 
 		id = self.GetCharacterSlotID(self.slot)
 		if 0 == id:
@@ -576,6 +584,7 @@ class SelectCharacterWindow(ui.Window):
 			return
 
 		net.SendDestroyCharacterPacket(self.slot, "1234567")
+		self.confirmedDeleteTarget = None
 		self.PopupMessage(localeInfo.SELECT_DELEING)
 
 	def InputPrivateCode(self):
@@ -600,6 +609,8 @@ class SelectCharacterWindow(ui.Window):
 		self.privateInputBoard = privateInputBoard
 
 	def AcceptInputPrivateCode(self):
+		if not self.privateInputBoard or not self.IsDeleteTargetCurrent():
+			return
 		privateCode = self.privateInputBoard.GetText()
 		if not privateCode:
 			return
@@ -616,8 +627,18 @@ class SelectCharacterWindow(ui.Window):
 		return True
 
 	def CancelInputPrivateCode(self):
+		self.confirmedDeleteTarget = None
 		self.privateInputBoard = None
 		return True
+
+	def IsDeleteTargetCurrent(self):
+		target = self.confirmedDeleteTarget
+		if (target and self.slot == target[0] and self.GetCharacterSlotID(target[0]) == target[1]
+			and net.GetAccountCharacterSlotDataString(target[0], net.ACCOUNT_CHARACTER_SLOT_NAME) == target[2]):
+			return True
+		self.confirmedDeleteTarget = None
+		self.PopupMessage("Karakter secimi degisti. Silme onayini yeniden baslatin.")
+		return False
 
 	def OnDeleteSuccess(self, slot):
 		self.PopupMessage(localeInfo.SELECT_DELETED)
