@@ -333,6 +333,9 @@ class QuestionDialog2(QuestionDialog):
 		self.cancelButton = self.GetChild("cancel")
 
 	# MR-15: Multiline dialog messages
+	def SetText(self, text):
+		self.SetText1(text)
+
 	def SetText1(self, text):
 		self.textLine1.SetText(text)
 		self.__UpdateLayout()

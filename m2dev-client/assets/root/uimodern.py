@@ -92,6 +92,15 @@ class ModernPanel(ui.Window):
             edge.SetPosition(rect[0], rect[1])
             edge.SetSize(rect[2], rect[3])
 
+    def SetColor(self, color):
+        self._surface.SetColor(color)
+
+    def MakeBase(self):
+        pass
+
+    def MakeBoard(self, width, height):
+        self.SetSize(width, height)
+
     def ShowInternal(self):
         self._surface.Show()
         for edge in self._edges:
@@ -115,6 +124,11 @@ class ModernTitleBar(ui.Window):
         self.btnClose.SetUpVisual(ASSET_ROOT + "close_default.tga")
         self.btnClose.SetOverVisual(ASSET_ROOT + "close_hover.tga")
         self.btnClose.SetDownVisual(ASSET_ROOT + "close_pressed.tga")
+        try:
+            import localeInfo
+            self.btnClose.SetToolTipText(localeInfo.UI_CLOSE, 0, -23)
+        except:
+            pass
         self.btnClose.Show()
 
     def MakeTitleBar(self, width, color):
@@ -152,6 +166,9 @@ class ModernBoardWithTitleBar(ModernPanel):
 
     def SetTitleName(self, name):
         self.titleName.SetText(name)
+
+    def SetTitle(self, name):
+        self.SetTitleName(name)
 
     def SetTitleColor(self, color):
         self.titleName.SetPackedFontColor(color)
@@ -213,8 +230,8 @@ def ModernizeSystemLayout(window):
         if kind in ("slot", "grid_table"):
             node["image"] = ASSET_ROOT + "slot_base.tga"
         if kind in ("button", "radio_button", "toggle_button"):
-            name = node.get("name", "").lower()
-            role = "danger" if name in ("deletebutton", "resetbutton") else "secondary"
+            name = node.get("name", "").lower().replace("_", "")
+            role = "danger" if name in ("deletebutton", "resetbutton", "destroybutton") else "secondary"
             for prop in ("default_image", "over_image", "down_image"):
                 if prop in node:
                     node[prop] = SystemImage(node[prop], role)
@@ -222,10 +239,11 @@ def ModernizeSystemLayout(window):
             if image.startswith(ASSET_ROOT + "system_"):
                 node["disable_image"] = image.replace("_default.tga", "_disabled.tga")
                 node.setdefault("text_color", COLORS["text"])
-        if kind == "text" and "color" not in node:
+        if kind in ("text", "editline") and "color" not in node:
             node["color"] = COLORS["text"]
         for child in node.get("children", ()):
-            visit(child)
+            if isinstance(child, dict):
+                visit(child)
     visit(window)
 
 def SetSystemDisabledVisual(button, pressedPath):
