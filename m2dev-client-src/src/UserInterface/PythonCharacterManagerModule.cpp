@@ -829,16 +829,16 @@ PyObject * chrmgrClearTelegraphs(PyObject* poSelf, PyObject* poArgs)
 PyObject* chrmgrGetDPSStats(PyObject* poSelf, PyObject* poArgs)
 {
 	TDPSStats dps = CPythonCombatTracker::Instance().GetDPSStats();
-	DWORD curDPS = CPythonCombatTracker::Instance().GetCurrentDPS();
+	uint64_t curDPS = CPythonCombatTracker::Instance().GetCurrentDPS();
 	DWORD elapsedMs = CPythonCombatTracker::Instance().GetCombatTimeMs();
-	DWORD avgDPS = (elapsedMs > 1000) ? (DWORD)((unsigned long long)dps.dwTotalDamage * 1000 / elapsedMs) : dps.dwTotalDamage;
+	uint64_t avgDPS = (elapsedMs > 1000) ? (dps.dwTotalDamage * 1000 / elapsedMs) : dps.dwTotalDamage;
 
-	return Py_BuildValue("(iiiiiiii)",
-		(int)dps.dwTotalDamage,
+	return Py_BuildValue("(KiKKKiii)",
+		(unsigned long long)dps.dwTotalDamage,
 		(int)(elapsedMs / 1000),
-		(int)curDPS,
-		(int)avgDPS,
-		(int)dps.dwPeakDPS,
+		(unsigned long long)curDPS,
+		(unsigned long long)avgDPS,
+		(unsigned long long)dps.dwPeakDPS,
 		(int)dps.dwTotalHits,
 		(int)dps.dwCritHits,
 		(int)dps.dwPierceHits
@@ -880,11 +880,11 @@ PyObject* chrmgrGetDeathRecap(PyObject* poSelf, PyObject* poArgs)
 		PyList_SetItem(poList, i, Py_BuildValue("(siii)", hit.strAttackerName.c_str(), (int)hit.dwDamage, (int)hit.bFlag, (int)timeAgoMs));
 	}
 
-	return Py_BuildValue("(siisO)",
+	return Py_BuildValue("(siiKN)",
 		recap.strKillerName.c_str(),
 		(int)recap.dwFatalDamage,
 		(int)recap.bFatalFlag,
-		(int)recap.dwRecentTotalDamage,
+		(unsigned long long)recap.dwRecentTotalDamage,
 		poList
 	);
 }

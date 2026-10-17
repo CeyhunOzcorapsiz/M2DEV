@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <deque>
+#include <cstdint>
 
 struct TDamageHitLog
 {
@@ -16,13 +17,13 @@ struct TDamageHitLog
 
 struct TDPSStats
 {
-	DWORD dwTotalDamage;
+	uint64_t dwTotalDamage;
 	DWORD dwTotalHits;
 	DWORD dwCritHits;
 	DWORD dwPierceHits;
 	DWORD dwStartTimeMs;
 	DWORD dwLastHitTimeMs;
-	DWORD dwPeakDPS;
+	uint64_t dwPeakDPS;
 	bool bActive;
 };
 
@@ -32,7 +33,7 @@ struct TDeathRecap
 	DWORD dwFatalDamage;
 	BYTE bFatalFlag;
 	DWORD dwDeathTimeMs;
-	DWORD dwRecentTotalDamage;
+	uint64_t dwRecentTotalDamage;
 	std::vector<TDamageHitLog> recentHits;
 };
 
@@ -51,7 +52,7 @@ public:
 	bool IsDPSActive() const { return m_dps.bActive; }
 
 	TDPSStats GetDPSStats() const;
-	DWORD GetCurrentDPS() const;
+	uint64_t GetCurrentDPS() const;
 	DWORD GetCombatTimeMs() const;
 
 	TDeathRecap GetDeathRecap() const { return m_deathRecap; }
@@ -65,4 +66,5 @@ private:
 	TDeathRecap m_deathRecap;
 
 	DWORD m_dwLastActionTimeMs;
+	bool m_paused = false;
 };

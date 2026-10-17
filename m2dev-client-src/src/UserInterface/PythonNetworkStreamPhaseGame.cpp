@@ -2225,7 +2225,8 @@ bool CPythonNetworkStream::RecvDamageInfoPacket()
 		}
 		else if (bSelf && DamageInfoPacket.damage > 0)
 		{
-			DWORD dwAttackerVID = (m_pInstTarget && m_pInstTarget != pInstTarget) ? m_pInstTarget->GetVirtualID() : 0;
+			// This packet identifies the victim only. Selected target is not evidence of the attacker.
+			DWORD dwAttackerVID = 0;
 			CPythonCombatTracker::Instance().OnTakeDamage(dwAttackerVID, DamageInfoPacket.damage, DamageInfoPacket.flag);
 		}
 #endif

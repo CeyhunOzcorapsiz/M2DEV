@@ -20,6 +20,7 @@ CPythonCombatTracker::~CPythonCombatTracker()
 
 void CPythonCombatTracker::ResetDPS()
 {
+	m_paused = false;
 	m_dps.dwTotalDamage = 0;
 	m_dps.dwTotalHits = 0;
 	m_dps.dwCritHits = 0;
@@ -33,6 +34,7 @@ void CPythonCombatTracker::ResetDPS()
 
 void CPythonCombatTracker::SetDPSActive(bool bActive)
 {
+	m_paused = !bActive;
 	m_dps.bActive = bActive;
 	if (bActive && m_dps.dwStartTimeMs == 0)
 	{
@@ -49,6 +51,8 @@ void CPythonCombatTracker::OnDealDamage(DWORD dwTargetVID, DWORD dwDamage, BYTE 
 	m_dwLastActionTimeMs = dwCurTime;
 
 	// Auto-activate DPS session on first hit if inactive
+	if (m_paused)
+		return;
 	if (!m_dps.bActive || m_dps.dwStartTimeMs == 0)
 	{
 		m_dps.bActive = true;
@@ -73,12 +77,12 @@ void CPythonCombatTracker::OnDealDamage(DWORD dwTargetVID, DWORD dwDamage, BYTE 
 	}
 
 	// Calculate instantaneous rolling DPS
-	DWORD dwRecentSum = 0;
+	uint64_t dwRecentSum = 0;
 	for (const auto& hit : m_recentDealtHits)
 	{
 		dwRecentSum += hit.second;
 	}
-	DWORD dwCurDPS = (dwRecentSum * 1000) / 2000;
+	uint64_t dwCurDPS = dwRecentSum / 2;
 	if (dwCurDPS > m_dps.dwPeakDPS)
 		m_dps.dwPeakDPS = dwCurDPS;
 }
@@ -151,19 +155,19 @@ TDPSStats CPythonCombatTracker::GetDPSStats() const
 	return m_dps;
 }
 
-DWORD CPythonCombatTracker::GetCurrentDPS() const
+uint64_t CPythonCombatTracker::GetCurrentDPS() const
 {
 	if (!m_dps.bActive || m_recentDealtHits.empty())
 		return 0;
 
 	DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
-	DWORD dwRecentSum = 0;
+	uint64_t dwRecentSum = 0;
 	for (const auto& hit : m_recentDealtHits)
 	{
 		if (dwCurTime - hit.first <= 2000)
 			dwRecentSum += hit.second;
 	}
-	return (dwRecentSum * 1000) / 2000;
+	return dwRecentSum / 2;
 }
 
 DWORD CPythonCombatTracker::GetCombatTimeMs() const
