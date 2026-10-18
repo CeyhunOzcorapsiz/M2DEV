@@ -2425,6 +2425,16 @@ class Interface(object):
 		else:
 			self.wndEventCalendar.Open()
 
+	def OnGatheringHook(self, kind, timeType, toolLevel, sequence, windowMs, strikeStartMs, strikeLenMs, profile):
+		if not getattr(self, "wndGathering", None):
+			import uiminigamegathering
+			self.wndGathering = uiminigamegathering.GatheringMinigameWindow()
+		self.wndGathering.OnServerHook(kind, timeType, toolLevel, sequence, windowMs, strikeStartMs, strikeLenMs, profile)
+
+	def OnFishingResult(self):
+		if getattr(self, "wndGathering", None):
+			self.wndGathering.OnFishingResult()
+
 	def OnOxState(self, phase, round, maxRounds, answer, attenders, secondsLeft, question):
 		if not getattr(self, "wndQuizOx", None):
 			if phase == 0:

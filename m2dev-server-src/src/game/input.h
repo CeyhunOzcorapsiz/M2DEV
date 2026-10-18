@@ -193,6 +193,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_EVENT_CALENDAR
         int HandleEventCalendar(LPDESC d, const char* p);
 #endif
+#ifdef ENABLE_GATHERING
+        int HandleGatheringStrike(LPDESC d, const char* p);
+#endif
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
         int HandleOfflineShopInfo(LPDESC d, const char* p);

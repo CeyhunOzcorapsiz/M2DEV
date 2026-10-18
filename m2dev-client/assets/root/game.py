@@ -951,6 +951,8 @@ class GameWindow(ui.ScriptWindow):
 		self.PopupMessage(localeInfo.SAFEBOX_ERROR)
 
 	def OnFishingSuccess(self, isFish, fishName):
+		if self.interface:
+			self.interface.OnFishingResult()
 		chat.AppendChatWithDelay(chat.CHAT_TYPE_INFO, localeInfo.FISHING_SUCCESS(isFish, fishName), 2000)
 
 	# ADD_FISHING_MESSAGE
@@ -965,6 +967,8 @@ class GameWindow(ui.ScriptWindow):
 		chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.FISHING_NOTIFY(isFish, fishName))
 
 	def OnFishingFailure(self):
+		if self.interface:
+			self.interface.OnFishingResult()
 		chat.AppendChatWithDelay(chat.CHAT_TYPE_INFO, localeInfo.FISHING_FAILURE, 2000)
 
 	def OnCannotPickItem(self):
@@ -2103,6 +2107,10 @@ class GameWindow(ui.ScriptWindow):
 			)
 
 	# DUNGEON INFO
+	def BINARY_GatheringHook(self, kind, timeType, toolLevel, sequence, windowMs, strikeStartMs, strikeLenMs, profile):
+		if self.interface:
+			self.interface.OnGatheringHook(kind, timeType, toolLevel, sequence, windowMs, strikeStartMs, strikeLenMs, profile)
+
 	def BINARY_OxState(self, phase, round, maxRounds, answer, attenders, secondsLeft, question):
 		if self.interface:
 			self.interface.OnOxState(phase, round, maxRounds, answer, attenders, secondsLeft, question)

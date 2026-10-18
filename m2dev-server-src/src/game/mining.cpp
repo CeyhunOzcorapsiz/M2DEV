@@ -8,6 +8,9 @@
 #include "db.h"
 #include "log.h"
 #include "skill.h"
+#include "desc.h"
+#include "utils.h"
+#include "../common/gathering.h"
 
 namespace mining
 {
@@ -164,10 +167,20 @@ namespace mining
 	{
 		DWORD pid;
 		DWORD vid_load;
+		DWORD sequence;
+		DWORD startedAt;		// get_dword_time() when the dig began
+		DWORD strikeStart;		// window offset from startedAt, ms
+		DWORD strikeLen;
+		DWORD struckAt;			// first strike of this dig, 0 = none
 
-		mining_event_info() 
+		mining_event_info()
 		: pid( 0 )
 		, vid_load( 0 )
+		, sequence( 0 )
+		, startedAt( 0 )
+		, strikeStart( 0 )
+		, strikeLen( 0 )
+		, struckAt( 0 )
 		{
 		}
 	};
@@ -366,7 +379,10 @@ namespace mining
 			return 0;
 		}
 
-		int iPct = GetOrePct(ch);
+		const bool precise = info->struckAt && Gathering::InStrike(info->struckAt - info->startedAt, info->strikeStart, info->strikeLen);
+		int iPct = Gathering::MiningChance(GetOrePct(ch), precise);
+		if (precise)
+			ch->ChatPacket(CHAT_TYPE_INFO, "Isabetli vurus! Bu kazinin cevher sansi +%d.", Gathering::StrikeBonusPct);
 
 		if (number(1, 100) <= iPct)
 		{
@@ -388,8 +404,42 @@ namespace mining
 		mining_event_info* info = AllocEventInfo<mining_event_info>();
 		info->pid = ch->GetPlayerID();
 		info->vid_load = load->GetVID();
+		static DWORD s_sequence = 0;
+		info->sequence = ++s_sequence ? s_sequence : ++s_sequence;
+		info->startedAt = get_dword_time();
+		const DWORD durationMs = 2000u * static_cast<DWORD>(MAX(1, count));
+		info->strikeLen = MIN(Gathering::StrikeLenMs, durationMs / 2);
+		// Somewhere in the middle of the dig, never at the very start or end.
+		info->strikeStart = durationMs * static_cast<DWORD>(number(35, 70)) / 100;
+		if (info->strikeStart + info->strikeLen > durationMs)
+			info->strikeStart = durationMs - info->strikeLen;
+#ifdef ENABLE_GATHERING
+		if (ch->GetDesc())
+		{
+			Gathering::Hook hook{};
+			hook.kind = Gathering::Mining;
+			hook.toolLevel = static_cast<uint16_t>(MINMAX(0, ch->GetSkillLevel(SKILL_MINING), 65535));
+			hook.sequence = info->sequence;
+			hook.windowMs = durationMs;
+			hook.strikeStartMs = info->strikeStart;
+			hook.strikeLenMs = info->strikeLen;
+			ch->GetDesc()->Packet(&hook, sizeof(hook));
+		}
+#endif
 
 		return event_create(mining_event, info, PASSES_PER_SEC(2 * count));
+	}
+
+	// One strike per dig; only the dig the player is doing right now can be struck.
+	void Strike(LPCHARACTER ch, DWORD sequence)
+	{
+		if (!ch || !ch->m_pkMiningEvent)
+			return;
+		mining_event_info* info = dynamic_cast<mining_event_info*>(ch->m_pkMiningEvent->info);
+		if (!info || info->pid != ch->GetPlayerID() || info->sequence != sequence || info->struckAt)
+			return;
+		const DWORD now = get_dword_time();
+		info->struckAt = now ? now : 1;
 	}
 
 	bool OreRefine(LPCHARACTER ch, LPCHARACTER npc, LPITEM item, int cost, int pct, LPITEM metinstone_item)
@@ -414,12 +464,13 @@ namespace mining
 		if (dwRefinedVnum == 0)
 			return false;
 
-		ch->SetRefineNPC(npc);
-		item->SetCount(item->GetCount() - ORE_COUNT_FOR_REFINE);
 		int iCost = ch->ComputeRefineFee(cost, 1);
 
 		if (ch->GetGold() < iCost)
 			return false;
+
+		ch->SetRefineNPC(npc);
+		item->SetCount(item->GetCount() - ORE_COUNT_FOR_REFINE);
 
 		ch->PayRefineFee(iCost);
 

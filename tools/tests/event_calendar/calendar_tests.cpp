@@ -1,6 +1,7 @@
 // C4.1 event calendar wire layout and schedule rules (common/event_calendar.h).
 #include "common/event_calendar.h"
 #include "common/ox_quiz.h"
+#include "common/gathering.h"
 #include <cstdio>
 #include <cstdlib>
 using namespace EventCalendar;
@@ -62,6 +63,23 @@ int main(){
     st.phase=OxQuiz::Question;st.answer=OxQuiz::X+1;CHECK(!OxQuiz::Valid(st));
     st.answer=OxQuiz::O;st.round=OxQuiz::MaxRounds+1;CHECK(!OxQuiz::Valid(st));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap passed");
+    // C4.3 gathering: the HUD and the server share one pull-time table and one rounding rule.
+    CHECK(sizeof(Gathering::Hook)==24 && sizeof(Gathering::Strike)==8 && Gathering::GCHeader==0x0D23 && Gathering::CGHeader==0x0D24);
+    for(uint32_t ms=0;ms<=7000;ms+=37){
+        const int old=int((ms+99)/200)>30?30:int((ms+99)/200);   // fishing::Compute before the move
+        CHECK(int(Gathering::StepFor(ms))==old);
+    }
+    CHECK(Gathering::FishingTime[0][15]==80 && Gathering::FishingTime[3][0]==100 && Gathering::FishingTime[2][5]==80);
+    CHECK(Gathering::InStrike(1000,1000,700) && Gathering::InStrike(1699,1000,700));
+    CHECK(!Gathering::InStrike(999,1000,700) && !Gathering::InStrike(1700,1000,700));
+    CHECK(Gathering::MiningChance(40,true)==55 && Gathering::MiningChance(95,true)==100 && Gathering::MiningChance(40,false)==40);
+    Gathering::Hook fh{};fh.kind=Gathering::Fishing;fh.timeType=2;fh.windowMs=Gathering::FishingWindowMs;CHECK(Gathering::ValidHook(fh));
+    fh.timeType=Gathering::TimeTypes;CHECK(!Gathering::ValidHook(fh));
+    fh.timeType=Gathering::NoFishType;CHECK(Gathering::ValidHook(fh));
+    Gathering::Hook mh{};mh.kind=Gathering::Mining;mh.sequence=7;mh.windowMs=10000;mh.strikeStartMs=5000;mh.strikeLenMs=700;CHECK(Gathering::ValidHook(mh));
+    mh.strikeStartMs=9500;CHECK(!Gathering::ValidHook(mh));
+    mh.strikeStartMs=5000;mh.sequence=0;CHECK(!Gathering::ValidHook(mh));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing passed");
     return 0;
 }

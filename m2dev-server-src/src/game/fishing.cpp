@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "constants.h"
 #include "fishing.h"
+#include "../common/gathering.h"
 #include "locale_service.h"
 
 #ifndef __FISHING_MAIN__
@@ -69,14 +70,8 @@ namespace fishing
 		FISHING_LIMIT_APPEAR,
 	};
 
-	int aFishingTime[FISHING_TIME_COUNT][MAX_FISHING_TIME_COUNT] =
-	{
-		{   0,   0,   0,   0,   0,   2,   4,   8,  12,  16,  20,  22,  25,  30,  50,  80,  50,  30,  25,  22,  20,  16,  12,   8,   4,   2,   0,   0,   0,   0,   0 },
-		{   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   4,   8,  12,  16,  20,  22,  25,  30,  50,  80,  50,  30,  25,  22,  20 },
-		{  20,  22,  25,  30,  50,  80,  50,  30,  25,  22,  20,  16,  12,   8,   4,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0 },
-		{ 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 },
-		{  20,  20,  20,  20,  20,  22,  24,  28,  32,  36,  40,  42,  45,  50,  70, 100,  70,  50,  45,  42,  40,  36,  32,  28,  24,  22,  20,  20,  20,  20,  20 },
-	};
+	// The pull-time table lives in common/gathering.h so the client HUD draws the same curve.
+	static_assert(FISHING_TIME_COUNT == Gathering::TimeTypes && MAX_FISHING_TIME_COUNT == Gathering::Steps, "fishing time table");
 
 	struct SFishInfo
 	{
@@ -472,6 +467,8 @@ bool PredictFish(LPCHARACTER ch)
 	return false;
 }
 
+int GetFishingLevel(LPCHARACTER ch);
+
 EVENTFUNC(fishing_event)
 {
 	fishing_event_info * info = dynamic_cast<fishing_event_info *>( event->info );
@@ -504,6 +501,17 @@ EVENTFUNC(fishing_event)
 			info->hang_time = get_dword_time();
 			info->fish_id = DetermineFish(ch);
 			FishingReact(ch);
+#ifdef ENABLE_GATHERING
+			if (ch->GetDesc())
+			{
+				Gathering::Hook hook{};
+				hook.kind = Gathering::Fishing;
+				hook.timeType = info->fish_id > 0 && info->fish_id < g_fish_count ? static_cast<uint8_t>(fish_info[info->fish_id].time_type) : Gathering::NoFishType;
+				hook.toolLevel = static_cast<uint16_t>(MINMAX(0, GetFishingLevel(ch), 65535));
+				hook.windowMs = Gathering::FishingWindowMs;
+				ch->GetDesc()->Packet(&hook, sizeof(hook));
+			}
+#endif
 
 			if (PredictFish(ch))
 			{
@@ -573,9 +581,9 @@ int Compute(DWORD fish_id, DWORD ms, DWORD* item, int level)
 	if (ms > 6000)
 		return -1;
 
-	int time_step = MINMAX(0,((ms + 99) / 200), MAX_FISHING_TIME_COUNT - 1);
+	const int time_step = static_cast<int>(Gathering::StepFor(ms));
 
-	if (number(1, 100) <= aFishingTime[fish_info[fish_id].time_type][time_step])
+	if (number(1, 100) <= Gathering::FishingTime[fish_info[fish_id].time_type][time_step])
 	{
 		if (number(1, fish_info[fish_id].difficulty) <= level)
 		{

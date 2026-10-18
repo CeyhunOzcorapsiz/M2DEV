@@ -233,6 +233,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_EVENT_CALENDAR
     Set(EventCalendar::CGHeader, sizeof(EventCalendar::CGRequest), "EventCalendar");
 #endif
+#ifdef ENABLE_GATHERING
+    Set(Gathering::CGHeader, sizeof(Gathering::Strike), "GatheringStrike");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

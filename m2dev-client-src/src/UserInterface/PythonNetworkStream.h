@@ -392,6 +392,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
         bool SendDungeonJournal(uint8_t operation, uint8_t index, uint32_t sequence);
         bool RecvDungeonJournal();
 #endif
+#ifdef ENABLE_GATHERING
+        bool SendGatheringStrike(uint32_t sequence);
+        bool RecvGatheringHook();
+#endif
 #ifdef ENABLE_EVENT_CALENDAR
         bool SendEventCalendar(uint32_t sequence);
         bool RecvEventCalendar();

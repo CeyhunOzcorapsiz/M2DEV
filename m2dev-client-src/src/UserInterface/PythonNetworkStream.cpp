@@ -978,6 +978,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_DUNGEON_INFO
     h[DungeonJournal::GCHeader] = { &CPythonNetworkStream::RecvDungeonJournal, sizeof(DungeonJournal::GCResult), false };
 #endif
+#ifdef ENABLE_GATHERING
+    h[Gathering::GCHeader] = { &CPythonNetworkStream::RecvGatheringHook, sizeof(Gathering::Hook), false };
+#endif
 #ifdef ENABLE_EVENT_CALENDAR
     h[EventCalendar::GCHeader] = { &CPythonNetworkStream::RecvEventCalendar, sizeof(EventCalendar::GCHead), false };
     h[OxQuiz::GCHeader] = { &CPythonNetworkStream::RecvOxState, sizeof(OxQuiz::State), false };

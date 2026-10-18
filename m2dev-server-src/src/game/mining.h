@@ -14,6 +14,7 @@ namespace mining
 	// END_OF_REFINE_PICK
 
 	bool IsVeinOfOre (DWORD vnum);
+	void Strike(LPCHARACTER ch, DWORD sequence);
 }
 
 #endif

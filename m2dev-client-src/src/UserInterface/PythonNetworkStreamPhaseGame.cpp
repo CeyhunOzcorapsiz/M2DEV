@@ -4875,6 +4875,34 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_GATHERING
+bool CPythonNetworkStream::SendGatheringStrike(uint32_t sequence)
+{
+    Gathering::Strike strike{};
+    strike.sequence = sequence;
+    return m_strPhase == "Game" && sequence != 0 && Send(sizeof(strike), &strike);
+}
+
+bool CPythonNetworkStream::RecvGatheringHook()
+{
+    Gathering::Hook hook{};
+    if (!Recv(sizeof(hook), &hook)) return false;
+    if (!Gathering::ValidHook(hook))
+    {
+        TraceError("Gathering hook: invalid packet (kind %u)", hook.kind);
+        return true;
+    }
+    // The pull-time profile comes from the shared table, so the HUD draws exactly what the server uses.
+    PyObject* profile = PyTuple_New(hook.kind == Gathering::Fishing && hook.timeType < Gathering::TimeTypes ? Gathering::Steps : 0);
+    if (PyTuple_Size(profile))
+        for (uint8_t i = 0; i < Gathering::Steps; ++i)
+            PyTuple_SetItem(profile, i, PyLong_FromLong(Gathering::FishingTime[hook.timeType][i]));
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_GatheringHook",
+        Py_BuildValue("(iiiIIIIN)", int(hook.kind), int(hook.timeType), int(hook.toolLevel), hook.sequence,
+            hook.windowMs, hook.strikeStartMs, hook.strikeLenMs, profile));
+    return true;
+}
+#endif
 #ifdef ENABLE_EVENT_CALENDAR
 bool CPythonNetworkStream::SendEventCalendar(uint32_t sequence)
 {

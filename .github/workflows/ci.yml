@@ -137,6 +137,7 @@ jobs:
             -DENABLE_DUNGEON_FLOW=ON \
             -DENABLE_EMBLEM_V2=ON \
             -DENABLE_EVENT_CALENDAR=ON \
+            -DENABLE_GATHERING=ON \
             -DENABLE_INVENTORY_OVERHAUL=ON \
             -DENABLE_INVENTORY_SORT=ON \
             -DENABLE_MAILBOX=ON \
@@ -217,7 +218,7 @@ jobs:
           cmake -S tools/tests/dungeon_flow -B /tmp/flow-tests -G Ninja
           cmake --build /tmp/flow-tests --parallel 2
           ctest --test-dir /tmp/flow-tests --output-on-failure
-      - name: Event calendar rules
+      - name: Event calendar, OX and gathering rules
         run: |
           cmake -S tools/tests/event_calendar -B /tmp/calendar-tests -G Ninja
           cmake --build /tmp/calendar-tests --parallel 2

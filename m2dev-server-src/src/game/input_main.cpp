@@ -60,6 +60,9 @@
 #ifdef ENABLE_EVENT_CALENDAR
 #include "event_calendar_manager.h"
 #endif
+#ifdef ENABLE_GATHERING
+#include "mining.h"
+#endif
 
 extern void SendShout(const char * szText, BYTE bEmpire);
 extern int g_nPortalLimitTime;
@@ -3476,6 +3479,25 @@ int CInputMain::HandleEventCalendar(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_GATHERING
+int CInputMain::HandleGatheringStrike(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(Gathering::Strike))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    Gathering::Strike strike{};
+    memcpy(&strike, data, sizeof(strike));
+    LPCHARACTER ch = desc->GetCharacter();
+    if (ch && ch->IsPC() && desc->IsPhase(PHASE_GAME) && strike.sequence)
+        mining::Strike(ch, strike.sequence);
+    return 0;
+}
+#endif
+
 #ifdef ENABLE_CHANNEL_CHANGE
 int CInputMain::HandleShopEditor(LPDESC desc,const char* data) {
     uint16_t length=0;
@@ -3724,6 +3746,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_EVENT_CALENDAR
     reg(EventCalendar::CGHeader, &CInputMain::HandleEventCalendar);
+#endif
+#ifdef ENABLE_GATHERING
+    reg(Gathering::CGHeader, &CInputMain::HandleGatheringStrike);
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP

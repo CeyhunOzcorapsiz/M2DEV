@@ -1911,6 +1911,15 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_GATHERING
+PyObject* netSendGatheringStrike(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0;
+    if (!PyArg_ParseTuple(args, "I", &sequence)) return nullptr;
+    if (!sequence) return PyErr_Format(PyExc_ValueError, "Invalid gathering strike");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendGatheringStrike(sequence));
+}
+#endif
 #ifdef ENABLE_EVENT_CALENDAR
 PyObject* netSendEventCalendar(PyObject*, PyObject* args)
 {
@@ -1927,6 +1936,9 @@ void initnet()
 	{
 #ifdef ENABLE_EVENT_CALENDAR
         { "SendEventCalendar", netSendEventCalendar, METH_VARARGS },
+#endif
+#ifdef ENABLE_GATHERING
+        { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
 #endif
 #ifdef ENABLE_DUNGEON_INFO
         { "SendDungeonJournal", netSendDungeonJournal, METH_VARARGS },
