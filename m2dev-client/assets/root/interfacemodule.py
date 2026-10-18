@@ -2449,3 +2449,31 @@ class Interface(object):
 		else:
 			self.wndGathering.Open(mode)
 
+	def ToggleAncientPortalsWindow(self):
+		if not hasattr(self, 'wndAncientPortals') or not self.wndAncientPortals:
+			try:
+				import uiancientportals
+				self.wndAncientPortals = uiancientportals.AncientPortalsWindow()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Geçit Hatası] " + str(e))
+				return
+		if self.wndAncientPortals.IsShow():
+			self.wndAncientPortals.Close()
+		else:
+			self.wndAncientPortals.Open()
+
+	def ToggleWaveDefenseWidget(self):
+		if not hasattr(self, 'wndWaveDefense') or not self.wndWaveDefense:
+			try:
+				import uiwavedefense
+				self.wndWaveDefense = uiwavedefense.WaveDefenseWidget()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Savunma Hatası] " + str(e))
+				return
+		if self.wndWaveDefense.IsShow():
+			self.wndWaveDefense.Close()
+		else:
+			self.wndWaveDefense.Open()
+

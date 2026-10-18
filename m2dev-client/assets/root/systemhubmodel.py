@@ -45,6 +45,9 @@ ENTRIES = (
     entry("calendar", "explore", "Etkinlik Takvimi", "Event Calendar", "Haftalık sunucu etkinlikleri, anlık aktif drop ve bonuslar. Kısayol: F10", "Weekly server event schedule, active drops and bonuses. Shortcut: F10", "ToggleEventCalendarWindow", aliases="etkinlik event takvim drop ayışığı ox"),
     entry("quiz", "explore", "OX Bilgi Yarışması", "OX Trivia Quiz", "Metin2 wiki ve genel kültür bilgi yarışması, seri ve ödül sistemi.", "Metin2 wiki and trivia challenge with streaks and cosmetics.", "ToggleQuizOxWindow", aliases="ox quiz bilgi yarisma yarışma wiki"),
     entry("gathering", "craft", "Yan Meslekler", "Gathering & Fishing", "Balıkçılık ve madencilik ritim mini-oyunu ve zanaat ustalığı.", "Active timing minigame for fishing and mining mastery.", "ToggleGatheringMinigame", aliases="balık balik maden fish mine balıkçılık madencilik"),
+
+    entry("portals", "explore", "Kadim Geçitler", "Ancient Portals", "Modifikatörlü harita ağı, 10 kademe zorluk ve mutatörler.", "Modifier-based map network, 10 tiers of difficulty and mutators.", "ToggleAncientPortalsWindow", aliases="portal geçit gecit kadim atlas tier zindan"),
+    entry("wavedefense", "explore", "Kristal Savunması", "Wave Defense", "Kristal savunma arenası, 20 dalga ve kooperatif grup mücadelesi.", "Wave defense arena, 20 waves and cooperative group challenges.", "ToggleWaveDefenseWidget", aliases="savunma dalga arena wave defense kristal"),
 )
 BY_KEY = dict((item["key"], item) for item in ENTRIES)
 

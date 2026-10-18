@@ -312,6 +312,7 @@
 
 
 
+
 ## 📌 Kayıt 6: D5 — Kozmetik ve Uzun Vadeli Deneyim: Gardırop & Transmog Önizleme (D5.1), Sinematik Fotoğraf Modu (D5.2) & Ücretsiz Sezon Yolculuğu (D5.3)
 
 - **Tarih:** 18 Ekim 2026, 00:45
@@ -377,6 +378,7 @@
 ---
 
 
+
 ## 📌 Kayıt 7: C4 — İçerik: Haftalık Etkinlik Takvimi (C4.1), OX Bilgi Yarışması (C4.2) & Yan Meslek Ritim Mini-Oyunu (C4.3)
 
 - **Tarih:** 18 Ekim 2026, 00:55
@@ -431,5 +433,49 @@
 - `m2dev-client/assets/root/uiquizox.py` *(Yeni)*
 
 ---
+
+
+## 📌 Kayıt 8: C2 & C3 — İçerik: Kadim Geçitler Atlas Ağı (C2) & Kristal Savunma Dalgası (C3)
+
+- **Tarih:** 18 Ekim 2026, 01:05
+- **Yerel Dal (Branch):** `codex/content-portals-wave-defense`
+- **Durum:** ✅ Yerel Python syntax ve modern UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. Kadim Geçitler Atlas Ağı & Zorluk Kademeleri (C2 — `uiancientportals.py`, `ancientportalsdata.py`)
+- [ancientportalsdata.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/ancientportalsdata.py): 6 Kadim Geçit Bölgesi kataloğu (Alevli Yarık, Donmuş Uçurum, Yıldırım Vadisi, Zehirli Bataklık, Karanlık Mahzen, Kadim Taş Zirvesi).
+  - 10 Zorluk Kademesi (Kademe 1..10): Canavar HP/ATK çarpanları (x1.0..x7.5), artan ganimet ve tecrübe çarpanları (+%20..+%350).
+  - Rastgele Zorluk Mutatörleri: Zehirli Zemin (%4 max HP/5s), Berserk Öfkesi (+%30 hız), Dikenli Zırh (%15 yansıtma), Büyü Bariyeri (%25 büyü direnci), Karanlık İnfilak (ölünce patlama).
+  - İnfüzyon Rünleri: Bereket Rünü (+%50 drop), Bilgelik Rünü (+%50 EXP), Çift Sandık Rünü (2x garanti boss sandığı), Zaman Sınavı Rünü (8 dk sınır, x1.5 ödül).
+- [uiancientportals.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiancientportals.py): Modern glassmorphic Atlas seçim paneli:
+  - Sol taraf: 6 Kadim Geçit bölgesi kartı, element rozetleri ve seviye gereksinimleri.
+  - Sağ taraf: Seçilen bölge ve boss detayları, kademe seçici (`<` / `>`), kademeye göre aktif mutatörler listesi ve seçilebilir infüzyon rünleri.
+  - Seviye doğrulama kontrolü ve giriş akışı (`[ KADİM GEÇİDE GİRİŞ YAP ]`).
+  - Kalıcı durum: `config/ancient_portals.json`.
+  - Kısayol: `F10` tuşu (`DIK_F10`), `/portal`, `/gecit`, `/kadim` sohbet komutları veya Sistem Hub.
+
+### 2. Kristal Savunma Dalgası ve Grup Arenası (C3 — `uiwavedefense.py`)
+- [uiwavedefense.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiwavedefense.py): Kooperatif 20 dalgalık merkez kristal savunma HUD widget'ı:
+  - Ekranın sağ üst köşesinde kompakt, taşınabilir HUD paneli.
+  - Kutsal Kristal Dayanıklılık Çubuğu (Dinamik yeşil/turuncu/kırmızı renk geçişli %100..0 HP barı).
+  - Dalga sayacı (`Dalga: 1 / 20`), kalan canavar takibi (`Canavarlar: 25 / 25`).
+  - Her 5 dalgada bir mini-boss ve final dalgasında Kadim Ejderha İstilası duyuru şeridi.
+  - Hızlı aksiyon butonları: `[ Erken Dalga (+EXP) ]` ve `[ Savunma Taktikleri ]`.
+  - Sohbet komutları: `/defense`, `/savunma`, `/dalga`, `/arena` veya Sistem Hub.
+
+### 3. Sistem ve Kısayol Entegrasyonları
+- [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py): `ToggleAncientPortalsWindow` ve `ToggleWaveDefenseWidget` metotları tanımlandı.
+- [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py): `portals` ve `wavedefense` menü girdileri bağlandı.
+- [game.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/game.py): `F10` tuşu Kadim Geçitler arayüzüne bağlandı.
+- [uichat.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uichat.py): `/portal`, `/gecit`, `/defense`, `/dalga` komutları bağlandı.
+
+### Değişen / Eklenen Dosyalar
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client/assets/root/ancientportalsdata.py` *(Yeni)*
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uiancientportals.py` *(Yeni)*
+- `m2dev-client/assets/root/uichat.py`
+- `m2dev-client/assets/root/uiwavedefense.py` *(Yeni)*
 
 ---
