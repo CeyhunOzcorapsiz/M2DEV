@@ -132,6 +132,7 @@ class CDungeon
 	void	SetGoal(uint8_t stage, uint8_t kind, int target, const std::string& timer, int limitSec);
 	void	ClearGoal();
 	int		GetGoalProgress() const { return m_goal.progress; }
+	bool	IsGoalCleared() const { return m_goal.kind && m_goal.cleared; }
 	void	SetDifficulty(int d) { m_difficulty = DungeonFlow::ClampDifficulty(d); }
 	uint8_t	GetDifficulty() const { return m_difficulty; }
 	void	SendGoal(LPCHARACTER ch = nullptr);

@@ -1,320 +1,169 @@
 # -*- coding: utf-8 -*-
-"""
-uiancientportals.py — Kadim Geçitler (Ancient Portals) Atlas ve Giriş Arayüzü (C2)
-Modifikatörlü harita ağı, 10 zorluk kademesi, aktif mutatörler ve infüzyon rünleri.
+"""C2 Kadim Geçitler: pick a region and tier; the server runs the instance.
+
+Regions, weekly mutators, cleared tiers, costs and rewards all come from the server (the shared
+table in common/ancient_portals.h). The run itself shows the K17 stage HUD.
 """
 
-import os
-import json
-import ui
 import app
-import snd
-import chat
-import player
-import wndMgr
-import localeInfo
-import ancientportalsdata
+import net
+import ui
 from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
-CONFIG_FILE = "config/ancient_portals.json"
+ACTION_LIST, ACTION_START = 1, 2
+MAX_TIER = 10
+MUTATORS = (
+	("Kalabalık", "Canavar sayısı %40 fazla."),
+	("Acele", "Süre %25 kısa."),
+	("Ağır Darbe", "Zorluk bir kademe yukarıda."),
+	("Bereket", "Ödül %50 fazla."),
+	("Uzun Nefes", "Süre %30 uzun."),
+)
+STATUS = ("", "İstek geçersiz.", "Bu bölge için seviyen düşük.", "Grubu yalnız parti lideri başlatabilir.",
+	"Bir zindanın içindeyken başlatılamaz.", "Önce önceki kademeyi temizlemelisin.", "Çantanda yeterli Mühür Tozu yok.",
+	"Yeterli Yang yok.", "Bu kanalda bölge haritası yok; başka bir kanala geç.", "Yeni bir geçit için biraz bekle.",
+	"Geçit açılamadı, bedel iade edildi.")
+COLOR_TEXT = 0xffe8edf5
+COLOR_HINT = 0xffb8c2d1
+COLOR_DONE = 0xff7bd88f
+COLOR_SELECTED = 0xffffd54f
+
+
+def CostText(tier):
+	return "Bedel: %d Mühür Tozu + %d Yang" % (5 * tier, 25000 * tier)
+
 
 class AncientPortalsWindow(ModernBoardWithTitleBar):
-    WIDTH = 660
-    HEIGHT = 490
+	WIDTH = 520
+	HEIGHT = 420
 
-    def __init__(self):
-        ModernBoardWithTitleBar.__init__(self)
-        self.SetSize(self.WIDTH, self.HEIGHT)
-        self.SetCenterPosition()
-        self.AddFlag("movable")
-        self.AddFlag("float")
-        self.SetTitleName("Kadim Geçitler Taslağı (Henüz Açık Değil)")
+	def __init__(self):
+		ModernBoardWithTitleBar.__init__(self)
+		self.SetSize(self.WIDTH, self.HEIGHT)
+		self.AddFlag("movable")
+		self.AddFlag("float")
+		self.SetTitleName("Kadim Geçitler")
+		self.SetCloseEvent(ui.__mem_func__(self.Close))
+		self.sequence = 0
+		self.region = 0
+		self.tier = 1
+		self.cleared = ()
+		self.mutators = ()
+		try:
+			self.regions = list(net.GetPortalRegions()) if app.ENABLE_ANCIENT_PORTALS else []
+		except AttributeError:
+			self.regions = []
+		self.mutatorLines = [self.__Text(18, 38 + i * 18, "", COLOR_HINT) for i in range(2)]
+		self.regionRows = []
+		for index in range(len(self.regions)):
+			y = 84 + index * 30
+			button = CreateButton()
+			button.SetParent(self)
+			button.SetPosition(18, y)
+			button.SetSize(220, 24)
+			button.SetEvent(ui.__mem_func__(self.__SelectRegion), index)
+			button.Show()
+			info = self.__Text(250, y + 5, "", COLOR_HINT)
+			self.regionRows.append((button, info))
+		y = 100 + len(self.regions) * 30
+		self.tierLine = self.__Text(18, y, "", COLORS.get("text", COLOR_TEXT))
+		self.__Button(250, y - 4, 40, "-", self.__Tier, -1)
+		self.__Button(296, y - 4, 40, "+", self.__Tier, 1)
+		self.costLine = self.__Text(18, y + 26, "", COLOR_HINT)
+		self.rewardLine = self.__Text(18, y + 46, "", COLOR_HINT)
+		self.status = self.__Text(18, self.HEIGHT - 32, "", COLOR_HINT)
+		self.startButton = self.__Button(self.WIDTH - 150, self.HEIGHT - 40, 130, "Geçidi aç", self.__Start)
+		self.SetCenterPosition()
 
-        self.selectedZoneId = 1
-        self.selectedTier = 1
-        self.activeInfusions = set()
-        self.bestTiers = {}
+	def __del__(self):
+		ModernBoardWithTitleBar.__del__(self)
 
-        self.__LoadConfig()
-        self.__BuildUI()
-        self.SetCloseEvent(self.Close)
-        self.__RefreshView()
+	def __Text(self, x, y, text, color=COLOR_TEXT):
+		line = ui.TextLine()
+		line.SetParent(self)
+		line.SetPosition(x, y)
+		line.SetPackedFontColor(color)
+		line.SetText(text)
+		line.Show()
+		return line
 
-    def __del__(self):
-        ModernBoardWithTitleBar.__del__(self)
+	def __Button(self, x, y, w, text, event, *args):
+		button = CreateButton()
+		button.SetParent(self)
+		button.SetPosition(x, y)
+		button.SetSize(w, 24)
+		button.SetText(text)
+		button.SetEvent(ui.__mem_func__(event), *args)
+		button.Show()
+		return button
 
-    def __LoadConfig(self):
-        try:
-            if not os.path.exists("config"):
-                os.makedirs("config")
-            if os.path.exists(CONFIG_FILE):
-                with open(CONFIG_FILE, "r") as f:
-                    data = json.load(f)
-                    self.bestTiers = data.get("best_tiers", {})
-        except Exception:
-            self.bestTiers = {}
+	def __Request(self, action):
+		if not app.ENABLE_ANCIENT_PORTALS:
+			self.status.SetText("Kadim Geçitler bu sürümde kapalı.")
+			return
+		self.sequence = (self.sequence % 0x7fffffff) + 1
+		if not net.SendAncientPortal(self.sequence, action, self.region if action == ACTION_START else 0,
+				self.tier if action == ACTION_START else 1):
+			self.status.SetText("Sunucuya ulaşılamadı.")
 
-    def __SaveConfig(self):
-        try:
-            if not os.path.exists("config"):
-                os.makedirs("config")
-            with open(CONFIG_FILE, "w") as f:
-                json.dump({"best_tiers": self.bestTiers}, f, indent=2)
-        except Exception:
-            pass
+	def __SelectRegion(self, index):
+		self.region = index
+		self.tier = min(MAX_TIER, (self.cleared[index] if index < len(self.cleared) else 0) + 1)
+		self.__Refresh()
 
-    def __BuildUI(self):
-        # Header Info Banner
-        self.infoBar = ui.Bar()
-        self.infoBar.SetParent(self)
-        self.infoBar.SetPosition(16, 36)
-        self.infoBar.SetSize(self.WIDTH - 32, 28)
-        self.infoBar.SetColor(0x33101c2e)
-        self.infoBar.Show()
+	def __Tier(self, step):
+		unlocked = (self.cleared[self.region] if self.region < len(self.cleared) else 0) + 1
+		self.tier = max(1, min(min(MAX_TIER, unlocked), self.tier + step))
+		self.__Refresh()
 
-        self.lblHeader = ui.TextLine()
-        self.lblHeader.SetParent(self.infoBar)
-        self.lblHeader.SetPosition(12, 6)
-        self.lblHeader.SetText("Kadim Geçitler: Haritayı ve kademeni seç; mutatörlere meydan oku!")
-        self.lblHeader.Show()
+	def __Start(self):
+		self.__Request(ACTION_START)
 
-        # Left Side: 6 Portal Zone Cards
-        self.zonesPanel = ui.Bar()
-        self.zonesPanel.SetParent(self)
-        self.zonesPanel.SetPosition(16, 70)
-        self.zonesPanel.SetSize(270, 404)
-        self.zonesPanel.SetColor(0x330b1320)
-        self.zonesPanel.Show()
+	def OnServerInfo(self, sequence, action, status, mutatorA, mutatorB, cleared):
+		if sequence != self.sequence:
+			return
+		self.cleared = tuple(cleared)
+		self.mutators = (mutatorA, mutatorB)
+		if status:
+			self.status.SetText(STATUS[status] if status < len(STATUS) else "İstek reddedildi.")
+		elif action == ACTION_START:
+			self.status.SetText("Geçit açıldı. Hedef ve süre ekranın üstünde.")
+		else:
+			self.status.SetText("")
+		self.__Refresh()
 
-        self.zoneButtons = []
-        for i, z in enumerate(ancientportalsdata.PORTAL_ZONES):
-            cardBar = ui.Bar()
-            cardBar.SetParent(self.zonesPanel)
-            cardBar.SetPosition(8, 8 + i * 65)
-            cardBar.SetSize(254, 58)
-            cardBar.SetColor(0x22182234)
-            cardBar.Show()
+	def __Refresh(self):
+		for slot, line in enumerate(self.mutatorLines):
+			if slot < len(self.mutators) and self.mutators[slot] < len(MUTATORS):
+				name, text = MUTATORS[self.mutators[slot]]
+				line.SetText("Bu haftanın mutatörü: %s - %s" % (name, text))
+			else:
+				line.SetText("")
+		for index, (button, info) in enumerate(self.regionRows):
+			name, minLevel = self.regions[index]
+			done = self.cleared[index] if index < len(self.cleared) else 0
+			button.SetText(name)
+			info.SetPackedFontColor(COLOR_SELECTED if index == self.region else (COLOR_DONE if done else COLOR_HINT))
+			info.SetText("Sv. %d+   Temizlenen: %d/%d" % (minLevel, done, MAX_TIER))
+		if not self.regions:
+			self.tierLine.SetText("Kadim Geçitler bu sürümde kapalı.")
+			return
+		self.tierLine.SetText("%s - Kademe %d" % (self.regions[self.region][0], self.tier))
+		self.costLine.SetText(CostText(self.tier))
+		bounty = 3 in self.mutators
+		yang = 30000 * self.tier * (3 if bounty else 2) // 2
+		self.rewardLine.SetText("Başlatana ödül: %d Yang + %d Mühür Tozu (ilk temizlemede iki kat toz)" %
+			(yang, 10 * self.tier * (3 if bounty else 2) // 2))
 
-            zName = ui.TextLine()
-            zName.SetParent(cardBar)
-            zName.SetPosition(10, 8)
-            zName.SetText(z["name"][:24])
-            zName.Show()
+	def Open(self):
+		self.Show()
+		self.SetTop()
+		self.__Refresh()
+		self.__Request(ACTION_LIST)
 
-            zElem = ui.TextLine()
-            zElem.SetParent(cardBar)
-            zElem.SetPosition(10, 30)
-            zElem.SetText("[%s] Min Lv: %d" % (z["element"], z["min_level"]))
-            zElem.Show()
+	def Close(self):
+		self.Hide()
 
-            zBtn = CreateButton()
-            zBtn.SetParent(cardBar)
-            zBtn.SetPosition(0, 0)
-            zBtn.SetSize(254, 58)
-            zBtn.SetText("")
-            zBtn.SetEvent(lambda zid=z["id"]: self.__SelectZone(zid))
-            zBtn.Show()
-
-            self.zoneButtons.append({
-                "bar": cardBar,
-                "name": zName,
-                "meta": zElem,
-                "btn": zBtn,
-                "id": z["id"],
-            })
-
-        # Right Side: Configuration & Entry Card
-        self.configPanel = ui.Bar()
-        self.configPanel.SetParent(self)
-        self.configPanel.SetPosition(296, 70)
-        self.configPanel.SetSize(348, 404)
-        self.configPanel.SetColor(0x440e1624)
-        self.configPanel.Show()
-
-        self.lblZoneTitle = ui.TextLine()
-        self.lblZoneTitle.SetParent(self.configPanel)
-        self.lblZoneTitle.SetPosition(14, 12)
-        self.lblZoneTitle.Show()
-
-        self.lblBossMeta = ui.TextLine()
-        self.lblBossMeta.SetParent(self.configPanel)
-        self.lblBossMeta.SetPosition(14, 34)
-        self.lblBossMeta.Show()
-
-        # Tier Selector Bar
-        tierBox = ui.Bar()
-        tierBox.SetParent(self.configPanel)
-        tierBox.SetPosition(14, 60)
-        tierBox.SetSize(320, 48)
-        tierBox.SetColor(0x33101f30)
-        tierBox.Show()
-
-        self.btnPrevTier = CreateButton()
-        self.btnPrevTier.SetParent(tierBox)
-        self.btnPrevTier.SetPosition(8, 10)
-        self.btnPrevTier.SetSize(32, 28)
-        self.btnPrevTier.SetText("<")
-        self.btnPrevTier.SetEvent(self.__PrevTier)
-        self.btnPrevTier.Show()
-
-        self.lblTierName = ui.TextLine()
-        self.lblTierName.SetParent(tierBox)
-        self.lblTierName.SetPosition(50, 8)
-        self.lblTierName.Show()
-
-        self.lblTierStats = ui.TextLine()
-        self.lblTierStats.SetParent(tierBox)
-        self.lblTierStats.SetPosition(50, 26)
-        self.lblTierStats.Show()
-
-        self.btnNextTier = CreateButton()
-        self.btnNextTier.SetParent(tierBox)
-        self.btnNextTier.SetPosition(280, 10)
-        self.btnNextTier.SetSize(32, 28)
-        self.btnNextTier.SetText(">")
-        self.btnNextTier.SetEvent(self.__NextTier)
-        self.btnNextTier.Show()
-
-        # Mutators Box
-        mutBox = ui.Bar()
-        mutBox.SetParent(self.configPanel)
-        mutBox.SetPosition(14, 116)
-        mutBox.SetSize(320, 95)
-        mutBox.SetColor(0x33000000)
-        mutBox.Show()
-
-        mutTitle = ui.TextLine()
-        mutTitle.SetParent(mutBox)
-        mutTitle.SetPosition(8, 6)
-        mutTitle.SetText("Aktif Mutatörler (Zorluk Etkileri):")
-        mutTitle.Show()
-
-        self.lblMut1 = ui.TextLine()
-        self.lblMut1.SetParent(mutBox)
-        self.lblMut1.SetPosition(8, 28)
-        self.lblMut1.Show()
-
-        self.lblMut2 = ui.TextLine()
-        self.lblMut2.SetParent(mutBox)
-        self.lblMut2.SetPosition(8, 50)
-        self.lblMut2.Show()
-
-        self.lblMut3 = ui.TextLine()
-        self.lblMut3.SetParent(mutBox)
-        self.lblMut3.SetPosition(8, 72)
-        self.lblMut3.Show()
-
-        # Infusions (Rune modifiers)
-        infBox = ui.Bar()
-        infBox.SetParent(self.configPanel)
-        infBox.SetPosition(14, 218)
-        infBox.SetSize(320, 100)
-        infBox.SetColor(0x33142236)
-        infBox.Show()
-
-        infTitle = ui.TextLine()
-        infTitle.SetParent(infBox)
-        infTitle.SetPosition(8, 6)
-        infTitle.SetText("İnfüzyon Rünleri (Ödül Güçlendiriciler):")
-        infTitle.Show()
-
-        self.infButtons = []
-        for i, inf in enumerate(ancientportalsdata.INFUSION_RUNES):
-            btn = CreateButton()
-            btn.SetParent(infBox)
-            btn.SetPosition(8 + (i % 2) * 154, 28 + (i // 2) * 32)
-            btn.SetSize(148, 26)
-            btn.SetText(inf["name"][:16])
-            btn.SetEvent(lambda iid=inf["id"]: self.__ToggleInfusion(iid))
-            btn.Show()
-            self.infButtons.append((inf["id"], btn))
-
-        # Enter Portal Button
-        self.btnEnter = CreateButton()
-        self.btnEnter.SetParent(self.configPanel)
-        self.btnEnter.SetPosition(14, 326)
-        self.btnEnter.SetSize(320, 38)
-        self.btnEnter.SetText("KADİM GEÇİDE GİRİŞ YAP")
-        self.btnEnter.SetEvent(ui.__mem_func__(self.__EnterPortal))
-        self.btnEnter.Show()
-
-        # Entry Note
-        self.lblNote = ui.TextLine()
-        self.lblNote.SetParent(self.configPanel)
-        self.lblNote.SetPosition(14, 372)
-        self.lblNote.SetText("* Parti lideri veya solo oyuncu geçidi başlatabilir.")
-        self.lblNote.Show()
-
-    def __SelectZone(self, zid):
-        self.selectedZoneId = zid
-        self.__RefreshView()
-
-    def __PrevTier(self):
-        if self.selectedTier > 1:
-            self.selectedTier -= 1
-            self.__RefreshView()
-
-    def __NextTier(self):
-        if self.selectedTier < 10:
-            self.selectedTier += 1
-            self.__RefreshView()
-
-    def __ToggleInfusion(self, infId):
-        if infId in self.activeInfusions:
-            self.activeInfusions.remove(infId)
-        else:
-            self.activeInfusions.add(infId)
-        self.__RefreshView()
-
-    def __RefreshView(self):
-        # Update left zone buttons
-        for zb in self.zoneButtons:
-            if zb["id"] == self.selectedZoneId:
-                zb["bar"].SetColor(0x552c4166)
-            else:
-                zb["bar"].SetColor(0x22182234)
-
-        zone = ancientportalsdata.GetZone(self.selectedZoneId)
-        tier = ancientportalsdata.GetTier(self.selectedTier)
-
-        self.lblZoneTitle.SetText(zone["name"])
-        self.lblBossMeta.SetText("Boss: %s  |  Element: %s  |  Min Lv: %d" % (zone["boss"], zone["element"], zone["min_level"]))
-
-        self.lblTierName.SetText(tier["name"])
-        self.lblTierStats.SetText("Canavar Gücü: x%.1f HP/ATK  |  Drop/EXP: %s" % (tier["hp_mult"], tier["drop_bonus"]))
-
-        # Mutators
-        mutCount = tier["mutators"]
-        allMuts = ancientportalsdata.ALL_MUTATORS
-        mutLabels = [self.lblMut1, self.lblMut2, self.lblMut3]
-
-        for i in range(3):
-            if i < mutCount and i < len(allMuts):
-                m = allMuts[i]
-                mutLabels[i].SetText("• %s: %s" % (m["name"], m["desc"][:26]))
-            else:
-                mutLabels[i].SetText("- (Bu kademede ek mutatör yok)" if i == 0 and mutCount == 0 else "")
-
-        # Infusions button state
-        for infId, btn in self.infButtons:
-            if infId in self.activeInfusions:
-                btn.SetText("[X] " + btn.GetText().replace("[X] ", "").replace("[ ] ", ""))
-            else:
-                btn.SetText("[ ] " + btn.GetText().replace("[X] ", "").replace("[ ] ", ""))
-
-    def __EnterPortal(self):
-        # No server admission endpoint exists yet: do not save fake progression.
-        chat.AppendChat(chat.CHAT_TYPE_INFO,
-                        "[Kadim Geçit] Bu içerik henüz açık değil. Giriş veya ilerleme kaydı yapılmadı.")
-
-    def Open(self):
-        self.Show()
-        self.SetTop()
-        self.__RefreshView()
-
-    def Close(self):
-        self.Hide()
-
-    def OnPressEscapeKey(self):
-        self.Close()
-        return True
+	def OnPressEscapeKey(self):
+		self.Close()
+		return True

@@ -1068,6 +1068,10 @@ class GameWindow(ui.ScriptWindow):
 	def ChangePartyParameter(self, distributionMode):
 		self.interface.ChangePartyParameter(distributionMode)
 
+	def BINARY_AncientPortal(self, sequence, action, status, mutatorA, mutatorB, cleared):
+		if self.interface:
+			self.interface.OnAncientPortal(sequence, action, status, mutatorA, mutatorB, cleared)
+
 	def BINARY_WaveDefense(self, sequence, status, phase, wave, maxWave, seal, alive, secondsLeft):
 		if self.interface:
 			self.interface.OnWaveDefense(sequence, status, phase, wave, maxWave, seal, alive, secondsLeft)

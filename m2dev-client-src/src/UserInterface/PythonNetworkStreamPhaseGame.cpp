@@ -4878,6 +4878,29 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_ANCIENT_PORTALS
+bool CPythonNetworkStream::SendAncientPortal(uint32_t sequence, uint8_t action, uint8_t region, uint8_t tier)
+{
+    AncientPortals::Request request{};
+    request.sequence = sequence;
+    request.action = action;
+    request.region = region;
+    request.tier = tier;
+    return m_strPhase == "Game" && AncientPortals::Valid(request) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvAncientPortal()
+{
+    AncientPortals::Info info{};
+    if (!Recv(sizeof(info), &info)) return false;
+    PyObject* cleared = PyTuple_New(AncientPortals::RegionCount);
+    for (uint8_t i = 0; i < AncientPortals::RegionCount; ++i)
+        PyTuple_SetItem(cleared, i, PyLong_FromLong(info.cleared[i]));
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_AncientPortal",
+        Py_BuildValue("(IiiiiN)", info.sequence, int(info.action), int(info.status), int(info.mutators[0]), int(info.mutators[1]), cleared));
+    return true;
+}
+#endif
 #ifdef ENABLE_GRAPHICS_READABILITY
 bool CPythonNetworkStream::RecvTelegraph()
 {

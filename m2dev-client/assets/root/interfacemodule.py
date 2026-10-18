@@ -2488,6 +2488,10 @@ class Interface(object):
 		else:
 			self.wndGathering.Open(mode)
 
+	def OnAncientPortal(self, sequence, action, status, mutatorA, mutatorB, cleared):
+		if getattr(self, "wndAncientPortals", None):
+			self.wndAncientPortals.OnServerInfo(sequence, action, status, mutatorA, mutatorB, cleared)
+
 	def ToggleAncientPortalsWindow(self):
 		if not hasattr(self, 'wndAncientPortals') or not self.wndAncientPortals:
 			try:

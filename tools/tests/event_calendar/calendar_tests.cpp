@@ -8,6 +8,7 @@
 #include "common/wardrobe.h"
 #include "common/wave_defense.h"
 #include "common/telegraph.h"
+#include "common/ancient_portals.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -158,6 +159,29 @@ int main(){
     Telegraph::Warning tw{};tw.radius=300;tw.delayMs=800;CHECK(Telegraph::Valid(tw));
     tw.delayMs=100;CHECK(!Telegraph::Valid(tw));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe, seal defense, day/night, telegraph passed");
+    // C2 ancient portals.
+    {
+        using namespace AncientPortals;
+        CHECK(sizeof(Request)==11 && sizeof(Info)==17 && RegionCount==5);
+        for(int w=0;w<20;++w){
+            CHECK(WeeklyMutator(w,0)!=WeeklyMutator(w,1));
+            CHECK(LimitFor(w)>=BaseLimitSec*3/4 && LimitFor(w)<=BaseLimitSec*13/10);
+            for(uint8_t t=1;t<=MaxTier;++t){
+                CHECK(DifficultyFor(t,w)>=1 && DifficultyFor(t,w)<=3);
+                CHECK(MonstersFor(t,w)>=40+6*t);
+                // The payer's reward stays within twice the Yang cost, even with Bereket.
+                CHECK(RewardYang(t,w)<=CostYang(t)*2 && RewardYang(t,w)>=CostYang(t));
+            }
+        }
+        CHECK(DifficultyFor(1,0)>=1 && DifficultyFor(8,1)==3);
+        Request pr{};pr.sequence=1;CHECK(Valid(pr));
+        pr.action=Start;pr.region=RegionCount;CHECK(!Valid(pr));
+        pr.region=0;pr.tier=0;CHECK(!Valid(pr));
+        pr.tier=MaxTier;CHECK(Valid(pr));
+        pr.tier=MaxTier+1;CHECK(!Valid(pr));
+        for(const auto& r:Regions){CHECK(r.boss!=0 && r.minLevel>0);for(uint32_t v:r.pawns)CHECK(v!=0);}
+    }
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe, seal defense, day/night, telegraph, ancient portals passed");
     return 0;
 }

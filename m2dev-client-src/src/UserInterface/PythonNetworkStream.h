@@ -395,6 +395,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #ifdef ENABLE_GRAPHICS_READABILITY
         bool RecvTelegraph();
 #endif
+#ifdef ENABLE_ANCIENT_PORTALS
+        bool SendAncientPortal(uint32_t sequence, uint8_t action, uint8_t region, uint8_t tier);
+        bool RecvAncientPortal();
+#endif
 #ifdef ENABLE_WAVE_DEFENSE
         bool SendWaveDefenseStart(uint32_t sequence);
         bool RecvWaveDefense();

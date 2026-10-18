@@ -77,6 +77,9 @@
 #ifdef ENABLE_WAVE_DEFENSE
 #include "wave_defense.h"
 #endif
+#ifdef ENABLE_ANCIENT_PORTALS
+#include "ancient_portals.h"
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
@@ -415,6 +418,9 @@ int main(int argc, char **argv)
 #endif
 #ifdef ENABLE_WAVE_DEFENSE
 	CWaveDefenseManager waveDefenseManager;
+#endif
+#ifdef ENABLE_ANCIENT_PORTALS
+	CAncientPortalManager ancientPortalManager;
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
 	COfflineShopManager offlineShopManager;

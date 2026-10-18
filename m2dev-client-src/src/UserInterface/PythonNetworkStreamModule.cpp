@@ -1911,6 +1911,29 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_ANCIENT_PORTALS
+PyObject* netSendAncientPortal(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0;
+    int action = 0, region = 0, tier = 1;
+    if (!PyArg_ParseTuple(args, "Iiii", &sequence, &action, &region, &tier)) return nullptr;
+    if (action < 0 || action > 255 || region < 0 || region > 255 || tier < 0 || tier > 255)
+        return PyErr_Format(PyExc_ValueError, "Invalid portal request");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendAncientPortal(sequence, uint8_t(action), uint8_t(region), uint8_t(tier)));
+}
+
+// (name_tr, min level) per region, from the shared table.
+PyObject* netGetPortalRegions(PyObject*, PyObject*)
+{
+    PyObject* rows = PyTuple_New(AncientPortals::RegionCount);
+    for (uint8_t i = 0; i < AncientPortals::RegionCount; ++i)
+    {
+        const auto& r = AncientPortals::Regions[i];
+        PyTuple_SetItem(rows, i, Py_BuildValue("(Ni)", PyUnicode_DecodeUTF8(r.nameTr, strlen(r.nameTr), "replace"), r.minLevel));
+    }
+    return rows;
+}
+#endif
 #ifdef ENABLE_WAVE_DEFENSE
 PyObject* netSendWaveDefenseStart(PyObject*, PyObject* args)
 {
@@ -2014,6 +2037,10 @@ void initnet()
 #endif
 #ifdef ENABLE_GATHERING
         { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
+#endif
+#ifdef ENABLE_ANCIENT_PORTALS
+        { "SendAncientPortal", netSendAncientPortal, METH_VARARGS },
+        { "GetPortalRegions", netGetPortalRegions, METH_NOARGS },
 #endif
 #ifdef ENABLE_WAVE_DEFENSE
         { "SendWaveDefenseStart", netSendWaveDefenseStart, METH_VARARGS },

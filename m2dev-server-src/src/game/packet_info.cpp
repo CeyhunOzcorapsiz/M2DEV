@@ -251,6 +251,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_WAVE_DEFENSE
     Set(WaveDefense::CGHeader, sizeof(WaveDefense::Request), "WaveDefense");
 #endif
+#ifdef ENABLE_ANCIENT_PORTALS
+    Set(AncientPortals::CGHeader, sizeof(AncientPortals::Request), "AncientPortals");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

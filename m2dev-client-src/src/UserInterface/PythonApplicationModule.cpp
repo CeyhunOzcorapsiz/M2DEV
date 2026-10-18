@@ -1733,6 +1733,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_MARKET_HISTORY",0);
 #endif
+#ifdef ENABLE_ANCIENT_PORTALS
+    PyModule_AddIntConstant(poModule,"ENABLE_ANCIENT_PORTALS",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_ANCIENT_PORTALS",0);
+#endif
 #ifdef ENABLE_WAVE_DEFENSE
     PyModule_AddIntConstant(poModule,"ENABLE_WAVE_DEFENSE",1);
 #else

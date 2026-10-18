@@ -211,6 +211,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_WAVE_DEFENSE
         int HandleWaveDefense(LPDESC d, const char* p);
 #endif
+#ifdef ENABLE_ANCIENT_PORTALS
+        int HandleAncientPortals(LPDESC d, const char* p);
+#endif
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
         int HandleOfflineShopInfo(LPDESC d, const char* p);
