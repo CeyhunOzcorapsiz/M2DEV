@@ -4875,6 +4875,25 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_WAVE_DEFENSE
+bool CPythonNetworkStream::SendWaveDefenseStart(uint32_t sequence)
+{
+    WaveDefense::Request request{};
+    request.sequence = sequence;
+    return m_strPhase == "Game" && WaveDefense::Valid(request) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvWaveDefense()
+{
+    WaveDefense::State state{};
+    if (!Recv(sizeof(state), &state)) return false;
+    if (!WaveDefense::ValidState(state)) return true;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_WaveDefense",
+        Py_BuildValue("(Iiiiiiii)", state.sequence, int(state.status), int(state.phase), int(state.wave), int(state.maxWave),
+            int(state.seal), int(state.alive), int(state.secondsLeft)));
+    return true;
+}
+#endif
 #ifdef ENABLE_WARDROBE
 bool CPythonNetworkStream::SendWardrobeRequest(uint32_t sequence, uint8_t action, uint8_t slot, uint32_t vnum)
 {

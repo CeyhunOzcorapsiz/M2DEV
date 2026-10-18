@@ -2502,6 +2502,14 @@ class Interface(object):
 		else:
 			self.wndAncientPortals.Open()
 
+	def OnWaveDefense(self, sequence, status, phase, wave, maxWave, seal, alive, secondsLeft):
+		if not getattr(self, "wndWaveDefense", None):
+			if not phase:
+				return
+			import uiwavedefense
+			self.wndWaveDefense = uiwavedefense.WaveDefenseWidget()
+		self.wndWaveDefense.OnServerState(sequence, status, phase, wave, maxWave, seal, alive, secondsLeft)
+
 	def ToggleWaveDefenseWidget(self):
 		if not hasattr(self, 'wndWaveDefense') or not self.wndWaveDefense:
 			try:

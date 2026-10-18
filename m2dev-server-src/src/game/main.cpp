@@ -74,6 +74,9 @@
 #ifdef ENABLE_LFG
 #include "lfg_manager.h"
 #endif
+#ifdef ENABLE_WAVE_DEFENSE
+#include "wave_defense.h"
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
@@ -409,6 +412,9 @@ int main(int argc, char **argv)
 #endif
 #ifdef ENABLE_LFG
 	CLfgManager lfgManager;
+#endif
+#ifdef ENABLE_WAVE_DEFENSE
+	CWaveDefenseManager waveDefenseManager;
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
 	COfflineShopManager offlineShopManager;

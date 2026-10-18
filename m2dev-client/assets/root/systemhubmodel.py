@@ -47,7 +47,7 @@ ENTRIES = (
     entry("gathering", "craft", "Yan Meslekler", "Gathering & Fishing", "Balık çekme zamanlamasını ve kazıdaki isabetli vuruş anını sunucudan gösterir.", "Shows the server's fishing pull timing and the precise strike window of each dig.", "ToggleGatheringMinigame", aliases="balık balik maden fish mine balıkçılık madencilik"),
 
     entry("portals", "explore", "Kadim Geçitler", "Ancient Portals", "Modifikatörlü harita ağı, 10 kademe zorluk ve mutatörler.", "Modifier-based map network, 10 tiers of difficulty and mutators.", "ToggleAncientPortalsWindow", aliases="portal geçit gecit kadim atlas tier zindan"),
-    entry("wavedefense", "explore", "Kristal Savunması", "Wave Defense", "Kristal savunma arenası, 20 dalga ve kooperatif grup mücadelesi.", "Wave defense arena, 20 waves and cooperative group challenges.", "ToggleWaveDefenseWidget", aliases="savunma dalga arena wave defense kristal"),
+    entry("wavedefense", "explore", "Kristal Savunması", "Seal Defense", "20 dalga boyunca eski mührü koru; günün ilk koşusu Yang ve Mühür Tozu verir.", "Guard the old seal through 20 waves; the first run of the day pays Yang and Seal Dust.", "ToggleWaveDefenseWidget", aliases="savunma dalga arena wave defense kristal mühür"),
 )
 BY_KEY = dict((item["key"], item) for item in ENTRIES)
 

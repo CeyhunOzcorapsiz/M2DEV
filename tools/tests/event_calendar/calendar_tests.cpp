@@ -6,6 +6,7 @@
 #include "common/party_loot.h"
 #include "common/lfg.h"
 #include "common/wardrobe.h"
+#include "common/wave_defense.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -132,6 +133,22 @@ int main(){
     CHECK(Wardrobe::ValidHead(2,uint16_t(sizeof(Wardrobe::Head)+8),sizeof(Wardrobe::Head)+8));
     CHECK(!Wardrobe::ValidHead(Wardrobe::MaxLooks+1,0,sizeof(Wardrobe::Head)+4*(Wardrobe::MaxLooks+1)));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe passed");
+    // C3 seal defense.
+    CHECK(sizeof(WaveDefense::Request)==9 && sizeof(WaveDefense::State)==18 && WaveDefense::GCHeader==0x0D2F);
+    CHECK(WaveDefense::BandFor(1)==0 && WaveDefense::BandFor(15)==0 && WaveDefense::BandFor(16)==1 && WaveDefense::BandFor(300)==6);
+    CHECK(WaveDefense::DifficultyFor(105)==1 && WaveDefense::DifficultyFor(106)==2 && WaveDefense::DifficultyFor(201)==3);
+    CHECK(WaveDefense::PawnsFor(1)==5 && WaveDefense::PawnsFor(10)==10 && WaveDefense::PawnsFor(20)==15);
+    CHECK(!WaveDefense::BossWave(0) && WaveDefense::BossWave(5) && !WaveDefense::BossWave(6) && WaveDefense::BossWave(20));
+    CHECK(WaveDefense::Drain(0)==0 && WaveDefense::Drain(10)==40);
+    // An unattended 10-monster wave takes 16 % of the seal in its 40 seconds.
+    CHECK(WaveDefense::Drain(10)*WaveDefense::WaveSeconds==1600);
+    CHECK(WaveDefense::RewardYang(4)==0 && WaveDefense::RewardDust(5)==10 && WaveDefense::RewardYang(20)==600000);
+    for(const auto& b:WaveDefense::Bands){CHECK(b.boss!=0);for(uint32_t v:b.pawns)CHECK(v!=0);}
+    WaveDefense::Request wq{};wq.sequence=3;CHECK(WaveDefense::Valid(wq));
+    wq.action=2;CHECK(!WaveDefense::Valid(wq));
+    WaveDefense::State ws{};CHECK(WaveDefense::ValidState(ws));
+    ws.seal=WaveDefense::SealMax+1;CHECK(!WaveDefense::ValidState(ws));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe, seal defense passed");
     return 0;
 }

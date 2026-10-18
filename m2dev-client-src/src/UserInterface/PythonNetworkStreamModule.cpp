@@ -1911,6 +1911,15 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_WAVE_DEFENSE
+PyObject* netSendWaveDefenseStart(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0;
+    if (!PyArg_ParseTuple(args, "I", &sequence)) return nullptr;
+    if (!sequence) return PyErr_Format(PyExc_ValueError, "Invalid wave defense request");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendWaveDefenseStart(sequence));
+}
+#endif
 #ifdef ENABLE_WARDROBE
 PyObject* netSendWardrobeRequest(PyObject*, PyObject* args)
 {
@@ -2005,6 +2014,9 @@ void initnet()
 #endif
 #ifdef ENABLE_GATHERING
         { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
+#endif
+#ifdef ENABLE_WAVE_DEFENSE
+        { "SendWaveDefenseStart", netSendWaveDefenseStart, METH_VARARGS },
 #endif
 #ifdef ENABLE_WARDROBE
         { "SendWardrobeRequest", netSendWardrobeRequest, METH_VARARGS },

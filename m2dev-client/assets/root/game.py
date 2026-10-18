@@ -1068,6 +1068,10 @@ class GameWindow(ui.ScriptWindow):
 	def ChangePartyParameter(self, distributionMode):
 		self.interface.ChangePartyParameter(distributionMode)
 
+	def BINARY_WaveDefense(self, sequence, status, phase, wave, maxWave, seal, alive, secondsLeft):
+		if self.interface:
+			self.interface.OnWaveDefense(sequence, status, phase, wave, maxWave, seal, alive, secondsLeft)
+
 	def BINARY_Wardrobe(self, sequence, action, status, bodyLook, weaponLook, looks):
 		if self.interface:
 			self.interface.OnWardrobeResult(sequence, action, status, bodyLook, weaponLook, looks)

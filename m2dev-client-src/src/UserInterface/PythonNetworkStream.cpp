@@ -978,6 +978,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_DUNGEON_INFO
     h[DungeonJournal::GCHeader] = { &CPythonNetworkStream::RecvDungeonJournal, sizeof(DungeonJournal::GCResult), false };
 #endif
+#ifdef ENABLE_WAVE_DEFENSE
+    h[WaveDefense::GCHeader] = { &CPythonNetworkStream::RecvWaveDefense, sizeof(WaveDefense::State), false };
+#endif
 #ifdef ENABLE_WARDROBE
     h[Wardrobe::GCHeader] = { &CPythonNetworkStream::RecvWardrobe, sizeof(Wardrobe::Head), false };
 #endif

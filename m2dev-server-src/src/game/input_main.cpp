@@ -66,6 +66,9 @@
 #ifdef ENABLE_LFG
 #include "lfg_manager.h"
 #endif
+#ifdef ENABLE_WAVE_DEFENSE
+#include "wave_defense.h"
+#endif
 
 extern void SendShout(const char * szText, BYTE bEmpire);
 extern int g_nPortalLimitTime;
@@ -3482,6 +3485,25 @@ int CInputMain::HandleEventCalendar(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_WAVE_DEFENSE
+int CInputMain::HandleWaveDefense(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(WaveDefense::Request))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    WaveDefense::Request request{};
+    memcpy(&request, data, sizeof(request));
+    LPCHARACTER ch = desc->GetCharacter();
+    if (ch && desc->IsPhase(PHASE_GAME))
+        CWaveDefenseManager::instance().Request(ch, request);
+    return 0;
+}
+#endif
+
 #ifdef ENABLE_WARDROBE
 int CInputMain::HandleWardrobe(LPDESC desc, const char* data)
 {
@@ -3845,6 +3867,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_WARDROBE
     reg(Wardrobe::CGHeader, &CInputMain::HandleWardrobe);
+#endif
+#ifdef ENABLE_WAVE_DEFENSE
+    reg(WaveDefense::CGHeader, &CInputMain::HandleWaveDefense);
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP

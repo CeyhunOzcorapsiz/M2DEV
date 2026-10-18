@@ -248,6 +248,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_WARDROBE
     Set(Wardrobe::CGHeader, sizeof(Wardrobe::Request), "Wardrobe");
 #endif
+#ifdef ENABLE_WAVE_DEFENSE
+    Set(WaveDefense::CGHeader, sizeof(WaveDefense::Request), "WaveDefense");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");
