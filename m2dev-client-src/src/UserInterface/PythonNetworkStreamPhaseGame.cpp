@@ -404,6 +404,9 @@ void CPythonNetworkStream::__ShowMapName(LONG lLocalX, LONG lLocalY)
 
 void CPythonNetworkStream::__LeaveGamePhase()
 {
+#ifdef ENABLE_COMBAT_TRACKER
+	CPythonCombatTracker::Instance().ResetSession();
+#endif
 	CInstanceBase::ClearPVPKeySystem();
 
 	__ClearNetworkActorManager();

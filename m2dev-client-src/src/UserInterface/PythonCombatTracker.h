@@ -48,6 +48,7 @@ public:
 	void OnMainCharacterDead();
 
 	void ResetDPS();
+	void ResetSession();
 	void SetDPSActive(bool bActive);
 	bool IsDPSActive() const { return m_dps.bActive; }
 
@@ -66,5 +67,8 @@ private:
 	TDeathRecap m_deathRecap;
 
 	DWORD m_dwLastActionTimeMs;
+	bool m_hasAction = false;
 	bool m_paused = false;
+	DWORD m_elapsedMs = 0;
+	DWORD m_runningSinceMs = 0;
 };

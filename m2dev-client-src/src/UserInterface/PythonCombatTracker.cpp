@@ -6,12 +6,16 @@
 
 CPythonCombatTracker::CPythonCombatTracker()
 {
+	ResetSession();
+}
+
+void CPythonCombatTracker::ResetSession()
+{
 	ResetDPS();
 	m_dwLastActionTimeMs = 0;
-	m_deathRecap.dwFatalDamage = 0;
-	m_deathRecap.bFatalFlag = 0;
-	m_deathRecap.dwDeathTimeMs = 0;
-	m_deathRecap.dwRecentTotalDamage = 0;
+	m_hasAction = false;
+	m_recentTakenHits.clear();
+	m_deathRecap = {};
 }
 
 CPythonCombatTracker::~CPythonCombatTracker()
@@ -21,6 +25,8 @@ CPythonCombatTracker::~CPythonCombatTracker()
 void CPythonCombatTracker::ResetDPS()
 {
 	m_paused = false;
+	m_elapsedMs = 0;
+	m_runningSinceMs = 0;
 	m_dps.dwTotalDamage = 0;
 	m_dps.dwTotalHits = 0;
 	m_dps.dwCritHits = 0;
@@ -34,6 +40,14 @@ void CPythonCombatTracker::ResetDPS()
 
 void CPythonCombatTracker::SetDPSActive(bool bActive)
 {
+	const DWORD now = CTimer::Instance().GetCurrentMillisecond();
+	if (m_dps.bActive && !bActive)
+		m_elapsedMs += now - m_runningSinceMs;
+	else if (!m_dps.bActive && bActive)
+	{
+		m_runningSinceMs = now;
+		m_recentDealtHits.clear();
+	}
 	m_paused = !bActive;
 	m_dps.bActive = bActive;
 	if (bActive && m_dps.dwStartTimeMs == 0)
@@ -49,14 +63,14 @@ void CPythonCombatTracker::OnDealDamage(DWORD dwTargetVID, DWORD dwDamage, BYTE 
 
 	DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
 	m_dwLastActionTimeMs = dwCurTime;
+	m_hasAction = true;
 
 	// Auto-activate DPS session on first hit if inactive
 	if (m_paused)
 		return;
-	if (!m_dps.bActive || m_dps.dwStartTimeMs == 0)
+	if (!m_dps.bActive)
 	{
-		m_dps.bActive = true;
-		m_dps.dwStartTimeMs = dwCurTime;
+		SetDPSActive(true);
 	}
 
 	m_dps.dwTotalDamage += dwDamage;
@@ -94,6 +108,7 @@ void CPythonCombatTracker::OnTakeDamage(DWORD dwAttackerVID, DWORD dwDamage, BYT
 
 	DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
 	m_dwLastActionTimeMs = dwCurTime;
+	m_hasAction = true;
 
 	std::string strAttacker = "Bilinmeyen Dusman";
 	if (dwAttackerVID > 0)
@@ -125,7 +140,7 @@ void CPythonCombatTracker::OnMainCharacterDead()
 	m_deathRecap.recentHits.clear();
 	m_deathRecap.dwRecentTotalDamage = 0;
 
-	if (!m_recentTakenHits.empty())
+	if (!m_recentTakenHits.empty() && dwCurTime - m_recentTakenHits.back().dwTimeMs <= 5000)
 	{
 		const TDamageHitLog& fatalHit = m_recentTakenHits.back();
 		m_deathRecap.strKillerName = fatalHit.strAttackerName;
@@ -139,15 +154,18 @@ void CPythonCombatTracker::OnMainCharacterDead()
 			{
 				m_deathRecap.dwRecentTotalDamage += it->dwDamage;
 			}
-			m_deathRecap.recentHits.push_back(*it);
+			if (dwCurTime - it->dwTimeMs <= 5000 && m_deathRecap.recentHits.size() < 8)
+				m_deathRecap.recentHits.push_back(*it);
 		}
 	}
 	else
 	{
-		m_deathRecap.strKillerName = "Cevre Hasari / Zehir";
+		m_deathRecap.strKillerName = "Bilinmeyen Dusman";
 		m_deathRecap.dwFatalDamage = 0;
 		m_deathRecap.bFatalFlag = 0;
 	}
+	// Keep the recap for the dialog, but do not reuse this life's hits on respawn.
+	m_recentTakenHits.clear();
 }
 
 TDPSStats CPythonCombatTracker::GetDPSStats() const
@@ -172,21 +190,15 @@ uint64_t CPythonCombatTracker::GetCurrentDPS() const
 
 DWORD CPythonCombatTracker::GetCombatTimeMs() const
 {
-	if (!m_dps.bActive || m_dps.dwStartTimeMs == 0)
-		return 0;
-
 	DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
-	return (dwCurTime >= m_dps.dwStartTimeMs) ? (dwCurTime - m_dps.dwStartTimeMs) : 0;
+	return m_elapsedMs + (m_dps.bActive ? dwCurTime - m_runningSinceMs : 0);
 }
 
 float CPythonCombatTracker::GetSecondsSinceLastAction() const
 {
-	if (m_dwLastActionTimeMs == 0)
+	if (!m_hasAction)
 		return 999.0f;
 
 	DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
-	if (dwCurTime < m_dwLastActionTimeMs)
-		return 999.0f;
-
 	return float(dwCurTime - m_dwLastActionTimeMs) / 1000.0f;
 }

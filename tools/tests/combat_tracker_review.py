@@ -41,7 +41,24 @@ int main(){
  tracker.OnMainCharacterDead();assert(tracker.GetDeathRecap().dwRecentTotalDamage==6000000000ull);
  assert(tracker.GetDeathRecap().strKillerName=="Bilinmeyen Dusman");
  now+=2001;assert(tracker.GetCurrentDPS()==0);
- puts("PASS: >32-bit totals, rolling DPS, pause, combat clock and unknown attacker");
+ tracker.OnMainCharacterDead();assert(tracker.GetDeathRecap().recentHits.empty());
+ assert(tracker.GetDeathRecap().dwFatalDamage==0);
+ tracker.OnTakeDamage(0,20,0);now+=5001;tracker.OnMainCharacterDead();
+ assert(tracker.GetDeathRecap().recentHits.empty());
+ tracker.ResetSession();assert(tracker.GetDPSStats().dwTotalDamage==0);
+ assert(tracker.GetDeathRecap().dwRecentTotalDamage==0);
+ assert(tracker.GetSecondsSinceLastAction()==999.0f);
+ tracker.OnDealDamage(1,100,0);now+=1000;tracker.SetDPSActive(false);
+ assert(tracker.GetCombatTimeMs()==1000);
+ now+=10000;assert(tracker.GetCombatTimeMs()==1000);
+ tracker.SetDPSActive(true);now+=500;assert(tracker.GetCombatTimeMs()==1500);
+ tracker.SetDPSActive(true);now+=500;assert(tracker.GetCombatTimeMs()==2000);
+ tracker.ResetSession();now=0xfffffff0u;tracker.OnDealDamage(1,100,0);now=0x10u;
+ assert(tracker.GetCombatTimeMs()==32);
+ assert(tracker.GetSecondsSinceLastAction()>0.031f && tracker.GetSecondsSinceLastAction()<0.033f);
+ tracker.ResetSession();now=0;tracker.OnTakeDamage(0,1,0);now=500;
+ assert(tracker.GetSecondsSinceLastAction()==0.5f);
+ puts("PASS: 64-bit DPS, pause exclusion, timer wrap, death/respawn and session reset");
 }
 '''
 out=root/"build/combat-tracker-review-test";out.mkdir(parents=True,exist_ok=True)
