@@ -1911,6 +1911,16 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_WARDROBE
+PyObject* netSendWardrobeRequest(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0, vnum = 0;
+    int action = 0, slot = 0;
+    if (!PyArg_ParseTuple(args, "IiiI", &sequence, &action, &slot, &vnum)) return nullptr;
+    if (action < 0 || action > 255 || slot < 0 || slot > 255) return PyErr_Format(PyExc_ValueError, "Invalid wardrobe request");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendWardrobeRequest(sequence, uint8_t(action), uint8_t(slot), vnum));
+}
+#endif
 #ifdef ENABLE_LFG
 // SendLfgRequest(sequence, action, listing, applicant, goal, classes, minLevel, note)
 PyObject* netSendLfgRequest(PyObject*, PyObject* args)
@@ -1995,6 +2005,9 @@ void initnet()
 #endif
 #ifdef ENABLE_GATHERING
         { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
+#endif
+#ifdef ENABLE_WARDROBE
+        { "SendWardrobeRequest", netSendWardrobeRequest, METH_VARARGS },
 #endif
 #ifdef ENABLE_LFG
         { "SendLfgRequest", netSendLfgRequest, METH_VARARGS },

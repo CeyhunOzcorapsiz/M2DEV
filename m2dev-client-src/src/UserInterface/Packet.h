@@ -18,6 +18,7 @@
 #include "../../../m2dev-server-src/src/common/titles.h"
 #include "../../../m2dev-server-src/src/common/party_loot.h"
 #include "../../../m2dev-server-src/src/common/lfg.h"
+#include "../../../m2dev-server-src/src/common/wardrobe.h"
 #include "../../../m2dev-server-src/src/common/emblem_packets.h"
 #include "../../../m2dev-server-src/src/common/skill_marks.h"
 #include "../../../m2dev-server-src/src/common/contracts.h"

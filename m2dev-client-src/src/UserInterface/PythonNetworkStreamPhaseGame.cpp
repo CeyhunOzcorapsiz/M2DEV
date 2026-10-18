@@ -4875,6 +4875,42 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_WARDROBE
+bool CPythonNetworkStream::SendWardrobeRequest(uint32_t sequence, uint8_t action, uint8_t slot, uint32_t vnum)
+{
+    Wardrobe::Request request{};
+    request.sequence = sequence;
+    request.action = action;
+    request.slot = slot;
+    request.vnum = vnum;
+    return m_strPhase == "Game" && Wardrobe::Valid(request) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvWardrobe()
+{
+    Wardrobe::Head head{};
+    if (!Peek(sizeof(head), &head)) return false;
+    const size_t total = sizeof(head) + size_t(head.count) * sizeof(uint32_t);
+    if (!Wardrobe::ValidHead(head.count, head.length, total))
+    {
+        TraceError("Wardrobe: invalid packet (count %u, length %u)", head.count, head.length);
+        ClearRecvBuffer();
+        return false;
+    }
+    if (!Peek(total)) return false;
+    Recv(sizeof(head));
+    PyObject* looks = PyTuple_New(head.count);
+    for (uint16_t i = 0; i < head.count; ++i)
+    {
+        uint32_t vnum = 0;
+        Recv(sizeof(vnum), &vnum);
+        PyTuple_SetItem(looks, i, PyLong_FromUnsignedLong(vnum));
+    }
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_Wardrobe",
+        Py_BuildValue("(IiiIIN)", head.sequence, int(head.action), int(head.status), head.looks[0], head.looks[1], looks));
+    return true;
+}
+#endif
 #ifdef ENABLE_LFG
 bool CPythonNetworkStream::SendLfgRequest(const Lfg::Request& request)
 {

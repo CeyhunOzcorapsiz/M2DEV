@@ -719,7 +719,14 @@ void CItem::ModifyPoints(bool bAdd)
 				if (bAdd)
 				{
 					if (m_wCell == (WORD)INVENTORY_MAX_NUM + (WORD)WEAR_WEAPON)
+					{
+#ifdef ENABLE_WARDROBE
+						m_pOwner->WardrobeUnlock(GetVnum());
+						m_pOwner->SetPart(PART_WEAPON, static_cast<WORD>(m_pOwner->WardrobeLook(Wardrobe::Weapon, GetVnum())));
+#else
 						m_pOwner->SetPart(PART_WEAPON, GetVnum());
+#endif
+					}
 				}
 				else
 				{
@@ -731,6 +738,11 @@ void CItem::ModifyPoints(bool bAdd)
 
 		case ITEM_ARMOR:
 			{
+#ifdef ENABLE_WARDROBE
+				// Collected even under a costume: the look joins the account archive when worn.
+				if (bAdd && GetSubType() == ARMOR_BODY)
+					m_pOwner->WardrobeUnlock(GetVnum());
+#endif
 				// 코스츔 body를 입고있다면 armor는 벗던 입던 상관 없이 비주얼에 영향을 주면 안 됨.
 				if (0 != m_pOwner->GetWear(WEAR_COSTUME_BODY))
 					break;
@@ -740,7 +752,11 @@ void CItem::ModifyPoints(bool bAdd)
 					if (bAdd)
 					{
 						if (GetProto()->bSubType == ARMOR_BODY)
+#ifdef ENABLE_WARDROBE
+							m_pOwner->SetPart(PART_MAIN, static_cast<WORD>(m_pOwner->WardrobeLook(Wardrobe::Body, GetVnum())));
+#else
 							m_pOwner->SetPart(PART_MAIN, GetVnum());
+#endif
 					}
 					else
 					{
@@ -766,7 +782,11 @@ void CItem::ModifyPoints(bool bAdd)
 					{
 						// 코스츔 갑옷을 벗었을 때 원래 갑옷을 입고 있었다면 그 갑옷으로 look 세팅, 입지 않았다면 default look
 						const CItem* pArmor = m_pOwner->GetWear(WEAR_BODY);
-						toSetValue = (NULL != pArmor) ? pArmor->GetVnum() : m_pOwner->GetOriginalPart(PART_MAIN);						
+#ifdef ENABLE_WARDROBE
+						toSetValue = (NULL != pArmor) ? m_pOwner->WardrobeLook(Wardrobe::Body, pArmor->GetVnum()) : m_pOwner->GetOriginalPart(PART_MAIN);
+#else
+						toSetValue = (NULL != pArmor) ? pArmor->GetVnum() : m_pOwner->GetOriginalPart(PART_MAIN);
+#endif						
 					}
 					
 				}

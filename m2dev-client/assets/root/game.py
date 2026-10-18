@@ -1068,6 +1068,10 @@ class GameWindow(ui.ScriptWindow):
 	def ChangePartyParameter(self, distributionMode):
 		self.interface.ChangePartyParameter(distributionMode)
 
+	def BINARY_Wardrobe(self, sequence, action, status, bodyLook, weaponLook, looks):
+		if self.interface:
+			self.interface.OnWardrobeResult(sequence, action, status, bodyLook, weaponLook, looks)
+
 	def BINARY_Lfg(self, sequence, action, status, entries, applicants):
 		if self.interface:
 			self.interface.OnLfgResult(sequence, action, status, entries, applicants)

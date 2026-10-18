@@ -5,6 +5,7 @@
 #include "common/titles.h"
 #include "common/party_loot.h"
 #include "common/lfg.h"
+#include "common/wardrobe.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -118,6 +119,19 @@ int main(){
     CHECK(Lfg::ValidHead(lh,lt) && !Lfg::ValidHead(lh,lt-1));
     lh.applicants=Lfg::MaxApplicants+1;CHECK(!Lfg::ValidHead(lh,lt));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder passed");
+    // D5.1 wardrobe.
+    CHECK(sizeof(Wardrobe::Request)==14 && sizeof(Wardrobe::Head)==20 && Wardrobe::CGHeader==0x0D2C);
+    CHECK(Wardrobe::LookOf(11209)==11200 && Wardrobe::LookOf(11200)==11200 && Wardrobe::LookOf(19)==10);
+    Wardrobe::Request wr{};wr.sequence=1;CHECK(Wardrobe::Valid(wr));
+    wr.action=Wardrobe::Apply;CHECK(!Wardrobe::Valid(wr));            // apply needs a look
+    wr.vnum=11205;CHECK(!Wardrobe::Valid(wr));                        // and the chain's +0 vnum
+    wr.vnum=11200;CHECK(Wardrobe::Valid(wr));
+    wr.slot=Wardrobe::SlotCount;CHECK(!Wardrobe::Valid(wr));
+    wr.slot=Wardrobe::Body;wr.action=Wardrobe::Clear;CHECK(!Wardrobe::Valid(wr));
+    wr.vnum=0;CHECK(Wardrobe::Valid(wr));
+    CHECK(Wardrobe::ValidHead(2,uint16_t(sizeof(Wardrobe::Head)+8),sizeof(Wardrobe::Head)+8));
+    CHECK(!Wardrobe::ValidHead(Wardrobe::MaxLooks+1,0,sizeof(Wardrobe::Head)+4*(Wardrobe::MaxLooks+1)));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe passed");
     return 0;
 }

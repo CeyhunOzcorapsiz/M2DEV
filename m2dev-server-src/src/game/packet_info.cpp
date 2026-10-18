@@ -245,6 +245,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_LFG
     Set(Lfg::CGHeader, sizeof(Lfg::Request), "Lfg");
 #endif
+#ifdef ENABLE_WARDROBE
+    Set(Wardrobe::CGHeader, sizeof(Wardrobe::Request), "Wardrobe");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

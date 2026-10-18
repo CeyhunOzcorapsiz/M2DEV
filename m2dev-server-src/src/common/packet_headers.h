@@ -15,6 +15,7 @@
 #include "titles.h"
 #include "party_loot.h"
 #include "lfg.h"
+#include "wardrobe.h"
 #include "emblem_packets.h"
 #include "skill_marks.h"
 #include "contracts.h"

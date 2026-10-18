@@ -569,6 +569,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	ch->StartRecoveryEvent();
 #ifdef ENABLE_MEMORIES
 	ch->LoadMemories();
+#ifdef ENABLE_WARDROBE
+	ch->LoadWardrobe();
+#endif
 #endif
 	ch->StartCheckSpeedHackEvent();
 #ifdef ENABLE_EMBLEM_V2

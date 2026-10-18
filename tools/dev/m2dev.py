@@ -34,11 +34,11 @@ VS = Path(os.environ.get("M2DEV_VS", r"C:\Program Files\Microsoft Visual Studio\
 SERVER_FLAGS = ["OFFLINE_SHOP_TRANSACTIONS", "AUTO_RECONNECT", "CHANNEL_CHANGE", "INVENTORY_OVERHAUL", "MATERIAL_STORAGE",
                 "ACCOUNT_STORAGE", "MAILBOX", "INVENTORY_SORT", "SEAL_VAULT", "EMBLEM_V2", "SKILL_MARKS", "CRAFT_ROUTE",
                 "CONTRACTS", "BASE_LOOT", "MASTERY_INSCRIPTION", "DUNGEON_FLOW", "MARKET_HISTORY", "SHOUT_GUARD",
-                "ATTR_REFINE", "MEMORIES", "ACHIEVEMENTS", "SEAL_DROPS", "STARTER_FLOW", "EVENT_CALENDAR", "GATHERING", "TITLES", "PARTY_LOOT", "LFG"]
+                "ATTR_REFINE", "MEMORIES", "ACHIEVEMENTS", "SEAL_DROPS", "STARTER_FLOW", "EVENT_CALENDAR", "GATHERING", "TITLES", "PARTY_LOOT", "LFG", "WARDROBE"]
 CLIENT_FLAGS = ["AUTO_RECONNECT", "CHANNEL_CHANGE", "WINDOW_RESIZE", "INPUT_CUSTOMIZATION", "INVENTORY_OVERHAUL",
                 "MATERIAL_STORAGE", "ACCOUNT_STORAGE", "MAILBOX", "INVENTORY_SORT", "SEAL_VAULT", "EMBLEM_V2", "SKILL_MARKS",
                 "CONTRACTS", "COMBAT_VFX", "DUNGEON_FLOW", "MARKET_HISTORY", "ATTR_REFINE", "MEMORIES", "ACHIEVEMENTS",
-                "EVENT_CALENDAR", "GATHERING", "TITLES", "PARTY_LOOT", "LFG"]
+                "EVENT_CALENDAR", "GATHERING", "TITLES", "PARTY_LOOT", "LFG", "WARDROBE"]
 MARIADB_BIN = Path(os.environ.get("M2DEV_MARIADB_BIN", r"C:\Program Files\MariaDB 13.0\bin"))
 MARIADB_DATA = os.environ.get("M2DEV_MARIADB_DATA", "C:/Program Files/MariaDB 13.0/data")
 BACKUP_DIR = os.environ.get("M2DEV_BACKUP_DIR", r"C:\m2dev-yedek")
@@ -75,6 +75,7 @@ PROBES = {
     16: _table("player", "item_refine_budget"),
     17: _table("player", "account_memory"),
     18: _table("player", "account_starter_reward"),
+    19: _table("player", "account_appearance"),
 }
 RERUN_SAFE = {5, 11}  # leave no mark of their own; the post-apply check is skipped for these
 

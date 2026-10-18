@@ -2388,6 +2388,10 @@ class Interface(object):
 		else:
 			self.wndEmblem.Open()
 
+	def OnWardrobeResult(self, sequence, action, status, bodyLook, weaponLook, looks):
+		if getattr(self, "wndWardrobe", None):
+			self.wndWardrobe.OnServerResult(sequence, action, status, bodyLook, weaponLook, looks)
+
 	def ToggleWardrobeWindow(self):
 		if not hasattr(self, 'wndWardrobe') or not self.wndWardrobe:
 			try:

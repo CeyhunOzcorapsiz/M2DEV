@@ -205,6 +205,9 @@ class CInputMain : public CInputProcessor
 #ifdef ENABLE_LFG
         int HandleLfg(LPDESC d, const char* p);
 #endif
+#ifdef ENABLE_WARDROBE
+        int HandleWardrobe(LPDESC d, const char* p);
+#endif
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
         int HandleOfflineShopInfo(LPDESC d, const char* p);

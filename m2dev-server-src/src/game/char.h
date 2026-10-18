@@ -11,6 +11,8 @@
 #include "common/seal_vault.h"
 #include "common/achievements.h"
 #include "common/titles.h"
+#include "common/wardrobe.h"
+#include <unordered_set>
 #include "common/memories.h"
 #include "common/attr_refine.h"
 #include "common/market_history.h"
@@ -1272,6 +1274,18 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		uint32_t		m_memoryTiers = 0;
 		bool			m_memoriesLoaded = false;
 		uint32_t		m_memorySequence = 0;
+#endif
+#ifdef ENABLE_WARDROBE
+		void			LoadWardrobe();
+		void			WardrobeRequest(const Wardrobe::Request& request);
+		void			WardrobeSend(uint32_t sequence, uint8_t action, uint8_t status);
+		void			WardrobeUnlock(uint32_t vnum);
+		void			WardrobeRefreshParts();
+		bool			WardrobeFits(uint8_t slot, uint32_t look, uint32_t equipped) const;
+		uint32_t		WardrobeLook(uint8_t slot, uint32_t equipped) const;
+		std::unordered_set<uint32_t> m_wardrobe;
+		bool			m_wardrobeLoaded = false;
+		DWORD			m_wardrobeRequestAt = 0;
 #endif
 #ifdef ENABLE_TITLES
 		uint32_t		TitleOwnedMask() const;

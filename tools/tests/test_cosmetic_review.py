@@ -17,15 +17,15 @@ def handler(file, name, **globals_):
 
 
 class CosmeticReviewTests(unittest.TestCase):
-    def test_transmog_does_not_claim_local_ownership(self):
-        state = SimpleNamespace(unlockedIds={1001}, activeTransmogs={"1": 1001})
-        handler("uiwardrobe.py", "__LoadConfig")(state)
-        self.assertEqual((state.unlockedIds, state.activeTransmogs), (set(), {}))
-
-    def test_preview_does_not_mutate_live_character(self):
-        native = Mock()
-        handler("uiwardrobe.py", "__OnTryOn", chat=Mock(), chr=native)(SimpleNamespace())
-        self.assertEqual(native.mock_calls, [])
+    def test_wardrobe_is_server_authority(self):
+        # The archive window may only ask the server: no local files, no live character edits.
+        tree = ast.parse((ROOT / "uiwardrobe.py").read_text(encoding="utf-8-sig"))
+        imports = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
+        self.assertFalse(imports & {"chr", "json", "os", "player_settings"}, imports)
+        calls = {node.func.attr for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                 and isinstance(node.func.value, ast.Name) and node.func.value.id == "net"}
+        self.assertEqual(calls, {"SendWardrobeRequest"})
 
     def test_photo_restores_only_previously_visible_windows(self):
         class Window:
