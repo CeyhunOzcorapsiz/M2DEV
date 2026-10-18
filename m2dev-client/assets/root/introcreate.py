@@ -67,6 +67,41 @@ class CreateCharacterWindow(ui.Window):
 			uiScriptLocale.JOBDESC_SHAMAN_PATH,
 		)
 
+	SUBCLASS_DATA = {
+		0: {
+			"title": "SAVASCI",
+			"sub1_name": "Bedensel Guc (Arahan)",
+			"sub1_desc": "Hava Kilici ve Ofke ile yuksek yakin dovus DPS'i.",
+			"sub2_name": "Zihinsel Guc (Partisan)",
+			"sub2_desc": "Guclu Beden ile sarsilmaz savunma ve alan hasari.",
+		},
+		1: {
+			"title": "NINJA",
+			"sub1_name": "Yakin Dovus (Bicakci)",
+			"sub1_desc": "Suikast ve Kamufle ile golgelerden olumcul ani hasar.",
+			"sub2_name": "Uzak Dovus (Okcu)",
+			"sub2_desc": "Atesli Ok ve Zehirli Ok ile guvenli mesafeden yuksek hasar.",
+		},
+		2: {
+			"title": "SURA",
+			"sub1_name": "Buyulu Silah (Buyucu Savasci)",
+			"sub1_desc": "Buyulu Keskinlik ve Zirh ile can calma ve buyu cozme.",
+			"sub2_name": "Kara Buyu (Karanlik Usta)",
+			"sub2_desc": "Karanlik Koruma ve Ates Hayaleti ile yuksek buyu hasari.",
+		},
+		3: {
+			"title": "SAMAN",
+			"sub1_name": "Ejderha Gucu (Destek & Kritik)",
+			"sub1_desc": "Ejderha Yardimi ve Kutsama ile kritik vurus ve savunma.",
+			"sub2_name": "Iyilestirme (Sifa & Simsek)",
+			"sub2_desc": "Hizli bekleme suresi, aninda can tazeleme ve simsek hasari.",
+		},
+	}
+
+	COLOR_VALID_MUTED = 0xFF89929F
+	COLOR_VALID_OK    = 0xFF4ADE80
+	COLOR_VALID_ERR   = 0xFFF87171
+
 	class DescriptionBox(ui.Window):
 		def __init__(self):
 			ui.Window.__init__(self)
@@ -87,10 +122,15 @@ class CreateCharacterWindow(ui.Window):
 
 			screenWidth = wndMgr.GetScreenWidth()
 			screenHeight = wndMgr.GetScreenHeight()
-			newScreenWidth = float(screenWidth - 270)
+			leftMargin = 270.0
+			rightMargin = 370.0
+			newScreenWidth = float(screenWidth - leftMargin - rightMargin)
+			if newScreenWidth < 300.0:
+				newScreenWidth = 300.0
+				leftMargin = (screenWidth - 300.0) / 2.0
 			newScreenHeight = float(screenHeight)
 
-			grp.SetViewport(270.0/screenWidth, 0.0, newScreenWidth/screenWidth, newScreenHeight/screenHeight)
+			grp.SetViewport(float(leftMargin)/screenWidth, 0.0, newScreenWidth/screenWidth, newScreenHeight/screenHeight)
 
 			app.SetCenterPosition(0.0, 0.0, 0.0)
 			app.SetCamera(1550.0, 15.0, 180.0, 95.0)
@@ -228,6 +268,35 @@ class CreateCharacterWindow(ui.Window):
 		self.editCharacterName.SetEscapeEvent(ui.__mem_func__(self.CancelCreate))
 		self.dlgBoard = dlgBoard
 
+		self.classButtonList = []
+		for i in range(SLOT_COUNT):
+			try:
+				btn = getChild("class_button_%d" % i)
+				btn.SetEvent(ui.__mem_func__(self.__SelectSlot), i)
+				self.classButtonList.append(btn)
+			except:
+				pass
+
+		try:
+			self.classNameDisplay = getChild("class_name_display")
+			self.subclass1Name = getChild("subclass1_name")
+			self.subclass1Desc = getChild("subclass1_desc")
+			self.subclass2Name = getChild("subclass2_name")
+			self.subclass2Desc = getChild("subclass2_desc")
+		except:
+			self.classNameDisplay = None
+			self.subclass1Name = None
+			self.subclass1Desc = None
+			self.subclass2Name = None
+			self.subclass2Desc = None
+
+		try:
+			self.nameValidationText = getChild("name_validation_text")
+		except:
+			self.nameValidationText = None
+
+		self.lastValidatedName = None
+
 		self.curRotation	= [] + self.SLOT_ROTATION
 		self.destRotation	= [] + self.SLOT_ROTATION
 		self.curNameAlpha	= [0.0, 0.0, 0.0, 0.0, 0.0]
@@ -283,6 +352,13 @@ class CreateCharacterWindow(ui.Window):
 		self.stream=0
 		self.shapeButtonList = []
 		self.genderButtonList = []
+		self.classButtonList = []
+		self.classNameDisplay = None
+		self.subclass1Name = None
+		self.subclass1Desc = None
+		self.subclass2Name = None
+		self.subclass2Desc = None
+		self.nameValidationText = None
 		self.btnCreate = 0
 		self.btnCancel = 0
 		self.btnPrev = 0
@@ -424,6 +500,26 @@ class CreateCharacterWindow(ui.Window):
 		self.slot = slot
 		self.ResetStat()
 
+		# Update class radio buttons
+		for idx, btn in enumerate(self.classButtonList):
+			if idx == slot:
+				btn.Down()
+			else:
+				btn.SetUp()
+
+		# Update subclass introduction
+		if self.classNameDisplay and slot in self.SUBCLASS_DATA:
+			info = self.SUBCLASS_DATA[slot]
+			self.classNameDisplay.SetText(info["title"])
+			if self.subclass1Name:
+				self.subclass1Name.SetText(info["sub1_name"])
+			if self.subclass1Desc:
+				self.subclass1Desc.SetText(info["sub1_desc"])
+			if self.subclass2Name:
+				self.subclass2Name.SetText(info["sub2_name"])
+			if self.subclass2Desc:
+				self.subclass2Desc.SetText(info["sub2_desc"])
+
 		for i in range(SLOT_COUNT):
 			self.destNameAlpha[i] = 0.0
 
@@ -507,20 +603,41 @@ class CreateCharacterWindow(ui.Window):
 		else:
 			event.Skip(self.descIndex)
 
-	def __CheckCreateCharacter(self, name):
-		if len(name) == 0:
-			self.PopupMessage(localeInfo.CREATE_INPUT_NAME, self.EnableWindow)
-			return False
+	def ValidateCharacterName(self, name):
+		if not name or len(name) == 0:
+			msg = getattr(localeInfo, "CREATE_NAME_HINT", "Karakter adini girin (3-12 karakter)")
+			return False, msg, self.COLOR_VALID_MUTED
 
-		if name.find(localeInfo.CREATE_GM_NAME)!=-1:
-			self.PopupMessage(localeInfo.CREATE_ERROR_GM_NAME, self.EnableWindow)
-			return False
+		if len(name) < 3:
+			msg = getattr(localeInfo, "CREATE_ERROR_NAME_TOO_SHORT", "Isim en az 3 karakter olmalidir.")
+			return False, msg, self.COLOR_VALID_ERR
+
+		if len(name) > 12:
+			msg = getattr(localeInfo, "CREATE_ERROR_NAME_TOO_LONG", "Isim en fazla 12 karakter olabilir.")
+			return False, msg, self.COLOR_VALID_ERR
+
+		validChars = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_çğıöşüÇĞİÖŞÜ")
+		for char in name:
+			if char not in validChars:
+				msg = getattr(localeInfo, "CREATE_ERROR_NAME_INVALID_CHAR", "Yalnizca harf ve rakam icerebilir")
+				return False, msg, self.COLOR_VALID_ERR
+
+		lower = name.lower()
+		if "gm" in lower or "[gm]" in lower or (hasattr(localeInfo, "CREATE_GM_NAME") and localeInfo.CREATE_GM_NAME.lower() in lower):
+			return False, localeInfo.CREATE_ERROR_GM_NAME, self.COLOR_VALID_ERR
 
 		if net.IsInsultIn(name):
-			self.PopupMessage(localeInfo.CREATE_ERROR_INSULT_NAME, self.EnableWindow)
-			return False
+			return False, localeInfo.CREATE_ERROR_INSULT_NAME, self.COLOR_VALID_ERR
 
-		return True		
+		msg = getattr(localeInfo, "CREATE_NAME_VALID", "✔ Isim kullanilabilir")
+		return True, msg, self.COLOR_VALID_OK
+
+	def __CheckCreateCharacter(self, name):
+		isValid, msg, _ = self.ValidateCharacterName(name)
+		if not isValid:
+			self.PopupMessage(msg, self.EnableWindow)
+			return False
+		return True
 
 	def ResetStat(self):
 		for i in range(4):
@@ -539,26 +656,22 @@ class CreateCharacterWindow(ui.Window):
 			self.PopupMessage(localeInfo.CREATE_FAILURE, self.EnableWindow)
 
 	def OnKeyDown(self, key):
-
-		if key == 2:
-			self.__SelectSlot(0)
-		if key == 3:
-			self.__SelectSlot(1)
-		if key == 4:
-			self.__SelectSlot(2)
-		if key == 5:
-			self.__SelectSlot(3)
-
+		if key in (2, 3, 4, 5):
+			self.__SelectSlot(key - 2)
+		if key in (28, 156):
+			self.CreateCharacter()
+			return True
+		if key in (1, 57):
+			self.CancelCreate()
+			return True
 		if 203 == key:
 			self.__DecreaseSlotIndex()
 		if 205 == key:
 			self.__IncreaseSlotIndex()
-
 		if 59 == key:
-			self.__SelectGender(MAN_PAGE)
+			self.__SelectGender(MAN)
 		if 60 == key:
-			self.__SelectGender(WOMAN_PAGE)
-
+			self.__SelectGender(WOMAN)
 		return True
 
 	def OnUpdate(self):
@@ -567,6 +680,14 @@ class CreateCharacterWindow(ui.Window):
 		(xposEventSet, yposEventSet) = self.textBoard.GetGlobalPosition()
 		event.UpdateEventSet(self.descIndex, xposEventSet+7, -(yposEventSet+7))
 		self.descriptionBox.SetIndex(self.descIndex)
+
+		if self.editCharacterName and self.nameValidationText:
+			curName = self.editCharacterName.GetText()
+			if curName != self.lastValidatedName:
+				self.lastValidatedName = curName
+				isValid, msg, color = self.ValidateCharacterName(curName)
+				self.nameValidationText.SetText(msg)
+				self.nameValidationText.SetPackedFontColor(color)
 
 		for i in range(4):
 			self.curNameAlpha[i] += (self.destNameAlpha[i] - self.curNameAlpha[i]) / 10.0

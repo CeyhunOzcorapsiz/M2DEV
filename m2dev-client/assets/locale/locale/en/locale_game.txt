@@ -838,3 +838,16 @@ USE_ITEM_FAILURE_PRIVATE_SHOP	You cannot use items while you have a private shop
 ITEM_GET	Received: %s	SA
 ITEM_GET_FROM_PARTY	Received: %s from %s	SAA
 ITEM_DELIVER_TO_PARTY	Delivered: %s to %s	SAA
+CREATE_NAME_HINT	Enter character name (3-12 characters)
+CREATE_NAME_VALID	✔ Name is valid
+CREATE_ERROR_NAME_TOO_SHORT	Name is too short (min 3 characters)
+CREATE_ERROR_NAME_TOO_LONG	Name is too long (max 12 characters)
+CREATE_ERROR_NAME_INVALID_CHAR	Only letters and numbers are allowed
+EMPIRE_A_NAME	Shinsoo Empire
+EMPIRE_A_TAGLINE	Trade, Prosperity & Defense
+EMPIRE_B_NAME	Chunjo Empire
+EMPIRE_B_TAGLINE	Spiritual Faith & Ancient Magic
+EMPIRE_C_NAME	Jinno Empire
+EMPIRE_C_TAGLINE	Military Discipline & Might
+EMPIRE_SELECT_TITLE	Empire Selection
+EMPIRE_SELECT_SUBTITLE	Pledge your allegiance to one of three great empires.

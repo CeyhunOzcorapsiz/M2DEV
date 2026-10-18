@@ -131,7 +131,7 @@ class SelectEmpireWindow(ui.ScriptWindow):
 		for key in list(self.empireArea.keys()):
 			self.empireAreaDestAlpha[key] = 0.0
 			self.empireAreaFlagDestAlpha[key] = 0.0
-			self.empireFlagDestAlpha[key] = 0.0
+			self.empireFlagDestAlpha[key] = 0.4
 		self.empireAreaDestAlpha[arg] = 1.0
 		self.empireAreaFlagDestAlpha[arg] = 1.0
 		self.empireFlagDestAlpha[arg] = 1.0
@@ -187,6 +187,13 @@ class SelectEmpireWindow(ui.ScriptWindow):
 			self.empireFlag[net.EMPIRE_C]	= GetObject("EmpireFlag_C")
 			GetObject("prev_text_button").SetEvent(ui.__mem_func__(self.PrevDescriptionPage))
 			GetObject("next_text_button").SetEvent(ui.__mem_func__(self.NextDescriptionPage))
+
+			for i in range(1, 4):
+				try:
+					btn = GetObject("empire_card_button_%d" % i)
+					btn.SetEvent(ui.__mem_func__(self.OnSelectEmpire), i)
+				except:
+					pass
 		except:
 			import exception
 			exception.Abort("SelectEmpireWindow.__LoadScript.BindObject")
@@ -198,7 +205,7 @@ class SelectEmpireWindow(ui.ScriptWindow):
 		for flag in list(self.empireAreaFlag.values()):
 			flag.SetAlpha(0.0)
 		for flag in list(self.empireFlag.values()):
-			flag.SetAlpha(0.0)
+			flag.SetAlpha(0.4)
 
 		return 1
 
@@ -222,6 +229,24 @@ class SelectEmpireWindow(ui.ScriptWindow):
 
 	def ClickExitButton(self):
 		self.stream.SetLoginPhase()
+
+	def OnKeyDown(self, key):
+		if key in (2, 3, 4):
+			self.OnSelectEmpire(key - 1)
+			return True
+		if key in (28, 156):
+			self.ClickSelectButton()
+			return True
+		if key in (1, 57):
+			self.ClickExitButton()
+			return True
+		if key == 203:
+			self.ClickLeftButton()
+			return True
+		if key == 205:
+			self.ClickRightButton()
+			return True
+		return True
 
 	def OnUpdate(self):
 		(xposEventSet, yposEventSet) = self.textBoard.GetGlobalPosition()

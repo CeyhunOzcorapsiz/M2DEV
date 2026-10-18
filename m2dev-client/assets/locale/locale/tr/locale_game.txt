@@ -838,3 +838,16 @@ USE_ITEM_FAILURE_PRIVATE_SHOP	Özel bir dükkân açtığın sürece, nesneleri 
 ITEM_GET	Alındı: %s	SA
 ITEM_GET_FROM_PARTY	Alındı: %s şundan: %s	SAA
 ITEM_DELIVER_TO_PARTY	Teslim edildi: %s şuna: %s	SAA
+CREATE_NAME_HINT	Karakter adını girin (3-12 karakter)
+CREATE_NAME_VALID	✔ İsim kullanılabilir
+CREATE_ERROR_NAME_TOO_SHORT	İsim çok kısa (en az 3 karakter)
+CREATE_ERROR_NAME_TOO_LONG	İsim çok uzun (en fazla 12 karakter)
+CREATE_ERROR_NAME_INVALID_CHAR	Yalnızca harf ve rakam içerebilir
+EMPIRE_A_NAME	Shinsoo Krallığı
+EMPIRE_A_TAGLINE	Ticaret, Refah ve Savunma
+EMPIRE_B_NAME	Chunjo Krallığı
+EMPIRE_B_TAGLINE	Ruhani İnanç ve Kadim Büyü
+EMPIRE_C_NAME	Jinno Krallığı
+EMPIRE_C_TAGLINE	Askeri Disiplin ve Kudret
+EMPIRE_SELECT_TITLE	İmparatorluk Seçimi
+EMPIRE_SELECT_SUBTITLE	Sadakatini sunacağın krallığı seç. Seçimin kaderini belirleyecek.
