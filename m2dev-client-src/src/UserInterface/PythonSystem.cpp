@@ -262,6 +262,66 @@ void CPythonSystem::SetFogLevel(unsigned int level)
 }
 // MR-14: -- END OF -- Fog update by Alaric
 
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+bool CPythonSystem::IsPostProcess()
+{
+	return m_Config.bPostProcess;
+}
+
+void CPythonSystem::SetPostProcess(bool bFlag)
+{
+	m_Config.bPostProcess = bFlag;
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetEnabled(bFlag);
+}
+
+bool CPythonSystem::IsFXAA()
+{
+	return m_Config.bFXAA;
+}
+
+void CPythonSystem::SetFXAA(bool bFlag)
+{
+	m_Config.bFXAA = bFlag;
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetFXAAEnabled(bFlag);
+}
+
+bool CPythonSystem::IsBloom()
+{
+	return m_Config.bBloom;
+}
+
+void CPythonSystem::SetBloom(bool bFlag)
+{
+	m_Config.bBloom = bFlag;
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetBloomEnabled(bFlag);
+}
+
+int CPythonSystem::GetColorPreset()
+{
+	return m_Config.iColorPreset;
+}
+
+void CPythonSystem::SetColorPreset(int iPreset)
+{
+	m_Config.iColorPreset = iPreset;
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetPreset(iPreset);
+}
+
+int CPythonSystem::GetAtmosphereMode()
+{
+	return m_Config.iAtmosphereMode;
+}
+
+void CPythonSystem::SetAtmosphereMode(int iMode)
+{
+	m_Config.iAtmosphereMode = iMode;
+}
+#endif
+
 int CPythonSystem::IsSaveID()
 {
 	return m_Config.isSaveID;
@@ -344,6 +404,13 @@ void CPythonSystem::SetDefaultConfig()
 #ifdef ENABLE_GRAPHICS_READABILITY
 	m_Config.iDamageStyle = 1;
 	m_Config.iOtherEffectLevel = 0;
+#endif
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+	m_Config.bPostProcess		= true;
+	m_Config.bFXAA				= true;
+	m_Config.bBloom				= true;
+	m_Config.iColorPreset		= 1;
+	m_Config.iAtmosphereMode	= 0;
 #endif
 }
 
@@ -535,6 +602,18 @@ bool CPythonSystem::LoadConfig()
 		else if (!stricmp(command, "OTHER_EFFECT_LEVEL"))
 			m_Config.iOtherEffectLevel = atoi(value);
 #endif
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+		else if (!stricmp(command, "POSTPROCESS"))
+			m_Config.bPostProcess = atoi(value) == 1 ? true : false;
+		else if (!stricmp(command, "FXAA"))
+			m_Config.bFXAA = atoi(value) == 1 ? true : false;
+		else if (!stricmp(command, "BLOOM"))
+			m_Config.bBloom = atoi(value) == 1 ? true : false;
+		else if (!stricmp(command, "COLOR_PRESET"))
+			m_Config.iColorPreset = atoi(value);
+		else if (!stricmp(command, "ATMOSPHERE_MODE"))
+			m_Config.iAtmosphereMode = atoi(value);
+#endif
 	}
 
 #ifdef ENABLE_WINDOW_RESIZE
@@ -668,6 +747,13 @@ bool CPythonSystem::SaveConfig()
 	fprintf(fp, "DAMAGE_STYLE\t%d\n", m_Config.iDamageStyle);
 	fprintf(fp, "OTHER_EFFECT_LEVEL\t%d\n", m_Config.iOtherEffectLevel);
 #endif
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+	fprintf(fp, "POSTPROCESS			%d\n", m_Config.bPostProcess ? 1 : 0);
+	fprintf(fp, "FXAA					%d\n", m_Config.bFXAA ? 1 : 0);
+	fprintf(fp, "BLOOM					%d\n", m_Config.bBloom ? 1 : 0);
+	fprintf(fp, "COLOR_PRESET			%d\n", m_Config.iColorPreset);
+	fprintf(fp, "ATMOSPHERE_MODE		%d\n", m_Config.iAtmosphereMode);
+#endif
 	fprintf(fp, "\n");
 
 #ifdef ENABLE_MODERN_UI
@@ -755,6 +841,16 @@ void CPythonSystem::ApplyConfig() // 이전 설정과 현재 설정을 비교해
 		else
 			CPythonApplication::Instance().SetCursorMode(CPythonApplication::CURSOR_MODE_HARDWARE);
 	}
+
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+	if (CPostProcessManager::InstancePtr())
+	{
+		CPostProcessManager::Instance().SetEnabled(m_Config.bPostProcess);
+		CPostProcessManager::Instance().SetFXAAEnabled(m_Config.bFXAA);
+		CPostProcessManager::Instance().SetBloomEnabled(m_Config.bBloom);
+		CPostProcessManager::Instance().SetPreset(m_Config.iColorPreset);
+	}
+#endif
 
 	m_OldConfig = m_Config;
 

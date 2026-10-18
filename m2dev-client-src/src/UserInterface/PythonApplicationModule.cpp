@@ -325,6 +325,66 @@ PyObject* appRenderGame(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+PyObject* appSetPostProcess(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bEnable;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bEnable))
+		return Py_BuildException();
+
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetEnabled(bEnable);
+	return Py_BuildNone();
+}
+
+PyObject* appGetPostProcess(PyObject* poSelf, PyObject* poArgs)
+{
+	if (!CPostProcessManager::InstancePtr())
+		return Py_BuildValue("i", 0);
+	return Py_BuildValue("i", CPostProcessManager::Instance().IsEnabled() ? 1 : 0);
+}
+
+PyObject* appSetFXAA(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bEnable;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bEnable))
+		return Py_BuildException();
+
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetFXAAEnabled(bEnable);
+	return Py_BuildNone();
+}
+
+PyObject* appSetBloom(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bEnable;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bEnable))
+		return Py_BuildException();
+
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetBloomEnabled(bEnable);
+	return Py_BuildNone();
+}
+
+PyObject* appSetColorPreset(PyObject* poSelf, PyObject* poArgs)
+{
+	int iPreset;
+	if (!PyTuple_GetInteger(poArgs, 0, &iPreset))
+		return Py_BuildException();
+
+	if (CPostProcessManager::InstancePtr())
+		CPostProcessManager::Instance().SetPreset(iPreset);
+	return Py_BuildNone();
+}
+
+PyObject* appGetColorPreset(PyObject* poSelf, PyObject* poArgs)
+{
+	if (!CPostProcessManager::InstancePtr())
+		return Py_BuildValue("i", 0);
+	return Py_BuildValue("i", CPostProcessManager::Instance().GetPreset());
+}
+#endif
+
 
 
 PyObject* appSetMouseHandler(PyObject* poSelf, PyObject* poArgs)
@@ -1301,6 +1361,14 @@ void initapp()
 		{ "GetInfo",					appGetInfo,						METH_VARARGS },
 		{ "UpdateGame",					appUpdateGame,					METH_VARARGS },
 		{ "RenderGame",					appRenderGame,					METH_VARARGS },
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+		{ "SetPostProcess",				appSetPostProcess,				METH_VARARGS },
+		{ "GetPostProcess",				appGetPostProcess,				METH_VARARGS },
+		{ "SetFXAA",					appSetFXAA,						METH_VARARGS },
+		{ "SetBloom",					appSetBloom,					METH_VARARGS },
+		{ "SetColorPreset",				appSetColorPreset,				METH_VARARGS },
+		{ "GetColorPreset",				appGetColorPreset,				METH_VARARGS },
+#endif
 		{ "Loop",						appLoop,						METH_VARARGS },
 		{ "Create",						appCreate,						METH_VARARGS },
 		{ "Process",					appProcess,						METH_VARARGS },

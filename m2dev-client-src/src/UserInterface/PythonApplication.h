@@ -7,6 +7,9 @@
 #include "eterLib/NetDevice.h"
 #include "eterLib/GrpLightManager.h"
 #include "eterLib/GameThreadPool.h"
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+#include "eterLib/PostProcessManager.h"
+#endif
 #include "EffectLib/EffectManager.h"
 #include "gamelib/RaceManager.h"
 #include "gamelib/ItemManager.h"
@@ -355,6 +358,9 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 
 		CServerStateChecker			m_kServerStateChecker;
 		CPythonGraphic				m_pyGraphic;
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+		CPostProcessManager			m_PostProcessMgr;
+#endif
 		CPythonNetworkStream		m_pyNetworkStream;
 		CPythonPlayer				m_pyPlayer;
 		CPythonIME					m_pyIme;
