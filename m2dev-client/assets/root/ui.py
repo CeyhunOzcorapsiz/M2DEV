@@ -1054,9 +1054,21 @@ class Button(Window):
 
 	def Enable(self):
 		wndMgr.Enable(self.hWnd)
+		if getattr(app, "ENABLE_MODERN_UI", False):
+			try:
+				import uimodern
+				self.SetTextColor(uimodern.COLORS["text"])
+			except:
+				pass
 
 	def Disable(self):
 		wndMgr.Disable(self.hWnd)
+		if getattr(app, "ENABLE_MODERN_UI", False):
+			try:
+				import uimodern
+				self.SetTextColor(uimodern.COLORS["disabled"])
+			except:
+				pass
 
 	def Down(self):
 		wndMgr.Down(self.hWnd)
@@ -1100,6 +1112,12 @@ class Button(Window):
 			textLine.SetVerticalAlignCenter()
 			textLine.SetHorizontalAlignCenter()
 			textLine.Show()
+			if getattr(app, "ENABLE_MODERN_UI", False):
+				try:
+					import uimodern
+					textLine.SetPackedFontColor(uimodern.COLORS["text"])
+				except:
+					pass
 			self.ButtonText = textLine
 
 		self.ButtonText.SetText(text)
@@ -2923,6 +2941,26 @@ class PythonScriptLoader(object):
 		#####
 
 		Body = self.ScriptDictionary["window"]
+
+		try:
+			import uimodern
+			if uimodern.ENABLED:
+				lower = FileName.lower().replace("\\", "/")
+				if "inventorywindow.py" in lower:
+					uimodern.ModernizeInventoryLayout(Body)
+				elif any(k in lower for k in ("taskbar.py", "expandedtaskbar.py", "minimap.py")):
+					uimodern.ModernizeHudLayout(Body)
+				elif not any(k in lower for k in (
+					"loginwindow.py",
+					"selectcharacterwindow.py",
+					"createcharacterwindow.py",
+					"selectempirewindow.py",
+					"loadingwindow.py",
+				)):
+					uimodern.ModernizeSystemLayout(Body)
+		except Exception as e:
+			import dbg
+			dbg.TraceError("Modernize layout error in %s: %s" % (FileName, e))
 		self.CheckKeyList("window", Body, self.BODY_KEY_LIST)
 
 		window.ClearDictionary()
