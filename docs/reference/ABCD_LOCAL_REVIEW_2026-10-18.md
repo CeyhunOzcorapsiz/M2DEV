@@ -69,7 +69,7 @@ mekaniğini bitirmek veya kabul testini geçirmek değildir.
 | B1 Post-process | Gerçek shader/render-target kodu var. MSAA/depth uyumu, alt-tab/reset/yeniden boyut, sampler/FVF durumu ve ayarların gerçek etkisi kabul bekliyor. HLSL'deki brightness bileşeni okunmuyor. |
 | B2 Atmosfer | Harita preset'i, kar ve zorla gündüz/gece var. Auto dalı sürekli gündüz seçiyor; saat tabanlı gün/gece döngüsü yok. Fog profili değerlerinin dünyaya uygulanması eksik. |
 | B3 LOD | Aktör/isimlik budama var. “Kendi petim” sahiplik yerine 450 birim yakınlıkla seçiliyor. Kalabalık sahnede hedef/parti/pazar erişimi ve FPS ölçümü bekliyor. |
-| B4 Telegraph | D3D çizici/API var; bu dalın root scriptlerinde AddTelegraph çağrısı bulunmadı. Boss cast/iptal/hasar zamanlamasıyla sunucu bağlantısı yok. Klasik stil de birleşiyor; toplam taşma sınırı açık. |
+| B4 Telegraph | D3D çizici/API var; bu dalın root scriptlerinde AddTelegraph çağrısı bulunmadı. Boss cast/iptal/hasar zamanlamasıyla sunucu bağlantısı yok. Klasik stilin yanlış birleşmesi, kayan zaman penceresi ve toplam taşması düzeltildi; üretim fonksiyonunun C++ testi geçti. |
 | B5 Kamera | 4200 mesafe ve yüksek hedef çerçeveleme kodu var. Geometri çarpışması, boss/normal hedef geçişi ve farklı ekran oranları oyun içinde bekliyor. |
 | B6 Merkez şehir | Yalnız DUNYA_01_MERKEZ_SEHIR.md tasarımı. Harita/NPC regen/koordinat/pazar alanı uygulaması yapılmış sayılmaz. |
 | C1 1→300 / sandık | Keşif ve sandık değişikliği var. 1→120 matematik simülasyonu 1→300 gerçek oynanış değildir. Tekrarlı karakter açma, sandık içerikleri/antiflag, emekli item ve drop dengesi ayrıca incelenmeli. |
@@ -82,9 +82,9 @@ mekaniğini bitirmek veya kabul testini geçirmek değildir.
 | D2.1 Unvan | Yerel seçim/önizleme ve JSON var; hak kazanma, sunucu doğrulaması ve diğer oyunculara yayılma yok. |
 | D2.2 LFG | Yerel liste ve fısıltı açma vardı. Sahte oyuncular ve yayımlandı iddiası kaldırıldı; ortak sunucu lobi servisi eksik. |
 | D2.3 Ganimet | Düğme yalnız yerel metin değiştiriyordu. Sunucu loot sahiplik döngüsü yok; değişti iddiası kaldırıldı. |
-| D3.1 Build profili | Sadece vnum ile ilk eşya bulunuyor; aynı tür farklı efsunlu eşya karışabilir. Sunucu atomik set değişimi ve savaş kilidi yok. Kayıtlı slot/kimlik, ret/rollback, mühür paket API'si ayrıca tamamlanmalı. |
-| D3.2 DPS | Toplam/rolling taşması ve pause düzeltildi, C++ test geçti. Pause süresinin ortalamadan düşülmesi ve relog oturum sıfırlama testi hâlâ gerekli. |
-| D3.3 Ölüm | Çökmeye yol açan Python formatı düzeltildi. Paket saldırgan taşımıyor; kesin öldüren bilgisi ek protokol ister. Eski darbe geçmişinin respawn/relog temizliği açık. |
+| D3.1 Build profili | Sadece vnum ile ilk eşya bulunuyor; aynı tür farklı efsunlu eşya karışabilir. Atomik set değişimi ve vaat edilen 3 saniyelik profil kilidi yok; mevcut sunucu CanEquipNow ve 1,5 saniyelik saldırı/beceri kontrolü ayrıca korunuyor. Kayıtlı slot/kimlik, ret/rollback, mühür paket API'si ayrıca tamamlanmalı. |
+| D3.2 DPS | Toplam/rolling taşması ve pause düzeltildi, C++ test geçti. Duraklatılan süre ölçümden çıkarıldı; oyun fazından çıkışta oturum sıfırlanıyor. Kontrollü saatle pause/resume, sayaç sarımı ve reset testleri geçti; gerçek relog kabulü bekliyor. |
+| D3.3 Ölüm | Çökmeye yol açan Python formatı düzeltildi. Paket saldırgan taşımıyor; kesin öldüren bilgisi ek protokol ister. Ölüm sonrası darbe geçmişi ve oyun fazı çıkışında özet temizleniyor; eski darbelerin yeni ölüme taşınmadığı test edildi. Beş saniyelik toplam yalnız son 10 darbeyi içeriyor; yoğun hasarda eksik toplam ve özet zamanının ölüm anına sabitlenmesi takip edilmeli. |
 | D4.1 Keşif | Warp güvenliği daraltıldı. Hâlâ chat command; ENABLE flag + tipli CG/GC taşıması ve sunucu ret durumunu UI'da gösterme eksik. |
 | D4.2 Canavar kartı | Proto API var; drop listesi elle yazılmış CURATED_DROPS. Sunucu drop kaynağıyla eşitlik ve emekli eşya kontrolü gerekli. |
 | D4.3 İlerleme rehberi | Seviye bandına göre statik kartlar. Gerçek karakter görev/mühür/ekipman ilerlemesini değerlendirmiyor. Warp ret mesajı doğru yansıtılmalı. |
@@ -95,7 +95,7 @@ mekaniğini bitirmek veya kabul testini geçirmek değildir.
 ## Çalıştırılan doğrulamalar
 
 - İlk 15 dal taramasında 121 dosya/dal Python sözdizimi ve ortak UI API
-  kontrolü: 41 API bulgusu. Sonraki tarama 129 dosya/dal (paylaşılan dosyalar
+  kontrolü: 41 API bulgusu. Sonraki tarama 134 dosya/dal (paylaşılan dosyalar
   farklı dallarda tekrar sayılır): bu dar kapsamda 0 bulgu. Bu tarama C++
   native modüllerini veya gerçek ekran açılışını doğrulamaz.
 - `tools/tests/test_abcd_review.py`: 6 test geçti (silme kimliği, Genel sohbet,
@@ -114,21 +114,24 @@ mekaniğini bitirmek veya kabul testini geçirmek değildir.
   6 milyar hasar, rolling DPS, duraklatma, savaş saati ve bilinmeyen saldırgan geçti.
 - Değiştirilen dosyalarda `git diff --check` geçti.
 
-Tam istemci C++ derlemesi, gerçek D3D görüntüsü, login/harita/ödül/iki oyunculu
-oyun kabulü **bu turda yapılmadı**. Önceki günlüğün “tamamı derlendi” ifadesi
+Masaüstü istemcisi `codex/char-tools-dps-profiles` / `17ac264c81e4723d09ce87c3b61c574818fbb4be`
+üzerinde MSVC 2022 x64 Release, UserInterface hedefiyle başarıyla derlendi.
+Bu bağımsız dal tüm A–D paketlerinin entegrasyonu değildir. Gerçek D3D görüntüsü,
+login/harita/ödül/iki oyunculu oyun kabulü **bu turda yapılmadı**. Önceki günlüğün “tamamı derlendi” ifadesi
 bu raporun doğrulaması yerine geçmez. Çalışan oyuna yeni binary/paket dağıtılmadı.
 
 ## Claude yerel review için dal başları
 
 | Dal | Commit |
 |---|---|
+| codex/gfx-readability-camera | `4fe36b83874814d94a69bc06f6725edcbf69718b` |
 | codex/intro-select-screen | `4f040db66f708bcb37856b4c336e8f95f91606a9` |
 | codex/intro-loading-screen | `c7926bafd04b99fbb862b4fa8492d453c78dbeba` |
 | codex/overhaul-10-chat-tabs | `78869037a26110f5b966bc481570c160f9dd1664` |
-| codex/content-discovery-starter | `c112d92c614c0536bec6e9deaf04d32ed8396247` |
-| codex/char-tools-dps-profiles | `9652952687f420d1e10d2e816a679545a1eb6e99` |
-| codex/mob-info-journey-guide | `1190906bdb424e8ff4c67d167f6022b7cc7611a5` |
-| codex/community-titles-lfg | `c6c82e38e504aaa22fbdfad6e6363ca5e19992db` |
+| codex/content-discovery-starter | `6c149c42b31fc518b7276f0c5aeff3af26deec8f` |
+| codex/char-tools-dps-profiles | `17ac264c81e4723d09ce87c3b61c574818fbb4be` |
+| codex/mob-info-journey-guide | `6a9e86d135e416c0fd2c843ecd4265b26d128453` |
+| codex/community-titles-lfg | `12922f118e1514cfdc39b0b38c2033906a5eb1a9` |
 | codex/cosmetic-wardrobe-photo | `e7f24c4ca237ab2c0492d78a842587cc10a0c7e7` |
 | codex/content-wiki-events | `2236f658c5637947017dbfbb25fb22f35af45590` |
 | codex/content-portals-wave-defense | `2cc764265d09d62f2c9f4a9761d6e76b4157d0b5` |
@@ -151,3 +154,22 @@ commit'leri tekrar uygulanmamalı.
    migration/atomik kayıt, gerçek ödül, relog/retry ve iki istemci testi.
    Bu işler kısa bir UI düzeltmesi değildir; yukarıdaki satırlar kapanmadan
    A–D için toplu “tamamlandı” işareti verilmemeli.
+
+## İstemci derleme kanıtı ve ek takipler (devam turu)
+
+- Çıktı: `build/client-review/bin/Release/Metin2_Release.exe`.
+  SHA256: `382d830818011d54ea4acaae6b97775ded695d0c82b4a7b6368dd379f8bc3932`.
+  Günlük: `build/client-review-build.log`; işlem çıkışı 0.
+  Python/zlib bağımlılıklarının PDB dosyaları için LNK4099 uyarıları var;
+  bunlar hata ayıklama sembolleriyle ilgili, bağlantıyı engellemedi.
+- İlk CMake denemesi sparse checkout'ta vendor/buildtool olmadığı için durdu.
+  Depoda kayıtlı vendor, extern ve buildtool bu çalışma kopyasına alındıktan
+  sonra yapılandırma ve derleme geçti. Kaynak derleme hatası diye sayılmadı.
+- Üretim C++ koduyla `combat_tracker_review.py` ve
+  `damage_aggregation_review.py` yeniden geçti. Klasik hasar ayrı kalıyor;
+  birleştirme ilk darbeden itibaren 100 ms ile sınırlı, DWORD taşmasında
+  darbeler ayrı tutuluyor.
+- Ek açık bulgu: Locale_inc.h, PERFORMANCE_CROWD ve GRAPHICS_READABILITY
+  flag'lerini CMake OFF olsa bile yeniden tanımlıyor. COMBAT_TRACKER da
+  header'da zorunlu açık; kapalı/açık derleme sözleşmesi tamamlanmalı.
+- Yeni exe ana oyun klasörüne kopyalanmadı; mevcut çalışan kurulum korunuyor.
