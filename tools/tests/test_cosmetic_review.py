@@ -17,19 +17,6 @@ def handler(file, name, **globals_):
 
 
 class CosmeticReviewTests(unittest.TestCase):
-    def test_reward_request_does_not_consume_or_claim_anything(self):
-        state = SimpleNamespace(claimedTiers=set(), curTier=30, rewardRows=[{"tierIndex": 15}])
-        before = dict(vars(state))
-        handler("uiseasonpass.py", "__ClaimRewardByRow", chat=Mock())(state, 0)
-        self.assertEqual(vars(state), before)
-        self.assertEqual(state.claimedTiers, set())
-
-    def test_local_progress_is_not_account_authority(self):
-        state = SimpleNamespace(curTier=30, curExp=900, claimedTiers={1}, missions={"d1": 999})
-        handler("uiseasonpass.py", "__LoadConfig")(state)
-        self.assertEqual((state.curTier, state.curExp, state.claimedTiers, state.missions),
-                         (0, 0, set(), {}))
-
     def test_transmog_does_not_claim_local_ownership(self):
         state = SimpleNamespace(unlockedIds={1001}, activeTransmogs={"1": 1001})
         handler("uiwardrobe.py", "__LoadConfig")(state)

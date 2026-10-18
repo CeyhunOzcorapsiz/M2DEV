@@ -2041,6 +2041,8 @@ class GameWindow(ui.ScriptWindow):
 			# BATTLE PASS
 			"BattlePassSummary"		: self.__BattlePass_Summary,
 			"BattlePassMission"		: self.__BattlePass_Mission,
+			"BattlePassSeason"		: self.__BattlePass_Season,
+			"BattlePassTier"		: self.__BattlePass_Tier,
 
 			# OFFLINE SHOP
 			"OfflineShopMyInfo"		: self.__OfflineShop_MyInfo,
@@ -2136,9 +2138,17 @@ class GameWindow(ui.ScriptWindow):
 		if self.interface:
 			self.interface.OnBattlePassSummary(int(curTier), int(curExp), int(isPremium), int(maskFree), int(maskPrem))
 
-	def __BattlePass_Mission(self, mId, curProg, maxCount, expReward):
+	def __BattlePass_Mission(self, mId, curProg, maxCount, expReward, period="0", name=""):
 		if self.interface:
-			self.interface.OnBattlePassMission(int(mId), int(curProg), int(maxCount), int(expReward))
+			self.interface.OnBattlePassMission(int(mId), int(curProg), int(maxCount), int(expReward), int(period), name.replace("_", " "))
+
+	def __BattlePass_Season(self, seasonId, active, daysLeft):
+		if self.interface:
+			self.interface.OnBattlePassSeason(int(seasonId), int(active), int(daysLeft))
+
+	def __BattlePass_Tier(self, tier, reqExp, vnum, count):
+		if self.interface:
+			self.interface.OnBattlePassTier(int(tier), int(reqExp), int(vnum), int(count))
 
 	# OFFLINE SHOP
 	def __ToggleDungeonOrTestLab(self):

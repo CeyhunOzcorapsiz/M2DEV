@@ -2214,14 +2214,26 @@ class Interface(object):
 				return
 		self.wndBattlePass.UpdateSummary(curTier, curExp, isPremium, maskFree, maskPrem)
 
-	def OnBattlePassMission(self, mId, curProg, maxCount, expReward):
+	def OnBattlePassMission(self, mId, curProg, maxCount, expReward, period=0, name=""):
 		if not self.wndBattlePass:
 			try:
 				import uibattlepass
 				self.wndBattlePass = uibattlepass.BattlePassWindow()
 			except Exception as e:
 				return
-		self.wndBattlePass.UpdateMission(mId, curProg, maxCount, expReward)
+		self.wndBattlePass.UpdateMission(mId, curProg, maxCount, expReward, period, name)
+
+	def OnBattlePassSeason(self, seasonId, active, daysLeft):
+		if not self.wndBattlePass:
+			import uibattlepass
+			self.wndBattlePass = uibattlepass.BattlePassWindow()
+		self.wndBattlePass.UpdateSeason(seasonId, active, daysLeft)
+
+	def OnBattlePassTier(self, tier, reqExp, vnum, count):
+		if not self.wndBattlePass:
+			import uibattlepass
+			self.wndBattlePass = uibattlepass.BattlePassWindow()
+		self.wndBattlePass.UpdateTier(tier, reqExp, vnum, count)
 
 	def ToggleOfflineShopWindow(self):
 		if not self.wndOfflineShop:
@@ -2394,18 +2406,7 @@ class Interface(object):
 			self.wndPhotoMode.Open(self)
 
 	def ToggleSeasonPassWindow(self):
-		if not hasattr(self, 'wndSeasonPass') or not self.wndSeasonPass:
-			try:
-				import uiseasonpass
-				self.wndSeasonPass = uiseasonpass.SeasonPassWindow()
-			except Exception as e:
-				import chat
-				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Sezon Hatası] " + str(e))
-				return
-		if self.wndSeasonPass.IsShow():
-			self.wndSeasonPass.Close()
-		else:
-			self.wndSeasonPass.Open()
+		self.ToggleBattlePassWindow()
 
 	def OnEventCalendarResult(self, sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows):
 		if getattr(self, "wndEventCalendar", None):

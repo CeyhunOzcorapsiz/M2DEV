@@ -95,5 +95,61 @@ class OxQuestions(unittest.TestCase):
         self.assertGreater(min(answers.values()) / float(sum(answers.values())), 0.3)
 
 
+class SeasonPassFile(unittest.TestCase):
+    """D5.3: the season file follows CBattlePassManager::Load and pays only real, active items."""
+    PATH = ROOT / "m2dev-server" / "share" / "conf" / "season_pass.txt"
+    PROTO = ROOT / "m2dev-server" / "share" / "conf" / "item_proto.txt"
+    RETIRED = ROOT / "m2dev-server-src" / "src" / "game" / "retired_content_policy.h"
+    TYPES = {"monster", "stone", "boss", "switch", "refine", "biologist"}
+
+    def retired(self):
+        import re
+        text = self.RETIRED.read_text(encoding="utf-8")
+        items = text[text.index("Items[]"):text.index("EventFlags[]")]
+        return [(int(a), int(b)) for a, b in re.findall(r"\{(\d+), (\d+)\}", items)]
+
+    def test_rows(self):
+        protos = set()
+        for line in self.PROTO.read_text(encoding="utf-8", errors="replace").splitlines()[1:]:
+            head = line.split("\t", 1)[0]
+            if head.isdigit():
+                protos.add(int(head))
+        retired = self.retired()
+        seasons, tiers, missions = [], [], {}
+        for raw in self.PATH.read_text(encoding="utf-8").splitlines():
+            if not raw or raw.startswith("#"):
+                continue
+            cols = raw.split("\t")
+            if cols[0] == "season":
+                self.assertEqual(len(cols), 5)
+                self.assertLess(cols[2], cols[3])
+                seasons.append(int(cols[1]))
+            elif cols[0] == "tier":
+                self.assertEqual(len(cols), 5)
+                tier, exp, vnum, count = map(int, cols[1:])
+                self.assertEqual(tier, len(tiers) + 1)
+                self.assertTrue(not tiers or exp > tiers[-1][1], tier)
+                self.assertIn(vnum, protos, "tier %d pays a missing item" % tier)
+                self.assertFalse(any(a <= vnum <= b for a, b in retired), "tier %d pays a retired item" % tier)
+                self.assertTrue(1 <= count <= 200)
+                tiers.append((tier, exp))
+            elif cols[0] == "mission":
+                self.assertEqual(len(cols), 7)
+                mission_id = int(cols[1])
+                self.assertNotIn(mission_id, missions)
+                self.assertIn(cols[2], ("season", "daily", "weekly"))
+                self.assertIn(cols[3], self.TYPES)
+                self.assertTrue(int(cols[4]) > 0 and 0 < int(cols[5]) <= 100000)
+                missions[mission_id] = (cols[2], int(cols[5]))
+            else:
+                self.fail("unknown row " + cols[0])
+        self.assertEqual(len(seasons), 1)
+        self.assertTrue(0 < len(tiers) <= 30 and 0 < len(missions) <= 48)
+        # The last tier must be reachable in a six-week season by daily and weekly play alone.
+        daily = sum(exp for period, exp in missions.values() if period == "daily")
+        weekly = sum(exp for period, exp in missions.values() if period == "weekly")
+        self.assertGreaterEqual(daily * 42 + weekly * 6, tiers[-1][1])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

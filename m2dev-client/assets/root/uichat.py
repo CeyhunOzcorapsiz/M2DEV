@@ -280,7 +280,7 @@ class ChatLine(ui.EditLine):
 			self.__ResetChat()
 			return
 		elif clean in ("/season", "/sezon", "/battlepass") and hasattr(self, "interface") and self.interface:
-			self.interface.ToggleSeasonPassWindow()
+			self.interface.ToggleBattlePassWindow()
 			self.__ResetChat()
 			return
 		clean = text.strip().lower()

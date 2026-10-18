@@ -80,6 +80,7 @@ jobs:
             /m2dev-server-src/
             /m2dev-server/share/conf/event_calendar.txt
             /m2dev-server/share/conf/ox_quiz_tr.txt
+            /m2dev-server/share/conf/season_pass.txt
             /m2dev-server/share/conf/item_names_tr.txt
             /m2dev-server/share/conf/item_proto.txt
             /m2dev-server/share/locale/english/

@@ -1,0 +1,40 @@
+# Rokin2 Sezon Yolculuğu (D5.3). Tamamen ücretsiz; premium hat yoktur. Sütunlar SEKME ile ayrılır.
+# season  <id>  <başlangıç YYYY-AA-GG>  <bitiş YYYY-AA-GG, hariç>  <ad>
+#   Yeni sezon id'si oyuncuların sezon ilerlemesini sıfırlar. Tarihler sunucu yerel saatidir.
+# tier    <kademe 1..>  <toplam sezon puanı>  <eşya vnum>  <adet 1..200>
+#   Eşya item_proto'da bulunmalı ve emekliye ayrılmış olmamalı.
+# mission <id 1..255>  <season|daily|weekly>  <monster|stone|boss|switch|refine|biologist>  <hedef>  <puan>  <ad>
+#   daily sunucu gününde, weekly pazartesi başlayan haftada yeniden başlar.
+season	1	2026-10-18	2026-12-01	Kor Sezonu
+tier	1	2500	59000	20
+tier	2	5000	71027	5
+tier	3	7500	50513	5
+tier	4	10000	71084	50
+tier	5	12500	59000	40
+tier	6	15000	71028	5
+tier	7	17500	25041	3
+tier	8	20000	71085	10
+tier	9	22500	70024	5
+tier	10	25000	59000	80
+tier	11	27500	71029	10
+tier	12	30000	50513	10
+tier	13	32500	71084	100
+tier	14	35000	71030	10
+tier	15	37500	59000	120
+tier	16	40000	25041	6
+tier	17	42500	71085	20
+tier	18	45000	70005	1
+tier	19	47500	70024	10
+tier	20	50000	59000	200
+mission	1	season	monster	5000	3000	Sezon Avcısı
+mission	2	season	stone	150	3000	Metin Kırıcı
+mission	3	season	boss	25	3000	Patron Takipçisi
+mission	4	season	switch	200	1500	Efsun Ustası
+mission	5	season	refine	20	1500	Demirci Çırağı
+mission	6	season	biologist	10	1500	Araştırma Desteği
+mission	101	daily	monster	300	400	Günlük Av
+mission	102	daily	stone	10	300	Günlük Metin
+mission	103	daily	boss	2	300	Günlük Patron
+mission	201	weekly	monster	3000	2000	Haftalık Av
+mission	202	weekly	stone	60	1500	Haftalık Metin
+mission	203	weekly	boss	10	1500	Haftalık Patron
