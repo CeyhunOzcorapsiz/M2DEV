@@ -67,9 +67,9 @@ window = {
 				{"name" : "LeftBorderB", "style" : ("not_pick",), "type" : "bar", "x" : 0, "y" : LEFT_PANEL_H - 1, "width" : LEFT_PANEL_W, "height" : 1, "color" : COLOR_BORDER},
 
 				## Header: Logo & Title
-				{"name" : "BrandLogo", "type" : "image", "x" : 14, "y" : 14, "image" : MODERN + "rokin2_logo.tga"},
-				{"name" : "BrandTitle", "type" : "text", "x" : 54, "y" : 14, "fontsize" : "LARGE", "text" : "ROKIN2", "color" : COLOR_ACCENT},
-				{"name" : "BrandSubtitle", "type" : "text", "x" : 54, "y" : 34, "text" : "Karakter Secimi", "color" : COLOR_MUTED},
+				{"name" : "BrandLogo", "type" : "expanded_image", "x" : 14, "y" : 12, "x_scale" : 0.625, "y_scale" : 0.625, "image" : MODERN + "rokin2_logo.tga"},
+				{"name" : "BrandTitle", "type" : "text", "x" : 64, "y" : 13, "fontsize" : "LARGE", "text" : "ROKIN2", "color" : COLOR_ACCENT},
+				{"name" : "BrandSubtitle", "type" : "text", "x" : 64, "y" : 34, "text" : uiScriptLocale.SELECT_MODERN_SUBTITLE, "color" : COLOR_MUTED},
 
 				## Empire Info
 				{
@@ -80,7 +80,7 @@ window = {
 						{"name" : "EmpireFlag_A", "type" : "expanded_image", "x" : 8, "y" : 9, "x_scale" : 0.45, "y_scale" : 0.45, "image" : "d:/ymir work/ui/intro/empire/empireflag_a.sub"},
 						{"name" : "EmpireFlag_B", "type" : "expanded_image", "x" : 8, "y" : 9, "x_scale" : 0.45, "y_scale" : 0.45, "image" : "d:/ymir work/ui/intro/empire/empireflag_b.sub"},
 						{"name" : "EmpireFlag_C", "type" : "expanded_image", "x" : 8, "y" : 9, "x_scale" : 0.45, "y_scale" : 0.45, "image" : "d:/ymir work/ui/intro/empire/empireflag_c.sub"},
-						{"name" : "EmpireName", "type" : "text", "x" : 52, "y" : 15, "text" : uiScriptLocale.SELECT_EMPIRE_NAME, "color" : COLOR_TEXT},
+						{"name" : "EmpireName", "type" : "text", "x" : 74, "y" : 15, "text" : uiScriptLocale.SELECT_EMPIRE_NAME, "color" : COLOR_TEXT},
 					),
 				},
 
@@ -102,13 +102,6 @@ window = {
 						{"name" : "slot_card_0_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_0_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #1", "color" : COLOR_MUTED},
 						{"name" : "slot_card_0_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
-						{
-							"name" : "slot_card_0_btn", "type" : "button",
-							"x" : 0, "y" : 0, "width" : CARD_W, "height" : CARD_H,
-							"default_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"over_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"down_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-						},
 					),
 				},
 
@@ -127,13 +120,6 @@ window = {
 						{"name" : "slot_card_1_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_1_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #2", "color" : COLOR_MUTED},
 						{"name" : "slot_card_1_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
-						{
-							"name" : "slot_card_1_btn", "type" : "button",
-							"x" : 0, "y" : 0, "width" : CARD_W, "height" : CARD_H,
-							"default_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"over_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"down_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-						},
 					),
 				},
 
@@ -152,13 +138,6 @@ window = {
 						{"name" : "slot_card_2_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_2_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #3", "color" : COLOR_MUTED},
 						{"name" : "slot_card_2_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
-						{
-							"name" : "slot_card_2_btn", "type" : "button",
-							"x" : 0, "y" : 0, "width" : CARD_W, "height" : CARD_H,
-							"default_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"over_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"down_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-						},
 					),
 				},
 
@@ -177,13 +156,6 @@ window = {
 						{"name" : "slot_card_3_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_3_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #4", "color" : COLOR_MUTED},
 						{"name" : "slot_card_3_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
-						{
-							"name" : "slot_card_3_btn", "type" : "button",
-							"x" : 0, "y" : 0, "width" : CARD_W, "height" : CARD_H,
-							"default_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"over_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-							"down_image" : ROOT_PATH + "Parameter_Slot_00.sub",
-						},
 					),
 				},
 			),
@@ -206,7 +178,7 @@ window = {
 				{"name" : "RightBorderB", "style" : ("not_pick",), "type" : "bar", "x" : 0, "y" : RIGHT_PANEL_H - 1, "width" : RIGHT_PANEL_W, "height" : 1, "color" : COLOR_BORDER},
 
 				## Header
-				{"name" : "DetailCaption", "type" : "text", "x" : 16, "y" : 14, "text" : "KARAKTER DETAYI", "color" : COLOR_ACCENT},
+				{"name" : "DetailCaption", "type" : "text", "x" : 16, "y" : 14, "text" : uiScriptLocale.SELECT_MODERN_DETAIL, "color" : COLOR_ACCENT},
 
 				## Class Names (images that fade in depending on selected race)
 				{"name" : "name_warrior", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "name_warrior.sub"},
@@ -233,15 +205,15 @@ window = {
 					"color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "GuildCaption", "type" : "text", "x" : 12, "y" : 6, "text" : "Lonca:", "color" : COLOR_MUTED},
+						{"name" : "GuildCaption", "type" : "text", "x" : 12, "y" : 6, "text" : uiScriptLocale.SELECT_MODERN_GUILD, "color" : COLOR_MUTED},
 						{"name" : "GuildName", "type" : "text", "x" : 65, "y" : 6, "text" : uiScriptLocale.SELECT_NO_GUILD, "color" : COLOR_TEXT},
-						{"name" : "PlayTimeCaption", "type" : "text", "x" : 12, "y" : 26, "text" : "Sure:", "color" : COLOR_MUTED},
+						{"name" : "PlayTimeCaption", "type" : "text", "x" : 12, "y" : 26, "text" : uiScriptLocale.SELECT_MODERN_TIME, "color" : COLOR_MUTED},
 						{"name" : "character_play_time_value", "type" : "text", "x" : 65, "y" : 26, "text" : "", "color" : 0xFFB0B8C4},
 					),
 				},
 
 				## Stats Section
-				{"name" : "StatsCaption", "type" : "text", "x" : 16, "y" : 188, "text" : "STATLAR", "color" : COLOR_MUTED},
+				{"name" : "StatsCaption", "type" : "text", "x" : 16, "y" : 188, "text" : uiScriptLocale.SELECT_MODERN_STATS, "color" : COLOR_MUTED},
 
 				# HTH / CON (Canlilik)
 				{"name" : "hth_label", "type" : "text", "x" : 16, "y" : 212, "text" : "HTH", "color" : COLOR_TEXT},
@@ -267,7 +239,7 @@ window = {
 				{
 					"name" : "start_button", "type" : "button",
 					"x" : 14, "y" : RIGHT_PANEL_H - 100,
-					"text" : "Oyuna Basla [Enter]", "text_color" : COLOR_TEXT,
+					"text" : uiScriptLocale.SELECT_MODERN_START, "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "primary_large_default.tga",
 					"over_image" : MODERN + "primary_large_hover.tga",
 					"down_image" : MODERN + "primary_large_pressed.tga",
@@ -276,7 +248,7 @@ window = {
 				{
 					"name" : "create_button", "type" : "button",
 					"x" : 14, "y" : RIGHT_PANEL_H - 100,
-					"text" : "Karakter Yarat [Enter]", "text_color" : COLOR_TEXT,
+					"text" : uiScriptLocale.SELECT_MODERN_CREATE, "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "primary_large_default.tga",
 					"over_image" : MODERN + "primary_large_hover.tga",
 					"down_image" : MODERN + "primary_large_pressed.tga",
@@ -285,7 +257,7 @@ window = {
 				{
 					"name" : "delete_button", "type" : "button",
 					"x" : 14, "y" : RIGHT_PANEL_H - 46,
-					"text" : "Karakteri Sil", "text_color" : COLOR_TEXT,
+					"text" : uiScriptLocale.SELECT_MODERN_DELETE, "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "danger_middle_default.tga",
 					"over_image" : MODERN + "danger_middle_hover.tga",
 					"down_image" : MODERN + "danger_middle_pressed.tga",
@@ -294,7 +266,7 @@ window = {
 				{
 					"name" : "exit_button", "type" : "button",
 					"x" : RIGHT_PANEL_W - 14 - 110, "y" : RIGHT_PANEL_H - 46,
-					"text" : "Cikis [ESC]", "text_color" : COLOR_TEXT,
+					"text" : uiScriptLocale.SELECT_MODERN_EXIT, "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "secondary_middle_default.tga",
 					"over_image" : MODERN + "secondary_middle_hover.tga",
 					"down_image" : MODERN + "secondary_middle_pressed.tga",

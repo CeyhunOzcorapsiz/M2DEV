@@ -42,9 +42,11 @@ window = {
 			(
 				{
 					"name" : "LogoImage",
-					"type" : "image",
-					"x" : 16,
+					"type" : "expanded_image",
+					"x" : 20,
 					"y" : 6,
+					"x_scale" : 0.625,
+					"y_scale" : 0.625,
 					"image" : "d:/ymir work/ui/modern/rokin2_logo.tga",
 				},
 				{
@@ -63,7 +65,7 @@ window = {
 					"type" : "text",
 					"x" : 72,
 					"y" : 28,
-					"text" : "Chronicles of Jinteia",
+					"text" : getattr(uiScriptLocale, "LOGIN_MODERN_TAGLINE", "PvE"),
 					"r" : 0.65,
 					"g" : 0.70,
 					"b" : 0.78,

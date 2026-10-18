@@ -339,8 +339,10 @@ class SelectCharacterWindow(ui.Window):
 			import exception
 			exception.Abort("SelectCharacterWindow.LoadBoardDialog.BindObject")
 
+		# The old class-name art sat behind the detail panel; the slot card already names the class.
 		for name in self.NameList:
 			name.SetAlpha(0.0)
+			name.Hide()
 
 		self.slotCards = []
 		for i in range(self.SLOT_COUNT):
@@ -355,10 +357,10 @@ class SelectCharacterWindow(ui.Window):
 				card["time"] = GetObject("slot_card_%d_time" % i)
 				card["empty_title"] = GetObject("slot_card_%d_empty_title" % i)
 				card["empty_desc"] = GetObject("slot_card_%d_empty_desc" % i)
-				card["btn"] = GetObject("slot_card_%d_btn" % i)
-				if card["btn"]:
-					card["btn"].SetAlpha(0.0)
-					card["btn"].SetEvent(lambda idx=i: self.OnSelectSlotCard(idx))
+				# The whole card is the click target; its texts let clicks through.
+				for key in ("bar", "num", "name", "level", "desc", "time", "empty_title", "empty_desc"):
+					card[key].AddFlag("not_pick")
+				card["container"].SetOnMouseLeftButtonUpEvent(lambda idx=i: self.OnSelectSlotCard(idx))
 			except:
 				pass
 			self.slotCards.append(card)

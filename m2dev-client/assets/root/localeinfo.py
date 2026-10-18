@@ -118,7 +118,7 @@ def LoadLocaleFile(srcFileName, localeDict):
 			continue
 
 		try:
-			tokens = line[:-1].split("\t")
+			tokens = line.rstrip("\r\n").split("\t")  # the last line may have no newline
 			if len(tokens) == 2:
 				localeDict[tokens[0]] = tokens[1]
 			elif len(tokens) >= 3:

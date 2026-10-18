@@ -167,18 +167,18 @@ MAP_LOADING_BACKGROUNDS = {
 # Step number -> (TR step label, EN step label)
 STEP_NAMES = {
 	0:   ("Veriler hazirlaniyor...",            "Preparing data..."),
-	10:  ("Harita yukleniyor...",               "Loading map..."),
-	30:  ("Ses efektleri yukleniyor...",        "Loading sounds..."),
-	40:  ("Gorsel efektler yukleniyor...",      "Loading effects..."),
-	50:  ("Savasci modelleri yukleniyor...",    "Loading Warrior assets..."),
-	60:  ("Ninja modelleri yukleniyor...",      "Loading Assassin assets..."),
-	70:  ("Sura modelleri yukleniyor...",       "Loading Sura assets..."),
-	80:  ("Saman modelleri yukleniyor...",      "Loading Shaman assets..."),
-	90:  ("Beceriler yukleniyor...",            "Loading skills..."),
-	93:  ("Canavarlar yukleniyor...",           "Loading enemies..."),
-	97:  ("NPC'ler yukleniyor...",              "Loading NPCs..."),
-	98:  ("Cevre hazirlaniyor...",              "Loading environment..."),
-	100: ("Dunyaya giris yapiliyor...",         "Entering world..."),
+	10:  ("Harita yükleniyor...",               "Loading map..."),
+	30:  ("Ses efektleri yükleniyor...",        "Loading sounds..."),
+	40:  ("Görsel efektler yükleniyor...",      "Loading effects..."),
+	50:  ("Savaşçı modelleri yükleniyor...",    "Loading Warrior assets..."),
+	60:  ("Ninja modelleri yükleniyor...",      "Loading Assassin assets..."),
+	70:  ("Sura modelleri yükleniyor...",       "Loading Sura assets..."),
+	80:  ("Şaman modelleri yükleniyor...",      "Loading Shaman assets..."),
+	90:  ("Beceriler yükleniyor...",            "Loading skills..."),
+	93:  ("Canavarlar yükleniyor...",           "Loading enemies..."),
+	97:  ("NPC'ler yükleniyor...",              "Loading NPCs..."),
+	98:  ("Çevre hazırlanıyor...",              "Loading environment..."),
+	100: ("Dünyaya giriş yapılıyor...",         "Entering world..."),
 }
 
 # Atlasinfo cache
@@ -244,7 +244,8 @@ def GetLoadingBackground(mapName=None):
 	category = MAP_LOADING_BACKGROUNDS.get(mapName) if mapName else None
 	images = CATEGORY_BACKGROUNDS.get(category) if category else None
 	if not images:
-		images = ALL_BACKGROUNDS
+		# Open-world maps get class art; dungeon art (catacomb, flames...) only shows for its own map.
+		images = CATEGORY_BACKGROUNDS["base"]
 
 	if images:
 		try:

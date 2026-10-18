@@ -21,7 +21,7 @@ def LoadLocaleFile(srcFileName, localeDict):
 		app.Abort()
 
 	for line in lines:
-		tokens = line[:-1].split("\t")
+		tokens = line.rstrip("\r\n").split("\t")  # the last line may have no newline
 
 		if len(tokens) >= 2:
 			localeDict[tokens[0]] = tokens[1]

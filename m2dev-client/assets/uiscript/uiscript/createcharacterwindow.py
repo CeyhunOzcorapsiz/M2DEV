@@ -6,7 +6,7 @@ if "SCREEN_HEIGHT" not in globals():
 	SCREEN_HEIGHT = 768
 
 ROOT_PATH = "d:/ymir work/ui/public/"
-LOCALE_PATH = "locale/cz/ui/select/"
+LOCALE_PATH = uiScriptLocale.SELECT_PATH
 MODERN = "d:/ymir work/ui/modern/"
 
 # Color Tokens (Consistent with A1 & Modern Design System)
@@ -57,8 +57,8 @@ window = {
 			"color" : 0xC00A0D14,
 			"children" :
 			(
-				{"name" : "HeaderTitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 10, "text" : "KARAKTER OLUSTUR", "all_align" : "center", "color" : COLOR_ACCENT},
-				{"name" : "HeaderSubtitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 30, "text" : "Sinifini, ekolunu ve gorunumunu secerek macerana basla", "all_align" : "center", "color" : COLOR_MUTED},
+				{"name" : "HeaderTitle", "type" : "text", "x" : 0, "y" : -10, "text" : uiScriptLocale.CREATE_MODERN_TITLE, "all_align" : "center", "color" : COLOR_ACCENT},
+				{"name" : "HeaderSubtitle", "type" : "text", "x" : 0, "y" : 10, "text" : uiScriptLocale.CREATE_MODERN_SUBTITLE, "all_align" : "center", "color" : COLOR_MUTED},
 				{"name" : "HeaderBorder", "type" : "line", "x" : 0, "y" : 53, "width" : SCREEN_WIDTH, "height" : 0, "color" : COLOR_BORDER},
 			),
 		},
@@ -81,58 +81,58 @@ window = {
 				{"name" : "LP_Right", "type" : "line", "x" : LEFT_PANEL_W - 1, "y" : 0, "width" : 0, "height" : LEFT_PANEL_H, "color" : COLOR_BORDER},
 
 				## Header
-				{"name" : "ClassSectionCaption", "type" : "text", "x" : 14, "y" : 12, "text" : "SINIF SECIMI", "color" : COLOR_ACCENT},
+				{"name" : "ClassSectionCaption", "type" : "text", "x" : 14, "y" : 12, "text" : uiScriptLocale.CREATE_MODERN_CLASS, "color" : COLOR_ACCENT},
 
 				## Class 0: Warrior
 				{
 					"name" : "class_button_0", "type" : "radio_button",
 					"x" : 12, "y" : 36,
-					"text" : "Savasci  [1]",
+					"text" : uiScriptLocale.CREATE_MODERN_WARRIOR,
 					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
 					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
 					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
-				{"name" : "class_sub_0", "type" : "text", "x" : 20, "y" : 58, "text" : "Bedensel  -  Zihinsel", "color" : COLOR_MUTED},
+				{"name" : "class_sub_0", "type" : "text", "x" : 20, "y" : 58, "text" : uiScriptLocale.CREATE_MODERN_WARRIOR_SUB, "color" : COLOR_MUTED},
 
 				## Class 1: Assassin
 				{
 					"name" : "class_button_1", "type" : "radio_button",
 					"x" : 12, "y" : 80,
-					"text" : "Ninja  [2]",
+					"text" : uiScriptLocale.CREATE_MODERN_ASSASSIN,
 					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
 					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
 					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
-				{"name" : "class_sub_1", "type" : "text", "x" : 20, "y" : 102, "text" : "Yakin Dovus  -  Okcu", "color" : COLOR_MUTED},
+				{"name" : "class_sub_1", "type" : "text", "x" : 20, "y" : 102, "text" : uiScriptLocale.CREATE_MODERN_ASSASSIN_SUB, "color" : COLOR_MUTED},
 
 				## Class 2: Sura
 				{
 					"name" : "class_button_2", "type" : "radio_button",
 					"x" : 12, "y" : 124,
-					"text" : "Sura  [3]",
+					"text" : uiScriptLocale.CREATE_MODERN_SURA,
 					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
 					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
 					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
-				{"name" : "class_sub_2", "type" : "text", "x" : 20, "y" : 146, "text" : "Buyulu Silah  -  Kara Buyu", "color" : COLOR_MUTED},
+				{"name" : "class_sub_2", "type" : "text", "x" : 20, "y" : 146, "text" : uiScriptLocale.CREATE_MODERN_SURA_SUB, "color" : COLOR_MUTED},
 
 				## Class 3: Shaman
 				{
 					"name" : "class_button_3", "type" : "radio_button",
 					"x" : 12, "y" : 168,
-					"text" : "Saman  [4]",
+					"text" : uiScriptLocale.CREATE_MODERN_SHAMAN,
 					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
 					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
 					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
 				},
-				{"name" : "class_sub_3", "type" : "text", "x" : 20, "y" : 190, "text" : "Ejderha Gucu  -  Iyilestirme", "color" : COLOR_MUTED},
+				{"name" : "class_sub_3", "type" : "text", "x" : 20, "y" : 190, "text" : uiScriptLocale.CREATE_MODERN_SHAMAN_SUB, "color" : COLOR_MUTED},
 
 				## Appearance Divider
 				{"name" : "AppDivider", "type" : "line", "x" : 12, "y" : 220, "width" : LEFT_PANEL_W - 24, "height" : 0, "color" : COLOR_LINE},
-				{"name" : "AppearanceCaption", "type" : "text", "x" : 14, "y" : 232, "text" : "GORUNUM AYARLARI", "color" : COLOR_ACCENT},
+				{"name" : "AppearanceCaption", "type" : "text", "x" : 14, "y" : 232, "text" : uiScriptLocale.CREATE_MODERN_APPEARANCE, "color" : COLOR_ACCENT},
 
 				## Gender Selection
-				{"name" : "character_gender", "type" : "text", "x" : 14, "y" : 258, "text" : "Cinsiyet:", "color" : COLOR_TEXT},
+				{"name" : "character_gender", "type" : "text", "x" : 14, "y" : 258, "text" : uiScriptLocale.CREATE_MODERN_GENDER, "color" : COLOR_TEXT},
 				{
 					"name" : "gender_button_01", "type" : "radio_button",
 					"x" : 14, "y" : 278, "text" : uiScriptLocale.CREATE_MAN,
@@ -149,17 +149,17 @@ window = {
 				},
 
 				## Shape / Style Selection
-				{"name" : "character_shape", "type" : "text", "x" : 14, "y" : 318, "text" : "Model Stili:", "color" : COLOR_TEXT},
+				{"name" : "character_shape", "type" : "text", "x" : 14, "y" : 318, "text" : uiScriptLocale.CREATE_MODERN_SHAPE, "color" : COLOR_TEXT},
 				{
 					"name" : "shape_button_01", "type" : "radio_button",
-					"x" : 14, "y" : 338, "text" : "Stil 1",
+					"x" : 14, "y" : 338, "text" : uiScriptLocale.CREATE_MODERN_STYLE1,
 					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
 					"over_image" : ROOT_PATH + "Middle_Button_02.sub",
 					"down_image" : ROOT_PATH + "Middle_Button_03.sub",
 				},
 				{
 					"name" : "shape_button_02", "type" : "radio_button",
-					"x" : 110, "y" : 338, "text" : "Stil 2",
+					"x" : 110, "y" : 338, "text" : uiScriptLocale.CREATE_MODERN_STYLE2,
 					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
 					"over_image" : ROOT_PATH + "Middle_Button_02.sub",
 					"down_image" : ROOT_PATH + "Middle_Button_03.sub",
@@ -169,8 +169,8 @@ window = {
 				{"name" : "TipsBox", "type" : "bar", "x" : 12, "y" : LEFT_PANEL_H - 64, "width" : LEFT_PANEL_W - 24, "height" : 52, "color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "Tip1", "type" : "text", "x" : 8, "y" : 8, "text" : "[1-4]  Sinif Degistir", "color" : COLOR_MUTED},
-						{"name" : "Tip2", "type" : "text", "x" : 8, "y" : 28, "text" : "[<  >] Karusel Dondur", "color" : COLOR_MUTED},
+						{"name" : "Tip1", "type" : "text", "x" : 8, "y" : 8, "text" : uiScriptLocale.CREATE_MODERN_TIP_CLASS, "color" : COLOR_MUTED},
+						{"name" : "Tip2", "type" : "text", "x" : 8, "y" : 28, "text" : uiScriptLocale.CREATE_MODERN_TIP_ROTATE, "color" : COLOR_MUTED},
 					),
 				},
 			),
@@ -194,8 +194,8 @@ window = {
 				{"name" : "RP_Right", "type" : "line", "x" : RIGHT_PANEL_W - 1, "y" : 0, "width" : 0, "height" : RIGHT_PANEL_H, "color" : COLOR_BORDER},
 
 				## Class Header
-				{"name" : "ClassDetailsCaption", "type" : "text", "x" : 14, "y" : 10, "text" : "SINIF DETAYI", "color" : COLOR_ACCENT},
-				{"name" : "class_name_display", "type" : "text", "x" : 14, "y" : 28, "text" : "SAVASCI", "color" : COLOR_TEXT},
+				{"name" : "ClassDetailsCaption", "type" : "text", "x" : 14, "y" : 10, "text" : uiScriptLocale.CREATE_MODERN_DETAIL, "color" : COLOR_ACCENT},
+				{"name" : "class_name_display", "type" : "text", "x" : 14, "y" : 28, "text" : uiScriptLocale.CREATE_MODERN_W_TITLE, "color" : COLOR_TEXT},
 
 				## Subclasses Box (Ekol Tanıtımı)
 				{
@@ -205,11 +205,11 @@ window = {
 					"color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "subclass1_name", "type" : "text", "x" : 8, "y" : 6, "text" : "Bedensel Guc (Arahan)", "color" : COLOR_ACCENT},
-						{"name" : "subclass1_desc", "type" : "text", "x" : 8, "y" : 22, "text" : "Hava Kilici ve Ofke ile yuksek yakin dovus DPS'i.", "color" : COLOR_TEXT},
+						{"name" : "subclass1_name", "type" : "text", "x" : 8, "y" : 6, "text" : uiScriptLocale.CREATE_MODERN_W_S1, "color" : COLOR_ACCENT},
+						{"name" : "subclass1_desc", "type" : "text", "x" : 8, "y" : 22, "text" : uiScriptLocale.CREATE_MODERN_W_D1, "color" : COLOR_TEXT},
 						{"name" : "subclass_sep", "type" : "line", "x" : 8, "y" : 42, "width" : RIGHT_PANEL_W - 40, "height" : 0, "color" : COLOR_LINE},
-						{"name" : "subclass2_name", "type" : "text", "x" : 8, "y" : 46, "text" : "Zihinsel Guc (Partisan)", "color" : COLOR_ACCENT},
-						{"name" : "subclass2_desc", "type" : "text", "x" : 8, "y" : 62, "text" : "Guclu Beden ile sarsilmaz savunma ve alan hasari.", "color" : COLOR_TEXT},
+						{"name" : "subclass2_name", "type" : "text", "x" : 8, "y" : 46, "text" : uiScriptLocale.CREATE_MODERN_W_S2, "color" : COLOR_ACCENT},
+						{"name" : "subclass2_desc", "type" : "text", "x" : 8, "y" : 62, "text" : uiScriptLocale.CREATE_MODERN_W_D2, "color" : COLOR_TEXT},
 					),
 				},
 
@@ -217,63 +217,63 @@ window = {
 				{
 					"name" : "text_board", "type" : "bar",
 					"x" : 12, "y" : 136,
-					"width" : RIGHT_PANEL_W - 24, "height" : 78,
+					"width" : RIGHT_PANEL_W - 24, "height" : 102,
 					"color" : 0xFF141A23,
 					"children" :
 					(
 						{
 							"name" : "prev_button", "type" : "button",
-							"x" : RIGHT_PANEL_W - 24 - 100, "y" : 54, "text" : uiScriptLocale.CREATE_PREV,
+							"x" : RIGHT_PANEL_W - 24 - 100, "y" : 78, "text" : uiScriptLocale.CREATE_PREV,
 							"default_image" : ROOT_PATH + "Small_Button_01.sub",
 							"over_image" : ROOT_PATH + "Small_Button_02.sub",
 							"down_image" : ROOT_PATH + "Small_Button_03.sub",
 						},
 						{
 							"name" : "next_button", "type" : "button",
-							"x" : RIGHT_PANEL_W - 24 - 52, "y" : 54, "text" : uiScriptLocale.CREATE_NEXT,
+							"x" : RIGHT_PANEL_W - 24 - 52, "y" : 78, "text" : uiScriptLocale.CREATE_NEXT,
 							"default_image" : ROOT_PATH + "Small_Button_01.sub",
 							"over_image" : ROOT_PATH + "Small_Button_02.sub",
 							"down_image" : ROOT_PATH + "Small_Button_03.sub",
 						},
-						{"name" : "right_line", "type" : "line", "x" : RIGHT_PANEL_W - 25, "y" : 0, "width" : 0, "height" : 78, "color" : COLOR_BORDER},
-						{"name" : "bottom_line", "type" : "line", "x" : 0, "y" : 77, "width" : RIGHT_PANEL_W - 24, "height" : 0, "color" : COLOR_BORDER},
-						{"name" : "left_line", "type" : "line", "x" : 0, "y" : 0, "width" : 0, "height" : 78, "color" : COLOR_BORDER},
+						{"name" : "right_line", "type" : "line", "x" : RIGHT_PANEL_W - 25, "y" : 0, "width" : 0, "height" : 102, "color" : COLOR_BORDER},
+						{"name" : "bottom_line", "type" : "line", "x" : 0, "y" : 101, "width" : RIGHT_PANEL_W - 24, "height" : 0, "color" : COLOR_BORDER},
+						{"name" : "left_line", "type" : "line", "x" : 0, "y" : 0, "width" : 0, "height" : 102, "color" : COLOR_BORDER},
 						{"name" : "top_line", "type" : "line", "x" : 0, "y" : 0, "width" : RIGHT_PANEL_W - 24, "height" : 0, "color" : COLOR_BORDER},
 					),
 				},
 
 				## Stats Section
-				{"name" : "StatsCaption", "type" : "text", "x" : 14, "y" : 220, "text" : "BASLANGIC STATLARI", "color" : COLOR_MUTED},
+				{"name" : "StatsCaption", "type" : "text", "x" : 14, "y" : 244, "text" : uiScriptLocale.CREATE_MODERN_STATS, "color" : COLOR_MUTED},
 
 				# HTH (Canlılık / CON)
-				{"name" : "hth", "type" : "text", "x" : 14, "y" : 240, "text" : uiScriptLocale.CREATE_HP, "color" : COLOR_TEXT},
-				{"name" : "hth_gauge", "type" : "gauge", "x" : 52, "y" : 242, "width" : 190, "color" : "red"},
+				{"name" : "hth", "type" : "text", "x" : 14, "y" : 264, "text" : uiScriptLocale.CREATE_HP, "color" : COLOR_TEXT},
+				{"name" : "hth_gauge", "type" : "gauge", "x" : 52, "y" : 266, "width" : 190, "color" : "red"},
 				{
-					"name" : "hth_slot", "type" : "slotbar", "x" : 252, "y" : 239, "width" : 28, "height" : 16,
+					"name" : "hth_slot", "type" : "slotbar", "x" : 252, "y" : 263, "width" : 28, "height" : 16,
 					"children" : ({"name" : "hth_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# INT (Zeka / SP)
-				{"name" : "int", "type" : "text", "x" : 14, "y" : 262, "text" : uiScriptLocale.CREATE_SP, "color" : COLOR_TEXT},
-				{"name" : "int_gauge", "type" : "gauge", "x" : 52, "y" : 264, "width" : 190, "color" : "pink"},
+				{"name" : "int", "type" : "text", "x" : 14, "y" : 286, "text" : uiScriptLocale.CREATE_SP, "color" : COLOR_TEXT},
+				{"name" : "int_gauge", "type" : "gauge", "x" : 52, "y" : 288, "width" : 190, "color" : "pink"},
 				{
-					"name" : "int_slot", "type" : "slotbar", "x" : 252, "y" : 261, "width" : 28, "height" : 16,
+					"name" : "int_slot", "type" : "slotbar", "x" : 252, "y" : 285, "width" : 28, "height" : 16,
 					"children" : ({"name" : "int_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# STR (Güç / ATT)
-				{"name" : "str", "type" : "text", "x" : 14, "y" : 284, "text" : uiScriptLocale.CREATE_ATT_GRADE, "color" : COLOR_TEXT},
-				{"name" : "str_gauge", "type" : "gauge", "x" : 52, "y" : 286, "width" : 190, "color" : "purple"},
+				{"name" : "str", "type" : "text", "x" : 14, "y" : 308, "text" : uiScriptLocale.CREATE_ATT_GRADE, "color" : COLOR_TEXT},
+				{"name" : "str_gauge", "type" : "gauge", "x" : 52, "y" : 310, "width" : 190, "color" : "purple"},
 				{
-					"name" : "str_slot", "type" : "slotbar", "x" : 252, "y" : 283, "width" : 28, "height" : 16,
+					"name" : "str_slot", "type" : "slotbar", "x" : 252, "y" : 307, "width" : 28, "height" : 16,
 					"children" : ({"name" : "str_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# DEX (Çeviklik)
-				{"name" : "dex", "type" : "text", "x" : 14, "y" : 306, "text" : uiScriptLocale.CREATE_DEX_GRADE, "color" : COLOR_TEXT},
-				{"name" : "dex_gauge", "type" : "gauge", "x" : 52, "y" : 308, "width" : 190, "color" : "blue"},
+				{"name" : "dex", "type" : "text", "x" : 14, "y" : 330, "text" : uiScriptLocale.CREATE_DEX_GRADE, "color" : COLOR_TEXT},
+				{"name" : "dex_gauge", "type" : "gauge", "x" : 52, "y" : 332, "width" : 190, "color" : "blue"},
 				{
-					"name" : "dex_slot", "type" : "slotbar", "x" : 252, "y" : 305, "width" : 28, "height" : 16,
+					"name" : "dex_slot", "type" : "slotbar", "x" : 252, "y" : 329, "width" : 28, "height" : 16,
 					"children" : ({"name" : "dex_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
@@ -284,10 +284,10 @@ window = {
 				{"name" : "dex_button", "type" : "button", "x" : -100, "y" : -100, "default_image" : "d:/ymir work/ui/game/windows/btn_plus_up.sub"},
 
 				## Character Name Input & Live Validation
-				{"name" : "NameInputCaption", "type" : "text", "x" : 14, "y" : 332, "text" : "KARAKTER ADI:", "color" : COLOR_MUTED},
+				{"name" : "NameInputCaption", "type" : "text", "x" : 14, "y" : 356, "text" : uiScriptLocale.CREATE_MODERN_NAME, "color" : COLOR_MUTED},
 				{
 					"name" : "character_name_box", "type" : "bar",
-					"x" : 12, "y" : 352, "width" : RIGHT_PANEL_W - 24, "height" : 28,
+					"x" : 12, "y" : 376, "width" : RIGHT_PANEL_W - 24, "height" : 28,
 					"color" : COLOR_RAISED,
 					"children" :
 					(
@@ -300,13 +300,13 @@ window = {
 					),
 				},
 				## Live Validation Status Helper
-				{"name" : "name_validation_text", "type" : "text", "x" : 14, "y" : 386, "text" : "Karakter adini girin (3-12 karakter)", "color" : COLOR_MUTED},
+				{"name" : "name_validation_text", "type" : "text", "x" : 14, "y" : 410, "text" : uiScriptLocale.CREATE_MODERN_NAME_HINT, "color" : COLOR_MUTED},
 
 				## Action Buttons
 				{
 					"name" : "create_button", "type" : "button",
 					"x" : 12, "y" : RIGHT_PANEL_H - 96,
-					"text" : "Karakteri Olustur [Enter]", "text_color" : COLOR_TEXT,
+					"text" : uiScriptLocale.CREATE_MODERN_CREATE, "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "primary_large_default.tga",
 					"over_image" : MODERN + "primary_large_hover.tga",
 					"down_image" : MODERN + "primary_large_pressed.tga",
@@ -315,7 +315,7 @@ window = {
 				{
 					"name" : "cancel_button", "type" : "button",
 					"x" : 12, "y" : RIGHT_PANEL_H - 46,
-					"text" : "Iptal [ESC]", "text_color" : COLOR_TEXT,
+					"text" : uiScriptLocale.CREATE_MODERN_CANCEL, "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "secondary_middle_default.tga",
 					"over_image" : MODERN + "secondary_middle_hover.tga",
 					"down_image" : MODERN + "secondary_middle_pressed.tga",

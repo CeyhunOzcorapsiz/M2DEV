@@ -67,36 +67,12 @@ class CreateCharacterWindow(ui.Window):
 			uiScriptLocale.JOBDESC_SHAMAN_PATH,
 		)
 
-	SUBCLASS_DATA = {
-		0: {
-			"title": "SAVASCI",
-			"sub1_name": "Bedensel Guc (Arahan)",
-			"sub1_desc": "Hava Kilici ve Ofke ile yuksek yakin dovus DPS'i.",
-			"sub2_name": "Zihinsel Guc (Partisan)",
-			"sub2_desc": "Guclu Beden ile sarsilmaz savunma ve alan hasari.",
-		},
-		1: {
-			"title": "NINJA",
-			"sub1_name": "Yakin Dovus (Bicakci)",
-			"sub1_desc": "Suikast ve Kamufle ile golgelerden olumcul ani hasar.",
-			"sub2_name": "Uzak Dovus (Okcu)",
-			"sub2_desc": "Atesli Ok ve Zehirli Ok ile guvenli mesafeden yuksek hasar.",
-		},
-		2: {
-			"title": "SURA",
-			"sub1_name": "Buyulu Silah (Buyucu Savasci)",
-			"sub1_desc": "Buyulu Keskinlik ve Zirh ile can calma ve buyu cozme.",
-			"sub2_name": "Kara Buyu (Karanlik Usta)",
-			"sub2_desc": "Karanlik Koruma ve Ates Hayaleti ile yuksek buyu hasari.",
-		},
-		3: {
-			"title": "SAMAN",
-			"sub1_name": "Ejderha Gucu (Destek & Kritik)",
-			"sub1_desc": "Ejderha Yardimi ve Kutsama ile kritik vurus ve savunma.",
-			"sub2_name": "Iyilestirme (Sifa & Simsek)",
-			"sub2_desc": "Hizli bekleme suresi, aninda can tazeleme ve simsek hasari.",
-		},
-	}
+	# School texts come from locale_interface.txt (CREATE_MODERN_<W|A|S|H>_*), so TR and EN both work.
+	@staticmethod
+	def SubclassInfo(slot):
+		code = "WASH"[slot]
+		get = lambda key: getattr(uiScriptLocale, "CREATE_MODERN_%s_%s" % (code, key), "")
+		return {"title": get("TITLE"), "sub1_name": get("S1"), "sub1_desc": get("D1"), "sub2_name": get("S2"), "sub2_desc": get("D2")}
 
 	COLOR_VALID_MUTED = 0xFF89929F
 	COLOR_VALID_OK    = 0xFF4ADE80
@@ -508,8 +484,8 @@ class CreateCharacterWindow(ui.Window):
 				btn.SetUp()
 
 		# Update subclass introduction
-		if self.classNameDisplay and slot in self.SUBCLASS_DATA:
-			info = self.SUBCLASS_DATA[slot]
+		if self.classNameDisplay and 0 <= slot < 4:
+			info = self.SubclassInfo(slot)
 			self.classNameDisplay.SetText(info["title"])
 			if self.subclass1Name:
 				self.subclass1Name.SetText(info["sub1_name"])
@@ -605,7 +581,7 @@ class CreateCharacterWindow(ui.Window):
 
 	def ValidateCharacterName(self, name):
 		if not name or len(name) == 0:
-			msg = getattr(localeInfo, "CREATE_NAME_HINT", "Karakter adini girin (3-12 karakter)")
+			msg = getattr(uiScriptLocale, "CREATE_MODERN_NAME_HINT", "")
 			return False, msg, self.COLOR_VALID_MUTED
 
 		if len(name) < 3:

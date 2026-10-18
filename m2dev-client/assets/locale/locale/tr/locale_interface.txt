@@ -276,7 +276,7 @@ SELECT_EXIT	Çıkış
 SELECT_HP	HP
 SELECT_LEVEL	Seviye
 SELECT_METIN_STONE_TITLE	Ruh Taşı Seç
-SELECT_NAME	Isim
+SELECT_NAME	İsim
 SELECT_NO_GUILD	Lonca Yok
 SELECT_PLAYTIME	Oyun Süresi
 SELECT_SELECT	Başla
@@ -320,3 +320,56 @@ LOGIN_MODERN_REMEMBER	Kullanıcı adımı hatırla
 LOGIN_MODERN_SERVERS	Sunucular
 LOGIN_MODERN_CHANNELS	Kanallar
 LOGIN_MODERN_HINT	Enter: giriş  ·  Tab: alan değiştir
+SELECT_MODERN_SUBTITLE	Karakter Seçimi
+SELECT_MODERN_DETAIL	KARAKTER DETAYI
+SELECT_MODERN_GUILD	Lonca:
+SELECT_MODERN_TIME	Süre:
+SELECT_MODERN_STATS	STATLAR
+SELECT_MODERN_START	Oyuna Başla
+SELECT_MODERN_CREATE	Karakter Oluştur
+SELECT_MODERN_DELETE	Karakteri Sil
+SELECT_MODERN_EXIT	Çıkış
+CREATE_MODERN_TITLE	KARAKTER OLUŞTUR
+CREATE_MODERN_SUBTITLE	Sınıfını, ekolünü ve görünümünü seç; maceran başlasın.
+CREATE_MODERN_CLASS	SINIF SEÇİMİ
+CREATE_MODERN_WARRIOR	Savaşçı  [1]
+CREATE_MODERN_ASSASSIN	Ninja  [2]
+CREATE_MODERN_SURA	Sura  [3]
+CREATE_MODERN_SHAMAN	Şaman  [4]
+CREATE_MODERN_WARRIOR_SUB	Bedensel  -  Zihinsel
+CREATE_MODERN_ASSASSIN_SUB	Yakın Dövüş  -  Okçu
+CREATE_MODERN_SURA_SUB	Büyülü Silah  -  Kara Büyü
+CREATE_MODERN_SHAMAN_SUB	Ejderha Gücü  -  İyileştirme
+CREATE_MODERN_APPEARANCE	GÖRÜNÜM
+CREATE_MODERN_GENDER	Cinsiyet:
+CREATE_MODERN_SHAPE	Model stili:
+CREATE_MODERN_STYLE1	Stil 1
+CREATE_MODERN_STYLE2	Stil 2
+CREATE_MODERN_TIP_CLASS	[1-4]  Sınıf değiştir
+CREATE_MODERN_TIP_ROTATE	[<  >]  Karakteri döndür
+CREATE_MODERN_DETAIL	SINIF DETAYI
+CREATE_MODERN_STATS	BAŞLANGIÇ STATLARI
+CREATE_MODERN_NAME	KARAKTER ADI
+CREATE_MODERN_CREATE	Karakteri Oluştur
+CREATE_MODERN_CANCEL	İptal
+CREATE_MODERN_NAME_HINT	Karakter adını gir (3-12 karakter)
+CREATE_MODERN_W_TITLE	SAVAŞÇI
+CREATE_MODERN_W_S1	Bedensel Savaşçı
+CREATE_MODERN_W_D1	Hava Kılıcı ve Öfke ile yüksek yakın dövüş hasarı.
+CREATE_MODERN_W_S2	Zihinsel Savaşçı
+CREATE_MODERN_W_D2	Güçlü Beden ile sağlam savunma ve alan hasarı.
+CREATE_MODERN_A_TITLE	NİNJA
+CREATE_MODERN_A_S1	Yakın Dövüş (Bıçak)
+CREATE_MODERN_A_D1	Suikast ve Kamuflaj ile gölgelerden ani hasar.
+CREATE_MODERN_A_S2	Uzak Dövüş (Okçu)
+CREATE_MODERN_A_D2	Ateşli Ok ve Zehirli Ok ile güvenli mesafeden hasar.
+CREATE_MODERN_S_TITLE	SURA
+CREATE_MODERN_S_S1	Büyülü Silah
+CREATE_MODERN_S_D1	Büyülü Keskinlik ve Zırh ile can çalma ve büyü çözme.
+CREATE_MODERN_S_S2	Kara Büyü
+CREATE_MODERN_S_D2	Karanlık Koruma ve Ateş Hayaleti ile büyü hasarı.
+CREATE_MODERN_H_TITLE	ŞAMAN
+CREATE_MODERN_H_S1	Ejderha Gücü
+CREATE_MODERN_H_D1	Ejderha Yardımı ve Kutsama ile kritik vuruş ve savunma.
+CREATE_MODERN_H_S2	İyileştirme
+CREATE_MODERN_H_D2	Çabukluk, İyileştirme ve şimşek hasarı.
