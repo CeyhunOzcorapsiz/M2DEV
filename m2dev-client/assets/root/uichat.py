@@ -675,7 +675,7 @@ class ChatWindow(ui.Window):
 		self.chatID = self.tabChatIDs[self.activeTabIndex]
 		self.tabButtonList = []
 		self.lastSeenLineCounts = [0, 0, 0, 0, 0]
-		self.hasUnreadMessages = [False, False, False, False, False]
+		self.unreadCounts = [0, 0, 0, 0, 0]
 
 		# Initialize all tab chat sets
 		ALL_MODES = (
@@ -795,7 +795,13 @@ class ChatWindow(ui.Window):
 	def __del__(self):
 		ui.Window.__del__(self)
 
-	def __GetTabName(self, idx, hasUnread=False):
+	def __ReceivedCount(self, cid):
+		# GetLineCount stops at the 300-line buffer; the received counter keeps counting.
+		if hasattr(chat, "GetReceivedCount"):
+			return chat.GetReceivedCount(cid)
+		return chat.GetLineCount(cid)
+
+	def __GetTabName(self, idx, unread=0):
 		NAMES = [
 			getattr(localeInfo, "CHAT_ALL", "Genel"),
 			getattr(localeInfo, "CHAT_PARTY", "Grup"),
@@ -804,13 +810,13 @@ class ChatWindow(ui.Window):
 			getattr(localeInfo, "CHAT_SYSTEM", "Sistem"),
 		]
 		base = NAMES[idx] if idx < len(NAMES) else ""
-		if hasUnread and idx != self.activeTabIndex:
-			return base + " *"
+		if unread and idx != self.activeTabIndex:
+			return base + (" (9+)" if unread > 9 else " (%d)" % unread)
 		return base
 
 	def _ReloadTabNames(self):
 		for i, btn in enumerate(self.tabButtonList):
-			btn.SetText(self.__GetTabName(i, self.hasUnreadMessages[i]))
+			btn.SetText(self.__GetTabName(i, self.unreadCounts[i]))
 
 	def SelectChatTab(self, tabIndex):
 		if tabIndex < 0 or tabIndex >= self.TAB_COUNT:
@@ -820,18 +826,18 @@ class ChatWindow(ui.Window):
 		self.chatID = self.tabChatIDs[tabIndex]
 
 		# Clear unread status
-		self.hasUnreadMessages[tabIndex] = False
-		self.lastSeenLineCounts[tabIndex] = chat.GetLineCount(self.chatID)
+		self.unreadCounts[tabIndex] = 0
+		self.lastSeenLineCounts[tabIndex] = self.__ReceivedCount(self.chatID)
 
 		# Update button states & colors
 		for i, btn in enumerate(self.tabButtonList):
-			btn.SetText(self.__GetTabName(i, self.hasUnreadMessages[i]))
+			btn.SetText(self.__GetTabName(i, self.unreadCounts[i]))
 			if i == tabIndex:
 				btn.Down()
 				btn.SetTextColor(0xFFF2D16E)
 			else:
 				btn.SetUp()
-				if self.hasUnreadMessages[i]:
+				if self.unreadCounts[i]:
 					btn.SetTextColor(0xFFFFD54F)
 				else:
 					btn.SetTextColor(0xFFE0E0E0)
@@ -1048,16 +1054,16 @@ class ChatWindow(ui.Window):
 	def OnRender(self):
 		# Check unread messages across inactive tabs
 		for i, cid in enumerate(self.tabChatIDs):
+			received = self.__ReceivedCount(cid)
 			if i != self.activeTabIndex:
-				curCount = chat.GetLineCount(cid)
-				if curCount > self.lastSeenLineCounts[i]:
-					if not self.hasUnreadMessages[i]:
-						self.hasUnreadMessages[i] = True
-						if i < len(self.tabButtonList):
-							self.tabButtonList[i].SetText(self.__GetTabName(i, True))
-							self.tabButtonList[i].SetTextColor(0xFFFFD54F)
+				unread = max(0, received - self.lastSeenLineCounts[i])
+				if unread != self.unreadCounts[i]:
+					self.unreadCounts[i] = unread
+					if i < len(self.tabButtonList):
+						self.tabButtonList[i].SetText(self.__GetTabName(i, unread))
+						self.tabButtonList[i].SetTextColor(0xFFFFD54F if unread else 0xFFE0E0E0)
 			else:
-				self.lastSeenLineCounts[i] = chat.GetLineCount(cid)
+				self.lastSeenLineCounts[i] = received
 
 		if chat.GetVisibleLineCount(self.chatID) != self.visibleLineCount:
 			self.visibleLineCount = chat.GetVisibleLineCount(self.chatID)

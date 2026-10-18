@@ -396,6 +396,12 @@ int CPythonChat::GetEditableLineCount(DWORD dwID)
 	return pChatSet->m_iHeight / pChatSet->m_iStep + 1;
 }
 
+DWORD CPythonChat::GetReceivedCount(DWORD dwID)
+{
+	TChatSet * pChatSet = GetChatSetPtr(dwID);
+	return pChatSet ? pChatSet->m_dwReceived : 0;
+}
+
 int CPythonChat::GetLineCount(DWORD dwID)
 {
 	TChatSet * pChatSet = GetChatSetPtr(dwID);
@@ -550,6 +556,8 @@ void CPythonChat::AppendChat(int iType, const char * c_szChat)
 	{
 		TChatSet * pChatSet = &(itor->second);
 		//pChatLine->SetColor(itor->first, GetChatColor(iType));
+		if (pChatSet->CheckMode(pChatLine->iType))
+			++pChatSet->m_dwReceived;
 
 		// Edit Mode 를 억지로 끼워 맞추기 위해 추가
 		if (BOARD_STATE_EDIT == pChatSet->m_iBoardState)

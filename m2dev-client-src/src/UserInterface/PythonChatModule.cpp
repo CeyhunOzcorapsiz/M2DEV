@@ -217,6 +217,15 @@ PyObject * chatGetLineCount(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildValue("i", CPythonChat::Instance().GetLineCount(iID));
 }
 
+PyObject * chatGetReceivedCount(PyObject* poSelf, PyObject* poArgs)
+{
+	int iID;
+	if (!PyTuple_GetInteger(poArgs, 0, &iID))
+		return Py_BuildException();
+
+	return Py_BuildValue("i", static_cast<int>(CPythonChat::Instance().GetReceivedCount(iID) & 0x7fffffff));
+}
+
 PyObject * chatGetVisibleLineCount(PyObject* poSelf, PyObject* poArgs)
 {
 	int iID;
@@ -499,6 +508,7 @@ void initChat()
 		{ "SetEndPos",				chatSetEndPos,				METH_VARARGS },
 
 		{ "GetLineCount",			chatGetLineCount,			METH_VARARGS },
+		{ "GetReceivedCount",		chatGetReceivedCount,		METH_VARARGS },
 		{ "GetVisibleLineCount",	chatGetVisibleLineCount,	METH_VARARGS },
 		{ "GetLineStep",			chatGetLineStep,			METH_VARARGS },
 

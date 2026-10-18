@@ -139,6 +139,7 @@ class CPythonChat : public CSingleton<CPythonChat>, public IAbstractChat
 			std::vector<int>	m_iMode;
 
 			TChatLineList		m_ShowingChatLineList;
+			DWORD				m_dwReceived = 0;	// lines ever shown in this set; never capped
 
 			bool CheckMode(DWORD dwType)
 			{
@@ -197,6 +198,7 @@ class CPythonChat : public CSingleton<CPythonChat>, public IAbstractChat
 		int  GetVisibleLineCount(DWORD dwID);
 		int  GetEditableLineCount(DWORD dwID);
 		int  GetLineCount(DWORD dwID);
+		DWORD GetReceivedCount(DWORD dwID);
 		int  GetLineStep(DWORD dwID);
 
 		// Chat
