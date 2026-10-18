@@ -192,6 +192,9 @@ void COxDirector::Finish()
 		ch->AutoGiveItem(OxQuiz::RewardDustVnum, OxQuiz::RewardDustCount);
 #endif
 		LogManager::instance().CharLog(ch, static_cast<DWORD>(yang), "OXEVENT", "AutoWinner");
+#ifdef ENABLE_TITLES
+		ch->TitleGrant("title.ox");
+#endif
 		ch->ChatPacket(CHAT_TYPE_INFO, "Bilgi Yarışması ödülün verildi: %lld Yang ve %u Mühür Tozu.", static_cast<long long>(yang), OxQuiz::RewardDustCount);
 		if (names.size() < 120)
 			names += (names.empty() ? "" : ", ") + std::string(ch->GetName());

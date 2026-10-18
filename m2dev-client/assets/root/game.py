@@ -2109,6 +2109,10 @@ class GameWindow(ui.ScriptWindow):
 			)
 
 	# DUNGEON INFO
+	def BINARY_TitleList(self, sequence, owned, selected):
+		if self.interface:
+			self.interface.OnTitleList(sequence, owned, selected)
+
 	def BINARY_GatheringHook(self, kind, timeType, toolLevel, sequence, windowMs, strikeStartMs, strikeLenMs, profile):
 		if self.interface:
 			self.interface.OnGatheringHook(kind, timeType, toolLevel, sequence, windowMs, strikeStartMs, strikeLenMs, profile)

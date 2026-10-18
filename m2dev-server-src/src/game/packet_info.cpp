@@ -236,6 +236,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_GATHERING
     Set(Gathering::CGHeader, sizeof(Gathering::Strike), "GatheringStrike");
 #endif
+#ifdef ENABLE_TITLES
+    Set(Title::CGHeader, sizeof(Title::Request), "Title");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

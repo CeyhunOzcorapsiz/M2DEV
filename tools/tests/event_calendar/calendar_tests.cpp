@@ -2,6 +2,7 @@
 #include "common/event_calendar.h"
 #include "common/ox_quiz.h"
 #include "common/gathering.h"
+#include "common/titles.h"
 #include <cstdio>
 #include <cstdlib>
 using namespace EventCalendar;
@@ -80,6 +81,17 @@ int main(){
     mh.strikeStartMs=9500;CHECK(!Gathering::ValidHook(mh));
     mh.strikeStartMs=5000;mh.sequence=0;CHECK(!Gathering::ValidHook(mh));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing passed");
+    // D2.1 titles: shared table and request rules.
+    CHECK(Title::ValidTable() && Title::Count==13 && Title::Find(12) && !Title::Find(0) && !Title::Find(14));
+    CHECK(Title::Find(1)->achievement==1 && Achievement::Table[1].target==10000);   // Avcı = 10 000 monsters
+    CHECK(Title::Find(12)->flag && Title::Find(12)->achievement==Title::NoAchievement);   // Bilge comes from the OX event
+    Title::Request tr{};tr.sequence=1;CHECK(Title::Valid(tr));
+    tr.title=3;CHECK(!Title::Valid(tr));                 // a list request carries no title
+    tr.action=Title::Select;CHECK(Title::Valid(tr));
+    tr.title=0;CHECK(Title::Valid(tr));                  // selecting 0 hides the title
+    tr.title=99;CHECK(!Title::Valid(tr));
+    tr.title=3;tr.sequence=0;CHECK(!Title::Valid(tr));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles passed");
     return 0;
 }

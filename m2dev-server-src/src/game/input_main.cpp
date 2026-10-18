@@ -3479,6 +3479,25 @@ int CInputMain::HandleEventCalendar(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_TITLES
+int CInputMain::HandleTitle(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(Title::Request))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    Title::Request request{};
+    memcpy(&request, data, sizeof(request));
+    LPCHARACTER ch = desc->GetCharacter();
+    if (ch && desc->IsPhase(PHASE_GAME))
+        ch->TitleRequest(request);
+    return 0;
+}
+#endif
+
 #ifdef ENABLE_GATHERING
 int CInputMain::HandleGatheringStrike(LPDESC desc, const char* data)
 {
@@ -3749,6 +3768,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_GATHERING
     reg(Gathering::CGHeader, &CInputMain::HandleGatheringStrike);
+#endif
+#ifdef ENABLE_TITLES
+    reg(Title::CGHeader, &CInputMain::HandleTitle);
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP

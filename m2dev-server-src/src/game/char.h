@@ -10,6 +10,7 @@
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
 #include "common/achievements.h"
+#include "common/titles.h"
 #include "common/memories.h"
 #include "common/attr_refine.h"
 #include "common/market_history.h"
@@ -1271,6 +1272,17 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		uint32_t		m_memoryTiers = 0;
 		bool			m_memoriesLoaded = false;
 		uint32_t		m_memorySequence = 0;
+#endif
+#ifdef ENABLE_TITLES
+		uint32_t		TitleOwnedMask() const;
+		void			TitleRequest(const Title::Request& request);
+		void			TitleSendList(uint32_t sequence);
+		void			TitleOnLogin();
+		void			TitleBroadcast();
+		void			TitleGrant(const char* flag);
+		uint8_t			GetTitleId() const { return m_titleId; }
+		uint8_t			m_titleId = 0;
+		DWORD			m_titleChangedAt = 0;
 #endif
 #ifdef ENABLE_ACHIEVEMENTS
 		uint32_t		AchievementCounter(uint8_t counter) const;

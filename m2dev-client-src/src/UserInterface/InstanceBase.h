@@ -460,6 +460,10 @@ class CInstanceBase
 
 		void					RefreshTextTail();
 		void					RefreshTextTailTitle();
+#ifdef ENABLE_TITLES
+		void					SetRokinTitle(uint8_t title) { m_rokinTitle = title; RefreshTextTail(); }
+		uint8_t					m_rokinTitle = 0;
+#endif
 
 		bool					Create(const SCreateData& c_rkCreateData);
 

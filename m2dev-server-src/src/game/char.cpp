@@ -1021,6 +1021,16 @@ void CHARACTER::EncodeInsertPacket(LPENTITY entity)
 		}
 	}
 
+#ifdef ENABLE_TITLES
+	if (IsPC() && m_titleId)
+	{
+		Title::Tag tag{};
+		tag.vid = GetVID();
+		tag.title = m_titleId;
+		d->Packet(&tag, sizeof(tag));
+	}
+#endif
+
 	if (GetMyShop())
 	{
 		TPacketGCShopSign p;

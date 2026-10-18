@@ -4875,6 +4875,35 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_TITLES
+bool CPythonNetworkStream::SendTitleRequest(uint32_t sequence, uint8_t action, uint8_t title)
+{
+    Title::Request request{};
+    request.sequence = sequence;
+    request.action = action;
+    request.title = title;
+    return m_strPhase == "Game" && Title::Valid(request) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvTitleList()
+{
+    Title::ListResult result{};
+    if (!Recv(sizeof(result), &result)) return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_TitleList",
+        Py_BuildValue("(IIi)", result.sequence, result.owned, int(result.selected)));
+    return true;
+}
+
+bool CPythonNetworkStream::RecvTitleTag()
+{
+    Title::Tag tag{};
+    if (!Recv(sizeof(tag), &tag)) return false;
+    if (tag.title && !Title::Find(tag.title)) return true;
+    if (CInstanceBase* instance = CPythonCharacterManager::Instance().GetInstancePtr(tag.vid))
+        instance->SetRokinTitle(tag.title);
+    return true;
+}
+#endif
 #ifdef ENABLE_GATHERING
 bool CPythonNetworkStream::SendGatheringStrike(uint32_t sequence)
 {

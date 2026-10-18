@@ -1911,6 +1911,31 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_TITLES
+PyObject* netSendTitleRequest(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0;
+    int action = 0, title = 0;
+    if (!PyArg_ParseTuple(args, "Iii", &sequence, &action, &title)) return nullptr;
+    if (!sequence || action < Title::List || action > Title::Select || title < 0 || title > 255)
+        return PyErr_Format(PyExc_ValueError, "Invalid title request");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendTitleRequest(sequence, uint8_t(action), uint8_t(title)));
+}
+
+// (id, name_tr, color, achievement index or -1, flag or "") for every title, from the shared table.
+PyObject* netGetTitleCatalog(PyObject*, PyObject*)
+{
+    PyObject* rows = PyTuple_New(Title::Count);
+    for (uint8_t i = 0; i < Title::Count; ++i)
+    {
+        const Title::Def& d = Title::Table[i];
+        PyObject* name = PyUnicode_DecodeUTF8(d.nameTr, strlen(d.nameTr), "replace");
+        PyTuple_SetItem(rows, i, Py_BuildValue("(iNIis)", int(d.id), name, d.color,
+            d.achievement == Title::NoAchievement ? -1 : int(d.achievement), d.flag ? d.flag : ""));
+    }
+    return rows;
+}
+#endif
 #ifdef ENABLE_GATHERING
 PyObject* netSendGatheringStrike(PyObject*, PyObject* args)
 {
@@ -1939,6 +1964,10 @@ void initnet()
 #endif
 #ifdef ENABLE_GATHERING
         { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
+#endif
+#ifdef ENABLE_TITLES
+        { "SendTitleRequest", netSendTitleRequest, METH_VARARGS },
+        { "GetTitleCatalog", netGetTitleCatalog, METH_NOARGS },
 #endif
 #ifdef ENABLE_DUNGEON_INFO
         { "SendDungeonJournal", netSendDungeonJournal, METH_VARARGS },

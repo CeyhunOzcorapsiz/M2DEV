@@ -392,6 +392,11 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
         bool SendDungeonJournal(uint8_t operation, uint8_t index, uint32_t sequence);
         bool RecvDungeonJournal();
 #endif
+#ifdef ENABLE_TITLES
+        bool SendTitleRequest(uint32_t sequence, uint8_t action, uint8_t title);
+        bool RecvTitleList();
+        bool RecvTitleTag();
+#endif
 #ifdef ENABLE_GATHERING
         bool SendGatheringStrike(uint32_t sequence);
         bool RecvGatheringHook();

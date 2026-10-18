@@ -687,6 +687,15 @@ void CInstanceBase::UpdateTextTailLevel(DWORD level)
 void CInstanceBase::RefreshTextTail()
 {
 	CPythonTextTail::Instance().SetCharacterTextTailColor(GetVirtualID(), GetNameColor());
+#ifdef ENABLE_TITLES
+	if (const Title::Def* title = m_rokinTitle ? Title::Find(m_rokinTitle) : nullptr)
+	{
+		const uint32_t c = title->color;
+		CPythonTextTail::Instance().AttachTitle(GetVirtualID(), title->nameTr,
+			D3DXCOLOR(((c >> 16) & 0xFF) / 255.0f, ((c >> 8) & 0xFF) / 255.0f, (c & 0xFF) / 255.0f, 1.0f));
+		return;
+	}
+#endif
 
 	int iAlignmentGrade = GetAlignmentGrade();
 	if (TITLE_NONE == iAlignmentGrade)

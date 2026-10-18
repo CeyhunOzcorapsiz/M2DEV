@@ -302,6 +302,11 @@ void CBattlePassManager::TriggerProgress(LPCHARACTER ch, BYTE bType, DWORD dwAmo
 				if ((DWORD)curExp >= t.dwReqExp)
 					tier = t.bTier;
 			ch->SetQuestFlag("bp.tier", tier);
+#ifdef ENABLE_TITLES
+			// Reaching the last tier of a season earns that season's title (if the catalog has one).
+			if (!m_vecTiers.empty() && tier == m_vecTiers.back().bTier)
+				ch->TitleGrant(("title.season" + std::to_string(m_seasonId)).c_str());
+#endif
 			ch->ChatPacket(CHAT_TYPE_INFO, "[Sezon Yolculugu] Gorev tamamlandi: +%u sezon puani.", m.dwExpReward);
 			ch->EffectPacket(SE_SUCCESS);
 			completed = true;

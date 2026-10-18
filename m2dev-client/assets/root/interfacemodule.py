@@ -2062,6 +2062,10 @@ class Interface(object):
 		else:
 			self.wndJourneyGuide.Open()
 
+	def OnTitleList(self, sequence, owned, selected):
+		if self.wndTitleBadge:
+			self.wndTitleBadge.OnServerList(sequence, owned, selected)
+
 	def ToggleTitleBadgeWindow(self):
 		if not self.wndTitleBadge:
 			try:

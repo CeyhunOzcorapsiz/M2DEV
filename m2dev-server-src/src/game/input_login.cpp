@@ -778,6 +778,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 #ifdef ENABLE_BATTLE_PASS
 	CBattlePassManager::instance().SendBattlePassInfo(ch);
 #endif
+#ifdef ENABLE_TITLES
+	ch->TitleOnLogin();
+#endif
 }
 
 void CInputLogin::Empire(LPDESC d, const char * c_pData)

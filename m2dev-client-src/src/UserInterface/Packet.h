@@ -15,6 +15,7 @@
 #include "../../../m2dev-server-src/src/common/event_calendar.h"
 #include "../../../m2dev-server-src/src/common/ox_quiz.h"
 #include "../../../m2dev-server-src/src/common/gathering.h"
+#include "../../../m2dev-server-src/src/common/titles.h"
 #include "../../../m2dev-server-src/src/common/emblem_packets.h"
 #include "../../../m2dev-server-src/src/common/skill_marks.h"
 #include "../../../m2dev-server-src/src/common/contracts.h"

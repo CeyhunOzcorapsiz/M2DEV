@@ -12,6 +12,7 @@
 #include "event_calendar.h"
 #include "ox_quiz.h"
 #include "gathering.h"
+#include "titles.h"
 #include "emblem_packets.h"
 #include "skill_marks.h"
 #include "contracts.h"
