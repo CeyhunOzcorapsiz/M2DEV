@@ -162,6 +162,17 @@ void CPythonApplication::Exit()
 	PostQuitMessage(0);
 }
 
+#ifdef ENABLE_GRAPHICS_POSTPROCESS
+void CPythonApplication::ApplyPostProcessConfig()
+{
+	CPostProcessManager& rkPost = CPostProcessManager::Instance();
+	rkPost.SetEnabled(m_pySystem.IsPostProcess());
+	rkPost.SetFXAAEnabled(m_pySystem.IsFXAA());
+	rkPost.SetBloomEnabled(m_pySystem.IsBloom());
+	rkPost.SetPreset(m_pySystem.GetColorPreset());
+}
+#endif
+
 void CPythonApplication::RenderGame()
 {
 #ifdef ENABLE_GRAPHICS_POSTPROCESS
@@ -634,6 +645,7 @@ bool CPythonApplication::CreateDevice(int width, int height, int Windowed, int b
 		case CGraphicDevice::CREATE_REFRESHRATE:
 #ifdef ENABLE_GRAPHICS_POSTPROCESS
 			CPostProcessManager::Instance().Create(width, height);
+			ApplyPostProcessConfig();
 #endif
 			return true;
 
@@ -677,6 +689,7 @@ bool CPythonApplication::CreateDevice(int width, int height, int Windowed, int b
 				}
 #ifdef ENABLE_GRAPHICS_POSTPROCESS
 				CPostProcessManager::Instance().Create(width, height);
+				ApplyPostProcessConfig();
 #endif
 				return true;
 			}

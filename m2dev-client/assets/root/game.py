@@ -213,18 +213,6 @@ class GameWindow(ui.ScriptWindow):
 		self.Show()
 		app.ShowCursor()
 
-		# M2DEV Modern HUDs
-		if self.interface:
-			try:
-				self.interface.ToggleAlternativeArtsHUD()
-			except Exception as e:
-				dbg.TraceError("ToggleAlternativeArtsHUD: " + str(e))
-			try:
-				self.interface.ToggleLiveLootWindow()
-			except Exception as e:
-				dbg.TraceError("ToggleLiveLootWindow: " + str(e))
-		chat.AppendChat(chat.CHAT_TYPE_NOTICE, "<M2DEV> Modern Sistemler Devrede: [F12] Canli Loot | [U] Amblemler | [Y] Arts HUD | [F7] Star Map | [F5] Efsun Botu")
-
 		net.SendEnterGamePacket()
 
 		# START_GAME_ERROR_EXIT

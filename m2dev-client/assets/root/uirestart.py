@@ -10,9 +10,15 @@ class RestartDialog(ui.ScriptWindow):
 
 	def __init__(self):
 		ui.ScriptWindow.__init__(self)
+		self.interface = None
 
 	def __del__(self):
 		ui.ScriptWindow.__del__(self)
+
+	def SetInterface(self, interface):
+		# The death recap button asks the interface to open its window.
+		from _weakref import proxy
+		self.interface = proxy(interface)
 
 	def LoadDialog(self):
 		try:
@@ -54,7 +60,7 @@ class RestartDialog(ui.ScriptWindow):
 				btn.SetParent(self)
 				btn.SetPosition(self.GetWidth() // 2 - 45, self.GetHeight() + 6)
 				btn.SetText("Ölüm Analizi")
-				btn.SetEvent(self._OnClickDeathRecap)
+				btn.SetEvent(ui.__mem_func__(self._OnClickDeathRecap))
 				btn.Show()
 				self.btnDeathRecap = btn
 			except Exception:
