@@ -66,16 +66,19 @@ class SelectCharacterWindow(ui.Window):
 			grp.PushState()
 			grp.SetOmniLight()
 
-			screenWidth = wndMgr.GetScreenWidth()
-			screenHeight = wndMgr.GetScreenHeight()
-			newScreenWidth = float(screenWidth - 270)
-			newScreenHeight = float(screenHeight)
+			screenWidth = float(wndMgr.GetScreenWidth())
+			screenHeight = float(wndMgr.GetScreenHeight())
 
-			grp.SetViewport(270.0/screenWidth, 0.0, newScreenWidth/screenWidth, newScreenHeight/screenHeight)
+			# Responsive widescreen calculation: center character between Left and Right panels
+			leftMargin = min(300.0, max(250.0, screenWidth * 0.25)) + 24.0
+			rightMargin = min(300.0, max(250.0, screenWidth * 0.25)) + 24.0
+			centerW = max(300.0, screenWidth - leftMargin - rightMargin)
+
+			grp.SetViewport(leftMargin / screenWidth, 0.0, centerW / screenWidth, 1.0)
 
 			app.SetCenterPosition(0.0, 0.0, 0.0)
-			app.SetCamera(1550.0, 15.0, 180.0, 95.0)
-			grp.SetPerspective(10.0, newScreenWidth/newScreenHeight, 1000.0, 3000.0)
+			app.SetCamera(1400.0, 15.0, 180.0, 95.0)
+			grp.SetPerspective(10.0, centerW / screenHeight, 1000.0, 3000.0)
 
 			(x, y) = app.GetCursorPosition()
 			if hasattr(wndMgr, "LogicalToPhysical"):
@@ -124,6 +127,11 @@ class SelectCharacterWindow(ui.Window):
 
 		self.startIndex = -1
 		self.isLoad = 0
+
+		self.slotCards = []
+		self.lastSlotClickTime = 0
+		self.deleteConfirmNameBoard = None
+		self.confirmedDeleteTarget = None
 
 	def __del__(self):
 		ui.Window.__del__(self)
@@ -208,6 +216,10 @@ class SelectCharacterWindow(ui.Window):
 		self.dlgQuestionCancelButton = None
 		self.privateInputBoard = None
 		self.nameInputBoard = None
+		if self.deleteConfirmNameBoard:
+			self.deleteConfirmNameBoard.Close()
+			self.deleteConfirmNameBoard = None
+		self.slotCards = []
 
 		chr.DeleteInstance(0)
 		chr.DeleteInstance(1)
@@ -330,16 +342,31 @@ class SelectCharacterWindow(ui.Window):
 		for name in self.NameList:
 			name.SetAlpha(0.0)
 
+		self.slotCards = []
+		for i in range(self.SLOT_COUNT):
+			card = {}
+			try:
+				card["container"] = GetObject("slot_card_%d" % i)
+				card["bar"] = GetObject("slot_card_%d_bar" % i)
+				card["num"] = GetObject("slot_card_%d_num" % i)
+				card["name"] = GetObject("slot_card_%d_name" % i)
+				card["level"] = GetObject("slot_card_%d_level" % i)
+				card["desc"] = GetObject("slot_card_%d_desc" % i)
+				card["time"] = GetObject("slot_card_%d_time" % i)
+				card["empty_title"] = GetObject("slot_card_%d_empty_title" % i)
+				card["empty_desc"] = GetObject("slot_card_%d_empty_desc" % i)
+				card["btn"] = GetObject("slot_card_%d_btn" % i)
+				if card["btn"]:
+					card["btn"].SetAlpha(0.0)
+					card["btn"].SetEvent(lambda idx=i: self.OnSelectSlotCard(idx))
+			except:
+				pass
+			self.slotCards.append(card)
+
 		self.btnStart.SetEvent(ui.__mem_func__(self.StartGame))
 		self.btnCreate.SetEvent(ui.__mem_func__(self.CreateCharacter))
 		self.btnExit.SetEvent(ui.__mem_func__(self.ExitSelect))
-
-		
-
-		if NOT_NEED_DELETE_CODE:
-			self.btnDelete.SetEvent(ui.__mem_func__(self.PopupDeleteQuestion))
-		else:
-			self.btnDelete.SetEvent(ui.__mem_func__(self.InputPrivateCode))
+		self.btnDelete.SetEvent(ui.__mem_func__(self.PopupDeleteConfirmName))
 
 		self.btnLeft.SetEvent(ui.__mem_func__(self.DecreaseSlotIndex))
 		self.btnRight.SetEvent(ui.__mem_func__(self.IncreaseSlotIndex))
@@ -487,6 +514,57 @@ class SelectCharacterWindow(ui.Window):
 				return 0
 		return 1
 
+	def PopupDeleteConfirmName(self):
+		self.confirmedDeleteTarget = None
+		id = self.GetCharacterSlotID(self.slot)
+		if 0 == id:
+			self.PopupMessage(localeInfo.SELECT_EMPTY_SLOT)
+			return
+
+		charName = net.GetAccountCharacterSlotDataString(self.slot, net.ACCOUNT_CHARACTER_SLOT_NAME)
+
+		import uiCommon
+		nameInputBoard = uiCommon.InputDialogWithDescription()
+		nameInputBoard.SetTitle(getattr(localeInfo, "SELECT_DELETE_CONFIRM_TITLE", "Karakter Silme Onayi"))
+		descFmt = getattr(localeInfo, "SELECT_DELETE_CONFIRM_DESC", "Karakteri silmek icin lutfen adini tam olarak yazin:\n'%s'")
+		try:
+			desc = descFmt % charName
+		except:
+			desc = "%s\n'%s'" % (descFmt, charName)
+		nameInputBoard.SetDescription(desc)
+		nameInputBoard.SetMaxLength(chr.PLAYER_NAME_MAX_LEN)
+		nameInputBoard.SetBoardWidth(280)
+		nameInputBoard.SetAcceptEvent(ui.__mem_func__(self.AcceptDeleteConfirmName))
+		nameInputBoard.SetCancelEvent(ui.__mem_func__(self.CancelDeleteConfirmName))
+		nameInputBoard.Open()
+		self.deleteConfirmNameBoard = nameInputBoard
+		nameInputBoard.deleteTarget = (self.slot, id, charName)
+
+	def AcceptDeleteConfirmName(self):
+		if not self.deleteConfirmNameBoard:
+			return
+		inputName = self.deleteConfirmNameBoard.GetText()
+		target = self.deleteConfirmNameBoard.deleteTarget
+		expectedName = target[2]
+		self.CancelDeleteConfirmName()
+
+		if (not inputName or inputName.strip() != expectedName.strip()
+			or self.slot != target[0] or self.GetCharacterSlotID(target[0]) != target[1]):
+			self.PopupMessage(getattr(localeInfo, "SELECT_DELETE_NAME_MISMATCH", "Girdiginiz isim karakter adiyla eslesmiyor! Silme islemi iptal edildi."))
+			return
+
+		self.confirmedDeleteTarget = target
+		if NOT_NEED_DELETE_CODE:
+			self.PopupDeleteQuestion()
+		else:
+			self.InputPrivateCode()
+
+	def CancelDeleteConfirmName(self):
+		if self.deleteConfirmNameBoard:
+			self.deleteConfirmNameBoard.Close()
+			self.deleteConfirmNameBoard = None
+		return True
+
 	def PopupDeleteQuestion(self):
 		id = self.GetCharacterSlotID(self.slot)
 		if 0 == id:
@@ -497,6 +575,8 @@ class SelectCharacterWindow(ui.Window):
 
 	def RequestDeleteCharacter(self):
 		self.dlgQuestion.Hide()
+		if not self.IsDeleteTargetCurrent():
+			return
 
 		id = self.GetCharacterSlotID(self.slot)
 		if 0 == id:
@@ -504,6 +584,7 @@ class SelectCharacterWindow(ui.Window):
 			return
 
 		net.SendDestroyCharacterPacket(self.slot, "1234567")
+		self.confirmedDeleteTarget = None
 		self.PopupMessage(localeInfo.SELECT_DELEING)
 
 	def InputPrivateCode(self):
@@ -528,6 +609,8 @@ class SelectCharacterWindow(ui.Window):
 		self.privateInputBoard = privateInputBoard
 
 	def AcceptInputPrivateCode(self):
+		if not self.privateInputBoard or not self.IsDeleteTargetCurrent():
+			return
 		privateCode = self.privateInputBoard.GetText()
 		if not privateCode:
 			return
@@ -544,8 +627,18 @@ class SelectCharacterWindow(ui.Window):
 		return True
 
 	def CancelInputPrivateCode(self):
+		self.confirmedDeleteTarget = None
 		self.privateInputBoard = None
 		return True
+
+	def IsDeleteTargetCurrent(self):
+		target = self.confirmedDeleteTarget
+		if (target and self.slot == target[0] and self.GetCharacterSlotID(target[0]) == target[1]
+			and net.GetAccountCharacterSlotDataString(target[0], net.ACCOUNT_CHARACTER_SLOT_NAME) == target[2]):
+			return True
+		self.confirmedDeleteTarget = None
+		self.PopupMessage("Karakter secimi degisti. Silme onayini yeniden baslatin.")
+		return False
 
 	def OnDeleteSuccess(self, slot):
 		self.PopupMessage(localeInfo.SELECT_DELETED)
@@ -625,9 +718,9 @@ class SelectCharacterWindow(ui.Window):
 				self.destNameAlpha[job] = 1.0
 
 			self.CharacterName.SetText(name)
-			self.CharacterLevel.SetText(str(level))
+			self.CharacterLevel.SetText("Lv. %d" % level)
 
-			self.PlayTime.SetText(str(playTime))
+			self.PlayTime.SetText(self.__FormatPlayTime(playTime))
 			self.CharacterHTH.SetText(str(valueHTH))
 			self.CharacterINT.SetText(str(valueINT))
 			self.CharacterSTR.SetText(str(valueSTR))
@@ -638,28 +731,20 @@ class SelectCharacterWindow(ui.Window):
 			else:
 				self.GuildName.SetText(localeInfo.SELECT_NOT_JOIN_GUILD)
 
-			# statesSummary = float(valueHTH + valueINT + valueSTR + valueDEX)
-			# if statesSummary > 0.0:
-				# self.destGauge =	[
-										# float(valueHTH) / statesSummary,
-										# float(valueINT) / statesSummary,
-										# float(valueSTR) / statesSummary,
-										# float(valueDEX) / statesSummary
-									# ]
-									
-
 			statesSummary = float(valueHTH + valueINT + valueSTR + valueDEX)
 			if statesSummary > 0.0:
-				self.destGauge =[
-										float(valueHTH) / 90,
-										float(valueINT) / 90,
-										float(valueSTR) / 90,
-										float(valueDEX) / 90
-										]
+				self.destGauge = [
+					float(valueHTH) / 90.0,
+					float(valueINT) / 90.0,
+					float(valueSTR) / 90.0,
+					float(valueDEX) / 90.0,
+				]
 
 		else:
 
 			self.InitCharacterBoard()
+
+		self.UpdateSlotCards()
 
 	def InitCharacterBoard(self):
 
@@ -675,36 +760,151 @@ class SelectCharacterWindow(ui.Window):
 		self.CharacterSTR.SetText("")
 		self.CharacterDEX.SetText("")
 		self.GuildName.SetText(localeInfo.SELECT_NOT_JOIN_GUILD)
+		self.destGauge = [0.0, 0.0, 0.0, 0.0]
+		self.UpdateSlotCards()
+
+	def OnSelectSlotCard(self, idx):
+		now = app.GetTime()
+		if idx == self.slot and (now - self.lastSlotClickTime) < 0.35:
+			self.StartOrSelect()
+		else:
+			self.SelectSlot(idx)
+		self.lastSlotClickTime = now
+
+	def StartOrSelect(self):
+		id = self.GetCharacterSlotID(self.slot)
+		if 0 == id:
+			self.CreateCharacter()
+		else:
+			self.StartGame()
+
+	def __FormatPlayTime(self, minutes):
+		if minutes <= 0:
+			return "0 dk."
+		hours = minutes // 60
+		remMin = minutes % 60
+		if hours >= 24:
+			days = hours // 24
+			remHours = hours % 24
+			fmt = getattr(localeInfo, "SELECT_PLAYTIME_FORMAT", "%d gün %d sa.")
+			return fmt % (days, remHours)
+		elif hours > 0:
+			fmt = getattr(localeInfo, "SELECT_PLAYTIME_FORMAT_SHORT", "%d sa. %d dk.")
+			return fmt % (hours, remMin)
+		else:
+			return "%d dk." % remMin
+
+	def UpdateSlotCards(self):
+		JOB_NAMES = {
+			0: getattr(localeInfo, "JOB_WARRIOR", "Savaşçı"),
+			1: getattr(localeInfo, "JOB_ASSASSIN", "Ninja"),
+			2: getattr(localeInfo, "JOB_SURA", "Sura"),
+			3: getattr(localeInfo, "JOB_SHAMAN", "Şaman"),
+		}
+
+		for i in range(self.SLOT_COUNT):
+			if i >= len(self.slotCards):
+				continue
+			card = self.slotCards[i]
+			id = net.GetAccountCharacterSlotDataInteger(i, net.ACCOUNT_CHARACTER_SLOT_ID)
+			isSelected = (i == self.slot)
+
+			if card.get("bar"):
+				if isSelected:
+					card["bar"].Show()
+				else:
+					card["bar"].Hide()
+
+			if card.get("container"):
+				if isSelected:
+					card["container"].SetColor(0xD0242D3B)
+				else:
+					card["container"].SetColor(0x901A202B)
+
+			if 0 != id:
+				name = net.GetAccountCharacterSlotDataString(i, net.ACCOUNT_CHARACTER_SLOT_NAME)
+				level = net.GetAccountCharacterSlotDataInteger(i, net.ACCOUNT_CHARACTER_SLOT_LEVEL)
+				race = net.GetAccountCharacterSlotDataInteger(i, net.ACCOUNT_CHARACTER_SLOT_RACE)
+				playTime = net.GetAccountCharacterSlotDataInteger(i, net.ACCOUNT_CHARACTER_SLOT_PLAYTIME)
+				guildName = net.GetAccountCharacterSlotDataString(i, net.ACCOUNT_CHARACTER_SLOT_GUILD_NAME)
+				job = chr.RaceToJob(race)
+				jobName = JOB_NAMES.get(job, "")
+
+				if card.get("name"):
+					card["name"].SetText(name)
+					card["name"].Show()
+
+				if card.get("level"):
+					card["level"].SetText("Lv. %d" % level)
+					card["level"].Show()
+
+				if card.get("desc"):
+					guildStr = (" • [%s]" % guildName) if guildName else ""
+					card["desc"].SetText("%s%s" % (jobName, guildStr))
+					card["desc"].Show()
+
+				if card.get("time"):
+					card["time"].SetText(self.__FormatPlayTime(playTime))
+					card["time"].Show()
+
+				if card.get("empty_title"):
+					card["empty_title"].Hide()
+				if card.get("empty_desc"):
+					card["empty_desc"].Hide()
+			else:
+				if card.get("name"):
+					card["name"].Hide()
+				if card.get("level"):
+					card["level"].Hide()
+				if card.get("desc"):
+					card["desc"].Hide()
+				if card.get("time"):
+					card["time"].Hide()
+
+				if card.get("empty_title"):
+					card["empty_title"].SetText("+ %s #%d" % (getattr(localeInfo, "SELECT_EMPTY_SLOT_TITLE", "BOŞ SLOT"), i + 1))
+					card["empty_title"].Show()
+
+				if card.get("empty_desc"):
+					card["empty_desc"].SetText(getattr(localeInfo, "SELECT_EMPTY_SLOT_DESC", "Yeni Karakter Oluştur"))
+					card["empty_desc"].Show()
 
 	## Event
 	def OnKeyDown(self, key):
 
+		# ESC
 		if 1 == key:
 			self.ExitSelect()
+			return True
+
+		# 1, 2, 3, 4
 		if 2 == key:
 			self.SelectSlot(0)
+			return True
 		if 3 == key:
 			self.SelectSlot(1)
+			return True
 		if 4 == key:
 			self.SelectSlot(2)
+			return True
 		if 5 == key:
 			self.SelectSlot(3)
+			return True
 
-		if 28 == key:
+		# Enter / Numpad Enter / Space
+		if key in (28, 156, 57):
+			self.StartOrSelect()
+			return True
 
-			id = net.GetAccountCharacterSlotDataInteger(self.slot, net.ACCOUNT_CHARACTER_SLOT_ID)
-			if 0 == id:
-				self.CreateCharacter()
+		# Left / Up
+		if key in (200, 203):
+			self.DecreaseSlotIndex()
+			return True
 
-			else:
-				self.StartGame()
-
-		if 203 == key:
-			self.slot = (self.GetSlotIndex() - 1 + self.SLOT_COUNT) % self.SLOT_COUNT
-			self.SelectSlot(self.slot)
-		if 205 == key:
-			self.slot = (self.GetSlotIndex() + 1) % self.SLOT_COUNT
-			self.SelectSlot(self.slot)
+		# Right / Down
+		if key in (208, 205):
+			self.IncreaseSlotIndex()
+			return True
 
 		return True
 

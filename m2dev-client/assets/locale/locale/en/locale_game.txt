@@ -506,6 +506,13 @@ SELECT_DO_YOU_DELETE_REALLY	Do you want to continue?
 SELECT_EMPTY_SLOT	This is an empty field.	
 SELECT_INPUT_CHANGING_NAME	Enter a new character name.	
 SELECT_NOT_JOIN_GUILD	No Guild	
+SELECT_DELETE_CONFIRM_TITLE	Character Deletion Confirmation
+SELECT_DELETE_CONFIRM_DESC	To delete this character, please type its exact name:
+SELECT_DELETE_NAME_MISMATCH	The name entered does not match! Deletion cancelled.
+SELECT_EMPTY_SLOT_TITLE	Empty Character Slot
+SELECT_EMPTY_SLOT_DESC	Create New Character
+SELECT_PLAYTIME_FORMAT	%d d %d h
+SELECT_PLAYTIME_FORMAT_SHORT	%d h %d m
 SHOP_BUY_INFO	Choose the Item you want to buy in the shop window.
 SHOP_CANNOT_SELL_ITEM	This Item cannot be sold.
 SHOP_ERROR_UNKNOWN	Unknown Shop Error: %s

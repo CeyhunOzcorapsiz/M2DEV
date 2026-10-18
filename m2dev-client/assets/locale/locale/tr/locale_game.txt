@@ -508,6 +508,13 @@ SELECT_DO_YOU_DELETE_REALLY	Devam etmek istiyor musun?
 SELECT_EMPTY_SLOT	Bu boş bir alan.
 SELECT_INPUT_CHANGING_NAME	Yeni karakter adı gir.
 SELECT_NOT_JOIN_GUILD	Lonca yok
+SELECT_DELETE_CONFIRM_TITLE	Karakter Silme Onayı
+SELECT_DELETE_CONFIRM_DESC	Karakteri silmek için lütfen adını tam olarak yazın:
+SELECT_DELETE_NAME_MISMATCH	Girdiğiniz isim karakter adıyla eşleşmiyor! Silme işlemi iptal edildi.
+SELECT_EMPTY_SLOT_TITLE	Boş Karakter Alanı
+SELECT_EMPTY_SLOT_DESC	Yeni Karakter Yarat
+SELECT_PLAYTIME_FORMAT	%d gün %d sa.
+SELECT_PLAYTIME_FORMAT_SHORT	%d sa. %d dk.
 SHOP_BUY_INFO	Market penceresinden satın almak istediğin nesneyi seç.
 SHOP_CANNOT_SELL_ITEM	Bu eşya satılamaz.
 SHOP_ERROR_UNKNOWN	Bilinmeyen market hatası: %s
