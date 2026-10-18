@@ -309,3 +309,68 @@
 - `m2dev-client/assets/root/uititlebadge.py` *(Yeni)*
 
 ---
+
+
+## 📌 Kayıt 6: D5 — Kozmetik ve Uzun Vadeli Deneyim: Gardırop & Transmog Önizleme (D5.1), Sinematik Fotoğraf Modu (D5.2) & Ücretsiz Sezon Yolculuğu (D5.3)
+
+- **Tarih:** 18 Ekim 2026, 00:45
+- **Yerel Dal (Branch):** `codex/cosmetic-wardrobe-photo`
+- **Durum:** ✅ Yerel Python syntax ve modern UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. Gardırop ve Transmog Önizleme Sistemi (D5.1 — `uiwardrobe.py`, `wardrobedata.py`)
+- [wardrobedata.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/wardrobedata.py): 30+ popüler ve ikonik transmog eşyasını (Kostümler, Saç Stilleri, Silah Görünümleri, Binekler, Auralar) 5 nadirlik seviyesinde (Sıradan, Nadir, Destansı, Efsanevi, Mitolojik) ve detaylı kazanım kaynaklarıyla tanımlayan veri kataloğu.
+- [uiwardrobe.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiwardrobe.py): Modern glassmorphic koleksiyon paneli:
+  - Kategori sekmeleri (`Tümü`, `Kostüm`, `Saç`, `Silah`, `Binek`, `Aura`).
+  - Anlık arama kutusu ve koleksiyon ilerleme yüzdesi (`N / 30 (%XX) Açıldı`).
+  - Sol taraf: Kaydırılabilir eşya listesi, nadirlik renkleri ve kilit durum etiketleri.
+  - Sağ taraf: Seçili eşya detay kartı, hikaye metni, düşme/kazanım yolu.
+  - **Canlı Manken Önizleme (`[ Önizle / Dene ]`):** Karakter üzerinde `chr.SetArmor`, `chr.SetWeapon`, `chr.ChangeHair` çağrılarıyla anında giydirip önizleme sağlar.
+  - **Sıfırlama (`[ Görünümü Sıfırla ]`):** `chr.Refresh()` ile orijinal ekipmana anında geri dönüş.
+  - **Kalıcı Transmog (`[ Transmog Olarak Uygula ]`):** Açılmış görünümleri `config/wardrobe_active.json` içinde saklar.
+  - Kısayol: `K` tuşu (`DIK_K`), `/wardrobe`, `/gardırop`, `/transmog` sohbet komutları veya Sistem Hub.
+
+### 2. Sinematik Fotoğraf Modu & Kamera Stüdyosu (D5.2 — `uiphotomode.py`)
+- [uiphotomode.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiphotomode.py): Ekran görüntüsü ve video çekimleri için profesyonel fotoğraf stüdyosu modu:
+  - Açıldığında oyun HUD'unu (TaskBar, MiniMap, Chat, Envanter vb.) tamamen gizler ve önceki kamera pozisyonunu hafızaya alır.
+  - Ekranın alt kısmına şık, yarı saydam yüzen kontrol çubuğu yerleştirir:
+    - **Kamera Kontrolleri:** Zoom (-/+), Düşey Açı (Pitch ^/v), Yatay Döndürme (Yaw </>) ve Kamera Yüksekliği (Boy ^/v).
+    - **Görsel Filtre Döngüsü:** Doğal, Canlı Renkler, Sinematik ACES, Siyah-Beyaz (Noir), Sıcak Günbatımı, Soğuk Gece Ayazı.
+    - **Filigran (Watermark):** Sağ alt köşede Rokin2/M2DEV logosunu açıp kapatabilme.
+    - **Temiz Görünüm (`H`):** Kontrol çubuğunu da gizleyerek ekranda hiçbir arayüz bırakmadan saf manzara görünümü.
+    - **Deklanşör (`[ FOTO ÇEK ]` veya `Space`):** Ekran flaşı animasyonu, deklanşör sesi ve `grp.SaveScreenShotToPath` ile yüksek çözünürlüklü ekran görüntüsü kaydı (`screenshot/` klasörüne).
+  - `ESC` ile çıkıldığında tüm HUD arayüzünü ve orijinal kamera açısını eksiksiz geri yükler.
+  - Kısayol: `Ctrl + F12` veya `/photo`, `/fotograf` sohbet komutları.
+
+### 3. Ücretsiz Sezon Yolculuğu (D5.3 — `uiseasonpass.py`, `seasondata.py`)
+- [seasondata.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/seasondata.py): Sezon 1: "Kadim Ejderhanın Uyanışı" 30 Seviyeli ücretsiz sezon bileti kataloğu.
+  - 30 Seviye ödül yolu (Kozmetik unvanlar, transmog zırh/bandana parçaları, binek süresi, efsun ve yükseltme paketleri, çırak yolculuk sandıkları).
+  - 6 Günlük Görev (Metin Avcısı, Boss İnfazcısı, Keşif Tutkusu, Zindan Akını, Doğal Zenginlik, Pazar Çarkı - 100-250 DP).
+  - 4 Haftalık Görev (Büyük Metin Kıyımı, Zindan Maratonu, Usta Avcı, Zanaatın Ustası - 600-1000 DP).
+- [uiseasonpass.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiseasonpass.py): Modern 2 sekmeli sezon arayüzü:
+  - Kademe ilerleme çubuğu (`Seviye N / 30 - X / 1.000 DP (%YY)`).
+  - Ödül Talep Butonu (`[ ÖDÜLÜ AL ]`): Açılan kademe ödüllerini teslim alır; kozmetik ödüller otomatik olarak Gardırop kütüphanesinde açılır.
+  - Görev sekmesi: Günlük ve haftalık görevlerin hedefleri, mevcut ilerleme barları ve kazanılacak Sezon DP'leri.
+  - Kalıcı durum: `config/season_progress.json`.
+  - Kısayol: `J` tuşu (`DIK_J`), `/season`, `/sezon`, `/battlepass` sohbet komutları veya Sistem Hub.
+
+### 4. Sistem ve Arayüz Entegrasyonları
+- [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py): `ToggleWardrobeWindow`, `TogglePhotoModeWindow`, `ToggleSeasonPassWindow` eklendi.
+- [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py): `styles`, `wardrobe`, `photo`, `season` katalog girdileri bağlandı.
+- [game.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/game.py): `DIK_J` (Sezon), `DIK_K` (Gardırop) ve `Ctrl + DIK_F12` (Fotoğraf Modu) kısayolları eklendi.
+- [uichat.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uichat.py): `/wardrobe`, `/gardırop`, `/photo`, `/fotograf`, `/season`, `/sezon` komutları bağlandı.
+- [tools/ui/check_modern_ui.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/tools/ui/check_modern_ui.py): Buton assertion'ı pazar geçmişi genişletmesine uyumlu hale getirildi.
+
+### Değişen / Eklenen Dosyalar
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/seasondata.py` *(Yeni)*
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uichat.py`
+- `m2dev-client/assets/root/uiphotomode.py` *(Yeni)*
+- `m2dev-client/assets/root/uiseasonpass.py` *(Yeni)*
+- `m2dev-client/assets/root/uiwardrobe.py` *(Yeni)*
+- `m2dev-client/assets/root/wardrobedata.py` *(Yeni)*
+- `tools/ui/check_modern_ui.py`
+
+---

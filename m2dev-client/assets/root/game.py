@@ -357,6 +357,8 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_L]	= lambda: self.interface.ToggleLFGWindow()
 		onPressKeyDict[app.DIK_U]	= lambda: self.interface.ToggleEmblemWindow()
 		onPressKeyDict[app.DIK_Y]	= lambda: self.interface.ToggleAlternativeArtsHUD()
+		onPressKeyDict[app.DIK_J]	= lambda: self.interface.ToggleSeasonPassWindow()
+		onPressKeyDict[app.DIK_K]	= lambda: self.interface.ToggleWardrobeWindow()
 
 		onPressKeyDict[app.DIK_LALT]		= lambda: self.ShowName()
 		onPressKeyDict[app.DIK_LCONTROL]	= lambda: self.ShowMouseImage()
@@ -1296,6 +1298,11 @@ class GameWindow(ui.ScriptWindow):
 		if key == app.DIK_ESC:
 			self.RequestDropItem(False)
 			constInfo.SET_ITEM_QUESTION_DIALOG_STATUS(0)
+
+		if (app.IsPressed(app.DIK_LCONTROL) or app.IsPressed(app.DIK_RCONTROL)) and key == app.DIK_F12:
+			if hasattr(self, "interface") and self.interface:
+				self.interface.TogglePhotoModeWindow()
+				return True
 
 		if hasattr(app, "GetGamepadState") and self.controlRouter.Key(key):
 			return True

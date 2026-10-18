@@ -2364,3 +2364,46 @@ class Interface(object):
 		else:
 			self.wndEmblem.Open()
 
+	def ToggleWardrobeWindow(self):
+		if not hasattr(self, 'wndWardrobe') or not self.wndWardrobe:
+			try:
+				import uiwardrobe
+				self.wndWardrobe = uiwardrobe.WardrobeWindow()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Gardırop Hatası] " + str(e))
+				return
+		if self.wndWardrobe.IsShow():
+			self.wndWardrobe.Close()
+		else:
+			self.wndWardrobe.Open()
+
+	def TogglePhotoModeWindow(self):
+		if not hasattr(self, 'wndPhotoMode') or not self.wndPhotoMode:
+			try:
+				import uiphotomode
+				self.wndPhotoMode = uiphotomode.PhotoModeWindow()
+				self.wndPhotoMode.BindInterface(self)
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Fotoğraf Modu Hatası] " + str(e))
+				return
+		if self.wndPhotoMode.IsShow():
+			self.wndPhotoMode.Close()
+		else:
+			self.wndPhotoMode.Open(self)
+
+	def ToggleSeasonPassWindow(self):
+		if not hasattr(self, 'wndSeasonPass') or not self.wndSeasonPass:
+			try:
+				import uiseasonpass
+				self.wndSeasonPass = uiseasonpass.SeasonPassWindow()
+			except Exception as e:
+				import chat
+				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Sezon Hatası] " + str(e))
+				return
+		if self.wndSeasonPass.IsShow():
+			self.wndSeasonPass.Close()
+		else:
+			self.wndSeasonPass.Open()
+

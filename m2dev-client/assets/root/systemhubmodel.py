@@ -37,7 +37,10 @@ ENTRIES = (
     entry("loot", "collection", "Loot Analizi", "Loot Analysis", "Mevcut seans/yang analiz ekranı. Kısayol: F12", "Existing session and Yang analysis screen. Shortcut: F12", "ToggleLiveLootWindow", aliases="loot yang seans session drop"),
     entry("lootfilter", "collection", "Toplama Filtresi", "Loot Filter", "Mevcut loot filtresi. Kısayol: F6", "Existing loot filter. Shortcut: F6", "ToggleLootFilter", aliases="pickup filter toplama"),
     entry("companion", "collection", "Yoldaş Merkezi", "Companion Centre", "Planlı: pet rolleri, ekipman ve sefer. FAZ 7/11 bekleniyor.", "Planned: pet roles, equipment and expeditions. Requires phases 7/11.", aliases="pet mastery companion yoldaş yoldas sefer"),
-    entry("styles", "collection", "Görünüm Arşivi", "Style Archive", "Planlı: kozmetik koleksiyon ve kaynak önizlemesi. Kalıcı savaş gücü vermez.", "Planned: cosmetic collection and source previews. Grants no permanent combat power.", aliases="costume skin cosmetic kostüm kostum görünüm gorunum"),
+    entry("styles", "collection", "Gardırop & Transmog", "Wardrobe & Transmog", "Kozmetik görünüm koleksiyonu, anlık önizleme ve transmog arşivi.", "Cosmetic appearance collection, live try-on and transmog archive.", "ToggleWardrobeWindow", aliases="costume skin cosmetic kostüm kostum görünüm gorunum transmog gardırop gardirob"),
+    entry("wardrobe", "collection", "Gardırop & Transmog", "Wardrobe & Transmog", "Kozmetik görünüm koleksiyonu, anlık önizleme ve transmog arşivi.", "Cosmetic appearance collection, live try-on and transmog archive.", "ToggleWardrobeWindow", aliases="costume skin cosmetic kostüm kostum görünüm gorunum transmog gardırop gardirob"),
+    entry("photo", "collection", "Fotoğraf Modu", "Photo Mode", "Sinematik serbest kamera, görsel filtreler ve fotoğraf stüdyosu. Kısayol: Ctrl+F12", "Cinematic free camera, visual filters and photo studio. Shortcut: Ctrl+F12", "TogglePhotoModeWindow", aliases="foto fotoğraf kamera ss screenshot camera deklanşör"),
+    entry("season", "explore", "Sezon Yolculuğu", "Season Pass", "30 Seviyeli ücretsiz sezon bileti ve günlük/haftalık görevler.", "30-tier free season pass and daily/weekly challenges.", "ToggleSeasonPassWindow", aliases="sezon season pass bilet görev gorev ejder battlepass"),
 )
 BY_KEY = dict((item["key"], item) for item in ENTRIES)
 
