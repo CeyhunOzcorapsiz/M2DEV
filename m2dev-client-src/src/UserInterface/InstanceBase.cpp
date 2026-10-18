@@ -3194,6 +3194,21 @@ bool CInstanceBase::IsPet()
 	return false;
 }
 
+// The server names a pet after its owner ("<owner>'s Pet" or "<owner><suffix>"). Character names
+// are letters and digits only, so the owner's name followed by anything else is that owner's pet.
+bool CInstanceBase::IsPetOf(CInstanceBase& rkOwner)
+{
+	const char* szPet = GetNameString();
+	const char* szOwner = rkOwner.GetNameString();
+	if (!szPet || !szOwner || !*szOwner)
+		return false;
+	const size_t len = strlen(szOwner);
+	if (strncmp(szPet, szOwner, len) != 0)
+		return false;
+	const unsigned char next = static_cast<unsigned char>(szPet[len]);
+	return next != 0 && !isalnum(next);
+}
+
 bool CInstanceBase::IsPrivateShop()
 {
 	DWORD dwRace = GetRace();

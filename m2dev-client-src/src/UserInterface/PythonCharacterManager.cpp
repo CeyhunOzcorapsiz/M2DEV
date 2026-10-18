@@ -519,7 +519,7 @@ void CPythonCharacterManager::__RenderSortedAliveActorList()
 			}
 			else if (iPetVisibility == 1)
 			{
-				if (pkInstMain && pkInst->NEW_GetDistanceFromDestInstanceSquared(*pkInstMain) > (450.0f * 450.0f))
+				if (!pkInstMain || !pkInst->IsPetOf(*pkInstMain))
 					bCull = true;
 			}
 		}

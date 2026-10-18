@@ -1125,6 +1125,7 @@ class CInstanceBase
 		bool IsCulled() const { return m_bCulled; }
 		void SetCulled(bool bCulled) { m_bCulled = bCulled; }
 		bool IsPet();
+		bool IsPetOf(CInstanceBase& rkOwner);
 		bool IsPrivateShop();
 	protected:
 		bool m_bCulled;
