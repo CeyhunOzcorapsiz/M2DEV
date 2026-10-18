@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import ui
 import uiScriptLocale
 import net
@@ -15,9 +16,10 @@ import constInfo
 import playerSettingModule
 import stringCommander
 import emotion
+import loadingtipsdata
 
 ####################################
-# 빠른 실행을 위한 모듈 로딩 분담
+# Fast module preloading
 ####################################
 import uiRefine
 import uiToolTip
@@ -41,14 +43,21 @@ class LoadingWindow(ui.ScriptWindow):
 		ui.Window.__init__(self)
 		net.SetPhaseWindow(net.PHASE_WINDOW_LOAD, self)
 
-		self.stream=stream
-		self.loadingImage=0
-		self.loadingGage=0
-		self.errMsg=0
-		self.update=0
-		self.playerX=0
-		self.playerY=0
-		self.loadStepList=[]
+		self.stream = stream
+		self.loadingImage = 0
+		self.loadingGage = 0
+		self.errMsg = 0
+		self.mapNameText = 0
+		self.tipTitle = 0
+		self.tipText = 0
+		self.progressStepText = 0
+		self.progressPercentText = 0
+		self.isTurkish = True
+
+		self.update = 0
+		self.playerX = 0
+		self.playerY = 0
+		self.loadStepList = []
 
 	def __del__(self):
 		print("---------------------------------------------------------------------------- DELETE LOADING WINDOW")
@@ -65,68 +74,60 @@ class LoadingWindow(ui.ScriptWindow):
 			pyScrLoader.LoadScriptFile(self, "UIScript/LoadingWindow.py")
 		except:
 			import exception
-			exception.Abort("LodingWindow.Open - LoadScriptFile Error")
+			exception.Abort("LoadingWindow.Open - LoadScriptFile Error")
 
 		try:
-			self.loadingImage=self.GetChild("BackGround")
-			self.errMsg=self.GetChild("ErrorMessage")
-			self.loadingGage=self.GetChild("FullGage")
+			self.loadingImage = self.GetChild("BackGround")
+			self.errMsg = self.GetChild("ErrorMessage")
+			self.loadingGage = self.GetChild("FullGage")
 		except:
 			import exception
-			exception.Abort("LodingWindow.Open - LoadScriptFile Error")
+			exception.Abort("LoadingWindow.Open - GetChild Error")
 
 		self.errMsg.Hide()
 
-		# Loading merged together
-		imgFileNameDict = {
-			# Base
-			0 : "d:/ymir work/uiloading/base/background_loading_warrior.sub",
-			1 : "d:/ymir work/uiloading/base/background_loading_shaman.sub",
-			2 : "d:/ymir work/uiloading/base/background_loading_sura.sub",
-			3 : "d:/ymir work/uiloading/base/background_loading_assassin.sub",
-			4 : "d:/ymir work/uiloading/base/background_loading_assassin2.sub",
-			5 : "d:/ymir work/uiloading/base/background_loading_assassin3.sub",
-			6 : "d:/ymir work/uiloading/base/background_loading_sura2.sub",
-			7 : "d:/ymir work/uiloading/base/background_loading_assassin3.sub",
-			# Grotto
-			8 : "d:/ymir work/uiloading/grotto/background_loading_samahi1.sub",
-			9 : "d:/ymir work/uiloading/grotto/background_loading_warrior5.sub",
-			10 : "d:/ymir work/uiloading/grotto/background_loading_warriorghist1.sub",
-			# Catacomb
-			11 : "d:/ymir work/uiloading/catacomb/loading0.sub",
-			12 : "d:/ymir work/uiloading/catacomb/loading1.sub",
-			13 : "d:/ymir work/uiloading/catacomb/loading2.sub",
-			14 : "d:/ymir work/uiloading/catacomb/loading3.sub",
-			# Dark Dragons
-			15 : "d:/ymir work/uiloading/dark_dragons/loading0.sub",
-			16 : "d:/ymir work/uiloading/dark_dragons/loading1.sub",
-			17 : "d:/ymir work/uiloading/dark_dragons/loading2.sub",
-			18 : "d:/ymir work/uiloading/dark_dragons/loading3.sub",
-			# Purgatory
-			19 : "d:/ymir work/uiloading/purgatory/loading0.sub",
-			20 : "d:/ymir work/uiloading/purgatory/loading1.sub",
-			21 : "d:/ymir work/uiloading/purgatory/loading2.sub",
-			22 : "d:/ymir work/uiloading/purgatory/loading3.sub",
-		}
+		# Modern elements (gracefully optional)
+		self.mapNameText = self.GetChild2("MapNameText")
+		self.tipTitle = self.GetChild2("TipTitle")
+		self.tipText = self.GetChild2("TipText")
+		self.progressStepText = self.GetChild2("ProgressStepText")
+		self.progressPercentText = self.GetChild2("ProgressPercentText")
 
+		# Determine language
 		try:
-			imgFileName = imgFileNameDict[app.GetRandom(0, len(imgFileNameDict) - 1)]
-			self.loadingImage.LoadImage(imgFileName)
+			localePath = app.GetLocalePath().replace("\\", "/").rstrip("/")
+			self.isTurkish = not localePath.endswith("/en")
+		except:
+			self.isTurkish = True
 
+		# Initialize tips
+		if self.tipTitle:
+			self.tipTitle.SetText("[ İPUCU ]" if self.isTurkish else "[ TIP ]")
+		if self.tipText:
+			tip = loadingtipsdata.GetRandomTip(self.isTurkish)
+			self.tipText.SetText(tip)
+
+		# Initial background
+		imgFileName = loadingtipsdata.GetLoadingBackground()
+		try:
+			self.loadingImage.LoadImage(imgFileName)
 		except:
 			print(("LoadingWindow.Open.LoadImage - %s File Load Error" % (imgFileName)))
 			self.loadingImage.Hide()
 
-
-		width = float(wndMgr.GetScreenWidth()) / float(self.loadingImage.GetWidth())
-		height = float(wndMgr.GetScreenHeight()) / float(self.loadingImage.GetHeight())
-
+		width = float(wndMgr.GetScreenWidth()) / max(1.0, float(self.loadingImage.GetWidth()))
+		height = float(wndMgr.GetScreenHeight()) / max(1.0, float(self.loadingImage.GetHeight()))
 		self.loadingImage.SetScale(width, height)
-		self.loadingGage.SetPercentage(2, 100)
+
+		# If coordinates were set prior to Open() (e.g. SetTestGamePhase), update map info
+		if self.playerX or self.playerY:
+			self.__UpdateMapInfo(self.playerX, self.playerY)
+
+		self.__SetProgress(0)
 
 		self.Show()
 
-		chrSlot=self.stream.GetCharacterSlot()
+		chrSlot = self.stream.GetCharacterSlot()
 		net.SendSelectCharacterPacket(chrSlot)
 
 		app.SetFrameSkip(0)
@@ -136,10 +137,15 @@ class LoadingWindow(ui.ScriptWindow):
 
 		app.SetFrameSkip(1)
 
-		self.loadStepList=[]
-		self.loadingImage=0
-		self.loadingGage=0
-		self.errMsg=0
+		self.loadStepList = []
+		self.loadingImage = 0
+		self.loadingGage = 0
+		self.errMsg = 0
+		self.mapNameText = 0
+		self.tipTitle = 0
+		self.tipText = 0
+		self.progressStepText = 0
+		self.progressPercentText = 0
 		self.ClearDictionary()
 		self.Hide()
 
@@ -150,19 +156,46 @@ class LoadingWindow(ui.ScriptWindow):
 
 	def __SetNext(self, next):
 		if next:
-			self.update=ui.__mem_func__(next)
+			self.update = ui.__mem_func__(next)
 		else:
-			self.update=0
+			self.update = 0
 
 	def __SetProgress(self, p):
 		if self.loadingGage:
-			self.loadingGage.SetPercentage(2+98*p/100, 100)
+			self.loadingGage.SetPercentage(2 + 98 * p / 100, 100)
+		if self.progressPercentText:
+			self.progressPercentText.SetText("%d%%" % p)
+		if self.progressStepText:
+			desc = loadingtipsdata.GetStepDescription(p, self.isTurkish)
+			self.progressStepText.SetText(desc)
+
+	def __UpdateMapInfo(self, playerX, playerY):
+		mapName = loadingtipsdata.GetMapNameByPosition(playerX, playerY)
+		if not mapName:
+			try:
+				mapName = background.GetCurrentMapName()
+			except:
+				mapName = ""
+
+		if self.mapNameText and mapName:
+			displayName = loadingtipsdata.GetMapDisplayName(mapName, self.isTurkish)
+			self.mapNameText.SetText(displayName)
+
+		targetBg = loadingtipsdata.GetLoadingBackground(mapName)
+		if targetBg and self.loadingImage:
+			try:
+				self.loadingImage.LoadImage(targetBg)
+				width = float(wndMgr.GetScreenWidth()) / float(self.loadingImage.GetWidth())
+				height = float(wndMgr.GetScreenHeight()) / float(self.loadingImage.GetHeight())
+				self.loadingImage.SetScale(width, height)
+			except:
+				pass
 
 	def DEBUG_LoadData(self, playerX, playerY):
-		self.playerX=playerX
-		self.playerY=playerY
+		self.playerX = playerX
+		self.playerY = playerY
 
-		self.__RegisterSkill() ## 로딩 중간에 실행 하면 문제 발생
+		self.__RegisterSkill()
 		self.__RegisterTitleName()
 		self.__RegisterColor()
 		self.__InitData()
@@ -179,16 +212,18 @@ class LoadingWindow(ui.ScriptWindow):
 		self.__StartGame()
 
 	def LoadData(self, playerX, playerY):
-		self.playerX=playerX
-		self.playerY=playerY
+		self.playerX = playerX
+		self.playerY = playerY
+
+		self.__UpdateMapInfo(playerX, playerY)
 
 		self.__RegisterDungeonMapName()
-		self.__RegisterSkill() ## 로딩 중간에 실행 하면 문제 발생
+		self.__RegisterSkill()
 		self.__RegisterTitleName()
 		self.__RegisterColor()
 		self.__RegisterEmotionIcon()
 
-		self.loadStepList=[
+		self.loadStepList = [
 			(0, ui.__mem_func__(self.__InitData)),
 			(10, ui.__mem_func__(self.__LoadMap)),
 			(30, ui.__mem_func__(self.__LoadSound)),
@@ -209,35 +244,37 @@ class LoadingWindow(ui.ScriptWindow):
 		]
 
 		self.__SetProgress(0)
-		#self.__SetNext(self.__LoadMap)
 
 	def OnUpdate(self):
-		if len(self.loadStepList)>0:
-			(progress, runFunc)=self.loadStepList[0]
+		if len(self.loadStepList) > 0:
+			(progress, runFunc) = self.loadStepList[0]
 
 			try:
 				runFunc()
 			except:	
 				self.errMsg.Show()
-				self.loadStepList=[]
-
-				## 이곳에서 syserr.txt 를 보낸다.
+				self.loadStepList = []
 
 				import dbg
 				dbg.TraceError(" !!! Failed to load game data : STEP [%d]" % (progress))
 
-				#import shutil
-				#import os
-				#shutil.copyfile("syserr.txt", "errorlog.txt")
-				#os.system("errorlog.exe")
-
 				app.Exit()
-
 				return
 
 			self.loadStepList.pop(0)
 
 			self.__SetProgress(progress)
+
+			# After map is loaded at step 10, re-check map name if not yet displayed
+			if progress == 10 and self.mapNameText:
+				try:
+					currentMap = background.GetCurrentMapName()
+					if currentMap:
+						displayName = loadingtipsdata.GetMapDisplayName(currentMap, self.isTurkish)
+						if displayName:
+							self.mapNameText.SetText(displayName)
+				except:
+					pass
 
 	def __InitData(self):
 		playerSettingModule.LoadGameData("INIT")
@@ -250,7 +287,6 @@ class LoadingWindow(ui.ScriptWindow):
 		background.RegisterDungeonMapName("metin2_map_deviltower1")
 
 	def __RegisterSkill(self):
-
 		race = net.GetMainActorRace()
 		group = net.GetMainActorSkillGroup()
 		empire = net.GetMainActorEmpire()
@@ -262,8 +298,6 @@ class LoadingWindow(ui.ScriptWindow):
 			chrmgr.RegisterTitleName(i, localeInfo.TITLE_NAME_LIST[i])
 
 	def __RegisterColor(self):
-
-		## Name
 		NAME_COLOR_DICT = {
 			chrmgr.NAMECOLOR_PC : colorInfo.CHR_NAME_RGB_PC,
 			chrmgr.NAMECOLOR_NPC : colorInfo.CHR_NAME_RGB_NPC,
@@ -283,7 +317,6 @@ class LoadingWindow(ui.ScriptWindow):
 		for name, rgb in list(NAME_COLOR_DICT.items()):
 			chrmgr.RegisterNameColor(name, rgb[0], rgb[1], rgb[2])
 
-		## Title
 		TITLE_COLOR_DICT = (	colorInfo.TITLE_RGB_GOOD_4,
 								colorInfo.TITLE_RGB_GOOD_3,
 								colorInfo.TITLE_RGB_GOOD_2,
@@ -338,12 +371,6 @@ class LoadingWindow(ui.ScriptWindow):
 
 	def __StartGame(self):
 		background.SetViewDistanceSet(background.DISTANCE0, 25600)
-		"""
-		background.SetViewDistanceSet(background.DISTANCE1, 19200)
-		background.SetViewDistanceSet(background.DISTANCE2, 12800)
-		background.SetViewDistanceSet(background.DISTANCE3, 9600)
-		background.SetViewDistanceSet(background.DISTANCE4, 6400)
-		"""
 		background.SelectViewDistanceNum(background.DISTANCE0)
 
 		app.SetGlobalCenterPosition(self.playerX, self.playerY)

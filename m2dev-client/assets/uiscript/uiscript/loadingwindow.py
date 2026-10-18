@@ -2,9 +2,7 @@ import uiScriptLocale
 
 window = {
 	"name" : "LoginWindow",
-    # MR-15: FIx loading background for Arabic
 	"style" : ("movable", "ltr",),
-    # MR-15: -- END OF -- Fix loading background for Arabic
 
 	"x" : 0,
 	"y" : 0,
@@ -14,7 +12,7 @@ window = {
 
 	"children" :
 	(
-		## Board
+		## Fullscreen Background Image
 		{
 			"name" : "BackGround",
 			"type" : "expanded_image",
@@ -27,79 +25,189 @@ window = {
 			"x_scale" : float(SCREEN_WIDTH) / 800.0,
 			"y_scale" : float(SCREEN_HEIGHT) / 600.0,
 		},
-		{ 
-			"name":"ErrorMessage", 
-			"type":"text", "x":10, "y":10, 
-			"text": uiScriptLocale.LOAD_ERROR, 
-		},
+
+		## Top Header Bar
 		{
-			"name" : "GageBoard",
-			"type" : "window",
-			"style" : ("ltr",),
-			"x" : float(SCREEN_WIDTH) * 400 / 800.0 - 200,
-			"y" : float(SCREEN_HEIGHT) * 500 / 600.0 ,
-			"width" : 400, 
-			"height": 80,
+			"name" : "TopBar",
+			"type" : "bar",
+
+			"x" : 0,
+			"y" : 0,
+
+			"width" : SCREEN_WIDTH,
+			"height" : 52,
+			"color" : 0xB00D1117,
 
 			"children" :
 			(
 				{
-					"name" : "BackGage",
-					"type" : "ani_image",
-
-
-					"x" : 0,
-					"y" : 0,
-
-					"delay" : 1,
-
-					"images" :
-					(
-						"d:/ymir work/ui/intro/loading/00.sub",
-						"d:/ymir work/ui/intro/loading/01.sub",
-						"d:/ymir work/ui/intro/loading/02.sub",
-						"d:/ymir work/ui/intro/loading/03.sub",
-						"d:/ymir work/ui/intro/loading/04.sub",
-						"d:/ymir work/ui/intro/loading/05.sub",
-						"d:/ymir work/ui/intro/loading/06.sub",
-						"d:/ymir work/ui/intro/loading/07.sub",
-						"d:/ymir work/ui/intro/loading/08.sub",
-						"d:/ymir work/ui/intro/loading/09.sub",
-						"d:/ymir work/ui/intro/loading/10.sub",
-						"d:/ymir work/ui/intro/loading/11.sub",
-						"d:/ymir work/ui/intro/loading/12.sub",
-						"d:/ymir work/ui/intro/loading/13.sub",
-						"d:/ymir work/ui/intro/loading/14.sub",
-						"d:/ymir work/ui/intro/loading/15.sub",
-						"d:/ymir work/ui/intro/loading/16.sub",
-						"d:/ymir work/ui/intro/loading/17.sub",
-						"d:/ymir work/ui/intro/loading/18.sub",
-						"d:/ymir work/ui/intro/loading/19.sub",
-						"d:/ymir work/ui/intro/loading/20.sub",
-						"d:/ymir work/ui/intro/loading/21.sub",
-						"d:/ymir work/ui/intro/loading/22.sub",
-						"d:/ymir work/ui/intro/loading/23.sub",
-					)
+					"name" : "LogoImage",
+					"type" : "image",
+					"x" : 16,
+					"y" : 6,
+					"image" : "d:/ymir work/ui/modern/rokin2_logo.tga",
 				},
 				{
-					"name" : "BackGage",
-					"type" : "expanded_image",
-
-					"x" : 70,
-					"y" : 25,
-
-					"image" : "d:/ymir work/ui/intro/loading/gauge_empty.sub",
+					"name" : "ServerTitle",
+					"type" : "text",
+					"x" : 72,
+					"y" : 10,
+					"text" : "ROKIN2",
+					"fontsize" : "LARGE",
+					"r" : 0.95,
+					"g" : 0.82,
+					"b" : 0.43,
 				},
 				{
-					"name" : "FullGage",
-					"type" : "expanded_image",
-
-					"x" : 70,
-					"y" : 25,
-
-					"image" : "d:/ymir work/ui/intro/loading/gauge_full.sub",
+					"name" : "ServerSubtitle",
+					"type" : "text",
+					"x" : 72,
+					"y" : 28,
+					"text" : "Chronicles of Jinteia",
+					"r" : 0.65,
+					"g" : 0.70,
+					"b" : 0.78,
+				},
+				{
+					"name" : "MapNameText",
+					"type" : "text",
+					"x" : SCREEN_WIDTH - 24,
+					"y" : 16,
+					"text" : "",
+					"fontsize" : "LARGE",
+					"text_horizontal_align" : "right",
+					"r" : 0.95,
+					"g" : 0.93,
+					"b" : 0.89,
 				},
 			),
+		},
+
+		## Bottom Overlay Bar
+		{
+			"name" : "BottomBar",
+			"type" : "bar",
+
+			"x" : 0,
+			"y" : SCREEN_HEIGHT - 120,
+
+			"width" : SCREEN_WIDTH,
+			"height" : 120,
+			"color" : 0xD80D1117,
+
+			"children" :
+			(
+				{
+					"name" : "TipTitle",
+					"type" : "text",
+					"x" : float(SCREEN_WIDTH) / 2,
+					"y" : 10,
+					"text_horizontal_align" : "center",
+					"text" : "[ TIP ]",
+					"r" : 0.88,
+					"g" : 0.75,
+					"b" : 0.43,
+				},
+				{
+					"name" : "TipText",
+					"type" : "text",
+					"x" : float(SCREEN_WIDTH) / 2,
+					"y" : 28,
+					"text_horizontal_align" : "center",
+					"text" : "",
+					"r" : 0.90,
+					"g" : 0.92,
+					"b" : 0.95,
+				},
+				{
+					"name" : "GageBoard",
+					"type" : "window",
+					"style" : ("ltr",),
+					"x" : float(SCREEN_WIDTH) / 2.0 - 203,
+					"y" : 52,
+					"width" : 406,
+					"height" : 60,
+
+					"children" :
+					(
+						{
+							"name" : "ProgressStepText",
+							"type" : "text",
+							"x" : 70,
+							"y" : 2,
+							"text" : "",
+							"r" : 0.75,
+							"g" : 0.78,
+							"b" : 0.84,
+						},
+						{
+							"name" : "ProgressPercentText",
+							"type" : "text",
+							"x" : 406,
+							"y" : 2,
+							"text_horizontal_align" : "right",
+							"text" : "0%",
+							"r" : 0.88,
+							"g" : 0.75,
+							"b" : 0.43,
+						},
+						{
+							"name" : "BackGageAni",
+							"type" : "ani_image",
+							"x" : 0,
+							"y" : 0,
+							"delay" : 1,
+							"images" :
+							(
+								"d:/ymir work/ui/intro/loading/00.sub",
+								"d:/ymir work/ui/intro/loading/01.sub",
+								"d:/ymir work/ui/intro/loading/02.sub",
+								"d:/ymir work/ui/intro/loading/03.sub",
+								"d:/ymir work/ui/intro/loading/04.sub",
+								"d:/ymir work/ui/intro/loading/05.sub",
+								"d:/ymir work/ui/intro/loading/06.sub",
+								"d:/ymir work/ui/intro/loading/07.sub",
+								"d:/ymir work/ui/intro/loading/08.sub",
+								"d:/ymir work/ui/intro/loading/09.sub",
+								"d:/ymir work/ui/intro/loading/10.sub",
+								"d:/ymir work/ui/intro/loading/11.sub",
+								"d:/ymir work/ui/intro/loading/12.sub",
+								"d:/ymir work/ui/intro/loading/13.sub",
+								"d:/ymir work/ui/intro/loading/14.sub",
+								"d:/ymir work/ui/intro/loading/15.sub",
+								"d:/ymir work/ui/intro/loading/16.sub",
+								"d:/ymir work/ui/intro/loading/17.sub",
+								"d:/ymir work/ui/intro/loading/18.sub",
+								"d:/ymir work/ui/intro/loading/19.sub",
+								"d:/ymir work/ui/intro/loading/20.sub",
+								"d:/ymir work/ui/intro/loading/21.sub",
+								"d:/ymir work/ui/intro/loading/22.sub",
+								"d:/ymir work/ui/intro/loading/23.sub",
+							)
+						},
+						{
+							"name" : "BackGage",
+							"type" : "expanded_image",
+							"x" : 70,
+							"y" : 20,
+							"image" : "d:/ymir work/ui/intro/loading/gauge_empty.sub",
+						},
+						{
+							"name" : "FullGage",
+							"type" : "expanded_image",
+							"x" : 70,
+							"y" : 20,
+							"image" : "d:/ymir work/ui/intro/loading/gauge_full.sub",
+						},
+					),
+				},
+			),
+		},
+
+		{ 
+			"name":"ErrorMessage", 
+			"type":"text", "x":10, "y":60, 
+			"text": uiScriptLocale.LOAD_ERROR, 
 		},
 	),
 }
