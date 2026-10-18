@@ -1,5 +1,8 @@
 #include "StdAfx.h"
 #include "PythonNetworkStream.h"
+#ifdef ENABLE_GRAPHICS_READABILITY
+#include "PythonTelegraph.h"
+#endif
 #include "Packet.h"
 #include "GuildMarkDownloader.h"
 #include "MarkManager.h"
@@ -4872,6 +4875,17 @@ bool CPythonNetworkStream::RecvMarketHistory(){
         PyList_Append(entries,e);Py_DECREF(e);
     }
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_MarketHistory",Py_BuildValue("(IIiN)",result.sequence,result.vnum,int(result.days),entries));
+    return true;
+}
+#endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+bool CPythonNetworkStream::RecvTelegraph()
+{
+    Telegraph::Warning warning{};
+    if (!Recv(sizeof(warning), &warning)) return false;
+    if (Telegraph::Valid(warning))
+        CPythonTelegraph::Instance().AddCircleTelegraph(0, float(warning.x), float(warning.y), float(warning.radius),
+            warning.delayMs, D3DXCOLOR(1.0f, 0.2f, 0.2f, 0.5f));
     return true;
 }
 #endif

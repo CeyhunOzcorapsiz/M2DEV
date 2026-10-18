@@ -288,6 +288,17 @@ bool CPostProcessManager::BeginScene()
 	if (m_bSceneBegun)
 		return false;
 
+	// The scene texture is single-sampled and sized at creation: with an anti-aliased back
+	// buffer (multisampled depth-stencil) or after a resize it cannot be a render target with
+	// the current depth buffer, so the frame is drawn directly instead of going black.
+	if (ms_d3dPresentParameter.MultiSampleType != D3DMULTISAMPLE_NONE)
+		return false;
+	if (m_uWidth != static_cast<UINT>(ms_iWidth) || m_uHeight != static_cast<UINT>(ms_iHeight))
+	{
+		if (ms_iWidth <= 0 || ms_iHeight <= 0 || !Create(static_cast<UINT>(ms_iWidth), static_cast<UINT>(ms_iHeight)))
+			return false;
+	}
+
 	HRESULT hr = ms_lpd3dDevice->GetRenderTarget(0, &m_lpBackupRenderTarget);
 	if (FAILED(hr))
 		return false;

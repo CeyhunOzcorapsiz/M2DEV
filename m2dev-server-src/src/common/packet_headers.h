@@ -17,6 +17,7 @@
 #include "lfg.h"
 #include "wardrobe.h"
 #include "wave_defense.h"
+#include "telegraph.h"
 #include "emblem_packets.h"
 #include "skill_marks.h"
 #include "contracts.h"

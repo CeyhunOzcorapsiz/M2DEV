@@ -2394,6 +2394,10 @@ class GameWindow(ui.ScriptWindow):
 			background.SetEnvironmentData(1)
 
 	def __DayMode_Update(self, mode):
+		constInfo.SERVER_DAY_MODE = mode
+		# A forced day or night from the settings wins over the server's sky.
+		if hasattr(systemSetting, "GetAtmosphereMode") and systemSetting.GetAtmosphereMode() in (1, 2):
+			return
 		if "light"==mode:
 			self.curtain.SAFE_FadeOut(self.__DayMode_OnCompleteChangeToLight)
 		elif "dark"==mode:

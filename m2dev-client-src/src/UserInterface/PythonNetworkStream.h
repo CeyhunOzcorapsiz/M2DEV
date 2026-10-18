@@ -392,6 +392,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
         bool SendDungeonJournal(uint8_t operation, uint8_t index, uint32_t sequence);
         bool RecvDungeonJournal();
 #endif
+#ifdef ENABLE_GRAPHICS_READABILITY
+        bool RecvTelegraph();
+#endif
 #ifdef ENABLE_WAVE_DEFENSE
         bool SendWaveDefenseStart(uint32_t sequence);
         bool RecvWaveDefense();

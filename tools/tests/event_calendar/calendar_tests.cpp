@@ -7,6 +7,7 @@
 #include "common/lfg.h"
 #include "common/wardrobe.h"
 #include "common/wave_defense.h"
+#include "common/telegraph.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -149,6 +150,14 @@ int main(){
     WaveDefense::State ws{};CHECK(WaveDefense::ValidState(ws));
     ws.seal=WaveDefense::SealMax+1;CHECK(!WaveDefense::ValidState(ws));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe, seal defense passed");
+    // B2 day/night and B4 telegraph.
+    CHECK(IsNight(21*60) && IsNight(0) && IsNight(5*60+59) && !IsNight(6*60) && !IsNight(20*60+59));
+    CHECK(sizeof(Telegraph::Warning)==20 && Telegraph::GCHeader==0x0D30);
+    CHECK(!Telegraph::Worth(299) && Telegraph::Worth(300) && !Telegraph::Worth(10001));
+    CHECK(Telegraph::RadiusFor(0)==300 && Telegraph::RadiusFor(5000)==3000 && Telegraph::RadiusFor(450)==450);
+    Telegraph::Warning tw{};tw.radius=300;tw.delayMs=800;CHECK(Telegraph::Valid(tw));
+    tw.delayMs=100;CHECK(!Telegraph::Valid(tw));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder, wardrobe, seal defense, day/night, telegraph passed");
     return 0;
 }

@@ -26,14 +26,14 @@ MAP_PROFILES = {
     "metin2_map_n_desert_01": {"preset": PRESET_WARM_DESERT, "weather": "none", "fog_near": 1800.0, "fog_far": 13000.0},
 
     # Mount Sohan (Ice Mountain)
-    "metin2_map_n_snowm_01": {"preset": PRESET_COLD_SNOW, "weather": "snow", "fog_near": 1500.0, "fog_far": 11000.0},
+    "map_n_snowm_01": {"preset": PRESET_COLD_SNOW, "weather": "snow", "fog_near": 1500.0, "fog_far": 11000.0},
 
     # Doyyumhwan (Fireland) & Hwang Temple
     "metin2_map_n_flame_01": {"preset": PRESET_CINEMATIC, "weather": "none", "fog_near": 1800.0, "fog_far": 12000.0},
     "metin2_map_milgyo": {"preset": PRESET_CINEMATIC, "weather": "none", "fog_near": 1600.0, "fog_far": 10000.0},
 
     # Seungryong Valley
-    "season1/metin2_map_valley": {"preset": PRESET_VIBRANT, "weather": "none", "fog_near": 2000.0, "fog_far": 14000.0},
+    "map_n_threeway": {"preset": PRESET_VIBRANT, "weather": "none", "fog_near": 2000.0, "fog_far": 14000.0},
 
     # Dungeons
     "metin2_map_spiderdungeon": {"preset": PRESET_DARK_DUNGEON, "weather": "none", "fog_near": 1200.0, "fog_far": 8000.0},
@@ -95,9 +95,13 @@ def ApplyMapAtmosphere(mapName=""):
                 background.SetEnvironmentData(1)
             elif mode == 1: # Force Day
                 background.SetEnvironmentData(0)
-            else: # Auto
-                # By default surface maps start in day mode
-                background.SetEnvironmentData(0)
+            else: # Auto: the server's sky (DayMode), kept across map changes
+                if getattr(constInfo, "SERVER_DAY_MODE", "light") == "dark":
+                    if hasattr(constInfo, "ENVIRONMENT_NIGHT"):
+                        background.RegisterEnvironmentData(1, constInfo.ENVIRONMENT_NIGHT)
+                    background.SetEnvironmentData(1)
+                else:
+                    background.SetEnvironmentData(0)
         except:
             pass
 

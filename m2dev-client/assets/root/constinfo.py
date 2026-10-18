@@ -258,3 +258,6 @@ def IS_AUTO_POTION_SP(itemVnum):
 
 SWITCHER_VNUM = 71084
 SWITCHER_RARE_VNUM = 71052
+
+# Last DayMode from the server ("light"/"dark"); the Auto atmosphere follows it.
+SERVER_DAY_MODE = "light"

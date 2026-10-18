@@ -55,6 +55,9 @@ constexpr uint32_t RemainingSec(const Entry& e,uint8_t weekday,uint16_t minute,u
     if(weekday!=e.weekday || minute<e.startMin || minute>=e.endMin)return 0;
     return uint32_t(e.endMin-minute)*60u-second;
 }
+// B2 day/night: night from 21:00 to 05:59 server time (the "day" event flag, 1 = night).
+constexpr uint16_t NightStartMin=21*60,NightEndMin=6*60;
+constexpr bool IsNight(uint16_t minute){return minute>=NightStartMin || minute<NightEndMin;}
 // struct tm::tm_wday is 0 for Sunday; the schedule counts from Monday.
 constexpr uint8_t WeekdayFromTm(int tmWday){return uint8_t((tmWday+6)%7);}
 constexpr bool ValidHead(const GCHead& h,size_t total){

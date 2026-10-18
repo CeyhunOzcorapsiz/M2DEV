@@ -154,6 +154,7 @@ jobs:
             -DENABLE_SHOUT_GUARD=ON \
             -DENABLE_SKILL_MARKS=ON \
             -DENABLE_STARTER_FLOW=ON \
+            -DENABLE_TELEGRAPH=ON \
             -DENABLE_TITLES=ON \
             -DENABLE_WARDROBE=ON \
             -DENABLE_WAVE_DEFENSE=ON

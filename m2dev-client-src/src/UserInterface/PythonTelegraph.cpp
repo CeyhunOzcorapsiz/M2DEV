@@ -125,6 +125,7 @@ void CPythonTelegraph::Update()
 	}
 }
 
+// x, y are server pixel coordinates (terrain height lookups use them); vertices use world y = -y.
 static float GetGroundZ(float x, float y, float fDefaultZ)
 {
 	CPythonBackground& rkBg = CPythonBackground::Instance();
@@ -158,7 +159,7 @@ void CPythonTelegraph::RenderCircle(const STelegraph& rTele, float fProgress)
 		);
 
 		vertices[0].x = rTele.v3Center.x;
-		vertices[0].y = rTele.v3Center.y;
+		vertices[0].y = -rTele.v3Center.y;
 		vertices[0].z = fCenterZ;
 		vertices[0].color = dwFillColor;
 
@@ -170,7 +171,7 @@ void CPythonTelegraph::RenderCircle(const STelegraph& rTele, float fProgress)
 			float pz = GetGroundZ(px, py, rTele.v3Center.z);
 
 			vertices[i + 1].x = px;
-			vertices[i + 1].y = py;
+			vertices[i + 1].y = -py;
 			vertices[i + 1].z = pz;
 			vertices[i + 1].color = dwFillColor;
 		}
@@ -195,7 +196,7 @@ void CPythonTelegraph::RenderCircle(const STelegraph& rTele, float fProgress)
 			float pz = GetGroundZ(px, py, rTele.v3Center.z);
 
 			ringVerts[i].x = px;
-			ringVerts[i].y = py;
+			ringVerts[i].y = -py;
 			ringVerts[i].z = pz;
 			ringVerts[i].color = dwRingColor;
 		}
@@ -231,7 +232,7 @@ void CPythonTelegraph::RenderCone(const STelegraph& rTele, float fProgress)
 		);
 
 		vertices[0].x = rTele.v3Center.x;
-		vertices[0].y = rTele.v3Center.y;
+		vertices[0].y = -rTele.v3Center.y;
 		vertices[0].z = fCenterZ;
 		vertices[0].color = dwFillColor;
 
@@ -243,7 +244,7 @@ void CPythonTelegraph::RenderCone(const STelegraph& rTele, float fProgress)
 			float pz = GetGroundZ(px, py, rTele.v3Center.z);
 
 			vertices[i + 1].x = px;
-			vertices[i + 1].y = py;
+			vertices[i + 1].y = -py;
 			vertices[i + 1].z = pz;
 			vertices[i + 1].color = dwFillColor;
 		}
@@ -258,7 +259,7 @@ void CPythonTelegraph::RenderCone(const STelegraph& rTele, float fProgress)
 
 		float fCenterZ = GetGroundZ(rTele.v3Center.x, rTele.v3Center.y, rTele.v3Center.z);
 		lineVerts[0].x = rTele.v3Center.x;
-		lineVerts[0].y = rTele.v3Center.y;
+		lineVerts[0].y = -rTele.v3Center.y;
 		lineVerts[0].z = fCenterZ;
 		lineVerts[0].color = dwBorderColor;
 
@@ -270,7 +271,7 @@ void CPythonTelegraph::RenderCone(const STelegraph& rTele, float fProgress)
 			float pz = GetGroundZ(px, py, rTele.v3Center.z);
 
 			lineVerts[i + 1].x = px;
-			lineVerts[i + 1].y = py;
+			lineVerts[i + 1].y = -py;
 			lineVerts[i + 1].z = pz;
 			lineVerts[i + 1].color = dwBorderColor;
 		}
@@ -297,7 +298,7 @@ void CPythonTelegraph::RenderRect(const STelegraph& rTele, float fProgress)
 		float rx = rTele.v3Center.x + (lx * fCos - ly * fSin);
 		float ry = rTele.v3Center.y + (lx * fSin + ly * fCos);
 		outV.x = rx;
-		outV.y = ry;
+		outV.y = -ry;
 		outV.z = GetGroundZ(rx, ry, rTele.v3Center.z);
 		outV.color = color;
 	};

@@ -3037,6 +3037,19 @@ bool CHARACTER::UseMobSkill(unsigned int idx)
 		{
 			if (test_server)
 				sys_log(0, "               timing %ums", rInfo.dwTiming);
+#ifdef ENABLE_TELEGRAPH
+			// Warn everyone nearby where this delayed hit will land and when.
+			if (Telegraph::Worth(rInfo.dwTiming))
+			{
+				Telegraph::Warning warning{};
+				warning.vid = GetVID();
+				warning.x = pos.x;
+				warning.y = pos.y;
+				warning.radius = Telegraph::RadiusFor(pkSk->iSplashRange);
+				warning.delayMs = static_cast<uint16_t>(rInfo.dwTiming);
+				PacketAround(&warning, sizeof(warning));
+			}
+#endif
 
 			mob_skill_event_info* info = AllocEventInfo<mob_skill_event_info>();
 

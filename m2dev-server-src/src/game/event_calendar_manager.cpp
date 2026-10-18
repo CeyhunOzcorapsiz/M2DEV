@@ -12,6 +12,7 @@
 #include "buffer_manager.h"
 #include "utils.h"
 #include "ox_director.h"
+#include "questmanager.h"
 #include "../common/length.h"
 
 namespace
@@ -240,6 +241,15 @@ void CEventCalendarManager::Tick()
 	const struct tm local = LocalTime(now);
 	const uint8_t weekday = EventCalendar::WeekdayFromTm(local.tm_wday);
 	const uint16_t minute = static_cast<uint16_t>(local.tm_hour * 60 + local.tm_min);
+
+	// The whole server shares one sky; a GM can hold it with the day_manual flag.
+	quest::CQuestManager& quests = quest::CQuestManager::instance();
+	if (!quests.GetEventFlag("day_manual"))
+	{
+		const int night = EventCalendar::IsNight(minute) ? 1 : 0;
+		if (quests.GetEventFlag("day") != night)
+			quests.RequestSetEventFlag("day", night);
+	}
 
 	for (size_t i = 0; i < m_entries.size(); ++i)
 	{
