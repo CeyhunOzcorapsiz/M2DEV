@@ -1995,6 +1995,9 @@ class Interface(object):
 			self.wndExplorationMap.Open()
 
 	def ToggleDPSMeterWindow(self):
+		import chrmgr
+		if not hasattr(chrmgr, "GetDPSStats"):
+			return
 		if not self.wndDPSMeter:
 			try:
 				import uidpsmeter
@@ -2008,6 +2011,9 @@ class Interface(object):
 			self.wndDPSMeter.Open()
 
 	def OpenDeathRecapWindow(self):
+		import chrmgr
+		if not hasattr(chrmgr, "GetDeathRecap"):
+			return
 		if not self.wndDeathRecap:
 			try:
 				import uideathrecap
