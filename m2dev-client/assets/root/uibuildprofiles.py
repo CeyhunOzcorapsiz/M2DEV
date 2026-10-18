@@ -248,24 +248,43 @@ class BuildProfilesWindow(ui.BoardWithTitleBar):
             snd.PlaySound("sound/ui/click.wav")
             chat.AppendChat(chat.CHAT_TYPE_INFO, self.Text(f"[Build] Profil adı güncellendi: {newName}", f"[Build] Profile renamed to: {newName}"))
 
+    @staticmethod
+    def _Signature(cell):
+        """vnum + bonus lines + sockets: two copies of one item type are different items."""
+        vnum = player.GetItemIndex(cell)
+        attrs = [list(player.GetItemAttribute(cell, i)) for i in range(player.ATTRIBUTE_SLOT_MAX_NUM)]
+        sockets = [player.GetItemMetinSocket(cell, i) for i in range(player.METIN_SOCKET_MAX_NUM)]
+        return {"vnum": vnum, "attrs": attrs, "sockets": sockets}
+
+    @staticmethod
+    def _Same(cell, entry):
+        if player.GetItemIndex(cell) != entry.get("vnum", 0):
+            return False
+        # Profiles saved before signatures existed only know the vnum.
+        if "attrs" not in entry:
+            return True
+        current = BuildProfilesWindow._Signature(cell)
+        return current["attrs"] == entry.get("attrs") and current["sockets"] == entry.get("sockets")
+
     def _OnSaveCurrentBuild(self):
         savedItems = []
         # Record standard equipment slots
         for i in range(player.EQUIPMENT_PAGE_COUNT):
             slotNumber = player.EQUIPMENT_SLOT_START + i
-            vnum = player.GetItemIndex(slotNumber)
-            if vnum > 0:
-                savedItems.append({"slot": slotNumber, "vnum": vnum})
+            if player.GetItemIndex(slotNumber) > 0:
+                entry = self._Signature(slotNumber)
+                entry["slot"] = slotNumber
+                savedItems.append(entry)
 
         if app.ENABLE_NEW_EQUIPMENT_SYSTEM:
             for i in range(player.NEW_EQUIPMENT_SLOT_COUNT):
                 slotNumber = player.NEW_EQUIPMENT_SLOT_START + i
-                vnum = player.GetItemIndex(slotNumber)
-                if vnum > 0:
-                    savedItems.append({"slot": slotNumber, "vnum": vnum})
+                if player.GetItemIndex(slotNumber) > 0:
+                    entry = self._Signature(slotNumber)
+                    entry["slot"] = slotNumber
+                    savedItems.append(entry)
 
         self.profilesData[self.selectedProfile]["items"] = savedItems
-        self.profilesData[self.selectedProfile]["seal_preset"] = self.selectedProfile
         self._SaveProfiles()
 
         snd.PlaySound("sound/ui/loginbutton.wav")
@@ -296,14 +315,14 @@ class BuildProfilesWindow(ui.BoardWithTitleBar):
             if targetVnum <= 0:
                 continue
 
-            # If already wearing the item in targetSlot, continue
-            if player.GetItemIndex(targetSlot) == targetVnum:
+            # If already wearing this exact item in targetSlot, continue
+            if self._Same(targetSlot, entry):
                 continue
 
-            # Find matching item in inventory
+            # Find this exact item (same bonuses and sockets) in the inventory
             foundCell = -1
             for cell in range(totalInvCells):
-                if player.GetItemIndex(cell) == targetVnum:
+                if self._Same(cell, entry):
                     foundCell = cell
                     break
 
@@ -311,13 +330,7 @@ class BuildProfilesWindow(ui.BoardWithTitleBar):
                 net.SendItemUsePacket(foundCell)
                 swappedCount += 1
 
-        # Synchronize seal loadout if applicable
-        sealPreset = curProfile.get("seal_preset", self.selectedProfile)
-        if hasattr(net, "SendSealLoadout"):
-            try:
-                net.SendSealLoadout(sealPreset, 1) # apply action
-            except Exception:
-                pass
+        # Seal loadouts are applied from the Seal Vault; a profile never swaps seals on its own.
 
         snd.PlaySound("sound/ui/drop.wav")
         profileName = curProfile.get("name", f"Profil {self.selectedProfile + 1}")
