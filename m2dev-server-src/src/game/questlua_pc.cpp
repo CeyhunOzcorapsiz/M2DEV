@@ -6,6 +6,7 @@
 #include "sectree_manager.h"
 #include "char.h"
 #include "char_manager.h"
+#include "db.h"
 #include "affect.h"
 #include "item.h"
 #include "item_manager.h"
@@ -2504,6 +2505,23 @@ teleport_area:
 		lua_pushboolean(L,1);return 1;
 	}
 
+	// The Çırak chest chain belongs to the one character that received the account's starter
+	// reward (player.account_starter_reward.player_id); alts never get it. The check is async.
+	int pc_give_starter_chest(lua_State* L) {
+		LPCHARACTER ch=CQuestManager::instance().GetCurrentCharacterPtr();
+		if(!StarterRewards::Enabled || !ch || !ch->GetDesc() || ch->GetQuestFlag("starter.chest_given")) {lua_pushboolean(L,0);return 1;}
+		const DWORD pid=ch->GetPlayerID(), account=ch->GetDesc()->GetAccountTable().id;
+		DBManager::instance().FuncQuery([pid](SQLMsg* msg) {
+			LPCHARACTER c=CHARACTER_MANAGER::instance().FindByPID(pid);
+			if(!c || !msg || !msg->Get() || !msg->Get()->pSQLResult || mysql_num_rows(msg->Get()->pSQLResult)!=1) return;
+			MYSQL_ROW row=mysql_fetch_row(msg->Get()->pSQLResult);
+			if(!row || !row[0] || strtoul(row[0],nullptr,10)!=pid || c->GetQuestFlag("starter.chest_given")) return;
+			c->SetQuestFlag("starter.chest_given",1);   // marked before the chest is created
+			c->AutoGiveItem(StarterRewards::FirstChest,1);
+		}, "SELECT player_id FROM player.account_starter_reward WHERE account_id=%u AND player_id=%u", account, pid);
+		lua_pushboolean(L,1);return 1;
+	}
+
 	int pc_get_account( lua_State* L )
 	{
 		LPCHARACTER pChar = CQuestManager::instance().GetCurrentCharacterPtr();
@@ -2843,6 +2861,7 @@ teleport_area:
 			{ "get_account_id", pc_get_account_id	},
 			{ "starter_flow_enabled", pc_starter_flow_enabled },
 			{ "give_bound_starter_item", pc_give_bound_starter_item },
+			{ "give_starter_chest", pc_give_starter_chest },
 			{ "get_account",	pc_get_account		},
 			{ "get_level",		pc_get_level		},
 			{ "set_level",		pc_set_level		},

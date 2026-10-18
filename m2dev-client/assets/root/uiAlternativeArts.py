@@ -73,7 +73,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.titleText.SetParent(self.board)
 		self.titleText.SetPosition(10, 8)
 		self.titleText.SetPackedFontColor(COLOR_GOLD_LIGHT)
-		self.titleText.SetText("⚔ ALTERNATIVE ARTS")
+		self.titleText.SetText("ALTERNATIVE ARTS")
 		self.titleText.Show()
 
 		# Close button
@@ -152,7 +152,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.btnCycle.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
 		self.btnCycle.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
 		self.btnCycle.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
-		self.btnCycle.SetText("Sınıf Değiştir 🔁")
+		self.btnCycle.SetText("Sınıf Değiştir ")
 		self.btnCycle.SetEvent(ui.__mem_func__(self.CycleNextArt))
 		self.btnCycle.Show()
 
@@ -162,7 +162,7 @@ class AlternativeArtsHUD(ui.Window):
 		self.btnStack.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
 		self.btnStack.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
 		self.btnStack.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
-		self.btnStack.SetText("Yük Ekle ⚡")
+		self.btnStack.SetText("Yük Ekle ")
 		self.btnStack.SetEvent(ui.__mem_func__(self.TestAddStack))
 		self.btnStack.Show()
 

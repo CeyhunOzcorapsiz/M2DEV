@@ -10,70 +10,72 @@ import net
 import wndMgr
 import chat
 
+# zone_id is a server discovery_warp zone (cmd_general.cpp); level bands follow the monsters
+# the server actually spawns there (mapinfodata). Only systems that exist are suggested.
 LEVEL_ROUTES = [
     {
         "min_lvl": 1, "max_lvl": 20,
-        "zone_id": 1, "zone_name": "1. Köy (Şehir Çevresi)",
-        "desc": "Yabani Köpekler, Kurtlar ve Kaplanları avlayarak hızla 15-20 seviyeye ulaşın.",
-        "farm": "Temel zırh ve silahlarınızı +6 seviyesine yükseltin.",
-        "dungeon": "Henüz zindan gerekmez; 15 seviyede Çırak Sandığı II açın.",
-        "tip": "Başlangıçta verilen Cesaret Pelerini ile canavarları topluca kesin."
+        "zone_id": 1, "zone_name": "1. Köy çevresi",
+        "desc": "Kurtlar, ayılar ve kaplanlar (Sv. 3-21). Köy Gardiyanı başlangıç rehberini verir.",
+        "farm": "Çırak setini kuşan; Görünüm Arşivi kuşandıklarını kaydeder.",
+        "dungeon": "15. seviyeden sonra Kristal Savunması (Sistem Merkezi) açılır.",
+        "tip": "Başarımlar unvan kazandırır; Sistem Merkezi > Unvanlar."
     },
     {
         "min_lvl": 20, "max_lvl": 35,
-        "zone_id": 2, "zone_name": "2. Köy (Bakra / Bokjung / Yayang)",
-        "desc": "Yabani Okçular, Yabani Uzmanlar ve Generalleri keserek kasılın.",
-        "farm": "Vahşi Uzman ve Vahşi Okçulardan Dolunay Kılıcı ve KDP düşürün.",
-        "dungeon": "Kolay Maymun Zindanı (At Madalyonu farmı ile atınızı zırhlayın).",
-        "tip": "30. seviyeye ulaştığınızda Biyolog araştırmacısına gidip Ork Dişi görevini başlatın."
+        "zone_id": 2, "zone_name": "2. Köy çevresi",
+        "desc": "Yabani ve Siyah Rüzgar birlikleri (Sv. 26-35).",
+        "farm": "Yükseltmede eşya kırılmaz; başarısız denemeler İlerleme Puanı verir.",
+        "dungeon": "Maymun Zindanı Normal zorlukla başlar (F9 rehberi).",
+        "tip": "Rota Sözleşmeleri (K) günlük hedef verir; kör çekiliş yoktur."
     },
     {
         "min_lvl": 35, "max_lvl": 50,
-        "zone_id": 3, "zone_name": "Seungryong Vadisi (Siyah Orklar & Mistikler)",
-        "desc": "Ortadaki ada çevresindeki Siyah Orklar (SO) en hızlı parti kasılma alanıdır.",
-        "farm": "Ork Dişi teslimatlarını aksatmayın. Kutsama ve Ruh Taşı için Vadi metinlerini kesin.",
-        "dungeon": "Şeytan Kulesi (1-3. katlar) ve Normal Maymun Zindanı.",
-        "tip": "30 Lv. ortalama hasarlı silahınızı +9 yaparak PvE gücünüzü ikiye katlayın."
+        "zone_id": 10, "zone_name": "Seungryong Vadisi",
+        "desc": "Elit ork birlikleri (Sv. 34-48); Yongbi Çölü 39-50 aralığında ikinci seçenek.",
+        "farm": "Mühür Kasası (U) ile ilk mühürlerini besle.",
+        "dungeon": "Örümcek Zindanı (Sv. 50-56) ve Şeytan Kulesi girişleri NPC iledir.",
+        "tip": "Parti kurunca ganimet kuralını lider seçer."
     },
     {
         "min_lvl": 50, "max_lvl": 65,
-        "zone_id": 4, "zone_name": "Yongbi Çölü & Sohan Dağı & Örümcek Zindanı 1-2",
-        "desc": "Örümcek Zindanı 1. ve 2. kat pençeli örümcekler yüksek EXP sağlar.",
-        "farm": "Biyolog Lanet Kitabı ve Şeytan Hatırası görevleri için materyal toplayın.",
-        "dungeon": "Şeytan Kulesi 6. kat Demircisi (eşyalarınızı yükseltin) ve Kraliçe Örümcek.",
-        "tip": "Örümcek Zindanı için kask ve kalkanınıza 'Zehre Karşı Koyma' ve bloklama efsunlayın."
+        "zone_id": 12, "zone_name": "Hwang Tapınağı / Sohan Dağı",
+        "desc": "Hwang Tapınağı 53-59, Sohan Dağı 51-66 seviye canavarlar.",
+        "farm": "Efsun İnceltme (P) bir satırı iyileştirir; değer düşmez.",
+        "dungeon": "Şeytan Kulesi (Sv. 57-59) ve Örümcek Zindanı 2-3 (Sv. 60-68).",
+        "tip": "Grup Bulucu ile kanalında zindan grubu kurabilirsin."
     },
     {
-        "min_lvl": 65, "max_lvl": 75,
-        "zone_id": 5, "zone_name": "Doyyumhwan (Alev Diyarı) & Hayalet Orman",
-        "desc": "Alev Hayaletleri ve Savaşçıları yüksek hasar verir; Ateşe Karşı Dayanıklılık gereklidir.",
-        "farm": "65 Lv. silahları (Muharebe, Hortlak vb.) ve Çelik zırhları düşürme vakti.",
-        "dungeon": "Şeytan Kulesi Azrail tırmanışı (Kule 9. kat Azrail Sandığı).",
-        "tip": "Build Profilleri (B) ile 'Boss' ve 'Farm' ekipman setlerinizi ayırın."
+        "min_lvl": 65, "max_lvl": 80,
+        "zone_id": 15, "zone_name": "Hayalet Orman / Doyyumhwan",
+        "desc": "Hayalet Orman 67-71, Doyyumhwan 69-71, Kızıl Orman 76-82.",
+        "farm": "Sezon Yolculuğu görevleri avlanırken kendiliğinden ilerler.",
+        "dungeon": "Şeytan Katakombu (Sv. 79-82), giriş NPC'si ile.",
+        "tip": "Etkinlik Takvimindeki bonus saatlerinde avlan."
     },
     {
-        "min_lvl": 75, "max_lvl": 90,
-        "zone_id": 8, "zone_name": "Sürgün Mağarası 1. ve 2. Kat & Kızıl Orman",
-        "desc": "Setaou Savaşçıları ve Avcıları ile 75'ten 90'a kadar en verimli seviye atlama.",
-        "farm": "75 Lv. Zehir Kılıcı ve Çakram farmı. Şeytanlara Karşı Güçlü ve Şimşek Dayanıklılığı zorunludur.",
-        "dungeon": "Kıvrık Anahtar toplayarak Kristal Oda Beran-Setaou ejderha baskınlarına katılın.",
-        "tip": "DPS Ölçer (Shift+F12) ile Setaou'lara karşı farklı efsun kombinasyonlarını test edin."
+        "min_lvl": 80, "max_lvl": 95,
+        "zone_id": 16, "zone_name": "Kızıl Orman / Sürgün Mağarası",
+        "desc": "Kızıl Orman 76-82; Sürgün Mağarası 1-2 Setaou birlikleri 81-95 (NPC ile giriş).",
+        "farm": "Zindan zorluğunu Usta veya Efsane seçmek ödülü ve zorluğu artırır.",
+        "dungeon": "Alev Zindanı (Sv. 97-100) ve Kar Zindanı sonraki hedeflerdir.",
+        "tip": "DPS Ölçeri (Shift+F12) farklı dizilimleri karşılaştırmak için kullan."
     },
     {
-        "min_lvl": 90, "max_lvl": 105,
-        "zone_id": 9, "zone_name": "Ejderha Burnu, Gautama Uçurumu & Nefrit Körfezi",
-        "desc": "Yeni kıta haritalarında element canavarlarını avlayın (Ateş, Buz, Rüzgar, Toprak).",
-        "farm": "105 Seviye zırh/silah yükseltme materyalleri ve Kadim Mühürler.",
-        "dungeon": "Şeytan Katakombu, Nemere Gözetleme Kulesi ve Razadör Alev Mağarası.",
-        "tip": "Yıldız Haritası (F7) üzerinden Paragon ustalık puanlarınızı dağıtmayı unutmayın."
+        "min_lvl": 95, "max_lvl": 105,
+        "zone_id": 19, "zone_name": "Ejderha Burnu / Şafak Sisi Ormanı / Yıldırım Dağı",
+        "desc": "Ejderha Burnu 95-98, Kara Kum Körfezi 96-98, Şafak Sisi 98-101, Yıldırım Dağı 98-103.",
+        "farm": "Mühürleri +5'e kadar besle; dizilimlerini kaydet.",
+        "dungeon": "Alev ve Kar Zindanlarının Usta/Efsane zorlukları.",
+        "tip": "Bilgi Yarışması Bilge unvanını verir."
     },
     {
         "min_lvl": 105, "max_lvl": 300,
-        "zone_id": 10, "zone_name": "Kadim Zindanlar & Yüksek Seviye Paragon Alanları",
-        "desc": "Grup içeriği ve yüksek kademe zindanlar; elit boss avları.",
-        "farm": "Efsanevi Mühürler, Dönüşüm zırhları ve Zanaat Rotası tarifleri.",
-        "dungeon": "Zindan Rehberi (F9) üzerinden tüm zorluk modları açık yüksek kademe zindanlar.",
-        "tip": "Lonca ve parti arkadaşlarınızla kooperatif zindan zincirlerini tamamlayın."
+        "zone_id": 21, "zone_name": "Yıldırım Dağı ve zorluk kademeleri",
+        "desc": "Sunucudaki en güçlü av canavarları 98-105 seviyededir; ilerleme zorluk kademelerindedir.",
+        "farm": "Kristal Savunması 105 üstünde Usta, 200 üstünde Efsane ölçeğiyle çalışır.",
+        "dungeon": "Zindanların Efsane zorluğu ve Kadim Geçitler.",
+        "tip": "Sezonun son kademesi sezon unvanını verir."
     },
 ]
 
@@ -155,7 +157,7 @@ class JourneyGuideWindow(ui.Window):
         self.lblCardExpTitle = ui.TextLine()
         self.lblCardExpTitle.SetParent(self.cardExp)
         self.lblCardExpTitle.SetPosition(14, 8)
-        self.lblCardExpTitle.SetText("🎯 EN VERİMLİ KASILMA ALANI")
+        self.lblCardExpTitle.SetText("EN VERİMLİ KASILMA ALANI")
         self.lblCardExpTitle.SetFontColor(0.4, 0.9, 0.5)
         self.lblCardExpTitle.Show()
 
@@ -194,7 +196,7 @@ class JourneyGuideWindow(ui.Window):
         self.lblCardFarmTitle = ui.TextLine()
         self.lblCardFarmTitle.SetParent(self.cardFarm)
         self.lblCardFarmTitle.SetPosition(14, 8)
-        self.lblCardFarmTitle.SetText("⚔️ ÖNCELİKLİ GÜÇLENME & FARM HEDEFİ")
+        self.lblCardFarmTitle.SetText("ÖNCELİKLİ GÜÇLENME & FARM HEDEFİ")
         self.lblCardFarmTitle.SetFontColor(1.0, 0.65, 0.3)
         self.lblCardFarmTitle.Show()
 
@@ -216,7 +218,7 @@ class JourneyGuideWindow(ui.Window):
         self.lblCardDungTitle = ui.TextLine()
         self.lblCardDungTitle.SetParent(self.cardDungeon)
         self.lblCardDungTitle.SetPosition(14, 8)
-        self.lblCardDungTitle.SetText("🏰 ÖNERİLEN ZİNDAN & BOSS HEDEFİ")
+        self.lblCardDungTitle.SetText("ÖNERİLEN ZİNDAN & BOSS HEDEFİ")
         self.lblCardDungTitle.SetFontColor(0.4, 0.8, 1.0)
         self.lblCardDungTitle.Show()
 
@@ -238,7 +240,7 @@ class JourneyGuideWindow(ui.Window):
         self.lblCardTipTitle = ui.TextLine()
         self.lblCardTipTitle.SetParent(self.cardTip)
         self.lblCardTipTitle.SetPosition(14, 8)
-        self.lblCardTipTitle.SetText("💡 TAKTİKSEL TAVSİYE & İPUCU")
+        self.lblCardTipTitle.SetText("TAKTİKSEL TAVSİYE & İPUCU")
         self.lblCardTipTitle.SetFontColor(0.95, 0.85, 0.35)
         self.lblCardTipTitle.Show()
 

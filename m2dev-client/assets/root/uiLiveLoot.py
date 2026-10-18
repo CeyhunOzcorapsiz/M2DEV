@@ -80,7 +80,7 @@ class LiveLootAnalyzer(ui.Window):
 		self.title.SetParent(self.header)
 		self.title.SetPosition(8, 5)
 		self.title.SetPackedFontColor(COLOR_GOLD_LIGHT)
-		self.title.SetText("📊 CANLI LOOT & YANG ANALİZİ")
+		self.title.SetText("CANLI LOOT & YANG ANALİZİ")
 		self.title.Show()
 
 		# Min/Max button
@@ -182,7 +182,7 @@ class LiveLootAnalyzer(ui.Window):
 		self.btnReset.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
 		self.btnReset.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
 		self.btnReset.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-		self.btnReset.SetText("🔄 Oturumu Sıfırla")
+		self.btnReset.SetText("Oturumu Sıfırla")
 		self.btnReset.SetEvent(ui.__mem_func__(self.ResetSession))
 		self.btnReset.Show()
 

@@ -14,59 +14,35 @@ except ImportError:
 	app = _AppMock()
 
 TIPS = [
-	# Temel oynanış & Başlangıç
-	("Seviye 300'e kadar ekipman geliştirmenize gerek yok. Güç, seviyenizden ve efsunlarınızdan gelir.",
-	 "You don't need to upgrade equipment until level 300. Power comes from your level and enchantments."),
-	("F5 tuşuyla Keşif Haritası'nı açabilir, doğrudan haritalar arasında ışınlanabilirsiniz.",
-	 "Press F5 to open the Exploration Map and teleport directly between areas."),
-	("Shift tuşuna basılı tutarak bir eşyanın üzerine gelirseniz, detaylı formül ve kaynak bilgisini görebilirsiniz.",
-	 "Hold Shift while hovering over an item to see detailed formulas and source information."),
-	("Başlangıç sandığınızdaki +9 set, 300. seviyeye kadar yeterlidir.",
-	 "The +9 set in your starter chest is sufficient until level 300."),
-	("Yoldaşınız (pet) otomatik toplama yapabilir. Toplama menzilini Toplayıcı rolüyle artırın.",
-	 "Your companion (pet) can auto-loot. Increase pickup range with the Collector role."),
-
-	# Paragon & Gelişim
-	("Seviye 300'den sonra tüm tecrübe puanları Paragon barınıza akar. Paragon tavanı 1000'dir.",
-	 "After level 300, all experience flows into your Paragon bar. Paragon cap is 1000."),
-	("Paragon seviyeniz arttıkça yeni içerikler açılır: P50'de yeni ekipman, P350'de Büyük Portal.",
-	 "Higher Paragon unlocks new content: new gear at P50, Great Portal at P350."),
-	("Build profillerinizi kaydedip tek tuşla ekipman ve beceri diziliminizi değiştirebilirsiniz.",
-	 "Save your build profiles and switch equipment and skill setups with a single key."),
-	("İlk 3 Paragon sıfırlamanız ücretsizdir. Farklı build'leri denemekten çekinmeyin!",
-	 "Your first 3 Paragon resets are free. Don't hesitate to try different builds!"),
-
-	# Mühürler & Hüner Damgaları
-	("Kadim Mühürler, becerilerinizin davranışını tamamen değiştiren güçlü eşyalardır.",
-	 "Ancient Seals are powerful items that completely transform your skill behavior."),
-	("Aynı ekolden 3 mühür takarsanız Rezonans bonusu kazanırsınız; 6 mühür daha büyük bonus verir.",
-	 "Equip 3 seals from the same school for a Resonance bonus; 6 seals grant a larger bonus."),
-	("Roll İnceltme ile mühürünüzün tek bir roll satırını yeniden atabilirsiniz. Kötü sonuç çöp olmaz!",
-	 "Use Roll Refining to reroll a single stat line on your seal. Bad results are never wasted!"),
-	("Hüner Damgaları yetenek ağacınızı şekillendirir. İhtiyacınıza göre dağıtın.",
-	 "Talent Sigils shape your skill tree. Allocate them according to your playstyle."),
-
-	# Zanaat ve Ekonomi
-	("Zanaat Rotası'nda eşyalar bozulmaz. Her deneme bir İlerleme Puanı verir.",
-	 "Items never break in the Craft Route. Every attempt grants a Progress Point."),
-	("Pazar Aynası'nda fiyat geçmişini ve piyasa trendlerini takip edebilirsiniz.",
-	 "Track price history and market trends in the Market Mirror."),
-	("Rota Sözleşmeleri ile belirli ödüllere odaklanabilirsiniz — kör çekiliş yoktur.",
-	 "Focus on specific rewards with Route Contracts — no blind draws."),
-	("Gereksiz eşyaları parçalayarak Zanaat Tozu elde edebilir, yeni tariflerde kullanabilirsiniz.",
-	 "Dismantle unneeded gear for Craft Powder to use in new recipes."),
-
-	# Zindanlar & Savaş
-	("Zindanlarda anahtar veya kapı avı yok — hedefleriniz doğrudan HUD'da gösterilir.",
-	 "No key or door hunting in dungeons — your objectives are shown directly on HUD."),
-	("Boss saldırı uyarılarını (telegraph) takip edin; kırmızı alanlardan zamanında kaçın!",
-	 "Watch boss attack telegraphs; dodge out of red zones in time!"),
-	("Zindan tamamlandıktan sonra 'Tekrar Gir' düğmesiyle hemen yeni bir tura başlayabilirsiniz.",
-	 "After completing a dungeon, press 'Enter Again' to start a new run immediately."),
-	("Kadim Geçitler'de mutatörler her hafta değişir — her seferinde farklı bir deneyim.",
-	 "Mutators change weekly in the Ancient Passages — a different experience every time."),
-	("Grup oluşturarak zindanları daha hızlı temizleyebilir, ek ganimet şansı elde edebilirsiniz.",
-	 "Form a party to clear dungeons faster and earn bonus loot chances."),
+	# Every tip describes a system that exists on this server; keep it that way when adding new ones.
+	("F5 ile Keşif Haritasını açıp av bölgeleri arasında ücretsiz ışınlanabilirsin.",
+	 "Press F5 to open the Exploration Map and teleport between hunting areas for free."),
+	("Mühür Kasası U tuşuyla açılır. Aynı ekolden 3 ve 6 mühür Rezonans bonusu verir.",
+	 "The Seal Vault opens with U. Three or six seals of one school give a Resonance bonus."),
+	("Efsun İnceltme (P) bir efsun satırını iyileştirir; değer asla düşmez.",
+	 "Attribute Refinement (P) improves one bonus line; the value never drops."),
+	("Yükseltmede eşya kırılmaz. Başarısız her deneme İlerleme Puanı verir, 100 puanda başarı garanti.",
+	 "Upgrades never break items. Each failure gives progress; at 100 the next one succeeds."),
+	("Pazar Aynası, satılan eşyaların günlük fiyat geçmişini gösterir.",
+	 "The market mirror shows the daily price history of sold items."),
+	("Rota Sözleşmeleri belirli bir hedefe odaklanır; kör çekiliş yoktur.",
+	 "Route Contracts focus on a clear goal; there are no blind draws."),
+	("Etkinlik Takviminde sunucunun tecrübe, eşya ve yang bonusu saatlerini görebilirsin.",
+	 "The Event Calendar shows the server's experience, item and Yang bonus hours."),
+	("Bilgi Yarışması takvimde ilan edilir: Uriel ile katıl, doğruysa O, yanlışsa X tarafına geç.",
+	 "The quiz is announced on the calendar: join at Uriel, stand on O for true and X for false."),
+	("Sezon Yolculuğu tamamen ücretsizdir; günlük görevler her gün, haftalık görevler pazartesi yenilenir.",
+	 "The Season Journey is free; daily missions reset every day, weekly ones on Monday."),
+	("Kristal Savunmasında mührün yanında canlı kalan her canavar onu aşındırır; dalgaları hızlı temizle.",
+	 "In Seal Defense every monster alive near the seal wears it down; clear waves fast."),
+	("Başarımlar unvan kazandırır; seçtiğin unvanı çevrendeki herkes görür.",
+	 "Achievements earn titles; everyone around you sees the title you choose."),
+	("Parti lideri ganimet kuralını seçer: Sırayla, Serbest veya Rastgele.",
+	 "The party leader picks the loot rule: round robin, free for all or random."),
+	("K17 zindanlarında anahtar ve kapı avı yok; hedef ve süre HUD'da görünür.",
+	 "K17 dungeons have no key or door hunts; the goal and time are on the HUD."),
+	("Kuşandığın zırh ve silahların görünümü Görünüm Arşivine eklenir; istediğinde başka eşyada gösterebilirsin.",
+	 "Armour and weapons you wear join your Appearance Archive; you can show them on other items."),
 ]
 
 # Map name -> (TR display name, EN display name, suggested level range)
@@ -91,7 +67,7 @@ MAP_DISPLAY_NAMES = {
 	"metin2_map_n_flame_01":              ("Alev Toprakları",         "Flame Lands",             "90-110"),
 	"season2/metin2_map_n_flame_02":      ("Lav Kıyısı",              "Lava Shore",              "110-130"),
 	"metin2_map_n_flame_dungeon_01":      ("Araf Katakombu",          "Purgatory Dungeon",       "130-160"),
-	"metin2_map_n_snow_dungeon_01":       ("Nemere Gözetleme Kulesi", "Nemere Watchtower",       "140-170"),
+	"metin2_map_n_snow_dungeon_01":       ("Kar Zindanı",             "Snow Dungeon",            ""),
 	# Ormanlar ve Mağaralar
 	"metin2_map_milgyo":                  ("Milgyo Mağarası",         "Milgyo Cave",             "80-100"),
 	"metin2_map_trent":                   ("Orman Kapısı",            "Forest Gate",             "90-105"),
@@ -246,13 +222,18 @@ def GetMapDisplayName(mapName, isTurkish=True):
 	"""Returns formatted display name with level recommendation, e.g. 'Yongan Köyü (Seviye 1-30)'."""
 	if not mapName:
 		return ""
+	# Level ranges come from the server's spawn data (mapinfodata); never from a hand-written band.
+	try:
+		import mapinfodata
+		info = mapinfodata.Lookup(mapName.split("/")[-1])
+	except ImportError:
+		info = None
+	if info:
+		label = "Seviye" if isTurkish else "Level"
+		return "%s (%s %s)" % (info[0] if isTurkish else info[1], label, info[2])
 	if mapName in MAP_DISPLAY_NAMES:
-		tr_name, en_name, level_range = MAP_DISPLAY_NAMES[mapName]
-		name = tr_name if isTurkish else en_name
-		if level_range:
-			label = "Seviye" if isTurkish else "Level"
-			return "%s (%s %s)" % (name, label, level_range)
-		return name
+		tr_name, en_name, _unverifiedRange = MAP_DISPLAY_NAMES[mapName]
+		return tr_name if isTurkish else en_name
 
 	# Fallback: pretty-print the map identifier
 	clean = mapName.split("/")[-1].replace("metin2_map_", "").replace("map_", "").replace("_", " ").title()

@@ -629,7 +629,7 @@ class CreateCharacterWindow(ui.Window):
 		if net.IsInsultIn(name):
 			return False, localeInfo.CREATE_ERROR_INSULT_NAME, self.COLOR_VALID_ERR
 
-		msg = getattr(localeInfo, "CREATE_NAME_VALID", "✔ Isim kullanilabilir")
+		msg = getattr(localeInfo, "CREATE_NAME_VALID", "Isim kullanilabilir")
 		return True, msg, self.COLOR_VALID_OK
 
 	def __CheckCreateCharacter(self, name):
