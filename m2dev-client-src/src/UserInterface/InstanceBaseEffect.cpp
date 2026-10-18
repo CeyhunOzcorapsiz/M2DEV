@@ -77,16 +77,16 @@ void CInstanceBase::AddDamageEffect(DWORD damage, BYTE flag, BOOL bSelf, BOOL bT
 			return;
 
 		DWORD dwCurTime = CTimer::Instance().GetCurrentMillisecond();
-		if ((iDamageStyle == 1 || iDamageStyle == 0) && !m_DamageQueue.empty() && (dwCurTime - m_dwLastDamageTime < 100))
+		if (iDamageStyle == 1 && !m_DamageQueue.empty() && (dwCurTime - m_dwLastDamageTime < 100))
 		{
 			SEffectDamage & rLast = m_DamageQueue.back();
 			if (rLast.bSelf == bSelf && rLast.bTarget == bTarget &&
 				!(flag & (DAMAGE_DODGE | DAMAGE_BLOCK)) &&
-				!(rLast.flag & (DAMAGE_DODGE | DAMAGE_BLOCK)))
+				!(rLast.flag & (DAMAGE_DODGE | DAMAGE_BLOCK)) &&
+				damage <= 0xffffffffu - rLast.damage)
 			{
 				rLast.damage += damage;
 				rLast.flag |= flag;
-				m_dwLastDamageTime = dwCurTime;
 				return;
 			}
 		}
