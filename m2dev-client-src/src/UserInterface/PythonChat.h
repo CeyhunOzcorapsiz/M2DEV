@@ -86,7 +86,7 @@ class CPythonChat : public CSingleton<CPythonChat>, public IAbstractChat
 		enum
 		{
 			CHAT_LINE_MAX_NUM = 300,
-			CHAT_LINE_COLOR_ARRAY_MAX_NUM = 3,
+			CHAT_LINE_COLOR_ARRAY_MAX_NUM = 16,
 		};
 
 		typedef struct SChatLine

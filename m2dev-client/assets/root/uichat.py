@@ -401,9 +401,27 @@ class ChatInputSet(ui.Window):
 	def __init__(self):
 		ui.Window.__init__(self)
 		self.SetWindowName("ChatInputSet")
+		self.owner = None
 
 		InsertChatInputSetWindow(self)
 		self.__Create()
+
+	def SetOwner(self, owner):
+		self.owner = owner
+
+	def SyncWithTab(self, chatMode, prefix):
+		if not self.chatLine:
+			return
+		self.chatLine.SetChatMode(chatMode)
+		text = self.chatLine.GetText()
+		if not text:
+			self.chatLine.SetText(prefix)
+		elif text[0] in ("#", "%", "!"):
+			self.chatLine.SetText(prefix + text[1:])
+		elif prefix and not text.startswith(prefix):
+			self.chatLine.SetText(prefix + text)
+		self.chatLine.SetEndPosition()
+		self.chatModeButton.SetText(self.chatLine.GetCurrentChatModeName())
 
 	def __del__(self):
 		ui.Window.__del__(self)
@@ -481,8 +499,11 @@ class ChatInputSet(ui.Window):
 		RefreshChatMode()
 
 	def OnRefreshChatMode(self):
-		self.chatLine.ChangeChatMode()
-		self.chatModeButton.SetText(self.chatLine.GetCurrentChatModeName())
+		if getattr(self, "owner", None) and hasattr(self.owner, "SelectNextChatTab"):
+			self.owner.SelectNextChatTab()
+		else:
+			self.chatLine.ChangeChatMode()
+			self.chatModeButton.SetText(self.chatLine.GetCurrentChatModeName())
 
 	def SetChatFocus(self):
 		self.chatLine.SetFocus()
@@ -558,6 +579,50 @@ class ChatWindow(ui.Window):
 			self.owner.SetTop()
 			self.topFlag = False
 
+	TAB_ALL = 0
+	TAB_PARTY = 1
+	TAB_GUILD = 2
+	TAB_MARKET = 3
+	TAB_SYSTEM = 4
+	TAB_COUNT = 5
+
+	TAB_MODES = [
+		(
+			chat.CHAT_TYPE_TALKING,
+			chat.CHAT_TYPE_INFO,
+			chat.CHAT_TYPE_NOTICE,
+			chat.CHAT_TYPE_PARTY,
+			chat.CHAT_TYPE_GUILD,
+			chat.CHAT_TYPE_COMMAND,
+			chat.CHAT_TYPE_SHOUT,
+			chat.CHAT_TYPE_WHISPER,
+		), # TAB_ALL
+		(
+			chat.CHAT_TYPE_PARTY,
+			chat.CHAT_TYPE_NOTICE,
+		), # TAB_PARTY
+		(
+			chat.CHAT_TYPE_GUILD,
+			chat.CHAT_TYPE_NOTICE,
+		), # TAB_GUILD
+		(
+			chat.CHAT_TYPE_SHOUT,
+			chat.CHAT_TYPE_NOTICE,
+		), # TAB_MARKET
+		(
+			chat.CHAT_TYPE_INFO,
+			chat.CHAT_TYPE_NOTICE,
+		), # TAB_SYSTEM
+	]
+
+	TAB_DEFAULTS = [
+		{"chat_mode": chat.CHAT_TYPE_TALKING, "prefix": ""},   # TAB_ALL
+		{"chat_mode": chat.CHAT_TYPE_PARTY,   "prefix": "#"},  # TAB_PARTY
+		{"chat_mode": chat.CHAT_TYPE_GUILD,   "prefix": "%"},  # TAB_GUILD
+		{"chat_mode": chat.CHAT_TYPE_SHOUT,   "prefix": "!"},  # TAB_MARKET
+		{"chat_mode": chat.CHAT_TYPE_TALKING, "prefix": ""},   # TAB_SYSTEM
+	]
+
 	def __init__(self):
 		ui.Window.__init__(self)
 		self.AddFlag("float")
@@ -566,8 +631,34 @@ class ChatWindow(ui.Window):
 		self.__RegisterChatColorDict()
 
 		self.boardState = chat.BOARD_STATE_VIEW
-		self.chatID = chat.CreateChatSet(chat.CHAT_SET_CHAT_WINDOW)
-		chat.SetBoardState(self.chatID, chat.BOARD_STATE_VIEW)
+		self.activeTabIndex = self.TAB_ALL
+		self.tabChatIDs = [chat.CHAT_SET_CHAT_WINDOW, 2, 3, 4, 5]
+		self.chatID = self.tabChatIDs[self.activeTabIndex]
+		self.tabButtonList = []
+		self.lastSeenLineCounts = [0, 0, 0, 0, 0]
+		self.hasUnreadMessages = [False, False, False, False, False]
+
+		# Initialize all tab chat sets
+		ALL_MODES = (
+			chat.CHAT_TYPE_TALKING,
+			chat.CHAT_TYPE_INFO,
+			chat.CHAT_TYPE_NOTICE,
+			chat.CHAT_TYPE_PARTY,
+			chat.CHAT_TYPE_GUILD,
+			chat.CHAT_TYPE_COMMAND,
+			chat.CHAT_TYPE_SHOUT,
+			chat.CHAT_TYPE_WHISPER,
+		)
+		for tabIdx, cid in enumerate(self.tabChatIDs):
+			chat.CreateChatSet(cid)
+			chat.SetBoardState(cid, chat.BOARD_STATE_VIEW)
+
+			allowed = set(self.TAB_MODES[tabIdx])
+			for m in ALL_MODES:
+				if m in allowed:
+					chat.EnableChatMode(cid, m)
+				else:
+					chat.DisableChatMode(cid, m)
 
 		self.xBar = 0
 		self.yBar = 0
@@ -583,6 +674,7 @@ class ChatWindow(ui.Window):
 		chatInputSet.SetEscapeEvent(ui.__mem_func__(self.CloseChat))
 		chatInputSet.SetReturnEvent(ui.__mem_func__(self.CloseChat))
 		chatInputSet.SetSize(550, 25)
+		chatInputSet.SetOwner(self)
 		self.chatInputSet = chatInputSet
 
 		btnSendWhisper = ui.Button()
@@ -628,16 +720,98 @@ class ChatWindow(ui.Window):
 		imgChatBarMiddle.Show()
 		self.imgChatBarMiddle = imgChatBarMiddle
 
+		# Build tab buttons on sizing bar
+		TAB_WIDTH = 52
+		TAB_HEIGHT = 19
+		TAB_X_START = 8
+		TAB_Y = 1
+		TAB_GAP = 2
+
+		for i in range(self.TAB_COUNT):
+			btn = ui.RadioButton()
+			btn.SetParent(self.btnChatSizing)
+			btn.SetPosition(TAB_X_START + i * (TAB_WIDTH + TAB_GAP), TAB_Y)
+			btn.SetUpVisual("d:/ymir work/ui/game/windows/tab_button_middle_01.sub")
+			btn.SetOverVisual("d:/ymir work/ui/game/windows/tab_button_middle_02.sub")
+			btn.SetDownVisual("d:/ymir work/ui/game/windows/tab_button_middle_03.sub")
+			btn.SetText(self.__GetTabName(i))
+			btn.SetEvent(lambda idx=i: self.SelectChatTab(idx))
+			btn.Show()
+			self.tabButtonList.append(btn)
+
+		if self.tabButtonList:
+			self.tabButtonList[0].Down()
+			self.tabButtonList[0].SetTextColor(0xFFF2D16E)
+
+		localeInfo.RegisterReloadCallback(self._ReloadTabNames)
+
 		scrollBar = ui.ScrollBar()
 		scrollBar.AddFlag("float")
 		scrollBar.SetScrollEvent(ui.__mem_func__(self.OnScroll))
 		self.scrollBar = scrollBar
 
 		self.Refresh()
-		self.chatInputSet.RefreshPosition() # RTL 시 위치를 제대로 잡으려면 위치 갱신이 필요하다
+		self.chatInputSet.RefreshPosition()
 	
 	def __del__(self):
 		ui.Window.__del__(self)
+
+	def __GetTabName(self, idx, hasUnread=False):
+		NAMES = [
+			getattr(localeInfo, "CHAT_ALL", "Genel"),
+			getattr(localeInfo, "CHAT_PARTY", "Grup"),
+			getattr(localeInfo, "CHAT_GUILD", "Lonca"),
+			getattr(localeInfo, "CHAT_MARKET", "Pazar"),
+			getattr(localeInfo, "CHAT_SYSTEM", "Sistem"),
+		]
+		base = NAMES[idx] if idx < len(NAMES) else ""
+		if hasUnread and idx != self.activeTabIndex:
+			return base + " *"
+		return base
+
+	def _ReloadTabNames(self):
+		for i, btn in enumerate(self.tabButtonList):
+			btn.SetText(self.__GetTabName(i, self.hasUnreadMessages[i]))
+
+	def SelectChatTab(self, tabIndex):
+		if tabIndex < 0 or tabIndex >= self.TAB_COUNT:
+			return
+
+		self.activeTabIndex = tabIndex
+		self.chatID = self.tabChatIDs[tabIndex]
+
+		# Clear unread status
+		self.hasUnreadMessages[tabIndex] = False
+		self.lastSeenLineCounts[tabIndex] = chat.GetLineCount(self.chatID)
+
+		# Update button states & colors
+		for i, btn in enumerate(self.tabButtonList):
+			btn.SetText(self.__GetTabName(i, self.hasUnreadMessages[i]))
+			if i == tabIndex:
+				btn.Down()
+				btn.SetTextColor(0xFFF2D16E)
+			else:
+				btn.SetUp()
+				if self.hasUnreadMessages[i]:
+					btn.SetTextColor(0xFFFFD54F)
+				else:
+					btn.SetTextColor(0xFFE0E0E0)
+
+		# Reset scroll position
+		self.scrollBarPos = 1.0
+		self.scrollBar.SetPos(1.0)
+		chat.SetEndPos(self.chatID, 1.0)
+
+		# Sync input line if chat is open
+		if self.chatInputSet and self.IsEditMode():
+			cfg = self.TAB_DEFAULTS[tabIndex]
+			self.chatInputSet.SyncWithTab(cfg["chat_mode"], cfg["prefix"])
+
+		self.Refresh()
+
+	def SelectNextChatTab(self):
+		nextTab = (self.activeTabIndex + 1) % self.TAB_COUNT
+		self.SelectChatTab(nextTab)
 
 	def __RegisterChatColorDict(self):
 		CHAT_COLOR_DICT = {
@@ -663,25 +837,28 @@ class ChatWindow(ui.Window):
 		self.btnSendWhisper = 0
 		self.btnChatLog = 0
 		self.btnChatSizing = 0
+		self.tabButtonList = []
 
 	################
 	## Open & Close
 	def OpenChat(self):
 		self.SetSize(self.CHAT_WINDOW_WIDTH, 25)
-		chat.SetBoardState(self.chatID, chat.BOARD_STATE_EDIT)
-		self.boardState = chat.BOARD_STATE_EDIT
 
 		(x, y, width, height) = self.GetRect()
 		(btnX, btnY) = self.btnChatSizing.GetGlobalPosition()
 
-		if app.IsRTL():
-			chat.SetAlign(self.chatID, 1)
-			chat.SetPosition(self.chatID, x + width - 10, y)
-		else:
-			chat.SetAlign(self.chatID, 0)
-			chat.SetPosition(self.chatID, x + 10, y)
+		for cid in self.tabChatIDs:
+			chat.SetBoardState(cid, chat.BOARD_STATE_EDIT)
+			if app.IsRTL():
+				chat.SetAlign(cid, 1)
+				chat.SetPosition(cid, x + width - 10, y)
+			else:
+				chat.SetAlign(cid, 0)
+				chat.SetPosition(cid, x + 10, y)
+			chat.SetHeight(cid, y - btnY - self.EDIT_LINE_HEIGHT + 100)
 
-		chat.SetHeight(self.chatID, y - btnY - self.EDIT_LINE_HEIGHT + 100)
+		self.boardState = chat.BOARD_STATE_EDIT
+		self.chatID = self.tabChatIDs[self.activeTabIndex]
 
 		if self.IsShow():
 			self.btnChatSizing.Show()
@@ -698,18 +875,23 @@ class ChatWindow(ui.Window):
 		self.chatInputSet.SetTop()
 		self.SetTop()
 
-	def CloseChat(self):
-		chat.SetBoardState(self.chatID, chat.BOARD_STATE_VIEW)
-		self.boardState = chat.BOARD_STATE_VIEW
+		cfg = self.TAB_DEFAULTS[self.activeTabIndex]
+		self.chatInputSet.SyncWithTab(cfg["chat_mode"], cfg["prefix"])
 
+	def CloseChat(self):
 		(x, y, width, height) = self.GetRect()
 
-		if app.IsRTL():
-			chat.SetAlign(self.chatID, 1)
-			chat.SetPosition(self.chatID, x + width - 10, y + self.EDIT_LINE_HEIGHT)
-		else:
-			chat.SetAlign(self.chatID, 0)
-			chat.SetPosition(self.chatID, x + 10, y + self.EDIT_LINE_HEIGHT)
+		for cid in self.tabChatIDs:
+			chat.SetBoardState(cid, chat.BOARD_STATE_VIEW)
+			if app.IsRTL():
+				chat.SetAlign(cid, 1)
+				chat.SetPosition(cid, x + width - 10, y + self.EDIT_LINE_HEIGHT)
+			else:
+				chat.SetAlign(cid, 0)
+				chat.SetPosition(cid, x + 10, y + self.EDIT_LINE_HEIGHT)
+
+		self.boardState = chat.BOARD_STATE_VIEW
+		self.chatID = self.tabChatIDs[self.activeTabIndex]
 
 		self.SetSize(self.CHAT_WINDOW_WIDTH, 0)
 
@@ -773,15 +955,16 @@ class ChatWindow(ui.Window):
 		self.heightBar = y - btnY + self.EDIT_LINE_HEIGHT
 		self.curHeightBar = self.heightBar
 
-		if app.IsRTL():
-			chat.SetAlign(self.chatID, 1)
-			chat.SetPosition(self.chatID, x + width - 10, y)
-		else:
-			chat.SetAlign(self.chatID, 0)
-			chat.SetPosition(self.chatID, x + 10, y)
+		for cid in self.tabChatIDs:
+			if app.IsRTL():
+				chat.SetAlign(cid, 1)
+				chat.SetPosition(cid, x + width - 10, y)
+			else:
+				chat.SetAlign(cid, 0)
+				chat.SetPosition(cid, x + 10, y)
 
-		chat.SetHeight(self.chatID, y - btnY - self.EDIT_LINE_HEIGHT)
-		chat.ArrangeShowingChat(self.chatID)
+			chat.SetHeight(cid, y - btnY - self.EDIT_LINE_HEIGHT)
+			chat.ArrangeShowingChat(cid)
 
 		if btnY > y:
 			self.btnChatSizing.SetPosition(btnX, y)
@@ -792,14 +975,15 @@ class ChatWindow(ui.Window):
 		(btnX, btnY) = self.btnChatSizing.GetGlobalPosition()
 		textAreaHeight = self.visibleLineCount * chat.GetLineStep(self.chatID)
 
-		if app.IsRTL():
-			chat.SetAlign(self.chatID, 1)
-			chat.SetPosition(self.chatID, x + width - 10, y + self.EDIT_LINE_HEIGHT)
-		else:
-			chat.SetAlign(self.chatID, 0)
-			chat.SetPosition(self.chatID, x + 10, y + self.EDIT_LINE_HEIGHT)
+		for cid in self.tabChatIDs:
+			if app.IsRTL():
+				chat.SetAlign(cid, 1)
+				chat.SetPosition(cid, x + width - 10, y + self.EDIT_LINE_HEIGHT)
+			else:
+				chat.SetAlign(cid, 0)
+				chat.SetPosition(cid, x + 10, y + self.EDIT_LINE_HEIGHT)
 
-		chat.SetHeight(self.chatID, y - btnY - self.EDIT_LINE_HEIGHT + 100)
+			chat.SetHeight(cid, y - btnY - self.EDIT_LINE_HEIGHT + 100)
 
 		if self.boardState == chat.BOARD_STATE_EDIT:
 			textAreaHeight += 45
@@ -823,6 +1007,19 @@ class ChatWindow(ui.Window):
 				chat.Update(self.chatID)
 
 	def OnRender(self):
+		# Check unread messages across inactive tabs
+		for i, cid in enumerate(self.tabChatIDs):
+			if i != self.activeTabIndex:
+				curCount = chat.GetLineCount(cid)
+				if curCount > self.lastSeenLineCounts[i]:
+					if not self.hasUnreadMessages[i]:
+						self.hasUnreadMessages[i] = True
+						if i < len(self.tabButtonList):
+							self.tabButtonList[i].SetText(self.__GetTabName(i, True))
+							self.tabButtonList[i].SetTextColor(0xFFFFD54F)
+			else:
+				self.lastSeenLineCounts[i] = chat.GetLineCount(cid)
+
 		if chat.GetVisibleLineCount(self.chatID) != self.visibleLineCount:
 			self.visibleLineCount = chat.GetVisibleLineCount(self.chatID)
 			self.Refresh()

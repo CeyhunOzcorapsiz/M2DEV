@@ -558,10 +558,13 @@ void CPythonChat::AppendChat(int iType, const char * c_szChat)
 		}
 		else// if (BOARD_STATE_VIEW == pChatSet->m_iBoardState)
 		{
-			pChatSet->m_ShowingChatLineList.push_back(pChatLine);
-			if (pChatSet->m_ShowingChatLineList.size() > CHAT_LINE_MAX_NUM)
+			if (pChatSet->CheckMode(pChatLine->iType))
 			{
-				pChatSet->m_ShowingChatLineList.pop_front();
+				pChatSet->m_ShowingChatLineList.push_back(pChatLine);
+				if (pChatSet->m_ShowingChatLineList.size() > CHAT_LINE_MAX_NUM)
+				{
+					pChatSet->m_ShowingChatLineList.pop_front();
+				}
 			}
 		}
 	}
