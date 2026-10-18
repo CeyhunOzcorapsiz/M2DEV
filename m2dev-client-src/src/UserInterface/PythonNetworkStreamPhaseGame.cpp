@@ -4875,6 +4875,47 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_LFG
+bool CPythonNetworkStream::SendLfgRequest(const Lfg::Request& request)
+{
+    return m_strPhase == "Game" && Lfg::Valid(request) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvLfg()
+{
+    Lfg::Head head{};
+    if (!Peek(sizeof(head), &head)) return false;
+    const size_t total = sizeof(head) + size_t(head.count) * sizeof(Lfg::Entry) + size_t(head.applicants) * sizeof(Lfg::Applicant);
+    if (!Lfg::ValidHead(head, total))
+    {
+        TraceError("LFG: invalid packet (count %u, applicants %u, length %u)", head.count, head.applicants, head.length);
+        ClearRecvBuffer();
+        return false;
+    }
+    if (!Peek(total)) return false;
+    Recv(sizeof(head));
+    auto text = [](const char* s, size_t n) { return PyUnicode_DecodeUTF8(s, strnlen(s, n), "replace"); };
+    PyObject* entries = PyTuple_New(head.count);
+    for (uint8_t i = 0; i < head.count; ++i)
+    {
+        Lfg::Entry e{};
+        Recv(sizeof(e), &e);
+        PyTuple_SetItem(entries, i, Py_BuildValue("(IINiiiiiiiiN)", e.id, e.leaderPid, text(e.leaderName, sizeof(e.leaderName)),
+            int(e.leaderLevel), int(e.minLevel), int(e.goal), int(e.classes), int(e.members), int(e.applied), int(e.mine),
+            int(e.minutesLeft), text(e.note, sizeof(e.note))));
+    }
+    PyObject* applicants = PyTuple_New(head.applicants);
+    for (uint8_t i = 0; i < head.applicants; ++i)
+    {
+        Lfg::Applicant a{};
+        Recv(sizeof(a), &a);
+        PyTuple_SetItem(applicants, i, Py_BuildValue("(INii)", a.pid, text(a.name, sizeof(a.name)), int(a.level), int(a.job)));
+    }
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_Lfg",
+        Py_BuildValue("(IiiNN)", head.sequence, int(head.action), int(head.status), entries, applicants));
+    return true;
+}
+#endif
 #ifdef ENABLE_PARTY_LOOT
 bool CPythonNetworkStream::SendPartyLootMode(uint8_t mode)
 {

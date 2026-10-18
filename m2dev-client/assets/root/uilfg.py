@@ -1,363 +1,278 @@
 # -*- coding: utf-8 -*-
+"""D2.2 Grup Bulucu: group listings on this channel, kept by the server.
+
+Applying only asks; the leader accepts, and the applicant then joins through the normal party
+invite, so every party rule still applies. Nothing here is decided by the client.
 """
-uilfg.py - Zindan Grup Bulucu ve LFG Lobisi (D2.2)
-Zindanlar için takım arama, lobi kurma, rol seçimi ve doğrudan parti oluşturma arayüzü.
-"""
-import ui
-import player
+
+import app
 import net
-import wndMgr
-import chat
+import ui
+from uimodern import ModernBoardWithTitleBar, CreateButton, COLORS
 
-DUNGEONS = [
-    {"id": "tower", "name": "Şeytan Kulesi", "min_lvl": 40, "icon": "💀", "max_party": 8},
-    {"id": "baroness", "name": "Örümcek Barones İni", "min_lvl": 50, "icon": "🕷️", "max_party": 8},
-    {"id": "catacomb", "name": "Şeytan Katakombu", "min_lvl": 75, "icon": "🗝️", "max_party": 8},
-    {"id": "dragon", "name": "Kristal Oda (Beran-Setaou)", "min_lvl": 75, "icon": "🐉", "max_party": 8},
-    {"id": "nemere", "name": "Nemere Gözetleme Kulesi", "min_lvl": 100, "icon": "❄️", "max_party": 8},
-    {"id": "razador", "name": "Razadör Alev Mağarası", "min_lvl": 100, "icon": "🔥", "max_party": 8},
-    {"id": "ancient", "name": "Kadim Geçit Zindanları", "min_lvl": 120, "icon": "🌀", "max_party": 8},
-]
+ACTION_LIST, ACTION_CREATE, ACTION_REMOVE, ACTION_APPLY, ACTION_ACCEPT, ACTION_DECLINE = range(1, 7)
+GOALS = ("Serbest av", "Maymun Zindanı", "Alev Zindanı", "Kar Zindanı", "Şeytan Katakombu", "Şeytan Kulesi", "Metin avı")
+JOBS = ("Savaşçı", "Ninja", "Sura", "Şaman")
+STATUS = ("", "İstek geçersiz.", "Biraz yavaş: tekrar dene.", "İlan veya başvuru artık yok.", "Parti dolu.",
+	"Seviyen ilan için düşük.", "Sınıfın bu ilanda aranmıyor.", "Zaten bir ilanın var.", "Bunu yalnız parti lideri yapabilir.",
+	"Zaten bir partidesin.", "Bu ilana zaten başvurdun.", "İlanın başvuru sınırı dolu.", "Kanalda ilan sınırı dolu.")
+ROWS = 9
+APPLICANT_ROWS = 6
+REFRESH_SECONDS = 15.0
+COLOR_TEXT = 0xffe8edf5
+COLOR_HINT = 0xffb8c2d1
+COLOR_MINE = 0xff7bd88f
 
-ROLES = ["🌐 Herhangi", "🛡️ Tank", "⚔️ Hasar (DPS)", "💖 Şifacı / Destek"]
 
-# Shared active lobby registry
-ACTIVE_LOBBIES = []  # Await the server lobby service; never seed fictitious players.
+def ClassText(mask):
+	if not mask:
+		return "Herkes"
+	return ", ".join(name for bit, name in enumerate(JOBS) if mask & (1 << bit))
 
-class LFGWindow(ui.Window):
-    def __init__(self, interface=None):
-        ui.Window.__init__(self)
-        self.interface = interface
-        self.selectedTab = 0
-        self.selectedDungeonIdx = 0
-        self.selectedRoleIdx = 0
-        self.__BuildUI()
 
-    def __del__(self):
-        ui.Window.__del__(self)
+class LFGWindow(ModernBoardWithTitleBar):
+	WIDTH = 640
+	HEIGHT = 470
 
-    def Destroy(self):
-        self.Hide()
+	def __init__(self, interface=None):
+		ModernBoardWithTitleBar.__init__(self)
+		self.interface = interface
+		self.SetSize(self.WIDTH, self.HEIGHT)
+		self.AddFlag("movable")
+		self.AddFlag("float")
+		self.SetTitleName("Grup Bulucu")
+		self.SetCloseEvent(ui.__mem_func__(self.Close))
+		self.sequence = 0
+		self.entries = []
+		self.applicants = []
+		self.goal = 0
+		self.classes = 0
+		self.tab = 0
+		self.lastRequest = -REFRESH_SECONDS
+		self.__Build()
+		self.SetCenterPosition()
 
-    def __BuildUI(self):
-        WIDTH = 680
-        HEIGHT = 480
-        self.SetSize(WIDTH, HEIGHT)
-        self.SetPosition((wndMgr.GetScreenWidth() - WIDTH) // 2, (wndMgr.GetScreenHeight() - HEIGHT) // 2)
-        self.AddFlag("movable")
-        self.AddFlag("float")
+	def __del__(self):
+		ModernBoardWithTitleBar.__del__(self)
 
-        # Board
-        self.board = ui.Bar()
-        self.board.SetParent(self)
-        self.board.SetPosition(0, 0)
-        self.board.SetSize(WIDTH, HEIGHT)
-        self.board.SetColor(0xF00D121B)
-        self.board.Show()
+	def Destroy(self):
+		self.Hide()
 
-        # Header Bar
-        self.headerBar = ui.Bar()
-        self.headerBar.SetParent(self)
-        self.headerBar.SetPosition(2, 2)
-        self.headerBar.SetSize(WIDTH - 4, 34)
-        self.headerBar.SetColor(0xCC1A233A)
-        self.headerBar.Show()
+	# --- widgets -------------------------------------------------------------------------------
+	def __Text(self, parent, x, y, text="", color=COLOR_TEXT):
+		line = ui.TextLine()
+		line.SetParent(parent)
+		line.SetPosition(x, y)
+		line.SetPackedFontColor(color)
+		line.SetText(text)
+		line.Show()
+		return line
 
-        self.titleText = ui.TextLine()
-        self.titleText.SetParent(self.headerBar)
-        self.titleText.SetPosition(16, 8)
-        self.titleText.SetText("ZİNDAN GRUP BULUCU (LFG LOBİSİ)")
-        self.titleText.SetFontColor(0.4, 0.85, 1.0)
-        self.titleText.Show()
+	def __Button(self, parent, x, y, w, text, event, *args):
+		button = CreateButton()
+		button.SetParent(parent)
+		button.SetPosition(x, y)
+		button.SetSize(w, 22)
+		button.SetText(text)
+		button.SetEvent(ui.__mem_func__(event), *args)
+		button.Show()
+		return button
 
-        self.btnClose = ui.Button()
-        self.btnClose.SetParent(self.headerBar)
-        self.btnClose.SetPosition(WIDTH - 30, 8)
-        self.btnClose.SetUpVisual("d:/ymir work/ui/public/close_button_01.sub")
-        self.btnClose.SetOverVisual("d:/ymir work/ui/public/close_button_02.sub")
-        self.btnClose.SetDownVisual("d:/ymir work/ui/public/close_button_03.sub")
-        self.btnClose.SetEvent(self.Close)
-        self.btnClose.Show()
+	def __Build(self):
+		self.status = self.__Text(self, 18, self.HEIGHT - 30, "", COLOR_HINT)
+		self.__Button(self, 18, 34, 120, "İlanlar", self.__SetTab, 0)
+		self.__Button(self, 144, 34, 120, "İlanım", self.__SetTab, 1)
+		self.__Button(self, self.WIDTH - 118, 34, 100, "Yenile", self.Request, ACTION_LIST)
 
-        # Tabs Strip
-        self.tabStrip = ui.Bar()
-        self.tabStrip.SetParent(self)
-        self.tabStrip.SetPosition(12, 42)
-        self.tabStrip.SetSize(WIDTH - 24, 32)
-        self.tabStrip.SetColor(0x88182236)
-        self.tabStrip.Show()
+		self.listPage = ui.Window()
+		self.listPage.SetParent(self)
+		self.listPage.SetPosition(14, 64)
+		self.listPage.SetSize(self.WIDTH - 28, 360)
+		self.listPage.Show()
+		self.__Text(self.listPage, 6, 0, "Hedef / Lider / Not", COLOR_HINT)
+		self.__Text(self.listPage, 330, 0, "Sv.  Üye  Sınıf", COLOR_HINT)
+		self.rows = []
+		for index in range(ROWS):
+			y = 22 + index * 36
+			title = self.__Text(self.listPage, 6, y)
+			note = self.__Text(self.listPage, 6, y + 16, "", COLOR_HINT)
+			info = self.__Text(self.listPage, 330, y)
+			button = self.__Button(self.listPage, self.WIDTH - 130, y + 4, 96, "Başvur", self.__Apply, index)
+			self.rows.append((title, note, info, button))
 
-        self.btnTabBrowse = ui.Button()
-        self.btnTabBrowse.SetParent(self.tabStrip)
-        self.btnTabBrowse.SetPosition(6, 4)
-        self.btnTabBrowse.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnTabBrowse.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnTabBrowse.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.btnTabBrowse.SetText("Açık Lobiler")
-        self.btnTabBrowse.SetEvent(lambda: self.__SwitchTab(0))
-        self.btnTabBrowse.Show()
+		self.minePage = ui.Window()
+		self.minePage.SetParent(self)
+		self.minePage.SetPosition(14, 64)
+		self.minePage.SetSize(self.WIDTH - 28, 360)
+		self.minePage.Hide()
+		self.goalButton = self.__Button(self.minePage, 6, 4, 200, "", self.__NextGoal)
+		self.__Text(self.minePage, 220, 8, "En düşük seviye:", COLOR_HINT)
+		levelBar = ui.SlotBar()
+		levelBar.SetParent(self.minePage)
+		levelBar.SetPosition(330, 4)
+		levelBar.SetSize(50, 20)
+		levelBar.Show()
+		self.levelEdit = ui.EditLine()
+		self.levelEdit.SetParent(levelBar)
+		self.levelEdit.SetPosition(4, 3)
+		self.levelEdit.SetSize(44, 16)
+		self.levelEdit.SetMax(3)
+		self.levelEdit.SetNumberMode()
+		self.levelEdit.SetText("1")
+		self.levelEdit.Show()
+		self.levelBar = levelBar
+		self.jobButtons = [self.__Button(self.minePage, 6 + i * 96, 34, 90, name, self.__ToggleJob, i) for i, name in enumerate(JOBS)]
+		self.__Text(self.minePage, 6, 66, "Not:", COLOR_HINT)
+		noteBar = ui.SlotBar()
+		noteBar.SetParent(self.minePage)
+		noteBar.SetPosition(40, 62)
+		noteBar.SetSize(300, 20)
+		noteBar.Show()
+		self.noteEdit = ui.EditLine()
+		self.noteEdit.SetParent(noteBar)
+		self.noteEdit.SetPosition(4, 3)
+		self.noteEdit.SetSize(292, 16)
+		self.noteEdit.SetMax(30)
+		self.noteEdit.Show()
+		self.noteBar = noteBar
+		self.__Button(self.minePage, 352, 60, 110, "İlanı yayınla", self.__Create)
+		self.__Button(self.minePage, 470, 60, 110, "İlanı kaldır", self.Request, ACTION_REMOVE)
+		self.mineInfo = self.__Text(self.minePage, 6, 96, "", COLOR_MINE)
+		self.__Text(self.minePage, 6, 122, "Başvuranlar", COLOR_HINT)
+		self.applicantRows = []
+		for index in range(APPLICANT_ROWS):
+			y = 144 + index * 30
+			text = self.__Text(self.minePage, 6, y + 4)
+			accept = self.__Button(self.minePage, 330, y, 100, "Davet et", self.__Answer, index, ACTION_ACCEPT)
+			decline = self.__Button(self.minePage, 438, y, 100, "Reddet", self.__Answer, index, ACTION_DECLINE)
+			self.applicantRows.append((text, accept, decline))
+		self.__RefreshForm()
 
-        self.btnTabCreate = ui.Button()
-        self.btnTabCreate.SetParent(self.tabStrip)
-        self.btnTabCreate.SetPosition(160, 4)
-        self.btnTabCreate.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnTabCreate.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnTabCreate.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.btnTabCreate.SetText("+ Yeni Lobi Kur")
-        self.btnTabCreate.SetEvent(lambda: self.__SwitchTab(1))
-        self.btnTabCreate.Show()
+	# --- requests ------------------------------------------------------------------------------
+	def Request(self, action, listing=0, applicant=0):
+		if not app.ENABLE_LFG:
+			self.status.SetText("Grup Bulucu bu sürümde kapalı.")
+			return
+		self.sequence = (self.sequence % 0x7fffffff) + 1
+		self.lastRequest = app.GetTime()
+		level = int(self.levelEdit.GetText() or "1")
+		note = self.noteEdit.GetText()[:30]
+		if not net.SendLfgRequest(self.sequence, action, listing, applicant, self.goal, self.classes,
+				max(1, min(300, level)), note):
+			self.status.SetText("Sunucuya ulaşılamadı.")
 
-        # Page 0: Browse Lobbies Container
-        self.browsePage = ui.Window()
-        self.browsePage.SetParent(self)
-        self.browsePage.SetPosition(12, 80)
-        self.browsePage.SetSize(WIDTH - 24, 350)
-        self.browsePage.Show()
+	def __Create(self):
+		self.Request(ACTION_CREATE)
 
-        self.tableHeader = ui.Bar()
-        self.tableHeader.SetParent(self.browsePage)
-        self.tableHeader.SetPosition(0, 0)
-        self.tableHeader.SetSize(WIDTH - 24, 26)
-        self.tableHeader.SetColor(0xAA141C2B)
-        self.tableHeader.Show()
+	def __Apply(self, index):
+		if index < len(self.entries):
+			self.Request(ACTION_APPLY, listing=self.entries[index][0])
 
-        headers = [("Hedef Zindan", 14), ("Lider", 200), ("Seviye", 300), ("Aranan Rol", 370), ("Üye", 480), ("İşlem", 550)]
-        for hText, hX in headers:
-            lbl = ui.TextLine()
-            lbl.SetParent(self.tableHeader)
-            lbl.SetPosition(hX, 6)
-            lbl.SetText(hText)
-            lbl.SetFontColor(0.7, 0.75, 0.85)
-            lbl.Show()
+	def __Answer(self, index, action):
+		if index < len(self.applicants):
+			self.Request(action, applicant=self.applicants[index][0])
 
-        # Lobby Rows
-        self.lobbyRows = []
-        for i in range(5):
-            rowBox = ui.Bar()
-            rowBox.SetParent(self.browsePage)
-            rowBox.SetPosition(0, 32 + (i * 60))
-            rowBox.SetSize(WIDTH - 24, 54)
-            rowBox.SetColor(0x77141C2B)
-            rowBox.Show()
+	def OnServerResult(self, sequence, action, status, entries, applicants):
+		if sequence != self.sequence:
+			return
+		self.entries = list(entries)
+		self.applicants = list(applicants)
+		if status:
+			self.status.SetText(STATUS[status] if status < len(STATUS) else "İstek reddedildi.")
+		elif action == ACTION_APPLY:
+			self.status.SetText("Başvurun lidere iletildi; kabul ederse parti daveti gelecek.")
+		elif action == ACTION_ACCEPT:
+			self.status.SetText("Parti daveti gönderildi.")
+		elif action == ACTION_CREATE:
+			self.status.SetText("İlanın 30 dakika boyunca yayında.")
+		elif action == ACTION_REMOVE:
+			self.status.SetText("İlanın kaldırıldı.")
+		else:
+			self.status.SetText("%d ilan" % len(self.entries))
+		self.__RefreshList()
+		self.__RefreshMine()
 
-            lblDung = ui.TextLine()
-            lblDung.SetParent(rowBox)
-            lblDung.SetPosition(14, 8)
-            lblDung.SetText("")
-            lblDung.SetFontColor(0.9, 0.95, 1.0)
-            lblDung.Show()
+	# --- views ---------------------------------------------------------------------------------
+	def __SetTab(self, tab):
+		self.tab = tab
+		if tab == 0:
+			self.listPage.Show()
+			self.minePage.Hide()
+		else:
+			self.listPage.Hide()
+			self.minePage.Show()
 
-            lblNote = ui.TextLine()
-            lblNote.SetParent(rowBox)
-            lblNote.SetPosition(14, 28)
-            lblNote.SetText("")
-            lblNote.SetFontColor(0.65, 0.7, 0.8)
-            lblNote.Show()
+	def __NextGoal(self):
+		self.goal = (self.goal + 1) % len(GOALS)
+		self.__RefreshForm()
 
-            lblHost = ui.TextLine()
-            lblHost.SetParent(rowBox)
-            lblHost.SetPosition(200, 16)
-            lblHost.SetText("")
-            lblHost.SetFontColor(1.0, 0.8, 0.3)
-            lblHost.Show()
+	def __ToggleJob(self, job):
+		self.classes ^= 1 << job
+		self.__RefreshForm()
 
-            lblLvl = ui.TextLine()
-            lblLvl.SetParent(rowBox)
-            lblLvl.SetPosition(305, 16)
-            lblLvl.SetText("")
-            lblLvl.SetFontColor(0.8, 0.85, 0.9)
-            lblLvl.Show()
+	def __RefreshForm(self):
+		self.goalButton.SetText("Hedef: " + GOALS[self.goal])
+		for job, button in enumerate(self.jobButtons):
+			button.SetText(("[x] " if self.classes & (1 << job) else "[ ] ") + JOBS[job])
 
-            lblRole = ui.TextLine()
-            lblRole.SetParent(rowBox)
-            lblRole.SetPosition(370, 16)
-            lblRole.SetText("")
-            lblRole.SetFontColor(0.3, 0.9, 0.5)
-            lblRole.Show()
+	def __RefreshList(self):
+		for index, (title, note, info, button) in enumerate(self.rows):
+			if index >= len(self.entries):
+				title.SetText("")
+				note.SetText("")
+				info.SetText("")
+				button.Hide()
+				continue
+			entryId, leaderPid, leaderName, leaderLevel, minLevel, goal, classes, members, applied, mine, minutes, text = self.entries[index]
+			goalName = GOALS[goal] if goal < len(GOALS) else "?"
+			title.SetPackedFontColor(COLOR_MINE if mine else COLOR_TEXT)
+			title.SetText("%s  -  %s (Sv. %d)" % (goalName, leaderName, leaderLevel))
+			note.SetText(text if text else "%d dk kaldı" % minutes)
+			info.SetText("%d+   %d/8   %s" % (minLevel, members, ClassText(classes)))
+			if mine:
+				button.Hide()
+			elif applied:
+				button.SetText("Başvuruldu")
+				button.Disable()
+				button.Show()
+			else:
+				button.SetText("Başvur")
+				button.Enable()
+				button.Show()
+		if not self.entries:
+			self.rows[0][0].SetText("Bu kanalda açık ilan yok. 'İlanım' sekmesinden ilan verebilirsin.")
 
-            lblCount = ui.TextLine()
-            lblCount.SetParent(rowBox)
-            lblCount.SetPosition(485, 16)
-            lblCount.SetText("")
-            lblCount.SetFontColor(1.0, 1.0, 1.0)
-            lblCount.Show()
+	def __RefreshMine(self):
+		mine = next((entry for entry in self.entries if entry[9]), None)
+		if mine:
+			self.mineInfo.SetText("Yayında: %s, %d dk kaldı, %d başvuru." % (GOALS[mine[5]] if mine[5] < len(GOALS) else "?", mine[10], len(self.applicants)))
+		else:
+			self.mineInfo.SetText("Şu an yayında bir ilanın yok.")
+		for index, (text, accept, decline) in enumerate(self.applicantRows):
+			if index < len(self.applicants):
+				pid, name, level, job = self.applicants[index]
+				text.SetText("%s  Sv. %d  %s" % (name, level, JOBS[job] if job < len(JOBS) else ""))
+				accept.Show()
+				decline.Show()
+			else:
+				text.SetText("")
+				accept.Hide()
+				decline.Hide()
 
-            btnJoin = ui.Button()
-            btnJoin.SetParent(rowBox)
-            btnJoin.SetPosition(545, 12)
-            btnJoin.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-            btnJoin.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-            btnJoin.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
-            btnJoin.SetText("Katıl")
-            btnJoin.Show()
+	def OnUpdate(self):
+		if self.IsShow() and app.GetTime() - self.lastRequest >= REFRESH_SECONDS:
+			self.Request(ACTION_LIST)
 
-            self.lobbyRows.append({
-                "box": rowBox, "dung": lblDung, "note": lblNote,
-                "host": lblHost, "lvl": lblLvl, "role": lblRole,
-                "count": lblCount, "btn": btnJoin
-            })
+	def Open(self):
+		self.Show()
+		self.SetTop()
+		self.Request(ACTION_LIST)
 
-        # Page 1: Create Lobby Container
-        self.createPage = ui.Window()
-        self.createPage.SetParent(self)
-        self.createPage.SetPosition(12, 80)
-        self.createPage.SetSize(WIDTH - 24, 350)
-        self.createPage.Hide()
+	def Close(self):
+		self.levelEdit.KillFocus()
+		self.noteEdit.KillFocus()
+		self.Hide()
 
-        self.lblSelectDung = ui.TextLine()
-        self.lblSelectDung.SetParent(self.createPage)
-        self.lblSelectDung.SetPosition(20, 12)
-        self.lblSelectDung.SetText("1. Zindan Seçimi:")
-        self.lblSelectDung.SetFontColor(0.9, 0.8, 0.3)
-        self.lblSelectDung.Show()
-
-        self.dungButtons = []
-        for i, d in enumerate(DUNGEONS):
-            b = ui.Button()
-            b.SetParent(self.createPage)
-            b.SetPosition(20 + ((i % 4) * 150), 36 + ((i // 4) * 36))
-            b.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-            b.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-            b.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-            b.SetText(f"{d['icon']} {d['name']}")
-            b.SetEvent(lambda idx=i: self.__SelectDungeon(idx))
-            b.Show()
-            self.dungButtons.append(b)
-
-        self.lblSelectRole = ui.TextLine()
-        self.lblSelectRole.SetParent(self.createPage)
-        self.lblSelectRole.SetPosition(20, 125)
-        self.lblSelectRole.SetText("2. Aranan Rol:")
-        self.lblSelectRole.SetFontColor(0.9, 0.8, 0.3)
-        self.lblSelectRole.Show()
-
-        self.roleButtons = []
-        for i, r in enumerate(ROLES):
-            b = ui.Button()
-            b.SetParent(self.createPage)
-            b.SetPosition(20 + (i * 150), 148)
-            b.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-            b.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-            b.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-            b.SetText(r)
-            b.SetEvent(lambda idx=i: self.__SelectRole(idx))
-            b.Show()
-            self.roleButtons.append(b)
-
-        self.lblNotePrompt = ui.TextLine()
-        self.lblNotePrompt.SetParent(self.createPage)
-        self.lblNotePrompt.SetPosition(20, 200)
-        self.lblNotePrompt.SetText("3. Lobi Başlığı ve Notu:")
-        self.lblNotePrompt.SetFontColor(0.9, 0.8, 0.3)
-        self.lblNotePrompt.Show()
-
-        self.noteInputBar = ui.Bar()
-        self.noteInputBar.SetParent(self.createPage)
-        self.noteInputBar.SetPosition(20, 224)
-        self.noteInputBar.SetSize(WIDTH - 64, 30)
-        self.noteInputBar.SetColor(0xCC0B1017)
-        self.noteInputBar.Show()
-
-        self.noteInput = ui.EditLine()
-        self.noteInput.SetParent(self.noteInputBar)
-        self.noteInput.SetPosition(8, 7)
-        self.noteInput.SetSize(WIDTH - 80, 20)
-        self.noteInput.SetMax(64)
-        self.noteInput.SetText("Hızlı zindan tamamlaması, hazır oyuncular davetlidir.")
-        self.noteInput.Show()
-
-        self.btnSubmitLobby = ui.Button()
-        self.btnSubmitLobby.SetParent(self.createPage)
-        self.btnSubmitLobby.SetPosition(20, 280)
-        self.btnSubmitLobby.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnSubmitLobby.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnSubmitLobby.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.btnSubmitLobby.SetText("Lobiyi Yayınla")
-        self.btnSubmitLobby.SetEvent(self.__OnClickSubmitLobby)
-        self.btnSubmitLobby.Show()
-
-        # Footer Actions
-        self.footer = ui.Bar()
-        self.footer.SetParent(self)
-        self.footer.SetPosition(12, 436)
-        self.footer.SetSize(WIDTH - 24, 36)
-        self.footer.SetColor(0x88141C2B)
-        self.footer.Show()
-
-        self.btnRefresh = ui.Button()
-        self.btnRefresh.SetParent(self.footer)
-        self.btnRefresh.SetPosition(10, 5)
-        self.btnRefresh.SetUpVisual("d:/ymir work/ui/public/middle_button_01.sub")
-        self.btnRefresh.SetOverVisual("d:/ymir work/ui/public/middle_button_02.sub")
-        self.btnRefresh.SetDownVisual("d:/ymir work/ui/public/middle_button_03.sub")
-        self.btnRefresh.SetText("Yenile")
-        self.btnRefresh.SetEvent(self.__RefreshLobbyList)
-        self.btnRefresh.Show()
-
-        self.btnDismiss = ui.Button()
-        self.btnDismiss.SetParent(self.footer)
-        self.btnDismiss.SetPosition(WIDTH - 150, 5)
-        self.btnDismiss.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
-        self.btnDismiss.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
-        self.btnDismiss.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-        self.btnDismiss.SetText("Kapat")
-        self.btnDismiss.SetEvent(self.Close)
-        self.btnDismiss.Show()
-
-    def Open(self):
-        self.__RefreshLobbyList()
-        self.Show()
-        self.SetTop()
-
-    def Close(self):
-        self.Hide()
-
-    def __SwitchTab(self, tabIdx):
-        self.selectedTab = tabIdx
-        if tabIdx == 0:
-            self.browsePage.Show()
-            self.createPage.Hide()
-            self.__RefreshLobbyList()
-        else:
-            self.browsePage.Hide()
-            self.createPage.Show()
-
-    def __SelectDungeon(self, idx):
-        self.selectedDungeonIdx = idx
-        chat.AppendChat(chat.CHAT_TYPE_INFO, f"[LFG] Zindan seçildi: {DUNGEONS[idx]['name']}")
-
-    def __SelectRole(self, idx):
-        self.selectedRoleIdx = idx
-        chat.AppendChat(chat.CHAT_TYPE_INFO, f"[LFG] Aranan rol seçildi: {ROLES[idx]}")
-
-    def __RefreshLobbyList(self):
-        for i, row in enumerate(self.lobbyRows):
-            if i < len(ACTIVE_LOBBIES):
-                l = ACTIVE_LOBBIES[i]
-                row["dung"].SetText(l["dungeon_name"])
-                row["note"].SetText(l["note"])
-                row["host"].SetText(l["host_name"])
-                row["lvl"].SetText(f"Lv. {l['min_lvl']}+")
-                row["role"].SetText(l["role"])
-                row["count"].SetText(f"{l['cur_members']} / {l['max_members']}")
-                row["btn"].SetEvent(lambda host=l["host_name"], dung=l["dungeon_name"]: self.__OnClickJoinLobby(host, dung))
-                row["box"].Show()
-            else:
-                row["box"].Hide()
-
-    def __OnClickJoinLobby(self, hostName, dungeonName):
-        charName = player.GetName() if hasattr(player, "GetName") else "Karakter"
-        if hostName == charName:
-            chat.AppendChat(chat.CHAT_TYPE_INFO, "[LFG] Kendi lobinize katılamazsınız.")
-            return
-
-        chat.AppendChat(chat.CHAT_TYPE_INFO, f"[LFG] {hostName} adlı liderin '{dungeonName}' lobisine katılım isteği iletildi.")
-        if self.interface and hasattr(self.interface, "OpenWhisperDialog"):
-            self.interface.OpenWhisperDialog(hostName)
-
-    def __OnClickSubmitLobby(self):
-        chat.AppendChat(chat.CHAT_TYPE_INFO, "[LFG] Lobi yayını henüz kullanıma hazır değil. Lobi oluşturulmadı.")
-
-    def OnPressEscapeKey(self):
-        self.Close()
-        return True
+	def OnPressEscapeKey(self):
+		self.Close()
+		return True

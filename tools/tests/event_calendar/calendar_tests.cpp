@@ -4,8 +4,10 @@
 #include "common/gathering.h"
 #include "common/titles.h"
 #include "common/party_loot.h"
+#include "common/lfg.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 using namespace EventCalendar;
 #define CHECK(x) do{if(!(x)){std::fprintf(stderr,"FAIL %s:%d %s\n",__FILE__,__LINE__,#x);std::exit(1);}}while(0)
 
@@ -98,6 +100,24 @@ int main(){
     CHECK(PartyLoot::ValidMode(PartyLoot::RoundRobin) && PartyLoot::ValidMode(PartyLoot::Random) && !PartyLoot::ValidMode(3));
     CHECK(PartyLoot::RandomPick(0,0)==-1 && PartyLoot::RandomPick(3,2)==2 && PartyLoot::RandomPick(3,9)==2 && PartyLoot::RandomPick(3,-1)==0);
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot passed");
+    // D2.2 group finder.
+    CHECK(sizeof(Lfg::Request)==53 && sizeof(Lfg::Entry)==76 && sizeof(Lfg::Applicant)==32 && sizeof(Lfg::Head)==12);
+    CHECK(Lfg::JobAllowed(0,3) && Lfg::JobAllowed(0x02,1) && !Lfg::JobAllowed(0x02,0) && !Lfg::JobAllowed(0x0F,4));
+    Lfg::Request lr{};lr.sequence=5;CHECK(Lfg::Valid(lr));
+    lr.action=Lfg::Create;lr.goal=Lfg::GoalCount;CHECK(!Lfg::Valid(lr));
+    lr.goal=Lfg::Tower;lr.classes=0x10;CHECK(!Lfg::Valid(lr));
+    lr.classes=0x05;lr.minLevel=0;CHECK(!Lfg::Valid(lr));
+    lr.minLevel=75;CHECK(Lfg::Valid(lr));
+    memset(lr.note,'a',sizeof(lr.note));CHECK(!Lfg::Valid(lr));              // unterminated note
+    lr.note[Lfg::NoteLen-1]=0;CHECK(Lfg::Valid(lr));
+    lr.action=Lfg::Apply;lr.listing=0;CHECK(!Lfg::Valid(lr));
+    lr.action=Lfg::Accept;lr.applicant=0;CHECK(!Lfg::Valid(lr));
+    lr.action=7;CHECK(!Lfg::Valid(lr));
+    Lfg::Head lh{};lh.count=2;lh.applicants=1;
+    const size_t lt=sizeof(Lfg::Head)+2*sizeof(Lfg::Entry)+sizeof(Lfg::Applicant);lh.length=uint16_t(lt);
+    CHECK(Lfg::ValidHead(lh,lt) && !Lfg::ValidHead(lh,lt-1));
+    lh.applicants=Lfg::MaxApplicants+1;CHECK(!Lfg::ValidHead(lh,lt));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot, group finder passed");
     return 0;
 }

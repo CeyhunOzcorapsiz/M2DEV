@@ -1911,6 +1911,28 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_LFG
+// SendLfgRequest(sequence, action, listing, applicant, goal, classes, minLevel, note)
+PyObject* netSendLfgRequest(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0, listing = 0, applicant = 0;
+    int action = 0, goal = 0, classes = 0, minLevel = 1;
+    const char* note = "";
+    if (!PyArg_ParseTuple(args, "IiIIiiis", &sequence, &action, &listing, &applicant, &goal, &classes, &minLevel, &note)) return nullptr;
+    if (goal < 0 || goal > 255 || classes < 0 || classes > 255 || minLevel < 1 || minLevel > 300 || action < 0 || action > 255)
+        return PyErr_Format(PyExc_ValueError, "Invalid group finder request");
+    Lfg::Request request{};
+    request.sequence = sequence;
+    request.action = uint8_t(action);
+    request.listing = listing;
+    request.applicant = applicant;
+    request.goal = uint8_t(goal);
+    request.classes = uint8_t(classes);
+    request.minLevel = uint16_t(minLevel);
+    strncpy(request.note, note, sizeof(request.note) - 1);
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendLfgRequest(request));
+}
+#endif
 #ifdef ENABLE_PARTY_LOOT
 PyObject* netSendPartyLootMode(PyObject*, PyObject* args)
 {
@@ -1973,6 +1995,9 @@ void initnet()
 #endif
 #ifdef ENABLE_GATHERING
         { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
+#endif
+#ifdef ENABLE_LFG
+        { "SendLfgRequest", netSendLfgRequest, METH_VARARGS },
 #endif
 #ifdef ENABLE_PARTY_LOOT
         { "SendPartyLootMode", netSendPartyLootMode, METH_VARARGS },

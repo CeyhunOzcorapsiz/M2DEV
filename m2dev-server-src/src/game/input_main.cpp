@@ -63,6 +63,9 @@
 #ifdef ENABLE_GATHERING
 #include "mining.h"
 #endif
+#ifdef ENABLE_LFG
+#include "lfg_manager.h"
+#endif
 
 extern void SendShout(const char * szText, BYTE bEmpire);
 extern int g_nPortalLimitTime;
@@ -3479,6 +3482,25 @@ int CInputMain::HandleEventCalendar(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_LFG
+int CInputMain::HandleLfg(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(Lfg::Request))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    Lfg::Request request{};
+    memcpy(&request, data, sizeof(request));
+    LPCHARACTER ch = desc->GetCharacter();
+    if (ch && desc->IsPhase(PHASE_GAME))
+        CLfgManager::instance().Handle(ch, request);
+    return 0;
+}
+#endif
+
 #ifdef ENABLE_PARTY_LOOT
 int CInputMain::HandlePartyLoot(LPDESC desc, const char* data)
 {
@@ -3798,6 +3820,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_PARTY_LOOT
     reg(PartyLoot::CGHeader, &CInputMain::HandlePartyLoot);
+#endif
+#ifdef ENABLE_LFG
+    reg(Lfg::CGHeader, &CInputMain::HandleLfg);
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP

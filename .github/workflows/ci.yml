@@ -141,6 +141,7 @@ jobs:
             -DENABLE_GATHERING=ON \
             -DENABLE_INVENTORY_OVERHAUL=ON \
             -DENABLE_INVENTORY_SORT=ON \
+            -DENABLE_LFG=ON \
             -DENABLE_MAILBOX=ON \
             -DENABLE_MARKET_HISTORY=ON \
             -DENABLE_MASTERY_INSCRIPTION=ON \

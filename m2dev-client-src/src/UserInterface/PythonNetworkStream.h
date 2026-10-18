@@ -392,6 +392,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
         bool SendDungeonJournal(uint8_t operation, uint8_t index, uint32_t sequence);
         bool RecvDungeonJournal();
 #endif
+#ifdef ENABLE_LFG
+        bool SendLfgRequest(const Lfg::Request& request);
+        bool RecvLfg();
+#endif
 #ifdef ENABLE_PARTY_LOOT
         bool SendPartyLootMode(uint8_t mode);
         bool RecvPartyLootMode();

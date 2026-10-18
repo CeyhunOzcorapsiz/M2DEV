@@ -1068,6 +1068,10 @@ class GameWindow(ui.ScriptWindow):
 	def ChangePartyParameter(self, distributionMode):
 		self.interface.ChangePartyParameter(distributionMode)
 
+	def BINARY_Lfg(self, sequence, action, status, entries, applicants):
+		if self.interface:
+			self.interface.OnLfgResult(sequence, action, status, entries, applicants)
+
 	def BINARY_PartyLootMode(self, mode):
 		if self.interface:
 			self.interface.ChangePartyLootMode(mode)

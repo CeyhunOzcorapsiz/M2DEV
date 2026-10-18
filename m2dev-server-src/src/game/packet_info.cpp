@@ -242,6 +242,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_PARTY_LOOT
     Set(PartyLoot::CGHeader, sizeof(PartyLoot::Request), "PartyLoot");
 #endif
+#ifdef ENABLE_LFG
+    Set(Lfg::CGHeader, sizeof(Lfg::Request), "Lfg");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

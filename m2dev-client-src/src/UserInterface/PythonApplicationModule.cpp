@@ -1733,6 +1733,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_MARKET_HISTORY",0);
 #endif
+#ifdef ENABLE_LFG
+    PyModule_AddIntConstant(poModule,"ENABLE_LFG",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_LFG",0);
+#endif
 #ifdef ENABLE_PARTY_LOOT
     PyModule_AddIntConstant(poModule,"ENABLE_PARTY_LOOT",1);
 #else

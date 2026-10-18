@@ -2083,6 +2083,10 @@ class Interface(object):
 		else:
 			self.wndTitleBadge.Open()
 
+	def OnLfgResult(self, sequence, action, status, entries, applicants):
+		if self.wndLFG:
+			self.wndLFG.OnServerResult(sequence, action, status, entries, applicants)
+
 	def ToggleLFGWindow(self):
 		if not self.wndLFG:
 			try:

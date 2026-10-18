@@ -71,6 +71,9 @@
 #include "event_calendar_manager.h"
 #include "ox_director.h"
 #endif
+#ifdef ENABLE_LFG
+#include "lfg_manager.h"
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
@@ -403,6 +406,9 @@ int main(int argc, char **argv)
 #ifdef ENABLE_EVENT_CALENDAR
 	CEventCalendarManager eventCalendarManager;
 	COxDirector oxDirector;
+#endif
+#ifdef ENABLE_LFG
+	CLfgManager lfgManager;
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
 	COfflineShopManager offlineShopManager;
