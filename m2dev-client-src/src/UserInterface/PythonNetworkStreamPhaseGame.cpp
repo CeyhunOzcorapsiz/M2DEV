@@ -4875,6 +4875,23 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_PARTY_LOOT
+bool CPythonNetworkStream::SendPartyLootMode(uint8_t mode)
+{
+    PartyLoot::Request request{};
+    request.mode = mode;
+    return m_strPhase == "Game" && PartyLoot::ValidMode(mode) && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvPartyLootMode()
+{
+    PartyLoot::State state{};
+    if (!Recv(sizeof(state), &state)) return false;
+    if (PartyLoot::ValidMode(state.mode))
+        PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_PartyLootMode", Py_BuildValue("(i)", int(state.mode)));
+    return true;
+}
+#endif
 #ifdef ENABLE_TITLES
 bool CPythonNetworkStream::SendTitleRequest(uint32_t sequence, uint8_t action, uint8_t title)
 {

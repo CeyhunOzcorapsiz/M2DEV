@@ -3479,6 +3479,30 @@ int CInputMain::HandleEventCalendar(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_PARTY_LOOT
+int CInputMain::HandlePartyLoot(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(PartyLoot::Request))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    PartyLoot::Request request{};
+    memcpy(&request, data, sizeof(request));
+    LPCHARACTER ch = desc->GetCharacter();
+    if (!ch || !desc->IsPhase(PHASE_GAME) || !ch->GetParty())
+        return 0;
+    if (!ch->GetParty()->SetLootMode(ch, request.mode))
+    {
+        ch->ChatPacket(CHAT_TYPE_INFO, "Ganimet kuralini yalnizca parti lideri degistirebilir.");
+        ch->GetParty()->SendLootMode(ch);
+    }
+    return 0;
+}
+#endif
+
 #ifdef ENABLE_TITLES
 int CInputMain::HandleTitle(LPDESC desc, const char* data)
 {
@@ -3771,6 +3795,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_TITLES
     reg(Title::CGHeader, &CInputMain::HandleTitle);
+#endif
+#ifdef ENABLE_PARTY_LOOT
+    reg(PartyLoot::CGHeader, &CInputMain::HandlePartyLoot);
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP

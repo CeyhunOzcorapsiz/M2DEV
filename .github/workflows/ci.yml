@@ -147,6 +147,7 @@ jobs:
             -DENABLE_MATERIAL_STORAGE=ON \
             -DENABLE_MEMORIES=ON \
             -DENABLE_OFFLINE_SHOP_TRANSACTIONS=ON \
+            -DENABLE_PARTY_LOOT=ON \
             -DENABLE_SEAL_DROPS=ON \
             -DENABLE_SEAL_VAULT=ON \
             -DENABLE_SHOUT_GUARD=ON \
@@ -220,7 +221,7 @@ jobs:
           cmake -S tools/tests/dungeon_flow -B /tmp/flow-tests -G Ninja
           cmake --build /tmp/flow-tests --parallel 2
           ctest --test-dir /tmp/flow-tests --output-on-failure
-      - name: Event calendar, OX, gathering and title rules
+      - name: Event calendar, OX, gathering, title and party loot rules
         run: |
           cmake -S tools/tests/event_calendar -B /tmp/calendar-tests -G Ninja
           cmake --build /tmp/calendar-tests --parallel 2

@@ -460,7 +460,7 @@ class PartyMenu(ui.ThinBoard):
 		self.lootTitle.SetText("Ganimet Kuralı")
 
 		self.lootMode = 0
-		self.LOOT_NAMES = ["Serbest", "Sırayla", "Rastgele"]
+		self.LOOT_NAMES = ["Sırayla", "Serbest", "Rastgele"]   # PartyLoot::Mode order
 
 		lootBtn = ui.Button()
 		lootBtn.SetParent(self)
@@ -468,8 +468,8 @@ class PartyMenu(ui.ThinBoard):
 		lootBtn.SetUpVisual("d:/ymir work/ui/public/large_button_01.sub")
 		lootBtn.SetOverVisual("d:/ymir work/ui/public/large_button_02.sub")
 		lootBtn.SetDownVisual("d:/ymir work/ui/public/large_button_03.sub")
-		lootBtn.SetText("Drop: Serbest")
-		lootBtn.SetToolTipText("Parti Ganimet Paylaşım Modu")
+		lootBtn.SetText("Ganimet: Sırayla")
+		lootBtn.SetToolTipText("Sırayla: sahiplik yakındaki üyeler arasında döner. Serbest: alan üye alır. Rastgele: yakındaki rastgele bir üye.")
 		lootBtn.SetEvent(ui.__mem_func__(self.OnClickCycleLootMode))
 		lootBtn.Show()
 		self.lootButton = lootBtn
@@ -588,8 +588,16 @@ class PartyMenu(ui.ThinBoard):
 			pass
 
 	def OnClickCycleLootMode(self):
-		import chat
-		chat.AppendChat(chat.CHAT_TYPE_INFO, "[Parti] Ganimet kuralı değişikliği henüz hazır değil; mevcut sunucu kuralı geçerli.")
+		import app
+		if not getattr(app, "ENABLE_PARTY_LOOT", 0):
+			return
+		# Only the server changes the rule; the button text follows its answer (SetLootMode).
+		net.SendPartyLootMode((self.lootMode + 1) % len(self.LOOT_NAMES))
+
+	def SetLootMode(self, mode):
+		if 0 <= mode < len(self.LOOT_NAMES):
+			self.lootMode = mode
+			self.lootButton.SetText("Ganimet: " + self.LOOT_NAMES[mode])
 
 class PartyWindow(ui.Window):
 
@@ -768,6 +776,9 @@ class PartyWindow(ui.Window):
 
 	def ChangePartyParameter(self, distributionMode):
 		self.partyMenu.ChangePartyParameter(distributionMode)
+
+	def ChangePartyLootMode(self, mode):
+		self.partyMenu.SetLootMode(mode)
 
 	def OnTogglePartyMenu(self):
 		if self.partyMenu.IsShow():

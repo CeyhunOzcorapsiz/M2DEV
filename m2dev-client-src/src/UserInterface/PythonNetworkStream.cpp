@@ -978,6 +978,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_DUNGEON_INFO
     h[DungeonJournal::GCHeader] = { &CPythonNetworkStream::RecvDungeonJournal, sizeof(DungeonJournal::GCResult), false };
 #endif
+#ifdef ENABLE_PARTY_LOOT
+    h[PartyLoot::GCHeader] = { &CPythonNetworkStream::RecvPartyLootMode, sizeof(PartyLoot::State), false };
+#endif
 #ifdef ENABLE_TITLES
     h[Title::GCListHeader] = { &CPythonNetworkStream::RecvTitleList, sizeof(Title::ListResult), false };
     h[Title::GCTagHeader] = { &CPythonNetworkStream::RecvTitleTag, sizeof(Title::Tag), false };

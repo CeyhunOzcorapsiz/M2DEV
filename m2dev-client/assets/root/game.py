@@ -1068,6 +1068,10 @@ class GameWindow(ui.ScriptWindow):
 	def ChangePartyParameter(self, distributionMode):
 		self.interface.ChangePartyParameter(distributionMode)
 
+	def BINARY_PartyLootMode(self, mode):
+		if self.interface:
+			self.interface.ChangePartyLootMode(mode)
+
 	## Messenger
 	def OnMessengerAddFriendQuestion(self, name):
 		messengerAddFriendQuestion = uiCommon.QuestionDialog2()

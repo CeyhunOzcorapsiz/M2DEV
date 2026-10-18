@@ -3,6 +3,7 @@
 #include "common/ox_quiz.h"
 #include "common/gathering.h"
 #include "common/titles.h"
+#include "common/party_loot.h"
 #include <cstdio>
 #include <cstdlib>
 using namespace EventCalendar;
@@ -92,6 +93,11 @@ int main(){
     tr.title=99;CHECK(!Title::Valid(tr));
     tr.title=3;tr.sequence=0;CHECK(!Title::Valid(tr));
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles passed");
+    // D2.3 party loot rule.
+    CHECK(sizeof(PartyLoot::Request)==5 && sizeof(PartyLoot::State)==5 && PartyLoot::CGHeader==0x0D28);
+    CHECK(PartyLoot::ValidMode(PartyLoot::RoundRobin) && PartyLoot::ValidMode(PartyLoot::Random) && !PartyLoot::ValidMode(3));
+    CHECK(PartyLoot::RandomPick(0,0)==-1 && PartyLoot::RandomPick(3,2)==2 && PartyLoot::RandomPick(3,9)==2 && PartyLoot::RandomPick(3,-1)==0);
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap, gathering timing, titles, party loot passed");
     return 0;
 }

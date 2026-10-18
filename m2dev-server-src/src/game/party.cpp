@@ -7,6 +7,7 @@
 #include "p2p.h"
 #include "desc_client.h"
 #include "dungeon.h"
+#include "../common/party_loot.h"
 #include "unique_item.h"
 
 CPartyManager::CPartyManager()
@@ -440,7 +441,12 @@ void CParty::P2PJoin(DWORD dwPID)
 			LPCHARACTER ch = CHARACTER_MANAGER::instance().FindByPID(dwPID);
 
 			if (ch)
+			{
 				SendParameter(ch);
+#ifdef ENABLE_PARTY_LOOT
+				SendLootMode(ch);
+#endif
+			}
 		}
 	}
 
@@ -579,6 +585,9 @@ void CParty::Link(LPCHARACTER pkChr)
 		SendPartyInfoOneToAll(pkChr);
 
 		SendParameter(pkChr);
+#ifdef ENABLE_PARTY_LOOT
+		SendLootMode(pkChr);
+#endif
 
 		//sys_log(0, "PARTY-DUNGEON connect %p %p", this, GetDungeon());
 		if (GetDungeon() && GetDungeon()->GetMapIndex() == pkChr->GetMapIndex())
@@ -1213,6 +1222,55 @@ LPCHARACTER CParty::GetNextOwnership(LPCHARACTER ch, long x, long y)
 
 	return ch;
 }
+
+#ifdef ENABLE_PARTY_LOOT
+LPCHARACTER CParty::GetLootOwner(LPCHARACTER killer, long x, long y)
+{
+	switch (m_bLootMode)
+	{
+		case PartyLoot::FreeForAll:
+			return killer;
+		case PartyLoot::Random:
+		{
+			std::vector<LPCHARACTER> nearby;
+			for (auto& entry : m_memberMap)
+			{
+				LPCHARACTER member = entry.second.pCharacter;
+				if (member && member->GetMapIndex() == killer->GetMapIndex()
+					&& DISTANCE_APPROX(member->GetX() - x, member->GetY() - y) < PartyLoot::NearbyRange)
+					nearby.push_back(member);
+			}
+			const int pick = PartyLoot::RandomPick(static_cast<int>(nearby.size()), number(0, MAX(0, static_cast<int>(nearby.size()) - 1)));
+			return pick < 0 ? killer : nearby[pick];
+		}
+		default:
+			return GetNextOwnership(killer, x, y);
+	}
+}
+
+bool CParty::SetLootMode(LPCHARACTER requester, uint8_t mode)
+{
+	if (!m_bPCParty || !requester || requester->GetPlayerID() != m_dwLeaderPID || !PartyLoot::ValidMode(mode))
+		return false;
+	if (m_bLootMode != mode)
+	{
+		m_bLootMode = mode;
+		for (auto& entry : m_memberMap)
+			if (entry.second.pCharacter)
+				SendLootMode(entry.second.pCharacter);
+	}
+	return true;
+}
+
+void CParty::SendLootMode(LPCHARACTER ch)
+{
+	if (!ch || !ch->GetDesc())
+		return;
+	PartyLoot::State state{};
+	state.mode = m_bLootMode;
+	ch->GetDesc()->Packet(&state, sizeof(state));
+}
+#endif
 
 void CParty::ComputeRolePoint(LPCHARACTER ch, BYTE bRole, bool bAdd)
 {

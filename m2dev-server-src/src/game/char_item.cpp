@@ -5988,6 +5988,10 @@ bool CHARACTER::PickupItem(DWORD dwVID)
 			GetParty()->ForEachOnlineMember(funcFindOwnership);
 
 			LPCHARACTER owner = funcFindOwnership.owner;
+#ifdef ENABLE_PARTY_LOOT
+			if (owner && GetParty()->GetLootMode() == PartyLoot::FreeForAll)
+				owner = this;
+#endif
 
 			int iEmptyCell;
 

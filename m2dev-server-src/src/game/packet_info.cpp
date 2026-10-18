@@ -239,6 +239,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_TITLES
     Set(Title::CGHeader, sizeof(Title::Request), "Title");
 #endif
+#ifdef ENABLE_PARTY_LOOT
+    Set(PartyLoot::CGHeader, sizeof(PartyLoot::Request), "PartyLoot");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

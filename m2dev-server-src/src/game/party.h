@@ -2,6 +2,7 @@
 #define __INC_METIN_II_GAME_PARTY_H__
 
 #include "char.h"
+#include "../common/party_loot.h"
 
 enum // unit : minute
 {
@@ -181,6 +182,13 @@ class CParty
 		void		SetPCParty(bool b) { m_bPCParty = b; }
 
 		LPCHARACTER	GetNextOwnership(LPCHARACTER ch, long x, long y);
+#ifdef ENABLE_PARTY_LOOT
+		// Owner of one ground item from a party kill, by the leader's loot rule.
+		LPCHARACTER	GetLootOwner(LPCHARACTER killer, long x, long y);
+		uint8_t		GetLootMode() const { return m_bLootMode; }
+		bool		SetLootMode(LPCHARACTER requester, uint8_t mode);
+		void		SendLootMode(LPCHARACTER ch);
+#endif
 
 		void		SetFlag(const std::string& name, int value);
 		int		GetFlag(const std::string& name);
@@ -221,6 +229,9 @@ class CParty
 		TMemberMap::iterator m_itNextOwner;
 
 	private:
+#ifdef ENABLE_PARTY_LOOT
+		uint8_t		m_bLootMode = 0;
+#endif
 		int		m_iExpDistributionMode;
 		LPCHARACTER	m_pkChrExpCentralize;
 

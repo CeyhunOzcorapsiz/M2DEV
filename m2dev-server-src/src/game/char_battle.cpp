@@ -28,6 +28,7 @@
 #include "BattleArena.h"
 #include "packet_structs.h"
 #include "party.h"
+#include "../common/party_loot.h"
 #include "affect.h"
 #include "guild.h"
 #include "guild_manager.h"
@@ -858,6 +859,11 @@ void CHARACTER::Reward(bool bItemDrop)
 		else if (s_vec_item.size() == 1)
 		{
 			item = s_vec_item[0];
+#ifdef ENABLE_PARTY_LOOT
+			// A single drop follows the random rule too; the classic rule keeps it with the attacker.
+			if (pkAttacker->GetParty() && pkAttacker->GetParty()->GetLootMode() == PartyLoot::Random)
+				pkAttacker = pkAttacker->GetParty()->GetLootOwner(pkAttacker, GetX(), GetY());
+#endif
 #ifdef ENABLE_BASE_LOOT
 			if (CBattleArena::instance().IsBattleArenaMap(pkAttacker->GetMapIndex()) == false && pkAttacker->BaseLootItem(item, this))
 			{
@@ -956,7 +962,11 @@ void CHARACTER::Reward(bool bItemDrop)
 					LPCHARACTER ch = *it;
 
 					if (ch->GetParty())
+#ifdef ENABLE_PARTY_LOOT
+						ch = ch->GetParty()->GetLootOwner(ch, GetX(), GetY());
+#else
 						ch = ch->GetParty()->GetNextOwnership(ch, GetX(), GetY());
+#endif
 
 					++it;
 

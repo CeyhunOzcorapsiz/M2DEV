@@ -1911,6 +1911,15 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_PARTY_LOOT
+PyObject* netSendPartyLootMode(PyObject*, PyObject* args)
+{
+    int mode = 0;
+    if (!PyArg_ParseTuple(args, "i", &mode)) return nullptr;
+    if (mode < 0 || !PartyLoot::ValidMode(uint8_t(mode))) return PyErr_Format(PyExc_ValueError, "Invalid loot mode");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendPartyLootMode(uint8_t(mode)));
+}
+#endif
 #ifdef ENABLE_TITLES
 PyObject* netSendTitleRequest(PyObject*, PyObject* args)
 {
@@ -1964,6 +1973,9 @@ void initnet()
 #endif
 #ifdef ENABLE_GATHERING
         { "SendGatheringStrike", netSendGatheringStrike, METH_VARARGS },
+#endif
+#ifdef ENABLE_PARTY_LOOT
+        { "SendPartyLootMode", netSendPartyLootMode, METH_VARARGS },
 #endif
 #ifdef ENABLE_TITLES
         { "SendTitleRequest", netSendTitleRequest, METH_VARARGS },

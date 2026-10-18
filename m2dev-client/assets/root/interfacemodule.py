@@ -835,6 +835,10 @@ class Interface(object):
 	def ChangePartyParameter(self, distributionMode):
 		self.wndParty.ChangePartyParameter(distributionMode)
 
+	def ChangePartyLootMode(self, mode):
+		if self.wndParty:
+			self.wndParty.ChangePartyLootMode(mode)
+
 	## Safebox
 	def AskSafeboxPassword(self):
 		if self.wndSafebox.IsShow():
