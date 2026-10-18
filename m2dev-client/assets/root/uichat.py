@@ -283,6 +283,23 @@ class ChatLine(ui.EditLine):
 			self.interface.ToggleSeasonPassWindow()
 			self.__ResetChat()
 			return
+		clean = text.strip().lower()
+		if clean in ("/event", "/etkinlik", "/takvim") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleEventCalendarWindow()
+			self.__ResetChat()
+			return
+		elif clean in ("/ox", "/quiz", "/bilgi", "/yarisma") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleQuizOxWindow()
+			self.__ResetChat()
+			return
+		elif clean in ("/fish", "/balik", "/balık") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleGatheringMinigame(1)
+			self.__ResetChat()
+			return
+		elif clean in ("/mine", "/maden") and hasattr(self, "interface") and self.interface:
+			self.interface.ToggleGatheringMinigame(2)
+			self.__ResetChat()
+			return
 		self.__SendChatPacket(text, chat.CHAT_TYPE_TALKING)
 		self.__ResetChat()
 

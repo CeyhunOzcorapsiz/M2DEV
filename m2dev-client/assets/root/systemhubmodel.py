@@ -41,6 +41,10 @@ ENTRIES = (
     entry("wardrobe", "collection", "Gardırop & Transmog", "Wardrobe & Transmog", "Kozmetik görünüm koleksiyonu, anlık önizleme ve transmog arşivi.", "Cosmetic appearance collection, live try-on and transmog archive.", "ToggleWardrobeWindow", aliases="costume skin cosmetic kostüm kostum görünüm gorunum transmog gardırop gardirob"),
     entry("photo", "collection", "Fotoğraf Modu", "Photo Mode", "Sinematik serbest kamera, görsel filtreler ve fotoğraf stüdyosu. Kısayol: Ctrl+F12", "Cinematic free camera, visual filters and photo studio. Shortcut: Ctrl+F12", "TogglePhotoModeWindow", aliases="foto fotoğraf kamera ss screenshot camera deklanşör"),
     entry("season", "explore", "Sezon Yolculuğu", "Season Pass", "30 Seviyeli ücretsiz sezon bileti ve günlük/haftalık görevler.", "30-tier free season pass and daily/weekly challenges.", "ToggleSeasonPassWindow", aliases="sezon season pass bilet görev gorev ejder battlepass"),
+
+    entry("calendar", "explore", "Etkinlik Takvimi", "Event Calendar", "Haftalık sunucu etkinlikleri, anlık aktif drop ve bonuslar. Kısayol: F10", "Weekly server event schedule, active drops and bonuses. Shortcut: F10", "ToggleEventCalendarWindow", aliases="etkinlik event takvim drop ayışığı ox"),
+    entry("quiz", "explore", "OX Bilgi Yarışması", "OX Trivia Quiz", "Metin2 wiki ve genel kültür bilgi yarışması, seri ve ödül sistemi.", "Metin2 wiki and trivia challenge with streaks and cosmetics.", "ToggleQuizOxWindow", aliases="ox quiz bilgi yarisma yarışma wiki"),
+    entry("gathering", "craft", "Yan Meslekler", "Gathering & Fishing", "Balıkçılık ve madencilik ritim mini-oyunu ve zanaat ustalığı.", "Active timing minigame for fishing and mining mastery.", "ToggleGatheringMinigame", aliases="balık balik maden fish mine balıkçılık madencilik"),
 )
 BY_KEY = dict((item["key"], item) for item in ENTRIES)
 

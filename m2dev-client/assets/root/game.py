@@ -360,6 +360,8 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_J]	= lambda: self.interface.ToggleSeasonPassWindow()
 		onPressKeyDict[app.DIK_K]	= lambda: self.interface.ToggleWardrobeWindow()
 
+		onPressKeyDict[app.DIK_O]	= lambda: self.interface.ToggleQuizOxWindow()
+
 		onPressKeyDict[app.DIK_LALT]		= lambda: self.ShowName()
 		onPressKeyDict[app.DIK_LCONTROL]	= lambda: self.ShowMouseImage()
 		onPressKeyDict[app.DIK_SYSRQ]		= lambda: self.SaveScreen()

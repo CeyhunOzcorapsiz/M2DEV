@@ -311,6 +311,7 @@
 ---
 
 
+
 ## 📌 Kayıt 6: D5 — Kozmetik ve Uzun Vadeli Deneyim: Gardırop & Transmog Önizleme (D5.1), Sinematik Fotoğraf Modu (D5.2) & Ücretsiz Sezon Yolculuğu (D5.3)
 
 - **Tarih:** 18 Ekim 2026, 00:45
@@ -372,5 +373,63 @@
 - `m2dev-client/assets/root/uiwardrobe.py` *(Yeni)*
 - `m2dev-client/assets/root/wardrobedata.py` *(Yeni)*
 - `tools/ui/check_modern_ui.py`
+
+---
+
+
+## 📌 Kayıt 7: C4 — İçerik: Haftalık Etkinlik Takvimi (C4.1), OX Bilgi Yarışması (C4.2) & Yan Meslek Ritim Mini-Oyunu (C4.3)
+
+- **Tarih:** 18 Ekim 2026, 00:55
+- **Yerel Dal (Branch):** `codex/content-wiki-events`
+- **Durum:** ✅ Yerel Python syntax ve modern UI testleri geçti (0 hata). GitHub Actions kota kısıtlaması nedeniyle PR açılmadı, uzak depoya push edilmedi.
+
+### 1. Haftalık Etkinlik Takvimi & Programı (C4.1 — `uieventcalendar.py`, `eventcalendardata.py`)
+- [eventcalendardata.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/eventcalendardata.py): 7 Günlük haftalık döngüde planlanan sunucu etkinlikleri (Ayışığı Define Sandığı, Altıgen Hediye Paketi, Çift Boss Sandığı Drobu, %50 EXP/Yang Festivali, Zindan LFG Bonusu, Büyük OX Yarışması, Dünya Bossu İstilası).
+  - Canlı saat/dakika takibi (`GetActiveAndNextEvent`): Aktif etkinlik ve bir sonraki etkinliğe kalan süreyi otomatik hesaplar.
+- [uieventcalendar.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uieventcalendar.py): Modern glassmorphic takvim arayüzü:
+  - En üstte anlık canlı durum bildirim barı (`🟢 ŞU AN AKTİF: ...` veya `⏳ YAKLAŞAN: ...`).
+  - 7 Günlük hızlı seçim sekmeleri (Mevcut gün `(Bugün)` etiketiyle otomatik vurgulanır).
+  - Etkinlik kartları listesi ve sağ panelde detaylı etkinlik açıklaması, ganimet/bonus bilgileri.
+  - Kısayol: `F10` tuşu (`DIK_F10`), `/event`, `/etkinlik`, `/takvim` sohbet komutları veya Sistem Hub.
+
+### 2. Metin2 Wiki ve Genel Kültür Bilgi Yarışması (C4.2 — `uiquizox.py`, `quizdata.py`)
+- [quizdata.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/quizdata.py): Metin2 zindanları, silahları, biyolog görevleri, efsunları ve oyun mekanikleri hakkında 20+ doğrulanmış soru havuzu.
+- [uiquizox.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiquizox.py): İnteraktif OX yarışması penceresi:
+  - 15 saniyelik pürüzsüz geri sayım zamanlayıcı çubuğu.
+  - Soru ve kategori kartı.
+  - Büyük `[ O — DOĞRU ]` ve `[ X — YANLIŞ ]` seçim butonları.
+  - Cevap sonrası açıklayıcı bilgi kutusu, doğru cevap serisi (`Streak`) sayacı ve toplam skor puanı.
+  - Kısayol: `O` tuşu (`DIK_O`), `/ox`, `/quiz`, `/bilgi` sohbet komutları veya Sistem Hub.
+
+### 3. Balıkçılık & Madencilik Yan Meslek Ritim Mini-Oyunu (C4.3 — `uiminigamegathering.py`)
+- [uiminigamegathering.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uiminigamegathering.py): Pasif bekleme yerine aktif beceri odaklı zamanlama mini-oyunu:
+  - Salınan dinamik ibre (oscillating pointer needle).
+  - Yeşil Başarı Alanı (%35 - %65) ve Altın Kusursuz Alanı (%46 - %54).
+  - `SPACE` veya `[ YAKALA / VUR ]` ile anlık zamanlama vuruşu:
+    - **Kusursuz (Perfect):** Altın Sudak, Nadir Beyaz İnci, Saf Kristal Cevher + x2 Ustalık Deneyimi (+50 DP).
+    - **Başarılı (Good):** Standart balık/cevher avı (+20 DP).
+    - **Iska (Miss):** Misina koptu / taş kırıldı (+5 DP).
+  - 10 Seviyeli Yan Meslek Ustalık İlerlemesi (`config/gathering_mastery.json`).
+  - Sohbet komutları: `/fish`, `/balik`, `/mine`, `/maden` veya Sistem Hub.
+
+### 4. Sistem ve Kısayol Entegrasyonları
+- [interfacemodule.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/interfacemodule.py): `ToggleEventCalendarWindow`, `ToggleQuizOxWindow`, `ToggleGatheringMinigame` metotları tanımlandı.
+- [systemhubmodel.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/systemhubmodel.py): `calendar`, `quiz`, `gathering` menü girdileri bağlandı.
+- [game.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/game.py): `F10` takvime, `O` OX yarışmasına bağlandı.
+- [uichat.py](file:///c:/Users/Ceyhun/Desktop/M2DEV/m2dev-client/assets/root/uichat.py): `/event`, `/etkinlik`, `/ox`, `/quiz`, `/fish`, `/mine` komutları bağlandı.
+
+### Değişen / Eklenen Dosyalar
+- `docs/LOCAL_DEV_LOG.md`
+- `m2dev-client/assets/root/eventcalendardata.py` *(Yeni)*
+- `m2dev-client/assets/root/game.py`
+- `m2dev-client/assets/root/interfacemodule.py`
+- `m2dev-client/assets/root/quizdata.py` *(Yeni)*
+- `m2dev-client/assets/root/systemhubmodel.py`
+- `m2dev-client/assets/root/uichat.py`
+- `m2dev-client/assets/root/uieventcalendar.py` *(Yeni)*
+- `m2dev-client/assets/root/uiminigamegathering.py` *(Yeni)*
+- `m2dev-client/assets/root/uiquizox.py` *(Yeni)*
+
+---
 
 ---
