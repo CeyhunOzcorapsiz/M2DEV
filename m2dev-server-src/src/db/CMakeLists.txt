@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE DB_SOURCES "*.h" "*.cpp")
+﻿file(GLOB_RECURSE DB_SOURCES CONFIGURE_DEPENDS "*.h" "*.cpp")
 
 add_executable(db ${DB_SOURCES})
 if(ENABLE_OFFLINE_SHOP_TRANSACTIONS)

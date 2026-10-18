@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "m2dev-client" / "assets" / "root"))
 import eventcalendardata as data  # noqa: E402
 
 SCHEDULE = ROOT / "m2dev-server" / "share" / "conf" / "event_calendar.txt"
-KINDS = {"exp": 1, "drop": 2, "gold": 3}
+KINDS = {"exp": 1, "drop": 2, "gold": 3, "ox": 4}
 
 
 def parse_schedule():
@@ -67,6 +67,32 @@ class Snapshot(unittest.TestCase):
     def test_entries_sorted_per_day(self):
         rows = [(3, 6, 1200, 1300, 1, 10, "b", "b"), (4, 6, 600, 700, 2, 10, "a", "a")]
         self.assertEqual([e["id"] for e in self.make(rows).EntriesOn(6)], [4, 3])
+
+
+class OxQuestions(unittest.TestCase):
+    """C4.2: the server loader accepts the shipped questions and every level can fill its rounds."""
+    PATH = ROOT / "m2dev-server" / "share" / "conf" / "ox_quiz_tr.txt"
+
+    def test_format_and_coverage(self):
+        per_level = {1: 0, 2: 0, 3: 0}
+        answers = {"O": 0, "X": 0}
+        seen = set()
+        for number, raw in enumerate(self.PATH.read_text(encoding="utf-8").splitlines(), 1):
+            if not raw or raw.startswith("#"):
+                continue
+            level, answer, text = raw.split("	", 2)
+            self.assertIn(level, ("1", "2", "3"), number)
+            self.assertIn(answer, ("O", "X"), number)
+            self.assertTrue(0 < len(text.encode("utf-8")) < 160, number)
+            self.assertNotIn(text, seen, number)
+            seen.add(text)
+            per_level[int(level)] += 1
+            answers[answer] += 1
+        # Fifteen rounds draw five questions per level; each level needs more than that.
+        for level, count in per_level.items():
+            self.assertGreaterEqual(count, 8, level)
+        # Neither side may be a safe default.
+        self.assertGreater(min(answers.values()) / float(sum(answers.values())), 0.3)
 
 
 if __name__ == "__main__":

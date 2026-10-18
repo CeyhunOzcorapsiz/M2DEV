@@ -395,6 +395,7 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #ifdef ENABLE_EVENT_CALENDAR
         bool SendEventCalendar(uint32_t sequence);
         bool RecvEventCalendar();
+        bool RecvOxState();
 #endif
 #ifdef ENABLE_CHANNEL_CHANGE
         bool SendChannelTransfer(uint8_t channel,uint32_t id);

@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE QC_SOURCES "*.h" "*.cpp")
+﻿file(GLOB_RECURSE QC_SOURCES CONFIGURE_DEPENDS "*.h" "*.cpp")
 
 add_executable(qc ${QC_SOURCES})
 

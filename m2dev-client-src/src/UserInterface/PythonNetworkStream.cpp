@@ -980,6 +980,7 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #endif
 #ifdef ENABLE_EVENT_CALENDAR
     h[EventCalendar::GCHeader] = { &CPythonNetworkStream::RecvEventCalendar, sizeof(EventCalendar::GCHead), false };
+    h[OxQuiz::GCHeader] = { &CPythonNetworkStream::RecvOxState, sizeof(OxQuiz::State), false };
 #endif
 	// Lover
 	h[GC::LOVER_INFO]             = { &CPythonNetworkStream::RecvLoverInfoPacket,          sizeof(TPacketGCLoverInfo),                  false };

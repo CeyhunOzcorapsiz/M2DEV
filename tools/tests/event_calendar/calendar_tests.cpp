@@ -1,5 +1,6 @@
 // C4.1 event calendar wire layout and schedule rules (common/event_calendar.h).
 #include "common/event_calendar.h"
+#include "common/ox_quiz.h"
 #include <cstdio>
 #include <cstdlib>
 using namespace EventCalendar;
@@ -47,6 +48,20 @@ int main(){
     Entry t{};CopyTitle(t.titleTr,"0123456789012345678901234567890123456789012345678901234567890");
     CHECK(t.titleTr[TitleLen-1]==0);
 
-    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation passed");
+    // C4.2 OX quiz HUD and rules.
+    CHECK(sizeof(OxQuiz::State)==172 && OxQuiz::GCHeader==0x0D22);
+    CHECK(ValidEntry(Make(5,1260,1290,Ox,120)));
+    CHECK(OxQuiz::LevelForRound(1)==1 && OxQuiz::LevelForRound(5)==1 && OxQuiz::LevelForRound(6)==2);
+    CHECK(OxQuiz::LevelForRound(10)==2 && OxQuiz::LevelForRound(11)==3 && OxQuiz::LevelForRound(15)==3);
+    // Winner payouts never push gold over the cap.
+    CHECK(OxQuiz::PayableYang(0,250000,2000000000)==250000);
+    CHECK(OxQuiz::PayableYang(1999900000,250000,2000000000)==100000);
+    CHECK(OxQuiz::PayableYang(2000000000,250000,2000000000)==0);
+    OxQuiz::State st{};CHECK(OxQuiz::Valid(st));
+    st.phase=OxQuiz::Cancelled+1;CHECK(!OxQuiz::Valid(st));
+    st.phase=OxQuiz::Question;st.answer=OxQuiz::X+1;CHECK(!OxQuiz::Valid(st));
+    st.answer=OxQuiz::O;st.round=OxQuiz::MaxRounds+1;CHECK(!OxQuiz::Valid(st));
+
+    std::puts("event calendar: wire layout, entry bounds, overlap, remaining time, weekday mapping, head validation, OX HUD and payout cap passed");
     return 0;
 }

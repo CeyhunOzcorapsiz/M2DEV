@@ -1,0 +1,53 @@
+# Rokin2 Bilgi Yarışması (C4.2) soruları. Sütunlar SEKME ile ayrılır: seviye(1-3)  cevap(O|X)  soru
+# Her soru bu sunucuda doğrulanabilir olmalı (beceri adları locale/tr/skilldesc.txt, sistem sayıları sunucu kodu).
+# Soru en fazla 159 bayt olabilir. Değişiklik bir sonraki yarışmada okunur.
+1	O	Rokin2'de karakterlerin ulaşabileceği en yüksek seviye 300'dür.
+1	X	Rokin2'de oyuncular birbirine saldırabilir (PvP vardır).
+1	O	Envanter dört sayfadan oluşur.
+1	O	Malzeme Deposu aynı hesaptaki bütün karakterler arasında ortaktır.
+1	O	Posta Kutusundaki bir eşya yalnızca bir kez teslim alınabilir.
+1	X	Çırak eşyaları pazarda satılabilir.
+1	O	Çırak eşyaları başka bir oyuncuya takas edilemez.
+1	O	Başlangıç rehberinde 5 Yabani Köpek avlanır.
+1	O	Zindanlarda Normal, Usta ve Efsane zorluk kademeleri vardır.
+1	X	Usta zorluğu Normal zorluktan daha kolaydır.
+1	O	Mühür Kasası U tuşu ile açılır.
+1	O	Bilgi Yarışmasında doğru olduğunu düşündüğün soru için O tarafına geçersin.
+1	O	Hava Kılıcı bir Savaşçı becerisidir.
+1	X	Kamuflaj bir Sura becerisidir.
+1	O	Uçan Tılsım bir Şaman becerisidir.
+1	O	Ok Yağmuru bir Ninja becerisidir.
+1	X	İyileştirme bir Savaşçı becerisidir.
+1	O	Etkinlik takvimindeki bonuslar sunucu saatine göre başlar.
+2	O	Yükseltme başarısız olduğunda eşya kırılmaz, İlerleme Puanı kazanılır.
+2	O	İlerleme Puanı 100'e ulaşınca o adımın sonraki yükseltmesi garantilidir.
+2	X	Efsun İnceltme bir efsunun değerini düşürebilir.
+2	O	Bir mühür en fazla 5 kez beslenebilir.
+2	X	Aynı mühür aynı anda iki yuvaya takılabilir.
+2	O	Mühür dizilimleri kaydedilip sonra tek seferde uygulanabilir.
+2	O	Yeni bir hesap ilk girişinde 700.000 Yang başlangıç desteği alır.
+2	X	Hesap başlangıç desteği aynı hesapta açılan her yeni karakterde tekrar verilir.
+2	O	Bağırma kanalında aynı ilan 2 dakika içinde tekrar gönderilemez.
+2	X	Efsane zorlukta canavarlar Normal zorluktan daha az hasar verir.
+2	O	Zehirli Bulut bir Ninja becerisidir.
+2	X	Dehşet bir Ninja becerisidir.
+2	O	Büyülü Zırh bir Sura becerisidir.
+2	O	Güçlü Beden bir Savaşçı becerisidir.
+2	X	Hafif Adım bir Şaman becerisidir.
+2	O	Şimşek Pençesi bir Şaman becerisidir.
+2	X	Öfke bir Ninja becerisidir.
+2	O	Dolu çantaya sığmayan Bilgi Yarışması ödülü Posta Kutusuna gönderilir.
+3	O	Ateş Hayaleti, Sura'nın Kara Büyü yolundaki bir beceridir.
+3	X	Kılıç Çevirme, Savaşçının Zihinsel yolundaki bir beceridir.
+3	O	Ejderha Kükremesi, Şaman'ın Ejderha yolundaki bir beceridir.
+3	O	Tekrarlanan Atış, Ninja'nın Okçu yolundaki bir beceridir.
+3	X	Karanlık Küre, Sura'nın Silah yolundaki bir beceridir.
+3	O	Büyü Çözme, Sura'nın Silah yolundaki bir beceridir.
+3	X	Çabukluk, Şaman'ın Ejderha yolundaki bir beceridir.
+3	O	Kılıç Darbesi, Savaşçının Zihinsel yolundaki bir beceridir.
+3	O	Mühürü +4'ten +5'e beslemek 200 Mühür Tozu ister.
+3	X	Mühürü ilk kez beslemek 50 Mühür Tozu ister.
+3	O	Bir mühürü +0'dan +1'e beslemek 50.000 Yang tutar.
+3	X	Bilgi Yarışması en fazla 10 sorudan oluşur.
+3	O	Bilgi Yarışmasında her beş soruda bir soruların zorluğu artar.
+3	X	Yabani Köpek bir boss canavardır.

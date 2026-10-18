@@ -10,6 +10,9 @@
 #include "char_manager.h"
 #include "OXEvent.h"
 #include "desc.h"
+#ifdef ENABLE_EVENT_CALENDAR
+#include "ox_director.h"
+#endif
 
 bool COXEventManager::Initialize()
 {
@@ -96,13 +99,22 @@ bool COXEventManager::Enter(LPCHARACTER pkChar)
 
 	PIXEL_POSITION pos = pkChar->GetXYZ();
 
+	bool entered = false;
 	if (pos.x == 896500 && pos.y == 24600)
 	{
-		return EnterAttender(pkChar);
+		entered = EnterAttender(pkChar);
 	}
 	else if (pos.x == 896300 && pos.y == 28900)
 	{
-		return EnterAudience(pkChar);
+		entered = EnterAudience(pkChar);
+	}
+	if (entered)
+	{
+#ifdef ENABLE_EVENT_CALENDAR
+		if (COxDirector::instance().IsRunning())
+			COxDirector::instance().SendStateTo(pkChar);
+#endif
+		return true;
 	}
 	else
 	{
@@ -176,16 +188,16 @@ void COXEventManager::ClearQuiz()
 EVENTINFO(OXEventInfoData)
 {
 	bool answer;
+	BYTE flag;
 
 	OXEventInfoData()
-	: answer( false )
+	: answer( false ), flag( 0 )
 	{
 	}
 };
 
 EVENTFUNC(oxevent_timer)
 {
-	static BYTE flag = 0;
 	OXEventInfoData* info = dynamic_cast<OXEventInfoData*>(event->info);
 
 	if ( info == NULL )
@@ -194,6 +206,7 @@ EVENTFUNC(oxevent_timer)
 		return 0;
 	}
 
+	BYTE& flag = info->flag;
 	switch (flag)
 	{
 		case 0:
@@ -235,10 +248,10 @@ EVENTFUNC(oxevent_timer)
 bool COXEventManager::Quiz(unsigned char level, int timelimit)
 {
 	if (m_vec_quiz.size() == 0) return false;
-	if (level > m_vec_quiz.size()) level = m_vec_quiz.size() - 1;
+	if (level >= m_vec_quiz.size()) level = m_vec_quiz.size() - 1;
 	if (m_vec_quiz[level].size() <= 0) return false;
 
-	if (timelimit < 0) timelimit = 30;
+	if (timelimit < 16) timelimit = 30;
 
 	int idx = number(0, m_vec_quiz[level].size()-1);
 
@@ -261,6 +274,56 @@ bool COXEventManager::Quiz(unsigned char level, int timelimit)
 
 	m_vec_quiz[level].erase(m_vec_quiz[level].begin()+idx);
 	return true;
+}
+
+bool COXEventManager::HasQuiz() const
+{
+	for (const auto& level : m_vec_quiz)
+		if (!level.empty())
+			return true;
+	return false;
+}
+
+bool COXEventManager::PickQuiz(unsigned char level, tag_Quiz& out)
+{
+	if (m_vec_quiz.empty())
+		return false;
+	// Prefer the asked level, then easier ones, then harder ones.
+	std::vector<size_t> order;
+	const size_t asked = MIN(static_cast<size_t>(level), m_vec_quiz.size() - 1);
+	for (size_t l = asked + 1; l-- > 0;)
+		order.push_back(l);
+	for (size_t l = asked + 1; l < m_vec_quiz.size(); ++l)
+		order.push_back(l);
+	for (size_t l : order)
+	{
+		auto& list = m_vec_quiz[l];
+		if (list.empty())
+			continue;
+		const int idx = number(0, static_cast<int>(list.size()) - 1);
+		out = list[idx];
+		list.erase(list.begin() + idx);
+		return true;
+	}
+	return false;
+}
+
+std::vector<DWORD> COXEventManager::GetCharPids() const
+{
+	std::vector<DWORD> pids;
+	pids.reserve(m_map_char.size());
+	for (const auto& entry : m_map_char)
+		pids.push_back(entry.first);
+	return pids;
+}
+
+std::vector<DWORD> COXEventManager::GetAttenderPids() const
+{
+	std::vector<DWORD> pids;
+	pids.reserve(m_map_attender.size());
+	for (const auto& entry : m_map_attender)
+		pids.push_back(entry.first);
+	return pids;
 }
 
 bool COXEventManager::CheckAnswer(bool answer)
@@ -396,6 +459,8 @@ bool COXEventManager::CloseEvent()
 	}
 
 	m_map_char.clear();
+	m_map_attender.clear();
+	m_map_miss.clear();
 
 	return true;
 }

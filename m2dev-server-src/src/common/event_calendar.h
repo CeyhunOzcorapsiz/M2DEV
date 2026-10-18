@@ -16,7 +16,7 @@ constexpr uint8_t MaxEntries=32;
 constexpr size_t TitleLen=48;
 constexpr uint16_t MinutesPerDay=24*60;
 constexpr uint16_t MaxValue=300;            // +300 % at most; the priv system itself caps at 1000
-enum Kind:uint8_t {None=0,Exp=1,Drop=2,Gold=3,KindCount=4};
+enum Kind:uint8_t {None=0,Exp=1,Drop=2,Gold=3,Ox=4,KindCount=5};   // Ox value: max participants
 
 #pragma pack(push,1)
 struct Entry {

@@ -1,5 +1,5 @@
 # Rokin2 haftalık etkinlik takvimi (C4.1). Sunucu yerel saatiyle çalışır.
-# Sütunlar SEKME ile ayrılır: id  gün(1=Pzt..7=Paz)  başlangıç  bitiş  tür(exp|drop|gold)  yüzde  başlık_tr  başlık_en
+# Sütunlar SEKME ile ayrılır: id  gün(1=Pzt..7=Paz)  başlangıç  bitiş  tür(exp|drop|gold|ox)  yüzde (ox: en fazla katılımcı)  başlık_tr  başlık_en
 # Aynı gün aynı türden iki kayıt çakışamaz; bitiş gece yarısını geçemez (en fazla 24:00).
 # Değişiklikten sonra: GM /event_calendar_reload
 1	3	20:00	22:00	exp	15	Çarşamba Akşam Talimi	Wednesday Evening Drill
@@ -8,3 +8,4 @@
 4	6	20:00	23:00	exp	20	Cumartesi Gecesi Tecrübe	Saturday Night Experience
 5	7	16:00	20:00	gold	30	Pazar Altın Akını	Sunday Gold Rush
 6	7	20:00	22:00	drop	15	Pazar Kapanış Ganimeti	Sunday Closing Loot
+7	6	21:00	21:30	ox	120	Cumartesi Bilgi Yarışması	Saturday Quiz Night

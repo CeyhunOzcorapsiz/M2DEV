@@ -128,8 +128,8 @@ class EventCalendarWindow(ModernBoardWithTitleBar):
 		for index, row in enumerate(self.rows):
 			if index < len(entries):
 				e = entries[index]
-				text = "%s - %s   +%d%% %s   %s" % (eventcalendardata.ClockText(e["start"]),
-					eventcalendardata.ClockText(e["end"]), e["value"], eventcalendardata.KindName(e["kind"]), e["titleTr"])
+				text = "%s - %s   %s   %s" % (eventcalendardata.ClockText(e["start"]),
+					eventcalendardata.ClockText(e["end"]), eventcalendardata.EntryEffect(e), e["titleTr"])
 				if e["id"] in running:
 					text += "   [şimdi]"
 				row.SetPackedFontColor(COLOR_ACTIVE if e["id"] in running else COLOR_IDLE)

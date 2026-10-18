@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE GAME_SOURCES "*.h" "*.c" "*.cpp")
+﻿file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS "*.h" "*.c" "*.cpp")
 
 add_executable(game ${GAME_SOURCES})
 if(ENABLE_AUTO_RECONNECT)

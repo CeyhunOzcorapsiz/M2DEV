@@ -11,6 +11,7 @@
 #include "priv_manager.h"
 #include "buffer_manager.h"
 #include "utils.h"
+#include "ox_director.h"
 #include "../common/length.h"
 
 namespace
@@ -122,9 +123,10 @@ bool CEventCalendarManager::ParseLine(const std::string& line, EventCalendar::En
 	if (cols[4] == "exp") e.kind = EventCalendar::Exp;
 	else if (cols[4] == "drop") e.kind = EventCalendar::Drop;
 	else if (cols[4] == "gold") e.kind = EventCalendar::Gold;
+	else if (cols[4] == "ox") e.kind = EventCalendar::Ox;
 	else
 	{
-		error = "kind must be exp, drop or gold";
+		error = "kind must be exp, drop, gold or ox";
 		return false;
 	}
 	if (std::sscanf(cols[5].c_str(), "%u%c", &value, &tail) != 1 || value > EventCalendar::MaxValue)
@@ -249,8 +251,15 @@ void CEventCalendarManager::Tick()
 		// One grant per occurrence; a restart re-grants the same value and end time (idempotent).
 		if (m_grantedUntil[i] >= endsAt - 60)
 			continue;
-		CPrivManager::instance().RequestGiveEmpirePriv(0, PrivType(e.kind), e.value, remaining);
 		m_grantedUntil[i] = endsAt;
+		if (e.kind == EventCalendar::Ox)
+		{
+			std::string reason;
+			if (!COxDirector::instance().Start(e.value, reason))
+				sys_log(0, "EVENT_CALENDAR: entry %u OX not started: %s", e.id, reason.c_str());
+			continue;
+		}
+		CPrivManager::instance().RequestGiveEmpirePriv(0, PrivType(e.kind), e.value, remaining);
 		sys_log(0, "EVENT_CALENDAR: entry %u granted kind %u +%u%% for %u s", e.id, e.kind, e.value, remaining);
 	}
 }

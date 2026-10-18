@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE FILE_SOURCES "*.h" "*.c" "*.cpp")
+﻿file(GLOB_RECURSE FILE_SOURCES CONFIGURE_DEPENDS "*.h" "*.c" "*.cpp")
 
 add_executable(UserInterface WIN32 ${FILE_SOURCES} ${CMAKE_SOURCE_DIR}/src/UserInterface/UserInterface.rc)
 if(ENABLE_PVE_ONLY)

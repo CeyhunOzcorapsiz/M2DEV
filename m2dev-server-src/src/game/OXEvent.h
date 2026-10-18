@@ -61,5 +61,13 @@ class COXEventManager : public singleton<COXEventManager>
 		bool LogWinner();
 
 		DWORD GetAttenderCount() { return m_map_attender.size(); }
+
+		// C4.2 automated runs: draw (and remove) one question of a level, falling back to the
+		// nearest level that still has questions; list everyone in the event and the players
+		// still answering.
+		bool PickQuiz(unsigned char level, tag_Quiz& out);
+		std::vector<DWORD> GetCharPids() const;
+		std::vector<DWORD> GetAttenderPids() const;
+		bool HasQuiz() const;
 };
 

@@ -2425,6 +2425,14 @@ class Interface(object):
 		else:
 			self.wndEventCalendar.Open()
 
+	def OnOxState(self, phase, round, maxRounds, answer, attenders, secondsLeft, question):
+		if not getattr(self, "wndQuizOx", None):
+			if phase == 0:
+				return
+			import uiquizox
+			self.wndQuizOx = uiquizox.QuizOxWindow()
+		self.wndQuizOx.OnServerState(phase, round, maxRounds, answer, attenders, secondsLeft, question)
+
 	def ToggleQuizOxWindow(self):
 		if not hasattr(self, 'wndQuizOx') or not self.wndQuizOx:
 			try:

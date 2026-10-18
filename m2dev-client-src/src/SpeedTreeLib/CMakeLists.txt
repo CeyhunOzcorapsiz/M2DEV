@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE FILE_SOURCES "*.h" "*.c" "*.cpp")
+﻿file(GLOB_RECURSE FILE_SOURCES CONFIGURE_DEPENDS "*.h" "*.c" "*.cpp")
 
 add_library(SpeedTreeLib STATIC ${FILE_SOURCES})
 

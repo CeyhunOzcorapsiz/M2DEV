@@ -4920,6 +4920,23 @@ bool CPythonNetworkStream::RecvEventCalendar()
             int(head.activeExp), int(head.activeDrop), int(head.activeGold), rows));
     return true;
 }
+
+bool CPythonNetworkStream::RecvOxState()
+{
+    OxQuiz::State s{};
+    if (!Recv(sizeof(s), &s)) return false;
+    if (!OxQuiz::Valid(s))
+    {
+        TraceError("OX state: invalid packet (phase %u, round %u)", s.phase, s.round);
+        return true;
+    }
+    s.question[OxQuiz::QuestionLen - 1] = 0;
+    PyObject* question = PyUnicode_DecodeUTF8(s.question, strlen(s.question), "replace");
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_OxState",
+        Py_BuildValue("(iiiiiiN)", int(s.phase), int(s.round), int(s.maxRounds), int(s.answer),
+            int(s.attenders), int(s.secondsLeft), question));
+    return true;
+}
 #endif
 #ifdef ENABLE_DUNGEON_FLOW
 bool CPythonNetworkStream::RecvDungeonHud(){

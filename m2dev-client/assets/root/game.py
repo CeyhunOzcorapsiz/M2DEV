@@ -352,15 +352,9 @@ class GameWindow(ui.ScriptWindow):
 		onPressKeyDict[app.DIK_F10]	= lambda: self.interface.ToggleAncientPortalsWindow()
 		onPressKeyDict[app.DIK_F11]	= lambda: self.interface.ToggleOfflineShopWindow()
 		onPressKeyDict[app.DIK_F12]	= lambda: self.interface.ToggleDPSMeterWindow() if app.IsPressed(app.DIK_LSHIFT) else self.interface.ToggleLiveLootWindow()
-		onPressKeyDict[app.DIK_B]	= lambda: self.interface.ToggleBuildProfilesWindow()
-		onPressKeyDict[app.DIK_H]	= lambda: self.interface.ToggleJourneyGuideWindow()
-		onPressKeyDict[app.DIK_L]	= lambda: self.interface.ToggleLFGWindow()
 		onPressKeyDict[app.DIK_U]	= lambda: self.interface.ToggleEmblemWindow()
 		onPressKeyDict[app.DIK_Y]	= lambda: self.interface.ToggleAlternativeArtsHUD()
-		onPressKeyDict[app.DIK_J]	= lambda: self.interface.ToggleSeasonPassWindow()
-		onPressKeyDict[app.DIK_K]	= lambda: self.interface.ToggleWardrobeWindow()
 
-		onPressKeyDict[app.DIK_O]	= lambda: self.interface.ToggleQuizOxWindow()
 
 		onPressKeyDict[app.DIK_LALT]		= lambda: self.ShowName()
 		onPressKeyDict[app.DIK_LCONTROL]	= lambda: self.ShowMouseImage()
@@ -2109,6 +2103,10 @@ class GameWindow(ui.ScriptWindow):
 			)
 
 	# DUNGEON INFO
+	def BINARY_OxState(self, phase, round, maxRounds, answer, attenders, secondsLeft, question):
+		if self.interface:
+			self.interface.OnOxState(phase, round, maxRounds, answer, attenders, secondsLeft, question)
+
 	def BINARY_EventCalendar(self, sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows):
 		if self.interface:
 			self.interface.OnEventCalendarResult(sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows)

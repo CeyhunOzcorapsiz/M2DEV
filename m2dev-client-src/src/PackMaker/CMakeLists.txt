@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE FILE_SOURCES "*.h" "*.c" "*.cpp")
+﻿file(GLOB_RECURSE FILE_SOURCES CONFIGURE_DEPENDS "*.h" "*.c" "*.cpp")
 
 add_executable(PackMaker ${FILE_SOURCES})
 set_target_properties(PackMaker PROPERTIES 

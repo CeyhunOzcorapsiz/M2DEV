@@ -1,4 +1,4 @@
-﻿file(GLOB_RECURSE LIBSQL_SOURCES "*.h" "*.cpp")
+﻿file(GLOB_RECURSE LIBSQL_SOURCES CONFIGURE_DEPENDS "*.h" "*.cpp")
 
 add_library(libsql STATIC ${LIBSQL_SOURCES})
 

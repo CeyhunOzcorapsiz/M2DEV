@@ -16,17 +16,25 @@ WEEKDAY_NAMES = (
 	("Pazar", "Sunday"),
 )
 
-KIND_EXP, KIND_DROP, KIND_GOLD = 1, 2, 3
+KIND_EXP, KIND_DROP, KIND_GOLD, KIND_OX = 1, 2, 3, 4
 KIND_NAMES = {
 	KIND_EXP: ("Tecrübe", "Experience"),
 	KIND_DROP: ("Eşya düşme", "Item drop"),
 	KIND_GOLD: ("Yang düşme", "Yang drop"),
+	KIND_OX: ("Bilgi Yarışması", "Quiz"),
 }
 SECONDS_PER_DAY = 24 * 60 * 60
 
 
 def ClockText(minute):
 	return "%02d:%02d" % (minute // 60, minute % 60)
+
+
+def EntryEffect(entry):
+	"""What the entry does, for one calendar row."""
+	if entry["kind"] == KIND_OX:
+		return "%s (en fazla %d kişi)" % (KindName(KIND_OX), entry["value"])
+	return "+%d%% %s" % (entry["value"], KindName(entry["kind"]))
 
 
 def KindName(kind, english=False):
