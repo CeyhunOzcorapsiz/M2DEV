@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.19)
+project(event_calendar_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(event_calendar_tests "${CMAKE_CURRENT_SOURCE_DIR}/calendar_tests.cpp")
+target_compile_features(event_calendar_tests PRIVATE cxx_std_17)
+target_compile_definitions(event_calendar_tests PRIVATE ENABLE_EVENT_CALENDAR)
+target_include_directories(event_calendar_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME event_calendar COMMAND event_calendar_tests)

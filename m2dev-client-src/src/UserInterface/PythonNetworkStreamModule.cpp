@@ -1911,10 +1911,23 @@ PyObject* netSendDungeonJournal(PyObject*, PyObject* args)
 }
 #endif
 
+#ifdef ENABLE_EVENT_CALENDAR
+PyObject* netSendEventCalendar(PyObject*, PyObject* args)
+{
+    unsigned int sequence = 0;
+    if (!PyArg_ParseTuple(args, "I", &sequence)) return nullptr;
+    if (!sequence) return PyErr_Format(PyExc_ValueError, "Invalid event calendar request");
+    return PyBool_FromLong(CPythonNetworkStream::Instance().SendEventCalendar(sequence));
+}
+#endif
+
 void initnet()
 {
 	static PyMethodDef s_methods[] =
 	{
+#ifdef ENABLE_EVENT_CALENDAR
+        { "SendEventCalendar", netSendEventCalendar, METH_VARARGS },
+#endif
 #ifdef ENABLE_DUNGEON_INFO
         { "SendDungeonJournal", netSendDungeonJournal, METH_VARARGS },
 #endif

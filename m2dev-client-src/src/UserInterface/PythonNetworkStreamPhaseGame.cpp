@@ -4875,6 +4875,52 @@ bool CPythonNetworkStream::RecvMarketHistory(){
     return true;
 }
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+bool CPythonNetworkStream::SendEventCalendar(uint32_t sequence)
+{
+    EventCalendar::CGRequest request{};
+    request.sequence = sequence;
+    return m_strPhase == "Game" && sequence != 0 && Send(sizeof(request), &request);
+}
+
+bool CPythonNetworkStream::RecvEventCalendar()
+{
+    EventCalendar::GCHead head{};
+    if (!Peek(sizeof(head), &head)) return false;
+    const size_t total = sizeof(head) + size_t(head.count) * sizeof(EventCalendar::Entry);
+    if (!EventCalendar::ValidHead(head, total))
+    {
+        TraceError("Event calendar: invalid packet (count %u, length %u)", head.count, head.length);
+        ClearRecvBuffer();
+        return false;
+    }
+    if (!Peek(total)) return false;
+    Recv(sizeof(head));
+    PyObject* rows = PyList_New(0);
+    for (uint8_t i = 0; i < head.count; ++i)
+    {
+        EventCalendar::Entry e{};
+        if (!Recv(sizeof(e), &e))
+        {
+            Py_DECREF(rows);
+            return false;
+        }
+        e.titleTr[EventCalendar::TitleLen - 1] = 0;
+        e.titleEn[EventCalendar::TitleLen - 1] = 0;
+        if (!EventCalendar::ValidEntry(e)) continue;
+        PyObject* tr = PyUnicode_DecodeUTF8(e.titleTr, strlen(e.titleTr), "replace");
+        PyObject* en = PyUnicode_DecodeUTF8(e.titleEn, strlen(e.titleEn), "replace");
+        PyObject* row = Py_BuildValue("(iiiiiiNN)", int(e.id), int(e.weekday), int(e.startMin), int(e.endMin),
+            int(e.kind), int(e.value), tr, en);
+        PyList_Append(rows, row);
+        Py_DECREF(row);
+    }
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_EventCalendar",
+        Py_BuildValue("(ILiiiiN)", head.sequence, (long long)head.serverTime, int(head.utcOffsetMin),
+            int(head.activeExp), int(head.activeDrop), int(head.activeGold), rows));
+    return true;
+}
+#endif
 #ifdef ENABLE_DUNGEON_FLOW
 bool CPythonNetworkStream::RecvDungeonHud(){
     DungeonFlow::Hud hud{};if(!Recv(sizeof(hud),&hud))return false;

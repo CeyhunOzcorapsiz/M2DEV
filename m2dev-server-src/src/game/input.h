@@ -190,6 +190,9 @@ class CInputMain : public CInputProcessor
 #endif
 #ifdef ENABLE_DUNGEON_INFO
         int HandleDungeonJournal(LPDESC d, const char* p);
+#ifdef ENABLE_EVENT_CALENDAR
+        int HandleEventCalendar(LPDESC d, const char* p);
+#endif
 #endif
 #ifdef ENABLE_OFFLINE_SHOP
         int HandleOfflineShopInfo(LPDESC d, const char* p);

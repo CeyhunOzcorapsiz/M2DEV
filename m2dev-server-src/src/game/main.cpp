@@ -67,6 +67,9 @@
 #ifdef ENABLE_BATTLE_PASS
 #include "battle_pass.h"
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+#include "event_calendar_manager.h"
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
@@ -396,6 +399,9 @@ int main(int argc, char **argv)
 #ifdef ENABLE_BATTLE_PASS
 	CBattlePassManager battlePassManager;
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+	CEventCalendarManager eventCalendarManager;
+#endif
 #ifdef ENABLE_OFFLINE_SHOP
 	COfflineShopManager offlineShopManager;
 #endif
@@ -423,6 +429,9 @@ int main(int argc, char **argv)
 	CGuildManager::instance().Initialize();
 	fishing::Initialize();
 	OXEvent_manager.Initialize();
+#ifdef ENABLE_EVENT_CALENDAR
+	CEventCalendarManager::instance().StartScheduler();
+#endif
 
 	Cube_init();
 	Blend_Item_init();

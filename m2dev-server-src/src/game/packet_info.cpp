@@ -230,6 +230,9 @@ CPacketInfoCG::CPacketInfoCG()
 #ifdef ENABLE_DUNGEON_INFO
     Set(DungeonJournal::CGHeader, sizeof(DungeonJournal::CGRequest), "DungeonJournal");
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+    Set(EventCalendar::CGHeader, sizeof(EventCalendar::CGRequest), "EventCalendar");
+#endif
 	Set(CG::MALL_CHECKOUT, sizeof(TPacketCGSafeboxCheckout), "MallCheckout");
 
 	Set(CG::SCRIPT_SELECT_ITEM, sizeof(TPacketCGScriptSelectItem), "ScriptSelectItem");

@@ -193,6 +193,9 @@ ACMD(do_stat_plus_amount);
 
 ACMD(do_oxevent_show_quiz);
 ACMD(do_oxevent_log);
+#ifdef ENABLE_EVENT_CALENDAR
+ACMD(do_event_calendar_reload);
+#endif
 ACMD(do_oxevent_get_attender);
 
 ACMD(do_effect);
@@ -486,6 +489,9 @@ struct command_info cmd_info[] =
 
 	{ "show_quiz",			do_oxevent_show_quiz,	0,	POS_DEAD,	GM_LOW_WIZARD	},
 	{ "log_oxevent",		do_oxevent_log,			0,	POS_DEAD,	GM_LOW_WIZARD	},
+#ifdef ENABLE_EVENT_CALENDAR
+	{ "event_calendar_reload",	do_event_calendar_reload,	0,	POS_DEAD,	GM_IMPLEMENTOR	},
+#endif
 	{ "get_oxevent_att",	do_oxevent_get_attender,0,	POS_DEAD,	GM_LOW_WIZARD	},
 
 	{ "effect",				do_effect,				0,	POS_DEAD,	GM_LOW_WIZARD	},

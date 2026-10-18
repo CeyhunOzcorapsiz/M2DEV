@@ -1733,6 +1733,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_MARKET_HISTORY",0);
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+    PyModule_AddIntConstant(poModule,"ENABLE_EVENT_CALENDAR",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_EVENT_CALENDAR",0);
+#endif
 #ifdef ENABLE_DUNGEON_FLOW
     PyModule_AddIntConstant(poModule,"ENABLE_DUNGEON_FLOW",1);
 #else

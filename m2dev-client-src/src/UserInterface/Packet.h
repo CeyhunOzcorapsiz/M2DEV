@@ -12,6 +12,7 @@
 #include "../../../m2dev-server-src/src/common/attr_refine.h"
 #include "../../../m2dev-server-src/src/common/market_history.h"
 #include "../../../m2dev-server-src/src/common/dungeon_flow.h"
+#include "../../../m2dev-server-src/src/common/event_calendar.h"
 #include "../../../m2dev-server-src/src/common/emblem_packets.h"
 #include "../../../m2dev-server-src/src/common/skill_marks.h"
 #include "../../../m2dev-server-src/src/common/contracts.h"

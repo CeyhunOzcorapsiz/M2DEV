@@ -57,6 +57,9 @@
 #ifdef ENABLE_DEV_TEST_LAB
 #include "dev_test_lab.h"
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+#include "event_calendar_manager.h"
+#endif
 
 extern void SendShout(const char * szText, BYTE bEmpire);
 extern int g_nPortalLimitTime;
@@ -3451,6 +3454,28 @@ int CInputMain::HandleDungeonJournal(LPDESC desc, const char* data)
 }
 #endif
 
+#ifdef ENABLE_EVENT_CALENDAR
+int CInputMain::HandleEventCalendar(LPDESC desc, const char* data)
+{
+    uint16_t length = 0;
+    memcpy(&length, data + 2, sizeof(length));
+    if (length != sizeof(EventCalendar::CGRequest))
+    {
+        desc->SetPhase(PHASE_CLOSE);
+        return 0;
+    }
+    EventCalendar::CGRequest request{};
+    memcpy(&request, data, sizeof(request));
+    LPCHARACTER ch = desc->GetCharacter();
+    if (!ch || !ch->IsPC() || !desc->IsPhase(PHASE_GAME))
+        return 0;
+    // The window refreshes on demand; one answer per second per character is plenty.
+    if (CEventCalendarManager::instance().AllowRequest(ch->GetPlayerID(), get_dword_time()))
+        CEventCalendarManager::instance().SendTo(ch, request.sequence);
+    return 0;
+}
+#endif
+
 #ifdef ENABLE_CHANNEL_CHANGE
 int CInputMain::HandleShopEditor(LPDESC desc,const char* data) {
     uint16_t length=0;
@@ -3696,6 +3721,9 @@ void CInputMain::RegisterHandlers()
 #endif
 #ifdef ENABLE_DUNGEON_INFO
     reg(DungeonJournal::CGHeader, &CInputMain::HandleDungeonJournal);
+#endif
+#ifdef ENABLE_EVENT_CALENDAR
+    reg(EventCalendar::CGHeader, &CInputMain::HandleEventCalendar);
 #endif
 
 #ifdef ENABLE_OFFLINE_SHOP

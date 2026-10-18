@@ -1,173 +1,84 @@
 # -*- coding: utf-8 -*-
+"""C4.1 Etkinlik Takvimi: the server's weekly schedule and the bonuses in force.
+
+Nothing here is decided by the client. The server sends its schedule (share/conf/event_calendar.txt),
+its clock and the bonuses that apply to this character right now; this module only turns that
+snapshot into rows for the window.
 """
-eventcalendardata.py — Haftalık ve Özel Etkinlik Takvimi Veri Kataloğu (C4.1)
-Veri güdümlü haftalık etkinlik programı, aktif etkinlik hesaplayıcı ve geri sayım.
-"""
 
-import time
+WEEKDAY_NAMES = (
+	("Pazartesi", "Monday"),
+	("Salı", "Tuesday"),
+	("Çarşamba", "Wednesday"),
+	("Perşembe", "Thursday"),
+	("Cuma", "Friday"),
+	("Cumartesi", "Saturday"),
+	("Pazar", "Sunday"),
+)
 
-WEEKDAY_NAMES = [
-    ("Pazartesi", "Monday"),
-    ("Salı", "Tuesday"),
-    ("Çarşamba", "Wednesday"),
-    ("Perşembe", "Thursday"),
-    ("Cuma", "Friday"),
-    ("Cumartesi", "Saturday"),
-    ("Pazar", "Sunday"),
-]
-
-WEEKLY_SCHEDULE = {
-    0: [  # Pazartesi
-        {
-            "id": "e_mon_1",
-            "title": "Ayışığı Define Sandığı Drobu",
-            "start": "18:00",
-            "end": "22:00",
-            "start_hour": 18,
-            "end_hour": 22,
-            "type": "DROP",
-            "desc": "Tüm seviye haritalarındaki canavarlardan Ayışığı Define Sandığı düşme şansı açılır.",
-            "rewards": "Ayışığı Sandığı (Efsun, İnciler, Kutsama)",
-            "icon": "box",
-        },
-    ],
-    1: [  # Salı
-        {
-            "id": "e_tue_1",
-            "title": "Cevher & Zanaat Şöleni",
-            "start": "19:00",
-            "end": "23:00",
-            "start_hour": 19,
-            "end_hour": 23,
-            "type": "MESLEK",
-            "desc": "Madencilik kazma hızı %50 artar; cevher işleme başarı şansı ve zanaat verimi katlanır.",
-            "rewards": "x2 Damar Verimi, Kusursuz Cevherler",
-            "icon": "mine",
-        },
-    ],
-    2: [  # Çarşamba
-        {
-            "id": "e_wed_1",
-            "title": "Çift Boss & Zindan Sandığı Drobu",
-            "start": "20:00",
-            "end": "23:00",
-            "start_hour": 20,
-            "end_hour": 23,
-            "type": "ZİNDAN",
-            "desc": "Şeytan Kulesi, Katakomb, Kristal Oda ve Nemere bossları çift sandık düşürür.",
-            "rewards": "2x Azrail Sandığı, 2x Beran-Setaou Sandığı",
-            "icon": "boss",
-        },
-    ],
-    3: [  # Perşembe
-        {
-            "id": "e_thu_1",
-            "title": "Altıgen Hediye Paketi Drobu",
-            "start": "18:00",
-            "end": "22:00",
-            "start_hour": 18,
-            "end_hour": 22,
-            "type": "DROP",
-            "desc": "Metin taşları parçalandığında ekstra Altıgen Hediye Paketi düşer.",
-            "rewards": "Cesaret Pelerini, Efsun Nesnesi, Büyülü Bakır",
-            "icon": "box",
-        },
-    ],
-    4: [  # Cuma
-        {
-            "id": "e_fri_1",
-            "title": "Bereketli Balıkçılık & İnci Gecesi",
-            "start": "19:00",
-            "end": "00:00",
-            "start_hour": 19,
-            "end_hour": 24,
-            "type": "MESLEK",
-            "desc": "Sulardan Altın Sudak ve İstiridye çıkma şansı ikiye katlanır. İnci çıkarma şansı artar.",
-            "rewards": "Altın Balık, Beyaz/Mavi/Kankırmızı İnci",
-            "icon": "fish",
-        },
-    ],
-    5: [  # Cumartesi
-        {
-            "id": "e_sat_1",
-            "title": "%50 EXP & Yang Hafta Sonu Festivali",
-            "start": "14:00",
-            "end": "22:00",
-            "start_hour": 14,
-            "end_hour": 22,
-            "type": "BONUS",
-            "desc": "Tüm sunucuda canavarlardan kazanılan Tecrübe ve Yang miktarı %50 oranında artar.",
-            "rewards": "+%50 EXP Bonusu, +%50 Yang Düşüşü",
-            "icon": "exp",
-        },
-        {
-            "id": "e_sat_2",
-            "title": "Zindan LFG Takım Bonusu",
-            "start": "20:00",
-            "end": "23:00",
-            "start_hour": 20,
-            "end_hour": 23,
-            "type": "LFG",
-            "desc": "Grup Bulucu (LFG) ile kurulan zindan takımlarına +%15 ekstra hasar ve drop bonusu.",
-            "rewards": "LFG Prestij Rozeti, Ekstra Zindan Drobu",
-            "icon": "group",
-        },
-    ],
-    6: [  # Pazar
-        {
-            "id": "e_sun_1",
-            "title": "Büyük OX Bilgi Yarışması",
-            "start": "16:00",
-            "end": "18:00",
-            "start_hour": 16,
-            "end_hour": 18,
-            "type": "YARIŞMA",
-            "desc": "OX Haritasında Metin2 genel kültürü ve wiki soruları. Son hayatta kalanlara kozmetik ödüller.",
-            "rewards": "OX Şampiyonu Unvanı, Efsanevi Kozmetik Sandık",
-            "icon": "ox",
-        },
-        {
-            "id": "e_sun_2",
-            "title": "Dünya Bossu Kaos İstilası",
-            "start": "19:00",
-            "end": "22:00",
-            "start_hour": 19,
-            "end_hour": 22,
-            "type": "BOSS",
-            "desc": "Seonghwa ve Yongbi Çölü merkezine devasa Kadim Ejderha ve Çöl Lordu iner; ortak ganimet.",
-            "rewards": "Paylaşımlı Mühür Parçası, Kadim Rünler",
-            "icon": "boss",
-        },
-    ],
+KIND_EXP, KIND_DROP, KIND_GOLD = 1, 2, 3
+KIND_NAMES = {
+	KIND_EXP: ("Tecrübe", "Experience"),
+	KIND_DROP: ("Eşya düşme", "Item drop"),
+	KIND_GOLD: ("Yang düşme", "Yang drop"),
 }
+SECONDS_PER_DAY = 24 * 60 * 60
 
-def GetCurrentDayEvents():
-    lt = time.localtime()
-    wday = lt.tm_wday  # 0=Monday, 6=Sunday
-    return WEEKLY_SCHEDULE.get(wday, [])
 
-def GetEventsForDay(dayIndex):
-    return WEEKLY_SCHEDULE.get(dayIndex % 7, [])
+def ClockText(minute):
+	return "%02d:%02d" % (minute // 60, minute % 60)
 
-def GetActiveAndNextEvent():
-    lt = time.localtime()
-    wday = lt.tm_wday
-    curHour = lt.tm_hour
-    curMin = lt.tm_min
-    curTotalMin = curHour * 60 + curMin
 
-    todayEvents = WEEKLY_SCHEDULE.get(wday, [])
-    active = None
-    nextEv = None
+def KindName(kind, english=False):
+	names = KIND_NAMES.get(kind, ("?", "?"))
+	return names[1] if english else names[0]
 
-    for ev in todayEvents:
-        startMin = ev["start_hour"] * 60
-        endMin = ev["end_hour"] * 60
-        if startMin <= curTotalMin < endMin:
-            active = ev
-            break
-        elif curTotalMin < startMin:
-            if nextEv is None or startMin < nextEv["start_hour"] * 60:
-                nextEv = ev
 
-    return active, nextEv
+class Snapshot(object):
+	"""One server answer. `receivedAt` is app.GetTime() when it arrived."""
+
+	def __init__(self, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows, receivedAt):
+		self.serverTime = int(serverTime)
+		self.utcOffsetMin = int(utcOffsetMin)
+		self.active = {KIND_EXP: int(activeExp), KIND_DROP: int(activeDrop), KIND_GOLD: int(activeGold)}
+		self.receivedAt = float(receivedAt)
+		self.entries = []
+		for row in rows:
+			entryId, weekday, startMin, endMin, kind, value, titleTr, titleEn = row
+			self.entries.append({
+				"id": int(entryId), "weekday": int(weekday), "start": int(startMin), "end": int(endMin),
+				"kind": int(kind), "value": int(value), "titleTr": titleTr, "titleEn": titleEn,
+			})
+		self.entries.sort(key=lambda e: (e["weekday"], e["start"]))
+
+	def ServerLocal(self, now):
+		"""(weekday 0=Monday, minute of day, second) on the server's clock at app time `now`."""
+		elapsed = max(0, int(now - self.receivedAt))
+		local = self.serverTime + self.utcOffsetMin * 60 + elapsed
+		days = local // SECONDS_PER_DAY
+		# 1 January 1970 was a Thursday (weekday 3 when Monday is 0).
+		weekday = (days + 3) % 7
+		secondOfDay = local % SECONDS_PER_DAY
+		return int(weekday), int(secondOfDay // 60), int(secondOfDay % 60)
+
+	def EntriesOn(self, weekday):
+		return [e for e in self.entries if e["weekday"] == weekday]
+
+	def Running(self, now):
+		weekday, minute, _ = self.ServerLocal(now)
+		return [e for e in self.entries if e["weekday"] == weekday and e["start"] <= minute < e["end"]]
+
+	def Next(self, now):
+		"""The next entry to start within the coming 7 days, with the minutes until it starts."""
+		weekday, minute, _ = self.ServerLocal(now)
+		best = None
+		for e in self.entries:
+			delta = (e["weekday"] - weekday) * 1440 + e["start"] - minute
+			if delta <= 0:
+				delta += 7 * 1440
+			if best is None or delta < best[1]:
+				best = (e, delta)
+		return best
+
+	def ActiveBonus(self, kind):
+		return self.active.get(kind, 0)

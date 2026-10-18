@@ -1,0 +1,73 @@
+"""C4.1: the shipped schedule file follows the server's rules and the client model reads server time right."""
+import os
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "m2dev-client" / "assets" / "root"))
+import eventcalendardata as data  # noqa: E402
+
+SCHEDULE = ROOT / "m2dev-server" / "share" / "conf" / "event_calendar.txt"
+KINDS = {"exp": 1, "drop": 2, "gold": 3}
+
+
+def parse_schedule():
+    entries = []
+    for number, raw in enumerate(SCHEDULE.read_text(encoding="utf-8").splitlines(), 1):
+        if not raw or raw.startswith("#"):
+            continue
+        cols = raw.split("\t")
+        assert len(cols) == 8, "line %d: expected 8 tab-separated columns" % number
+        start_h, start_m = map(int, cols[2].split(":"))
+        end_h, end_m = map(int, cols[3].split(":"))
+        entry = dict(id=int(cols[0]), weekday=int(cols[1]) - 1, start=start_h * 60 + start_m,
+                     end=end_h * 60 + end_m, kind=KINDS[cols[4]], value=int(cols[5]), tr=cols[6], en=cols[7])
+        assert 0 <= entry["weekday"] < 7 and 0 <= entry["start"] < entry["end"] <= 1440, "line %d" % number
+        assert 1 <= entry["value"] <= 300, "line %d" % number
+        assert 0 < len(entry["tr"].encode("utf-8")) < 48 and 0 < len(entry["en"].encode("utf-8")) < 48, "line %d" % number
+        entries.append(entry)
+    return entries
+
+
+class ScheduleFile(unittest.TestCase):
+    def test_rules_match_the_server_loader(self):
+        entries = parse_schedule()
+        self.assertTrue(0 < len(entries) <= 32)
+        ids = [e["id"] for e in entries]
+        self.assertEqual(len(ids), len(set(ids)))
+        for i, a in enumerate(entries):
+            for b in entries[i + 1:]:
+                same = a["kind"] == b["kind"] and a["weekday"] == b["weekday"]
+                self.assertFalse(same and a["start"] < b["end"] and b["start"] < a["end"], (a["id"], b["id"]))
+
+
+class Snapshot(unittest.TestCase):
+    # 2026-10-16 18:30:00 UTC is a Friday; with +180 minutes the server clock reads 21:30.
+    FRIDAY_UTC = 1792175400
+
+    def make(self, rows):
+        return data.Snapshot(self.FRIDAY_UTC, 180, 25, 0, 0, rows, receivedAt=100.0)
+
+    def test_server_clock_not_client_clock(self):
+        snap = self.make([])
+        self.assertEqual(snap.ServerLocal(100.0), (4, 21 * 60 + 30, 0))
+        self.assertEqual(snap.ServerLocal(100.0 + 3 * 3600), (5, 30, 0))   # crosses midnight into Saturday
+
+    def test_running_and_next(self):
+        rows = [(2, 4, 1200, 1380, 1, 25, "Cuma", "Friday"), (5, 5, 840, 1080, 2, 20, "Cumartesi", "Saturday")]
+        snap = self.make(rows)
+        self.assertEqual([e["id"] for e in snap.Running(100.0)], [2])
+        entry, minutes = snap.Next(100.0)
+        self.assertEqual(entry["id"], 5)
+        self.assertEqual(minutes, (24 * 60 - (21 * 60 + 30)) + 14 * 60)
+        self.assertEqual(snap.ActiveBonus(data.KIND_EXP), 25)
+        self.assertEqual(snap.ActiveBonus(data.KIND_GOLD), 0)
+
+    def test_entries_sorted_per_day(self):
+        rows = [(3, 6, 1200, 1300, 1, 10, "b", "b"), (4, 6, 600, 700, 2, 10, "a", "a")]
+        self.assertEqual([e["id"] for e in self.make(rows).EntriesOn(6)], [4, 3])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

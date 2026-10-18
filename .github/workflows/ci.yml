@@ -78,6 +78,7 @@ jobs:
             /m2dev-client/assets/uiscript/uiscript/inventorywindow.py
             /m2dev-client/assets/uiscript/uiscript/loginwindow.py
             /m2dev-server-src/
+            /m2dev-server/share/conf/event_calendar.txt
             /m2dev-server/share/conf/item_names_tr.txt
             /m2dev-server/share/conf/item_proto.txt
             /m2dev-server/share/locale/english/
@@ -99,6 +100,7 @@ jobs:
             /tools/tests/dev_test_lab/
             /tools/tests/dungeon_flow/
             /tools/tests/emblem_engine/
+            /tools/tests/event_calendar/
             /tools/tests/global_readiness/
             /tools/tests/inventory_sort/
             /tools/tests/market_history/
@@ -133,6 +135,7 @@ jobs:
             -DENABLE_DEV_TEST_LAB=ON \
             -DENABLE_DUNGEON_FLOW=ON \
             -DENABLE_EMBLEM_V2=ON \
+            -DENABLE_EVENT_CALENDAR=ON \
             -DENABLE_INVENTORY_OVERHAUL=ON \
             -DENABLE_INVENTORY_SORT=ON \
             -DENABLE_MAILBOX=ON \
@@ -213,6 +216,12 @@ jobs:
           cmake -S tools/tests/dungeon_flow -B /tmp/flow-tests -G Ninja
           cmake --build /tmp/flow-tests --parallel 2
           ctest --test-dir /tmp/flow-tests --output-on-failure
+      - name: Event calendar rules
+        run: |
+          cmake -S tools/tests/event_calendar -B /tmp/calendar-tests -G Ninja
+          cmake --build /tmp/calendar-tests --parallel 2
+          ctest --test-dir /tmp/calendar-tests --output-on-failure
+          python3 tools/tests/event_calendar/test_calendar_data.py
       - name: Unity wire protocol regressions
         run: |
           cmake -S tools/tests/unity_wire_layout -B /tmp/unity-wire-tests -G Ninja

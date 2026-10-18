@@ -2407,6 +2407,10 @@ class Interface(object):
 		else:
 			self.wndSeasonPass.Open()
 
+	def OnEventCalendarResult(self, sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows):
+		if getattr(self, "wndEventCalendar", None):
+			self.wndEventCalendar.OnServerResult(sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows)
+
 	def ToggleEventCalendarWindow(self):
 		if not hasattr(self, 'wndEventCalendar') or not self.wndEventCalendar:
 			try:

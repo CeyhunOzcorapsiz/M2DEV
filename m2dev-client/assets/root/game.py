@@ -2109,6 +2109,10 @@ class GameWindow(ui.ScriptWindow):
 			)
 
 	# DUNGEON INFO
+	def BINARY_EventCalendar(self, sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows):
+		if self.interface:
+			self.interface.OnEventCalendarResult(sequence, serverTime, utcOffsetMin, activeExp, activeDrop, activeGold, rows)
+
 	def BINARY_DungeonJournal(self, operation, sequence, status, rows):
 		if self.interface:
 			self.interface.OnDungeonJournalResult(operation, sequence, status, rows)

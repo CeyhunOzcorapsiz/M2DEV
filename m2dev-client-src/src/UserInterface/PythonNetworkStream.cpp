@@ -978,6 +978,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_DUNGEON_INFO
     h[DungeonJournal::GCHeader] = { &CPythonNetworkStream::RecvDungeonJournal, sizeof(DungeonJournal::GCResult), false };
 #endif
+#ifdef ENABLE_EVENT_CALENDAR
+    h[EventCalendar::GCHeader] = { &CPythonNetworkStream::RecvEventCalendar, sizeof(EventCalendar::GCHead), false };
+#endif
 	// Lover
 	h[GC::LOVER_INFO]             = { &CPythonNetworkStream::RecvLoverInfoPacket,          sizeof(TPacketGCLoverInfo),                  false };
 	h[GC::LOVE_POINT_UPDATE]      = { &CPythonNetworkStream::RecvLovePointUpdatePacket,    sizeof(TPacketGCLovePointUpdate),            false };
