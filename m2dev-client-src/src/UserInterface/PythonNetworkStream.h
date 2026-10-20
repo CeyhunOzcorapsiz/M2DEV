@@ -150,6 +150,7 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		void SetHandler(PyObject* poHandler);
 		void SetPhaseWindow(UINT ePhaseWnd, PyObject* poPhaseWnd);
+		void NotifyScreenResize(int width, int height);
 		void ClearPhaseWindow(UINT ePhaseWnd, PyObject* poPhaseWnd);
 		void SetServerCommandParserWindow(PyObject* poPhaseWnd);
 

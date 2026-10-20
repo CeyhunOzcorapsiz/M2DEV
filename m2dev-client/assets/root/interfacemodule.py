@@ -370,6 +370,24 @@ class Interface(object):
 	## Make Windows & Dialogs
 	################################
 
+	def OnScreenResize(self, oldW, oldH, newW, newH):
+		# Every top-level window keeps its place relative to the nearest screen edge.
+		seen = set()
+		def visit(value):
+			if isinstance(value, ui.Window):
+				if id(value) in seen or value.GetParentProxy():
+					return
+				seen.add(id(value))
+				ui.RelayoutWindow(value, oldW, oldH, newW, newH)
+			elif isinstance(value, (list, tuple)):
+				for item in value:
+					visit(item)
+			elif isinstance(value, dict):
+				for item in list(value.values()):
+					visit(item)
+		for value in list(self.__dict__.values()):
+			visit(value)
+
 	def Close(self):
 		window = getattr(self, "wndDevTestLab", None)
 		if window:

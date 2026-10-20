@@ -172,6 +172,9 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 
 		void UpdateGame();
 		void RenderGame();
+#ifdef ENABLE_WINDOW_RESIZE
+		void RememberWindowPlacement();
+#endif
 #ifdef ENABLE_GRAPHICS_POSTPROCESS
 		void ApplyPostProcessConfig();
 #endif

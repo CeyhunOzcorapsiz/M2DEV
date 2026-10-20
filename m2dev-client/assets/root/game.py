@@ -121,6 +121,12 @@ class GameWindow(ui.ScriptWindow):
 		net.ClearPhaseWindow(net.PHASE_WINDOW_GAME, self)
 		ui.ScriptWindow.__del__(self)
 
+	def OnScreenResize(self, width, height):
+		oldW, oldH = self.GetWidth(), self.GetHeight()
+		ui.RelayoutScreen(self, width, height)
+		if self.interface and oldW > 0 and oldH > 0:
+			self.interface.OnScreenResize(oldW, oldH, width, height)
+
 	def Open(self):
 		app.SetFrameSkip(1)
 

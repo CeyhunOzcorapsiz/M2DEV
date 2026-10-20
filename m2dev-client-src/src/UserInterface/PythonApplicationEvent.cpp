@@ -34,6 +34,7 @@ void CPythonApplication::OnSizeChange(int width, int height)
 	UI::CWindowManager& manager = UI::CWindowManager::Instance();
 	manager.SetResolution(width, height);
 	manager.SetScreenSize(width, height);
+	CPythonNetworkStream::Instance().NotifyScreenResize(width, height);
 #endif
 #ifdef ENABLE_GRAPHICS_POSTPROCESS
 	if (width > 0 && height > 0)

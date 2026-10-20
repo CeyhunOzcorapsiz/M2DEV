@@ -7,6 +7,9 @@
 
 #include "resource.h"
 #include "PythonApplication.h"
+#ifdef ENABLE_WINDOW_RESIZE
+#include "WindowDisplay.h"
+#endif
 #include "PythonCharacterManager.h"
 
 #include "ProcessScanner.h"
@@ -1130,6 +1133,39 @@ void CPythonApplication::Clear()
 	m_pySystem.Clear();
 }
 
+#ifdef ENABLE_WINDOW_RESIZE
+// A window the player dragged or moved opens the same way next time (windowed mode only).
+void CPythonApplication::RememberWindowPlacement()
+{
+	if (!m_isWindowed || !m_hWnd || IsIconic(m_hWnd) || IsZoomed(m_hWnd))
+		return;
+	CPythonSystem::TConfig* config = m_pySystem.GetConfig();
+	if (!config || config->displayMode != 0)
+		return;
+	RECT client{}, frame{};
+	if (!::GetClientRect(m_hWnd, &client) || !::GetWindowRect(m_hWnd, &frame) || client.right < 800 || client.bottom < 600)
+		return;
+	const auto monitors = window_display::Monitors();
+	if (monitors.empty())
+		return;
+	HMONITOR handle = MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST);
+	int monitor = 0;
+	for (size_t i = 0; i < monitors.size(); ++i)
+	{
+		MONITORINFOEXA info{};
+		info.cbSize = sizeof(info);
+		if (GetMonitorInfoA(handle, &info) && _stricmp(info.szDevice, monitors[i].szDevice) == 0)
+			monitor = static_cast<int>(i);
+	}
+	config->width = static_cast<DWORD>(client.right);
+	config->height = static_cast<DWORD>(client.bottom);
+	strcpy_s(config->displayMonitor, monitors[monitor].szDevice);
+	config->displayX = frame.left - monitors[monitor].rcWork.left;
+	config->displayY = frame.top - monitors[monitor].rcWork.top;
+	config->displayCentered = false;
+}
+#endif
+
 void CPythonApplication::Destroy()
 {
 	// SphereMap
@@ -1137,6 +1173,9 @@ void CPythonApplication::Destroy()
 
 	m_kWndMgr.Destroy();
 
+#ifdef ENABLE_WINDOW_RESIZE
+	RememberWindowPlacement();
+#endif
 	CPythonSystem::Instance().SaveConfig();
 
 	DestroyCollisionInstanceSystem();

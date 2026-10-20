@@ -958,6 +958,7 @@ class ExpandedImageBox(ImageBox):
 		self.hWnd = wndMgr.RegisterExpandedImageBox(self, layer)
 
 	def SetScale(self, xScale, yScale):
+		self.scale = (xScale, yScale)   # kept so a window resize can stretch full-screen art
 		wndMgr.SetScale(self.hWnd, xScale, yScale)
 
 	def SetOrigin(self, x, y):
@@ -2856,6 +2857,11 @@ class ScriptWindow(Window):
 	def ClearDictionary(self):
 		self.Children = []
 		self.ElementDictionary = {}
+
+	def OnScreenResize(self, width, height):
+		# Called on phase windows when the client window is resized; screens may override it.
+		RelayoutScreen(self, width, height)
+
 	def InsertChild(self, name, child):
 		self.ElementDictionary[name] = child
 
@@ -3751,6 +3757,60 @@ class ReadingWnd(Bar):
 	def SetTextColor(self, color):
 		self.text.SetPackedFontColor(color)
 
+
+## Window resize: keep each piece on the edge it was laid out against.
+def __AnchorAxis(pos, size, oldSpan, newSpan, stretched=False):
+	if oldSpan == newSpan:
+		return pos, size, stretched                          # this axis did not change
+	if stretched or size >= oldSpan - 2:
+		return pos, size + newSpan - oldSpan, True          # spans the whole axis: stretch
+	center = pos + size / 2.0
+	if abs(center - oldSpan / 2.0) <= max(8.0, oldSpan * 0.02):
+		return int(round((newSpan - size) / 2.0)), size, False   # centered: stay centered
+	if center < oldSpan / 2.0:
+		return pos, size, False                             # near edge: keep the offset
+	return pos + newSpan - oldSpan, size, False             # far edge: keep the distance to it
+
+def RelayoutWindow(window, oldW, oldH, newW, newH):
+	"""Moves (or stretches) one window that lives inside an area going from oldW x oldH to newW x newH."""
+	try:
+		x, y = window.GetLocalPosition()
+		w, h = window.GetWidth(), window.GetHeight()
+	except Exception:
+		return
+	# Scaled art does not report its scaled size, so remember which axes it fills.
+	fills = getattr(window, "screenFill", (False, False))
+	nx, nw, stretchX = __AnchorAxis(x, w, oldW, newW, fills[0])
+	ny, nh, stretchY = __AnchorAxis(y, h, oldH, newH, fills[1])
+	if stretchX or stretchY:
+		window.screenFill = (stretchX or fills[0], stretchY or fills[1])
+		scale = getattr(window, "scale", None)
+		if scale and isinstance(window, ExpandedImageBox):
+			window.SetScale(scale[0] * (float(newW) / oldW if stretchX else 1.0),
+				scale[1] * (float(newH) / oldH if stretchY else 1.0))
+		elif hasattr(window, "SetSize"):
+			try:
+				window.SetSize(nw, nh)
+			except Exception:
+				pass
+		RelayoutChildren(window, w, h, nw, nh)
+	if (nx, ny) != (x, y):
+		window.SetPosition(nx, ny)
+
+def RelayoutChildren(window, oldW, oldH, newW, newH):
+	if (oldW, oldH) == (newW, newH):
+		return
+	for child in getattr(window, "Children", None) or []:
+		if isinstance(child, Window):
+			RelayoutWindow(child, oldW, oldH, newW, newH)
+
+def RelayoutScreen(window, newW, newH):
+	"""A full-screen phase/root window follows the new screen size; its children are re-anchored."""
+	oldW, oldH = window.GetWidth(), window.GetHeight()
+	if oldW <= 0 or oldH <= 0 or (oldW, oldH) == (newW, newH):
+		return
+	window.SetSize(newW, newH)
+	RelayoutChildren(window, oldW, oldH, newW, newH)
 
 def MakeSlotBar(parent, x, y, width, height):
 	slotBar = SlotBar()
