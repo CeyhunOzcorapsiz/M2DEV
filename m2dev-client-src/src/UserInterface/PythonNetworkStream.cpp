@@ -177,11 +177,11 @@ void CPythonNetworkStream::SetPhaseWindow(UINT ePhaseWnd, PyObject* poPhaseWnd)
 }
 
 // The window was resized: each live phase window lays its UI out again for the new size.
-void CPythonNetworkStream::NotifyScreenResize(int width, int height)
+void CPythonNetworkStream::NotifyScreenResize(int width, int height, int oldWidth, int oldHeight)
 {
 	for (UINT i = 0; i < PHASE_WINDOW_NUM; ++i)
 		if (m_apoPhaseWnd[i])
-			PyCallClassMemberFunc(m_apoPhaseWnd[i], "OnScreenResize", Py_BuildValue("(ii)", width, height));
+			PyCallClassMemberFunc(m_apoPhaseWnd[i], "OnScreenResize", Py_BuildValue("(iiii)", width, height, oldWidth, oldHeight));
 }
 
 void CPythonNetworkStream::ClearPhaseWindow(UINT ePhaseWnd, PyObject* poPhaseWnd)

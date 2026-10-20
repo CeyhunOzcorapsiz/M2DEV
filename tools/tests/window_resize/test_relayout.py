@@ -75,10 +75,17 @@ left = make(ui.Window, 24, 104, 300, 560, screen)            # left panel, verti
 right = make(ui.Window, 700, 104, 300, 560, screen)          # right panel
 center = make(ui.Window, 412, 334, 200, 100, screen)         # centered dialog
 bottom = make(ui.Window, 462, 708, 100, 40, screen)          # bottom-centre arrows
+arrow_l = make(ui.Window, 442, 708, 35, 40, screen)          # pair of arrows either side of the middle
+arrow_r = make(ui.Window, 547, 708, 35, 40, screen)
 header = make(ui.ScriptWindow, 0, 0, 1024, 54, screen)       # full-width header bar
 header_right = make(ui.Window, 900, 10, 100, 20, header)     # right end of the header
 art = make(ui.ExpandedImageBox, 0, 0, 1024, 768, screen)     # full-screen background art
 art.SetScale(1.0, 1.0)
+# Built in code (SetParent only, not in Children), like the language bar on the login screen.
+langbar = ui.Window()
+langbar.SetParent(screen)
+langbar.SetPosition(0, 20)
+langbar.SetSize(1024, 35)
 
 ui.RelayoutScreen(screen, 1400, 840)
 
@@ -87,8 +94,11 @@ check("left panel stays left and centred", left.GetLocalPosition(), (24, 140))
 check("right panel keeps distance to right edge", right.GetLocalPosition(), (1076, 140))
 check("centered dialog stays centered", center.GetLocalPosition(), (600, 370))
 check("bottom arrows stay at bottom centre", bottom.GetLocalPosition(), (650, 780))
+check("arrow pair keeps its spacing", (arrow_l.GetLocalPosition(), arrow_r.GetLocalPosition()), ((630, 780), (735, 780)))
 check("header stretches", (header.GetWidth(), header.GetHeight()), (1400, 54))
 check("header child follows right edge", header_right.GetLocalPosition(), (1276, 10))
+check("code-built full-width bar stretches", (langbar.GetWidth(), langbar.GetLocalPosition()), (1400, (0, 20)))
+check("code-built child knows its parent", langbar.HasLayoutParent(), True)
 check("art rescaled", wnd.scales[art.hWnd], (1400 / 1024.0, 840 / 768.0))
 
 ui.RelayoutScreen(screen, 1024, 768)
@@ -102,6 +112,26 @@ check("art back", wnd.scales[art.hWnd], (1.0, 1.0))
 minimap = make(ui.Window, 880, 0, 136, 160)
 ui.RelayoutWindow(minimap, 1024, 768, 1920, 1080)
 check("top-level minimap follows right edge", minimap.GetLocalPosition(), (1776, 0))
+
+# Top-level sweep: every live window without a parent; runs once per size change.
+parked = make(ui.Window, 0, 768, 1024, 60)      # cinematic bar parked just below the screen
+parked_top = make(ui.Window, 0, -60, 1024, 60)  # and its twin above it
+quest_list = [make(ui.Window, 20, y, 120, 20) for y in (250, 340, 400, 470)]   # stacked list, left side
+panel = make(ui.Window, 900, 700, 100, 50)       # bottom-right panel
+ui.RelayoutTopLevel(1024, 768, 1280, 800)
+ui.RelayoutTopLevel(1024, 768, 1280, 800)        # a second phase window repeating the call changes nothing
+check("parked bar stays below the screen", parked.GetLocalPosition()[1] >= 800, True)
+check("parked top bar stays above", parked_top.GetLocalPosition(), (0, -60))
+check("stacked list stays together", [w.GetLocalPosition()[1] for w in quest_list], [250, 340, 400, 470])
+check("bottom-right panel follows both edges once", panel.GetLocalPosition(), (1156, 732))
+
+# Tiled taskbar background: starts at x=263 and repeats a 256px image to the right edge.
+bar = make(ui.ScriptWindow, 0, 731, 1024, 37)
+tile = make(ui.ExpandedImageBox, 263, 0, 256, 37, bar)
+tile.SetRenderingRect(0.0, 0.0, (1024 - 263 - 256) / 256.0, 0.0)
+ui.RelayoutWindow(bar, 1024, 768, 1424, 768)
+check("tiled strip keeps its start", tile.GetLocalPosition(), (263, 0))
+check("tiled strip reaches the new right edge", round(263 + 256 * (1 + tile.renderingRect[2])), 1424)
 
 if failures:
     print("\n".join(failures))

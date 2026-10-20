@@ -29,12 +29,14 @@ void CPythonApplication::OnSizeChange(int width, int height)
 #ifdef ENABLE_WINDOW_RESIZE
 	if (width <= 0 || height <= 0)
 		return;
+	const int oldWidth = static_cast<int>(m_dwWidth), oldHeight = static_cast<int>(m_dwHeight);
 	m_dwWidth = width;
 	m_dwHeight = height;
 	UI::CWindowManager& manager = UI::CWindowManager::Instance();
 	manager.SetResolution(width, height);
 	manager.SetScreenSize(width, height);
-	CPythonNetworkStream::Instance().NotifyScreenResize(width, height);
+	if (oldWidth > 0 && oldHeight > 0 && (oldWidth != width || oldHeight != height))
+		CPythonNetworkStream::Instance().NotifyScreenResize(width, height, oldWidth, oldHeight);
 #endif
 #ifdef ENABLE_GRAPHICS_POSTPROCESS
 	if (width > 0 && height > 0)

@@ -12,6 +12,7 @@ import guild
 # END_OF_MARK_BUG_FIX
 
 from _weakref import proxy
+import weakref
 
 BACKGROUND_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 1.0)
 DARK_COLOR = grp.GenerateColor(0.2, 0.2, 0.2, 1.0)
@@ -84,6 +85,9 @@ class __mem_func__:
 		return self.call(*arg)
 
 
+# Every live window, weakly held, so a client resize can re-anchor each top-level one.
+LIVE_WINDOWS = weakref.WeakSet()
+
 class Window(object):
 	def NoneMethod(cls):
 		pass
@@ -96,6 +100,7 @@ class Window(object):
 		self.onMouseLeftButtonUpEvent = None
 		self.RegisterWindow(layer)
 		self.Hide()
+		LIVE_WINDOWS.add(self)   # weak: lets a client resize reach every top-level window
 
 	def __del__(self):
 		if wndMgr and self.hWnd:
@@ -124,10 +129,33 @@ class Window(object):
 
 	def SetParent(self, parent):		
 		wndMgr.SetParent(self.hWnd, parent.hWnd)
+		self.__TrackLayoutParent(parent)
 
 	def SetParentProxy(self, parent):
 		self.parentWindow=proxy(parent)
 		wndMgr.SetParent(self.hWnd, parent.hWnd)
+		self.__TrackLayoutParent(parent)
+
+	def __TrackLayoutParent(self, parent):
+		# Weak links only: a window resize can re-anchor code-built children without keeping them alive.
+		try:
+			self.layoutParent = weakref.ref(parent)
+			kids = parent.__dict__.setdefault("layoutKids", [])
+			kids[:] = [ref for ref in kids if ref() is not None]
+			kids.append(weakref.ref(self))
+		except TypeError:
+			pass
+
+	def OnScreenResize(self, width, height, oldW=0, oldH=0):
+		# The engine calls this on phase windows after the client window was resized.
+		if oldW <= 0 or oldH <= 0:
+			oldW, oldH = self.GetWidth(), self.GetHeight()
+		RelayoutScreen(self, width, height, oldW, oldH)
+		RelayoutTopLevel(oldW, oldH, width, height, exclude=(self,))
+
+	def HasLayoutParent(self):
+		ref = getattr(self, "layoutParent", None)
+		return bool(self.parentWindow) or (ref is not None and ref() is not None)
 
 	def GetParentProxy(self):
 		return self.parentWindow
@@ -972,6 +1000,7 @@ class ExpandedImageBox(ImageBox):
 
 	# [0.0, 1.0] ������ ����ŭ �ۼ�Ʈ�� �׸��� �ʴ´�.
 	def SetRenderingRect(self, left, top, right, bottom):
+		self.renderingRect = (left, top, right, bottom)   # a tiled strip can grow with a window resize
 		wndMgr.SetRenderingRect(self.hWnd, left, top, right, bottom)
 
 	def SetPercentage(self, curValue, maxValue):
@@ -2858,10 +2887,6 @@ class ScriptWindow(Window):
 		self.Children = []
 		self.ElementDictionary = {}
 
-	def OnScreenResize(self, width, height):
-		# Called on phase windows when the client window is resized; screens may override it.
-		RelayoutScreen(self, width, height)
-
 	def InsertChild(self, name, child):
 		self.ElementDictionary[name] = child
 
@@ -3759,17 +3784,24 @@ class ReadingWnd(Bar):
 
 
 ## Window resize: keep each piece on the edge it was laid out against.
-def __AnchorAxis(pos, size, oldSpan, newSpan, stretched=False):
+def __AnchorAxis(pos, size, oldSpan, newSpan, stretched=False, middleBand=0.15, farBand=1.0):
+	"""middleBand: share of the span around the middle that keeps its offset from the middle.
+	farBand: how close (share of the span) to the far edge a piece must be to follow that edge."""
 	if oldSpan == newSpan:
 		return pos, size, stretched                          # this axis did not change
+	delta = newSpan - oldSpan
+	if pos >= oldSpan:
+		return pos + delta, size, False                      # parked past the far edge: stay out of view
+	if pos + size <= 0:
+		return pos, size, False                              # parked before the near edge
 	if stretched or size >= oldSpan - 2:
-		return pos, size + newSpan - oldSpan, True          # spans the whole axis: stretch
+		return pos, size + delta, True                       # spans the whole axis: stretch
 	center = pos + size / 2.0
-	if abs(center - oldSpan / 2.0) <= max(8.0, oldSpan * 0.02):
-		return int(round((newSpan - size) / 2.0)), size, False   # centered: stay centered
-	if center < oldSpan / 2.0:
-		return pos, size, False                             # near edge: keep the offset
-	return pos + newSpan - oldSpan, size, False             # far edge: keep the distance to it
+	if abs(center - oldSpan / 2.0) <= max(8.0, oldSpan * middleBand):
+		return pos + int(round(delta / 2.0)), size, False    # near the middle: keep the offset from it
+	if center > oldSpan / 2.0 and oldSpan - (pos + size) <= oldSpan * farBand:
+		return pos + delta, size, False                      # far edge: keep the distance to it
+	return pos, size, False                                  # near edge: keep the offset
 
 def RelayoutWindow(window, oldW, oldH, newW, newH):
 	"""Moves (or stretches) one window that lives inside an area going from oldW x oldH to newW x newH."""
@@ -3778,10 +3810,18 @@ def RelayoutWindow(window, oldW, oldH, newW, newH):
 		w, h = window.GetWidth(), window.GetHeight()
 	except Exception:
 		return
+	# A horizontally tiled strip (taskbar background) that runs to the far edge gets more tiles.
+	rect = getattr(window, "renderingRect", None)
+	if rect and isinstance(window, ExpandedImageBox) and w > 0 and oldW != newW:
+		tiledW = w * (1.0 + rect[2] - rect[0])
+		if x < oldW / 2.0 and x + tiledW >= oldW - 2:
+			window.SetRenderingRect(rect[0], rect[1], rect[2] + float(newW - oldW) / w, rect[3])
+			return
 	# Scaled art does not report its scaled size, so remember which axes it fills.
 	fills = getattr(window, "screenFill", (False, False))
 	nx, nw, stretchX = __AnchorAxis(x, w, oldW, newW, fills[0])
-	ny, nh, stretchY = __AnchorAxis(y, h, oldH, newH, fills[1])
+	# Vertically only exact centring and pieces close to the bottom move, so stacked lists stay together.
+	ny, nh, stretchY = __AnchorAxis(y, h, oldH, newH, fills[1], middleBand=0.02, farBand=0.2)
 	if stretchX or stretchY:
 		window.screenFill = (stretchX or fills[0], stretchY or fills[1])
 		scale = getattr(window, "scale", None)
@@ -3800,17 +3840,39 @@ def RelayoutWindow(window, oldW, oldH, newW, newH):
 def RelayoutChildren(window, oldW, oldH, newW, newH):
 	if (oldW, oldH) == (newW, newH):
 		return
-	for child in getattr(window, "Children", None) or []:
-		if isinstance(child, Window):
-			RelayoutWindow(child, oldW, oldH, newW, newH)
+	children, seen = [], set()
+	for child in list(getattr(window, "Children", None) or []) + [ref() for ref in getattr(window, "layoutKids", [])]:
+		if isinstance(child, Window) and id(child) not in seen:
+			seen.add(id(child))
+			children.append(child)
+	for child in children:
+		RelayoutWindow(child, oldW, oldH, newW, newH)
 
-def RelayoutScreen(window, newW, newH):
-	"""A full-screen phase/root window follows the new screen size; its children are re-anchored."""
-	oldW, oldH = window.GetWidth(), window.GetHeight()
+def RelayoutScreen(window, newW, newH, oldW=0, oldH=0):
+	"""A screen-sized root window follows the new screen size; its children are re-anchored."""
+	if oldW <= 0 or oldH <= 0:
+		oldW, oldH = window.GetWidth(), window.GetHeight()
 	if oldW <= 0 or oldH <= 0 or (oldW, oldH) == (newW, newH):
 		return
-	window.SetSize(newW, newH)
+	if (window.GetWidth(), window.GetHeight()) == (oldW, oldH):
+		window.SetSize(newW, newH)
 	RelayoutChildren(window, oldW, oldH, newW, newH)
+
+__lastTopLevelRelayout = None
+
+def RelayoutTopLevel(oldW, oldH, newW, newH, exclude=()):
+	"""Every live top-level window (no parent) keeps its place relative to the nearest screen edge.
+	Several phase windows may get the same resize call; the sweep runs once per size change."""
+	global __lastTopLevelRelayout
+	key = (oldW, oldH, newW, newH)
+	if key == __lastTopLevelRelayout:
+		return
+	__lastTopLevelRelayout = key
+	skip = set(id(window) for window in exclude)
+	for window in list(LIVE_WINDOWS):
+		if id(window) in skip or window.HasLayoutParent():
+			continue
+		RelayoutWindow(window, oldW, oldH, newW, newH)
 
 def MakeSlotBar(parent, x, y, width, height):
 	slotBar = SlotBar()
