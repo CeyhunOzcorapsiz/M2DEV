@@ -4,14 +4,14 @@ ROOT_PATH = "d:/ymir work/ui/public/"
 LOCALE_PATH = uiScriptLocale.SELECT_PATH
 MODERN = "d:/ymir work/ui/modern/"
 
-COLOR_PANEL = 0xD810141C
-COLOR_RAISED = 0xFF1A202B
-COLOR_CARD_BG = 0x901A202B
-COLOR_CARD_SEL = 0xD0242D3B
+COLOR_PANEL = 0xD80F1715
+COLOR_RAISED = 0xFF1D2B27
+COLOR_CARD_BG = 0x901D2B27
+COLOR_CARD_SEL = 0xD026372F
 COLOR_BORDER = 0x803A4556
-COLOR_ACCENT = 0xFFD2B46E
-COLOR_TEXT = 0xFFF2EDE3
-COLOR_MUTED = 0xFF89929F
+COLOR_ACCENT = 0xFFC9A45C
+COLOR_TEXT = 0xFFEEF2EC
+COLOR_MUTED = 0xFF7D8A84
 
 # Responsive panel positions
 LEFT_PANEL_W = min(300, max(250, int(SCREEN_WIDTH * 0.25)))
@@ -68,7 +68,7 @@ window = {
 
 				## Header: Logo & Title
 				{"name" : "BrandLogo", "type" : "expanded_image", "x" : 14, "y" : 12, "x_scale" : 0.625, "y_scale" : 0.625, "image" : MODERN + "rokin2_logo.tga"},
-				{"name" : "BrandTitle", "type" : "text", "x" : 64, "y" : 13, "fontsize" : "LARGE", "text" : "ROKIN2", "color" : COLOR_ACCENT},
+				{"name" : "BrandTitle", "type" : "text", "x" : 64, "y" : 13, "fontsize" : "BRAND", "text" : "ROKIN2", "color" : COLOR_ACCENT},
 				{"name" : "BrandSubtitle", "type" : "text", "x" : 64, "y" : 34, "text" : uiScriptLocale.SELECT_MODERN_SUBTITLE, "color" : COLOR_MUTED},
 
 				## Empire Info
@@ -101,7 +101,7 @@ window = {
 						{"name" : "slot_card_0_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
 						{"name" : "slot_card_0_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_0_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #1", "color" : COLOR_MUTED},
-						{"name" : "slot_card_0_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
+						{"name" : "slot_card_0_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
 				},
 
@@ -119,7 +119,7 @@ window = {
 						{"name" : "slot_card_1_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
 						{"name" : "slot_card_1_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_1_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #2", "color" : COLOR_MUTED},
-						{"name" : "slot_card_1_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
+						{"name" : "slot_card_1_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
 				},
 
@@ -137,7 +137,7 @@ window = {
 						{"name" : "slot_card_2_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
 						{"name" : "slot_card_2_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_2_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #3", "color" : COLOR_MUTED},
-						{"name" : "slot_card_2_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
+						{"name" : "slot_card_2_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
 				},
 
@@ -155,7 +155,7 @@ window = {
 						{"name" : "slot_card_3_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
 						{"name" : "slot_card_3_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
 						{"name" : "slot_card_3_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #4", "color" : COLOR_MUTED},
-						{"name" : "slot_card_3_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF657286},
+						{"name" : "slot_card_3_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
 				},
 			),

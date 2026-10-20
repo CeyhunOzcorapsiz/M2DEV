@@ -114,7 +114,7 @@ class DeathRecapWindow(ui.BoardWithTitleBar):
         self.adviceLabel.SetParent(self)
         self.adviceLabel.SetPosition(20, 358)
         self.adviceLabel.SetText(self.Text("Tavsiye: Elementer direnç ve HP absorbe efsunlarınızı artırınız.", "Advice: Increase elemental resistance and HP absorption."))
-        self.adviceLabel.SetPackedFontColor(0xFF649FD9)
+        self.adviceLabel.SetPackedFontColor(0xFF5B9BD5)
         self.adviceLabel.Show()
         self.children.append(self.adviceLabel)
 

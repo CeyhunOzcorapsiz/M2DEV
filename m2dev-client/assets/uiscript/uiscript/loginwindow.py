@@ -15,13 +15,13 @@ PANEL_WIDTH = min(400, SCREEN_WIDTH)
 CONTENT_X = (PANEL_WIDTH - 280) // 2
 CONTENT_TOP = max(120, (SCREEN_HEIGHT - 330) // 2)
 
-COLOR_PANEL = 0xE610141C
-COLOR_RAISED = 0xFF242D3B
-COLOR_INPUT = 0xFF111722
+COLOR_PANEL = 0xE60F1715
+COLOR_RAISED = 0xFF26372F
+COLOR_INPUT = 0xFF0A110F
 COLOR_EDGE = 0xFF3A4556
-COLOR_ACCENT = 0xFFD2B46E
-COLOR_TEXT = 0xFFF2EDE3
-COLOR_MUTED = 0xFF89929F
+COLOR_ACCENT = 0xFFC9A45C
+COLOR_TEXT = 0xFFEEF2EC
+COLOR_MUTED = 0xFF7D8A84
 
 def Button(name, x, y, role, size, text, extra=None):
 	element = {
@@ -57,9 +57,9 @@ window = {
 		{
 			"name" : "SidePanel", "type" : "bar", "x" : 0, "y" : 0, "width" : PANEL_WIDTH, "height" : SCREEN_HEIGHT, "color" : COLOR_PANEL,
 			"children" : (
-				{"name" : "SideEdge", "type" : "bar", "x" : PANEL_WIDTH - 2, "y" : 0, "width" : 2, "height" : SCREEN_HEIGHT, "color" : 0x80D2B46E},
+				{"name" : "SideEdge", "type" : "bar", "x" : PANEL_WIDTH - 2, "y" : 0, "width" : 2, "height" : SCREEN_HEIGHT, "color" : 0x80C9A45C},
 				{"name" : "BrandLogo", "type" : "image", "x" : CONTENT_X, "y" : CONTENT_TOP - 112, "image" : MODERN + "rokin2_logo.tga"},
-				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 100, "fontsize" : "LARGE", "text" : "ROKIN2", "color" : COLOR_ACCENT},
+				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 100, "fontsize" : "BRAND", "text" : "ROKIN2", "color" : COLOR_ACCENT},
 				{"name" : "BrandTagline", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 76, "text" : T("LOGIN_MODERN_TAGLINE", "PvE"), "color" : COLOR_MUTED},
 				{"name" : "BrandRule", "type" : "bar", "x" : CONTENT_X, "y" : CONTENT_TOP - 48, "width" : 48, "height" : 2, "color" : COLOR_ACCENT},
 				{"name" : "Footer", "type" : "text", "x" : CONTENT_X, "y" : SCREEN_HEIGHT - 34, "text" : T("LOGIN_MODERN_HINT", ""), "color" : COLOR_MUTED},

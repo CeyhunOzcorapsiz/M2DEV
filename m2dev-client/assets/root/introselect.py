@@ -819,9 +819,9 @@ class SelectCharacterWindow(ui.Window):
 
 			if card.get("container"):
 				if isSelected:
-					card["container"].SetColor(0xD0242D3B)
+					card["container"].SetColor(0xD026372F)
 				else:
-					card["container"].SetColor(0x901A202B)
+					card["container"].SetColor(0x901D2B27)
 
 			if 0 != id:
 				name = net.GetAccountCharacterSlotDataString(i, net.ACCOUNT_CHARACTER_SLOT_NAME)

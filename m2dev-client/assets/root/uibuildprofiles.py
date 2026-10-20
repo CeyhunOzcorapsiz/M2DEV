@@ -105,7 +105,7 @@ class BuildProfilesWindow(ui.BoardWithTitleBar):
         self.nameLabel.SetParent(mainBox)
         self.nameLabel.SetPosition(16, 14)
         self.nameLabel.SetText("Profil Adı:")
-        self.nameLabel.SetPackedFontColor(0xFFD2B46E)
+        self.nameLabel.SetPackedFontColor(0xFFC9A45C)
         self.nameLabel.Show()
         self.children.append(self.nameLabel)
 
@@ -176,7 +176,7 @@ class BuildProfilesWindow(ui.BoardWithTitleBar):
         notice.SetParent(self)
         notice.SetPosition(20, 380)
         notice.SetText(self.Text("ℹ Savaş Kilidi: Son 3 saniye içinde hasar aldıysanız/verdiyseniz profil değiştirilemez.", "ℹ Combat Lock: Profile cannot be swapped within 3 seconds of taking/dealing damage."))
-        notice.SetPackedFontColor(0xFF649FD9)
+        notice.SetPackedFontColor(0xFF5B9BD5)
         notice.Show()
         self.children.append(notice)
 

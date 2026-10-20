@@ -212,7 +212,7 @@ class BarButton(ui.Button):
 		self.state = self.UP
 		self.colortable = aColorUp, aColorDown, aColorOver
 		if uimodern.ENABLED:
-			self.colortable = (uimodern.COLORS["panel"], 0xFF192231, 0xFF354255)
+			self.colortable = (uimodern.COLORS["panel"], 0xFF142019, 0xFF2E433B)
 
 	def OnRender(self):
 		x,y = self.GetGlobalPosition()

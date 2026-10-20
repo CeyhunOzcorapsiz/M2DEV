@@ -1,28 +1,90 @@
 {
-  "surface": {"canvas": "#10141C", "panel": "#1A202B", "raised": "#242D3B", "input": "#111722"},
-  "text": {"normal": "#F2EDE3", "muted": "#B6BCC7", "disabled": "#89929F"},
+  "surface": {
+    "canvas": "#0F1715",
+    "panel": "#1D2B27",
+    "raised": "#26372F",
+    "input": "#0A110F"
+  },
+  "text": {
+    "normal": "#EEF2EC",
+    "muted": "#A9BAB2",
+    "disabled": "#7D8A84"
+  },
   "radius": 5,
   "height": 24,
-  "widths": {"large": 112, "middle": 96, "compact": 72, "tab": 160},
+  "widths": {
+    "large": 112,
+    "middle": 96,
+    "compact": 72,
+    "tab": 160
+  },
   "buttons": {
     "primary": {
-      "default": {"fill": "#63512D", "border": "#C4A666"},
-      "hover": {"fill": "#7B6536", "border": "#E5C587"},
-      "pressed": {"fill": "#483A21", "border": "#C4A666"},
-      "disabled": {"fill": "#252B34", "border": "#46505F"}
+      "default": {
+        "fill": "#4E5A2C",
+        "border": "#C9A45C"
+      },
+      "hover": {
+        "fill": "#5E6B36",
+        "border": "#DDBB76"
+      },
+      "pressed": {
+        "fill": "#3B4421",
+        "border": "#C9A45C"
+      },
+      "disabled": {
+        "fill": "#1A2220",
+        "border": "#34403B"
+      }
     },
     "secondary": {
-      "default": {"fill": "#242D3B", "border": "#657286"},
-      "hover": {"fill": "#354255", "border": "#A0AEC2"},
-      "pressed": {"fill": "#192231", "border": "#8292A8"},
-      "disabled": {"fill": "#252B34", "border": "#46505F"}
+      "default": {
+        "fill": "#26372F",
+        "border": "#4A635A"
+      },
+      "hover": {
+        "fill": "#2E433B",
+        "border": "#7E978D"
+      },
+      "pressed": {
+        "fill": "#142019",
+        "border": "#5F786E"
+      },
+      "disabled": {
+        "fill": "#1A2220",
+        "border": "#34403B"
+      }
     },
     "danger": {
-      "default": {"fill": "#542A30", "border": "#C87983"},
-      "hover": {"fill": "#6C343D", "border": "#E49AA3"},
-      "pressed": {"fill": "#3C1E24", "border": "#C87983"},
-      "disabled": {"fill": "#252B34", "border": "#46505F"}
+      "default": {
+        "fill": "#4A2426",
+        "border": "#C9706B"
+      },
+      "hover": {
+        "fill": "#5C2C2F",
+        "border": "#E09591"
+      },
+      "pressed": {
+        "fill": "#351A1C",
+        "border": "#C9706B"
+      },
+      "disabled": {
+        "fill": "#1A2220",
+        "border": "#34403B"
+      }
     }
   },
-  "gauges": {"hp": "#D45F6B", "sp": "#649FD9", "st": "#D2B46E"}
+  "gauges": {
+    "hp": "#D45F6B",
+    "sp": "#5B9BD5",
+    "st": "#C9A45C"
+  },
+  "accent": {
+    "brass": "#C9A45C",
+    "jade": "#3FA38A"
+  },
+  "fonts": {
+    "body": "Nunito Sans",
+    "title": "Philosopher"
+  }
 }

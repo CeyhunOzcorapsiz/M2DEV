@@ -117,7 +117,7 @@ class ExplorationMapWindow(ui.BoardWithTitleBar):
         searchLabel.SetParent(self)
         searchLabel.SetPosition(20, 38)
         searchLabel.SetText(self.Text("Harita / Seviye Ara:", "Search Map / Level:"))
-        searchLabel.SetPackedFontColor(0xFF89929F)
+        searchLabel.SetPackedFontColor(0xFF7D8A84)
         searchLabel.Show()
         self.children.append(searchLabel)
 
@@ -125,7 +125,7 @@ class ExplorationMapWindow(ui.BoardWithTitleBar):
         searchBarBox.SetParent(self)
         searchBarBox.SetPosition(150, 34)
         searchBarBox.SetSize(220, 24)
-        searchBarBox.SetColor(0xFF111722)
+        searchBarBox.SetColor(0xFF0A110F)
         searchBarBox.Show()
         self.children.append(searchBarBox)
 
@@ -184,7 +184,7 @@ class ExplorationMapWindow(ui.BoardWithTitleBar):
         self.pageIndicator.SetParent(self)
         self.pageIndicator.SetPosition(170, 476)
         self.pageIndicator.SetText("1 / 1")
-        self.pageIndicator.SetPackedFontColor(0xFF89929F)
+        self.pageIndicator.SetPackedFontColor(0xFF7D8A84)
         self.pageIndicator.Show()
         self.children.append(self.pageIndicator)
 
@@ -403,7 +403,7 @@ class ExplorationMapWindow(ui.BoardWithTitleBar):
         mobTitle.SetParent(self.detailBack)
         mobTitle.SetPosition(16, 106)
         mobTitle.SetText(self.Text("Bölge Canavarları & Bosslar:", "Monsters & Bosses:"))
-        mobTitle.SetPackedFontColor(0xFFD2B46E)
+        mobTitle.SetPackedFontColor(0xFFC9A45C)
         mobTitle.Show()
         self.detailWidgets.append(mobTitle)
 
@@ -420,7 +420,7 @@ class ExplorationMapWindow(ui.BoardWithTitleBar):
         dropTitle.SetParent(self.detailBack)
         dropTitle.SetPosition(16, 160)
         dropTitle.SetText(self.Text("Anahtar Düşüşler & Ganimet:", "Key Drops & Loot:"))
-        dropTitle.SetPackedFontColor(0xFFD2B46E)
+        dropTitle.SetPackedFontColor(0xFFC9A45C)
         dropTitle.Show()
         self.detailWidgets.append(dropTitle)
 
@@ -437,7 +437,7 @@ class ExplorationMapWindow(ui.BoardWithTitleBar):
         tipsTitle.SetParent(self.detailBack)
         tipsTitle.SetPosition(16, 216)
         tipsTitle.SetText(self.Text("Strateji ve Öneriler:", "Strategy & Recommendations:"))
-        tipsTitle.SetPackedFontColor(0xFF649FD9)
+        tipsTitle.SetPackedFontColor(0xFF5B9BD5)
         tipsTitle.Show()
         self.detailWidgets.append(tipsTitle)
 

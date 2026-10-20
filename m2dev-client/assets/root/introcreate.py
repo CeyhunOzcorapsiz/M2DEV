@@ -74,7 +74,7 @@ class CreateCharacterWindow(ui.Window):
 		get = lambda key: getattr(uiScriptLocale, "CREATE_MODERN_%s_%s" % (code, key), "")
 		return {"title": get("TITLE"), "sub1_name": get("S1"), "sub1_desc": get("D1"), "sub2_name": get("S2"), "sub2_desc": get("D2")}
 
-	COLOR_VALID_MUTED = 0xFF89929F
+	COLOR_VALID_MUTED = 0xFF7D8A84
 	COLOR_VALID_OK    = 0xFF4ADE80
 	COLOR_VALID_ERR   = 0xFFF87171
 

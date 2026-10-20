@@ -1,14 +1,15 @@
 """Shared native visuals; clients without the feature retain legacy textures."""
 import app
 import ui
+import localeInfo
 
 ENABLED = bool(getattr(app, "ENABLE_MODERN_UI", False))
 ASSET_ROOT = "d:/ymir work/ui/modern/"
-COLORS = {"canvas": 0xFF10141C, "panel": 0xFF1A202B,
-          "raised": 0xFF242D3B, "input": 0xFF111722,
-          "text": 0xFFF2EDE3, "disabled": 0xFF89929F}
-GAUGE_COLORS = {"red": 0xFFD45F6B, "blue": 0xFF649FD9,
-                "yellow": 0xFFD2B46E}
+COLORS = {"canvas": 0xFF0F1715, "panel": 0xFF1D2B27,
+          "raised": 0xFF26372F, "input": 0xFF0A110F,
+          "text": 0xFFEEF2EC, "disabled": 0xFF7D8A84}
+GAUGE_COLORS = {"red": 0xFFD45F6B, "blue": 0xFF5B9BD5,
+                "yellow": 0xFFC9A45C}
 
 class ModernButton(ui.Button):
     def __init__(self, role, size):
@@ -78,7 +79,7 @@ class ModernPanel(ui.Window):
             edge = ui.Bar()
             edge.SetParent(self)
             edge.AddFlag("not_pick")
-            edge.SetColor(0xFF657286)
+            edge.SetColor(0xFF4A635A)
             edge.Show()
             self._edges.append(edge)
 
@@ -155,6 +156,7 @@ class ModernBoardWithTitleBar(ModernPanel):
         self.titleName.SetPosition(0, 4)
         self.titleName.SetWindowHorizontalAlignCenter()
         self.titleName.SetHorizontalAlignCenter()
+        self.titleName.SetFontName(getattr(localeInfo, "UI_TITLE_FONT", localeInfo.UI_DEF_FONT_LARGE))
         self.titleName.SetPackedFontColor(COLORS["text"])
         self.titleName.Show()
         self.SetCloseEvent(self.Hide)

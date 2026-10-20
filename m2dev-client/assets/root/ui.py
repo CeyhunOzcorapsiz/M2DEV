@@ -3498,6 +3498,10 @@ class PythonScriptLoader(object):
 
 			if "LARGE" == fontSize:
 				window.SetFontName(localeInfo.UI_DEF_FONT_LARGE)
+			elif "TITLE" == fontSize:   # brand/heading face (Philosopher)
+				window.SetFontName(getattr(localeInfo, "UI_TITLE_FONT", localeInfo.UI_DEF_FONT_LARGE))
+			elif "BRAND" == fontSize:
+				window.SetFontName(getattr(localeInfo, "UI_BRAND_FONT", localeInfo.UI_DEF_FONT_LARGE))
 
 		elif "fontname" in value:
 			fontName = value["fontname"]
