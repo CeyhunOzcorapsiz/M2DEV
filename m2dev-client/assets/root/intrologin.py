@@ -36,14 +36,14 @@ PW_LIMIT_COUNT = 16
 CHANNEL_FILE = "config/channel.inf"
 
 
-# Channel state as the checker reports it -> (label key, gauge share, gauge colour, text colour).
+# Channel state as the checker reports it -> (load bar share, bar colour). Unknown: no answer yet.
 STATE_LOOK = {
-	"NORM": ("LOGIN_V3_STATE_NORM", 0.45, C_JADE, C_JADE_TEXT),
-	"BUSY": ("LOGIN_V3_STATE_BUSY", 0.8, C_BRASS, C_BRASS_LIGHT),
-	"FULL": ("LOGIN_V3_STATE_FULL", 1.0, 0xFFC9706B, 0xFFE09591),
+	"NORM": (0.45, C_JADE),
+	"BUSY": (0.8, C_BRASS),
+	"FULL": (1.0, 0xFFC9706B),
+	"....": (0.0, C_EDGE),   # the server answered: channel down
 }
-STATE_LOOK["...."] = ("LOGIN_V3_STATE_OFF", 0.0, C_EDGE, C_DISABLED)   # the server answered: channel down
-STATE_UNKNOWN = ("LOGIN_V3_STATE_NONE", 0.0, C_EDGE, C_MUTED)          # no answer yet
+STATE_UNKNOWN = (0.0, C_EDGE)
 STATE_REFRESH_SEC = 10.0
 
 
@@ -163,30 +163,25 @@ class ChannelChip(Frame):
 		self.badge = Text(self, T("LOGIN_V3_RECOMMENDED", "RECOMMENDED"), 0, 9, "small", C_BRASS)
 		self.badge.Hide()
 		self.recommended = False
-		self.state = Text(self, "", 0, 7, "bold", C_MUTED)
-		self.state.SetHorizontalAlignRight()
 		self.gauge = Gauge(self)
 
 	def SetSize(self, w, h):
 		Frame.SetSize(self, w, h)
-		self.state.SetPosition(w - 12, 7)
 		self.badge.SetPosition(18 + self.name.GetTextSize()[0], 9)
 		self.gauge.SetPosition(12, h - 12)
 		self.gauge.SetSize(w - 24, 4)
 		self.__FitBadge()
 
 	def __FitBadge(self):
-		# The tag only shows when it fits between the name and the state.
-		used = 18 + self.name.GetTextSize()[0] + self.badge.GetTextSize()[0] + 10 + self.state.GetTextSize()[0] + 12
+		# The tag only shows when it fits beside the name.
+		used = 18 + self.name.GetTextSize()[0] + self.badge.GetTextSize()[0] + 12
 		if self.recommended and used <= self.GetWidth():
 			self.badge.Show()
 		else:
 			self.badge.Hide()
 
 	def SetState(self, stateName, recommended):
-		label, share, color, textColor = STATE_LOOK.get(stateName, STATE_UNKNOWN)
-		self.state.SetText(T(label, stateName))
-		self.state.SetPackedFontColor(textColor)
+		share, color = STATE_LOOK.get(stateName, STATE_UNKNOWN)
 		self.gauge.SetShare(share, color)
 		self.SetEnabled(stateName not in ("FULL", "...."))
 		self.recommended = recommended
@@ -424,11 +419,14 @@ class LoginWindow(ui.Window):
 
 		u["signIn"] = TextButton(card, T("LOGIN_V3_SIGN_IN", "SIGN IN"), primary=True, font="strong")
 		u["signIn"].SetEvent(ui.__mem_func__(self.__OnClickLoginButton))
-		u["hint"] = Text(card, T("LOGIN_V3_HINT", ""), 0, 0, "small", C_MUTED)
-		u["quit"] = TextButton(card, T("LOGIN_V3_QUIT", "Quit"), font="small")
-		u["quit"].SetLook(0x00000000, 0x00000000, C_RAISED, C_EDGE_HOVER)
-		u["quit"].caption.SetPackedFontColor(C_MUTED)
+		u["quit"] = Frame(self, C_PANEL, C_EDGE, clickable=True)
+		u["quit"].SetLook(C_PANEL, C_EDGE, C_RAISED, C_BRASS)
 		u["quit"].SetEvent(ui.__mem_func__(self.__OnClickExitButton))
+		u["quitIcon"] = ui.ImageBox()
+		u["quitIcon"].SetParent(u["quit"])
+		u["quitIcon"].AddFlag("not_pick")
+		u["quitIcon"].LoadImage(MODERN + "close_default.tga")
+		u["quitIcon"].Show()
 
 		idEdit, pwdEdit = u["id"].edit, u["pwd"].edit
 		idEdit.SetReturnEvent(ui.__mem_func__(pwdEdit.SetFocus))
@@ -446,8 +444,6 @@ class LoginWindow(ui.Window):
 		u["worldChange"].SetHorizontalAlignRight()
 		u["stripDivider"] = Rect(strip, 0, 0, 1, 1, C_EDGE)
 		u["channelCaption"] = Text(strip, T("LOGIN_V3_CHANNEL", "CHANNEL"), 0, 0, "small", C_MUTED)
-		u["lastChannel"] = Text(strip, "", 0, 0, "small", C_MUTED)
-		u["lastChannel"].SetHorizontalAlignRight()
 
 		# News
 		# The caption sits on bright sky: a small dark tab keeps it readable.
@@ -501,7 +497,7 @@ class LoginWindow(ui.Window):
 		self.channelChips = []
 		for channelID in sorted(self.__Channels(self.serverID).keys()):
 			chip = ChannelChip(self.ui["strip"], channelID)
-			chip.SetEvent(lambda c=channelID: self.__ApplyChannel(self.serverID, c))
+			chip.SetEvent(lambda c=channelID: self.__PickChannel(c))
 			self.channelChips.append(chip)
 		self.__RefreshChannelChips()
 
@@ -560,11 +556,7 @@ class LoginWindow(ui.Window):
 		y += 6
 		u["signIn"].SetPosition(pad, y)
 		u["signIn"].SetSize(inner, 46)
-		y += 46 + 12
-		u["hint"].SetPosition(pad, y + 4)
-		u["quit"].SetSize(u["quit"].caption.GetTextSize()[0] + 16, 24)
-		u["quit"].SetPosition(cardW - pad - u["quit"].GetWidth() + 8, y)
-		cardH = y + 24 + 16
+		cardH = y + 46 + 24
 		card = u["card"]
 		card.SetSize(cardW, cardH)
 		u["cardCorners"].Fit(cardW, cardH)
@@ -605,8 +597,11 @@ class LoginWindow(ui.Window):
 		else:
 			u["newsCaption"].Hide()
 
+		u["quit"].SetSize(30, 30)
+		u["quit"].SetPosition(W - M + 12 - 30, 20)
+		u["quitIcon"].SetPosition(6, 6)
 		if self.localeSelector:
-			self.localeSelector.SetPosition(W - self.localeSelector.GetWidth() - M + 12, 22)
+			self.localeSelector.SetPosition(W - self.localeSelector.GetWidth() - M + 12 - 30 - 10, 22)
 			self.localeSelector.SetTop()
 
 		self.__PlaceDust(W, H)
@@ -645,7 +640,6 @@ class LoginWindow(ui.Window):
 			left = 16 + worldW + 41
 			gridW = w - left - 16
 			u["channelCaption"].SetPosition(left, 14)
-			u["lastChannel"].SetPosition(left + gridW, 14)
 			chipW = (gridW - 10 * (count - 1)) // count
 			for index, chip in enumerate(self.channelChips):
 				chip.SetPosition(left + index * (chipW + 10), 36)
@@ -658,7 +652,6 @@ class LoginWindow(ui.Window):
 			u["stripDivider"].SetPosition(16, 80)
 			u["stripDivider"].SetSize(worldW, 1)
 			u["channelCaption"].SetPosition(16, 90)
-			u["lastChannel"].SetPosition(w - 16, 90)
 			columns = 2
 			chipW = (worldW - 10) // columns
 			for index, chip in enumerate(self.channelChips):
@@ -844,6 +837,10 @@ class LoginWindow(ui.Window):
 		if self.worldSheet:
 			self.worldSheet.Refresh()
 
+	def __PickChannel(self, channelID):
+		if self.__ApplyChannel(self.serverID, channelID):
+			self.SetPasswordEditLineFocus()
+
 	def __RequestServerStates(self):
 		self.answered, self.answeredAt = set(), 0
 		self.lastStateRequest = app.GetTime()
@@ -882,8 +879,6 @@ class LoginWindow(ui.Window):
 			chip.SetState(channel.get("state", ""), chip.channelID == recommended)
 			chip.SetSelected(chip.channelID == self.channelID)
 			chip.SetSize(chip.GetWidth(), chip.GetHeight())
-		lastName = T("LOGIN_V3_CHANNEL_NAME", "Channel %d") % self.channelID
-		self.ui["lastChannel"].SetText(T("LOGIN_V3_LAST_CHANNEL", "%s") % lastName)
 		self.ui["worldName"].SetText(self.__Servers().get(self.serverID, {}).get("name", ""))
 
 	def __OpenWorldSheet(self):
@@ -1185,7 +1180,7 @@ class WorldSheet(ui.Window):
 		self.step2 = Text(self.panel, T("LOGIN_V3_STEP2", "STEP 2"), 0, 24, "small", C_BRASS)
 		self.title2 = Text(self.panel, T("LOGIN_V3_CHANNEL_TITLE", "Choose a channel"), 0, 42, "title")
 		self.headers = [Text(self.panel, T(key, key), 0, 0, "small", C_MUTED)
-			for key in ("LOGIN_V3_COL_CHANNEL", "LOGIN_V3_COL_LOAD", "LOGIN_V3_COL_STATE")]
+			for key in ("LOGIN_V3_COL_CHANNEL", "LOGIN_V3_COL_LOAD")]
 		self.footRule = Rect(self.panel, 0, 0, 1, 1, C_EDGE)
 		self.selectedText = Text(self.panel, "", 0, 0, "body", C_MUTED)
 		self.cancel = TextButton(self.panel, T("LOGIN_V3_CANCEL", "Cancel"))
@@ -1238,7 +1233,6 @@ class WorldSheet(ui.Window):
 			row.channelID = channelID
 			row.name = Text(row, T("LOGIN_V3_CHANNEL_NAME", "Channel %d") % channelID, 18, 0, "strong")
 			row.gauge = Gauge(row)
-			row.state = Text(row, "", 0, 0, "bold")
 			row.badge = Text(row, T("LOGIN_V3_RECOMMENDED", ""), 0, 0, "small", C_BRASS)
 			row.SetEvent(lambda c=channelID: self.__PickChannel(c))
 			self.rows.append(row)
@@ -1283,8 +1277,7 @@ class WorldSheet(ui.Window):
 			row.name.SetPosition(18, rowH // 2 - 15)
 			row.badge.SetPosition(18, rowH // 2 + 4)
 			row.gauge.SetPosition(columns[1] - left, rowH // 2 - 3)
-			row.gauge.SetSize(int((right - left) * 0.38), 6)
-			row.state.SetPosition(columns[2] - left, rowH // 2 - 9)
+			row.gauge.SetSize(int((right - left) * 0.6), 6)
 			y += rowH + 8
 		self.footRule.SetPosition(left, ph - 76)
 		self.footRule.SetSize(right - left, 1)
@@ -1302,16 +1295,14 @@ class WorldSheet(ui.Window):
 		for card in self.serverCards:
 			card.SetSelected(card.serverID == self.serverID)
 			states = [c.get("state") for c in servers.get(card.serverID, {}).get("channel", {}).values()]
-			busy = [STATE_LOOK.get(s, STATE_UNKNOWN)[1] for s in states if s in STATE_LOOK]
+			busy = [STATE_LOOK[s][0] for s in states if s in STATE_LOOK]
 			card.gauge.SetShare(sum(busy) / len(busy) if busy else 0.0)
 		channels = servers.get(self.serverID, {}).get("channel", {})
 		recommended = self.owner.GetRecommendedChannel(self.serverID)
 		for row in self.rows:
 			state = channels.get(row.channelID, {}).get("state", "")
-			label, share, color, textColor = STATE_LOOK.get(state, STATE_UNKNOWN)
+			share, color = STATE_LOOK.get(state, STATE_UNKNOWN)
 			row.gauge.SetShare(share, color)
-			row.state.SetText(T(label, state))
-			row.state.SetPackedFontColor(textColor)
 			row.SetEnabled(state not in ("FULL", "...."))
 			row.SetSelected(row.channelID == self.channelID)
 			rowH = row.GetHeight()
