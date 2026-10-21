@@ -714,11 +714,10 @@ class SelectCharacterWindow(ui.Window):
 		self.slot = index
 
 		chr.SelectInstance(self.slot)
-		if chr.HasInstance(self.slot):
-			# Entrance: the chosen character greets and the circle under it flares.
-			chr.PushOnceMotion(chr.MOTION_INTRO_SELECTED, 0.1)
-			if getattr(self, "summonCircle", None):
-				self.summonCircle.Burst()
+		# The circle under the chosen character flares. (MOTION_INTRO_SELECTED is not used here: it is
+		# the start-game pose and holds its last frame, so the character looked stuck mid-start.)
+		if chr.HasInstance(self.slot) and getattr(self, "summonCircle", None):
+			self.summonCircle.Burst()
 
 		for i in range(self.CHARACTER_TYPE_COUNT):
 			self.destNameAlpha[i] = 0.0
