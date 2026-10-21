@@ -1,0 +1,288 @@
+# -*- coding: utf-8 -*-
+"""Yeşim building blocks for screens built in code (login, loading): colours, fonts and simple
+widgets drawn from bars and boxes, so they follow docs/design/modern-ui-tokens.json without textures."""
+
+import localeInfo
+import snd
+import ui
+import uiScriptLocale
+
+MODERN = "d:/ymir work/ui/modern/"
+
+# Yeşim identity (docs/design/modern-ui-tokens.json).
+C_CANVAS = 0xFF0F1715
+C_PANEL = 0xEB0F1715
+C_CARD = 0xFF1D2B27
+C_RAISED = 0xFF26372F
+C_INPUT = 0xFF0A110F
+C_EDGE = 0xFF34483F
+C_EDGE_HOVER = 0xFF4A635A
+C_BRASS = 0xFFC9A45C
+C_BRASS_LIGHT = 0xFFDDBB76
+C_OLIVE = 0xFF4E5A2C
+C_OLIVE_HOVER = 0xFF5E6B36
+C_TEXT = 0xFFEEF2EC
+C_MUTED = 0xFFA9BAB2
+C_DISABLED = 0xFF7D8A84
+C_JADE = 0xFF3FA38A
+C_JADE_TEXT = 0xFF7FD3B6
+C_DIM = 0xB80B110F
+
+
+def T(key, fallback=""):
+	return getattr(uiScriptLocale, key, fallback)
+
+
+def Font(kind):
+	body = getattr(localeInfo, "UI_DEF_FONT", "Nunito Sans:13")
+	family = body.split(":")[0]
+	title = getattr(localeInfo, "UI_TITLE_FONT", "Philosopher Bold:15").split(":")[0]
+	return {
+		"body": body,
+		"small": family + ":11",
+		"bold": family + " Bold:13",
+		"strong": family + " Bold:15",
+		"title": title + ":24",
+		"brand": title + ":20",
+		"display": title + ":44",
+	}[kind]
+
+
+def Text(parent, text, x, y, font="body", color=C_TEXT):
+	line = ui.TextLine()
+	line.SetParent(parent)
+	line.AddFlag("not_pick")
+	line.SetFontName(Font(font))
+	line.SetPackedFontColor(color)
+	line.SetPosition(x, y)
+	line.SetText(text)
+	line.Show()
+	return line
+
+
+def Rect(parent, x, y, w, h, color):
+	bar = ui.Bar()
+	bar.SetParent(parent)
+	bar.AddFlag("not_pick")
+	bar.SetPosition(x, y)
+	bar.SetSize(w, h)
+	bar.SetColor(color)
+	bar.Show()
+	return bar
+
+
+class Frame(ui.Window):
+	"""Filled rectangle with a 1 px border; optionally clickable with hover and selected looks."""
+
+	def __init__(self, parent, fill=C_CARD, edge=C_EDGE, clickable=False):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.fill, self.edge = fill, edge
+		self.hoverFill, self.hoverEdge = fill, C_EDGE_HOVER
+		self.selectFill, self.selectEdge = C_RAISED, C_BRASS
+		self.clickable, self.selected, self.hover, self.enabled = clickable, False, False, True
+		self.event = None
+		self.bg = Rect(self, 0, 0, 1, 1, fill)
+		self.border = ui.Box()
+		self.border.SetParent(self)
+		self.border.AddFlag("not_pick")
+		self.border.Show()
+		if not clickable:
+			self.AddFlag("not_pick")
+		self.Show()
+		self.__Paint()
+
+	def SetSize(self, w, h):
+		ui.Window.SetSize(self, w, h)
+		self.bg.SetSize(w, h)
+		self.border.SetSize(w, h)
+
+	def SetEvent(self, event):
+		self.event = event
+
+	def SetLook(self, fill, edge, hoverFill=None, hoverEdge=None):
+		self.fill, self.edge = fill, edge
+		self.hoverFill = hoverFill if hoverFill is not None else fill
+		self.hoverEdge = hoverEdge if hoverEdge is not None else C_EDGE_HOVER
+		self.__Paint()
+
+	def SetSelected(self, selected):
+		self.selected = selected
+		self.__Paint()
+
+	def SetEnabled(self, enabled):
+		self.enabled = enabled
+		self.__Paint()
+
+	def __Paint(self):
+		if not self.enabled:
+			fill, edge = 0xFF141C1A, C_RAISED
+		elif self.selected:
+			fill, edge = self.selectFill, self.selectEdge
+		elif self.hover and self.clickable:
+			fill, edge = self.hoverFill, self.hoverEdge
+		else:
+			fill, edge = self.fill, self.edge
+		self.bg.SetColor(fill)
+		self.border.SetColor(edge)
+
+	def OnMouseOverIn(self):
+		self.hover = True
+		self.__Paint()
+
+	def OnMouseOverOut(self):
+		self.hover = False
+		self.__Paint()
+
+	def OnMouseLeftButtonUp(self):
+		if self.clickable and self.enabled and self.event:
+			snd.PlaySound("sound/ui/click.wav")
+			self.event()
+		return True
+
+
+class TextButton(Frame):
+	"""Solid button with a centred caption (primary: olive with brass border)."""
+
+	def __init__(self, parent, text, primary=False, font="bold"):
+		Frame.__init__(self, parent, clickable=True)
+		if primary:
+			self.SetLook(C_OLIVE, C_BRASS, C_OLIVE_HOVER, C_BRASS_LIGHT)
+		else:
+			self.SetLook(C_RAISED, C_EDGE_HOVER, 0xFF2E433B, C_BRASS)
+		self.caption = Text(self, text, 0, 0, font)
+		self.caption.SetHorizontalAlignCenter()
+		self.caption.SetVerticalAlignCenter()
+
+	def SetSize(self, w, h):
+		Frame.SetSize(self, w, h)
+		self.caption.SetPosition(w // 2, h // 2)
+
+	def SetText(self, text):
+		self.caption.SetText(text)
+
+
+class Gauge(ui.Window):
+	def __init__(self, parent):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.AddFlag("not_pick")
+		self.back = Rect(self, 0, 0, 1, 1, C_INPUT)
+		self.fillBar = Rect(self, 0, 0, 0, 1, C_JADE)
+		self.share = 0.0
+		self.Show()
+
+	def SetSize(self, w, h):
+		ui.Window.SetSize(self, w, h)
+		self.back.SetSize(w, h)
+		self.SetShare(self.share)
+
+	def SetShare(self, share, color=None):
+		self.share = max(0.0, min(1.0, share))
+		self.fillBar.SetSize(int(self.GetWidth() * self.share), self.GetHeight())
+		if color is not None:
+			self.fillBar.SetColor(color)
+
+
+class Corners(ui.Window):
+	"""Brass corner brackets and a small top lozenge: the frame of important panels."""
+
+	def __init__(self, parent):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.AddFlag("not_pick")
+		self.pieces = [Rect(self, 0, 0, 1, 1, C_BRASS) for _ in range(8)]
+		self.mark = Rect(self, 0, -3, 6, 6, C_BRASS)
+		self.Show()
+
+	def Fit(self, w, h, arm=22):
+		self.SetPosition(0, 0)
+		self.SetSize(w, h)
+		boxes = ((0, 0, arm, 2), (0, 0, 2, arm), (w - arm, 0, arm, 2), (w - 2, 0, 2, arm),
+			(0, h - 2, arm, 2), (0, h - arm, 2, arm), (w - arm, h - 2, arm, 2), (w - 2, h - arm, 2, arm))
+		for piece, (x, y, bw, bh) in zip(self.pieces, boxes):
+			piece.SetPosition(x, y)
+			piece.SetSize(bw, bh)
+		self.mark.SetPosition(w // 2 - 3, -3)
+
+
+def FitText(text, width, fontName):
+	try:
+		import uimodern
+		return uimodern.FitText(text, width, fontName)
+	except Exception:
+		return text
+
+
+def Wrap(text, width, fontName):
+	"""Splits text into lines that fit width pixels in the given font."""
+	measure = ui.TextLine()
+	measure.SetFontName(fontName)
+	lines, line = [], ""
+	for word in text.split():
+		candidate = (line + " " + word).strip()
+		measure.SetText(candidate)
+		if line and measure.GetTextSize()[0] > width:
+			lines.append(line)
+			line = word
+		else:
+			line = candidate
+	if line:
+		lines.append(line)
+	return lines
+
+
+class CoverArt(ui.Window):
+	"""Full-screen key art with a slow zoom-and-pan drift and the soft left/bottom shades."""
+
+	PERIOD = 40.0   # seconds for one drift cycle
+
+	def __init__(self, parent, image, leftShade=True, bottomShade=True):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.AddFlag("not_pick")
+		self.art = ui.ExpandedImageBox()
+		self.art.SetParent(self)
+		self.art.AddFlag("not_pick")
+		self.art.LoadImage(image)
+		self.art.Show()
+		# Native size, read before any scaling: a scaled image box reports its scaled size.
+		self.size = (max(1, self.art.GetWidth()), max(1, self.art.GetHeight()))
+		self.shades = []
+		for name, wanted in (("shade_left", leftShade), ("shade_bottom", bottomShade)):
+			if wanted:
+				shade = ui.ExpandedImageBox()
+				shade.SetParent(self)
+				shade.AddFlag("not_pick")
+				shade.LoadImage(MODERN + name + ".tga")
+				shade.Show()
+				shade.kind = name
+				self.shades.append(shade)
+		self.time = 0.0
+		self.base = 1.0
+		self.Show()
+
+	def Fit(self, width, height):
+		self.SetPosition(0, 0)
+		self.SetSize(width, height)
+		self.base = max(float(width) / self.size[0], float(height) / self.size[1])
+		for shade in self.shades:
+			if shade.kind == "shade_left":
+				shade.SetPosition(0, 0)
+				shade.SetScale(float(min(width, 1100)) / 512.0, float(height) / 4.0)
+			else:
+				shade.SetPosition(0, height - 256)
+				shade.SetScale(float(width) / 4.0, 1.0)
+		self.Advance(0.0)
+
+	def Advance(self, seconds):
+		import math
+		self.time += seconds
+		width, height = self.GetWidth(), self.GetHeight()
+		phase = self.time / self.PERIOD * 2 * math.pi
+		scale = self.base * (1.045 + 0.015 * math.sin(phase))
+		self.art.SetScale(scale, scale)
+		w, h = self.size[0] * scale, self.size[1] * scale
+		x = (width - w) / 2.0 + math.sin(phase * 0.5) * (w - width) * 0.3
+		y = (height - h) / 2.0 + math.cos(phase * 0.5) * (h - height) * 0.3
+		self.art.SetPosition(int(x), int(y))

@@ -17,6 +17,7 @@ import playerSettingModule
 import stringCommander
 import emotion
 import loadingtipsdata
+from uiyesim import MODERN, C_PANEL, C_EDGE, C_BRASS, C_BRASS_LIGHT, C_MUTED, T, Font, Text, Rect, Frame, FitText, Wrap, CoverArt
 
 ####################################
 # Fast module preloading
@@ -37,22 +38,24 @@ import uiOption
 import uiRestart
 ####################################
 
-class LoadingWindow(ui.ScriptWindow):
+class LoadingWindow(ui.Window):
+	"""Loading poster: region art, the map's name and level band, its common monsters, a tip and a thin
+	brass progress line. Built in code (uiyesim) so it follows the screen size."""
+
+	MARGIN = 72
+
 	def __init__(self, stream):
-		print("NEW LOADING WINDOW -------------------------------------------------------------------------------")
 		ui.Window.__init__(self)
 		net.SetPhaseWindow(net.PHASE_WINDOW_LOAD, self)
 
 		self.stream = stream
-		self.loadingImage = 0
-		self.loadingGage = 0
-		self.errMsg = 0
-		self.mapNameText = 0
-		self.tipTitle = 0
-		self.tipText = 0
-		self.progressStepText = 0
-		self.progressPercentText = 0
 		self.isTurkish = True
+		self.parts = {}
+		self.progress = 0
+		self.mapName = ""
+		self.monsters = []
+		self.tip = ""
+		self.tipLines = []
 
 		self.update = 0
 		self.playerX = 0
@@ -60,71 +63,25 @@ class LoadingWindow(ui.ScriptWindow):
 		self.loadStepList = []
 
 	def __del__(self):
-		print("---------------------------------------------------------------------------- DELETE LOADING WINDOW")
 		net.SetPhaseWindow(net.PHASE_WINDOW_LOAD, 0)
 		ui.Window.__del__(self)
 
 	def Open(self):
-		print("OPEN LOADING WINDOW -------------------------------------------------------------------------------")
-
-		#app.HideCursor()
-
-		try:
-			pyScrLoader = ui.PythonScriptLoader()
-			pyScrLoader.LoadScriptFile(self, "UIScript/LoadingWindow.py")
-		except:
-			import exception
-			exception.Abort("LoadingWindow.Open - LoadScriptFile Error")
-
-		try:
-			self.loadingImage = self.GetChild("BackGround")
-			self.errMsg = self.GetChild("ErrorMessage")
-			self.loadingGage = self.GetChild("FullGage")
-		except:
-			import exception
-			exception.Abort("LoadingWindow.Open - GetChild Error")
-
-		self.errMsg.Hide()
-
-		# Modern elements (gracefully optional)
-		self.mapNameText = self.GetChild2("MapNameText")
-		self.tipTitle = self.GetChild2("TipTitle")
-		self.tipText = self.GetChild2("TipText")
-		self.progressStepText = self.GetChild2("ProgressStepText")
-		self.progressPercentText = self.GetChild2("ProgressPercentText")
-
-		# Determine language
 		try:
 			localePath = app.GetLocalePath().replace("\\", "/").rstrip("/")
 			self.isTurkish = not localePath.endswith("/en")
 		except:
 			self.isTurkish = True
 
-		# Initialize tips
-		if self.tipTitle:
-			self.tipTitle.SetText("[ İPUCU ]" if self.isTurkish else "[ TIP ]")
-		if self.tipText:
-			tip = loadingtipsdata.GetRandomTip(self.isTurkish)
-			self.tipText.SetText(tip)
+		self.tip = loadingtipsdata.GetRandomTip(self.isTurkish)
+		self.SetSize(wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight())
+		self.__Build(loadingtipsdata.GetLoadingBackground())
 
-		# Initial background
-		imgFileName = loadingtipsdata.GetLoadingBackground()
-		try:
-			self.loadingImage.LoadImage(imgFileName)
-		except:
-			print(("LoadingWindow.Open.LoadImage - %s File Load Error" % (imgFileName)))
-			self.loadingImage.Hide()
-
-		width = float(wndMgr.GetScreenWidth()) / max(1.0, float(self.loadingImage.GetWidth()))
-		height = float(wndMgr.GetScreenHeight()) / max(1.0, float(self.loadingImage.GetHeight()))
-		self.loadingImage.SetScale(width, height)
-
-		# If coordinates were set prior to Open() (e.g. SetTestGamePhase), update map info
+		# Coordinates set before Open() (e.g. SetTestGamePhase) already name the map.
 		if self.playerX or self.playerY:
 			self.__UpdateMapInfo(self.playerX, self.playerY)
 
 		self.__SetProgress(0)
-
 		self.Show()
 
 		chrSlot = self.stream.GetCharacterSlot()
@@ -133,20 +90,11 @@ class LoadingWindow(ui.ScriptWindow):
 		app.SetFrameSkip(0)
 
 	def Close(self):
-		print("---------------------------------------------------------------------------- CLOSE LOADING WINDOW")
-
 		app.SetFrameSkip(1)
-
 		self.loadStepList = []
-		self.loadingImage = 0
-		self.loadingGage = 0
-		self.errMsg = 0
-		self.mapNameText = 0
-		self.tipTitle = 0
-		self.tipText = 0
-		self.progressStepText = 0
-		self.progressPercentText = 0
-		self.ClearDictionary()
+		for part in list(self.parts.values()):
+			part.Hide()
+		self.parts = {}
 		self.Hide()
 
 	def OnPressEscapeKey(self):
@@ -154,20 +102,108 @@ class LoadingWindow(ui.ScriptWindow):
 		self.stream.SetLoginPhase()
 		return True
 
-	def __SetNext(self, next):
-		if next:
-			self.update = ui.__mem_func__(next)
-		else:
-			self.update = 0
+	def OnScreenResize(self, width, height, oldW=0, oldH=0):
+		self.SetSize(width, height)
+		if self.parts:
+			self.__Layout()
+		ui.RelayoutTopLevel(oldW or width, oldH or height, width, height, exclude=(self,))
 
-	def __SetProgress(self, p):
-		if self.loadingGage:
-			self.loadingGage.SetPercentage(2 + 98 * p / 100, 100)
-		if self.progressPercentText:
-			self.progressPercentText.SetText("%d%%" % p)
-		if self.progressStepText:
-			desc = loadingtipsdata.GetStepDescription(p, self.isTurkish)
-			self.progressStepText.SetText(desc)
+	# ------------------------------------------------------------------ poster
+
+	def __Build(self, image):
+		for part in list(self.parts.values()):
+			part.Hide()
+		self.tipLines = []
+		p = self.parts = {}
+		p["art"] = CoverArt(self, image)
+		p["logo"] = ui.ImageBox()
+		p["logo"].SetParent(self)
+		p["logo"].AddFlag("not_pick")
+		p["logo"].LoadImage(MODERN + "rokin2_logo.tga")
+		p["logo"].Show()
+		p["brand"] = Text(self, "ROKIN2", 0, 0, "brand", C_BRASS)
+
+		p["kicker"] = Text(self, T("LOADING_V3_ENTERING", "ENTERING"), 0, 0, "small", C_BRASS)
+		p["title"] = Text(self, "", 0, 0, "display")
+		p["rule"] = Rect(self, 0, 0, 1, 1, C_BRASS)
+		p["ruleRight"] = Rect(self, 0, 0, 1, 1, C_BRASS)
+		p["ruleMark"] = Rect(self, 0, 0, 8, 8, C_BRASS)
+		p["levelCard"] = Frame(self, C_PANEL, C_EDGE)
+		p["levelCaption"] = Text(p["levelCard"], T("LOADING_V3_LEVEL", "LEVEL"), 14, 10, "small", C_MUTED)
+		p["levelValue"] = Text(p["levelCard"], "", 14, 28, "strong")
+		p["monsterCard"] = Frame(self, C_PANEL, C_EDGE)
+		p["monsterCaption"] = Text(p["monsterCard"], T("LOADING_V3_MONSTERS", "MONSTERS"), 14, 10, "small", C_MUTED)
+		p["monsterValue"] = Text(p["monsterCard"], "", 14, 28, "bold")
+		p["monsterCard"].Hide()
+
+		p["tipCard"] = Frame(self, C_PANEL, C_EDGE)
+		p["tipCaption"] = Text(p["tipCard"], T("LOADING_V3_TIP", "TIP"), 18, 16, "small", C_BRASS)
+
+		p["step"] = Text(self, "", 0, 0, "body", C_MUTED)
+		p["percent"] = Text(self, "", 0, 0, "bold")
+		p["percent"].SetHorizontalAlignRight()
+		p["track"] = Rect(self, 0, 0, 1, 2, C_EDGE)
+		p["fill"] = Rect(self, 0, 0, 1, 2, C_BRASS)
+		p["marker"] = Rect(self, 0, 0, 8, 8, C_BRASS_LIGHT)
+		p["error"] = Text(self, uiScriptLocale.LOAD_ERROR, 0, 0, "strong", 0xFFE09591)
+		p["error"].Hide()
+		self.__Layout()
+
+	def __Layout(self):
+		p = self.parts
+		W, H = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
+		M = self.MARGIN if W >= 1000 else 36
+		p["art"].Fit(W, H)
+		p["logo"].SetPosition(M - 12, 22)
+		p["brand"].SetPosition(M + 60, 40)
+
+		y = max(130, int(H * 0.24))
+		p["kicker"].SetPosition(M, y)
+		p["title"].SetPosition(M, y + 22)
+		y += 22 + 58
+		p["rule"].SetPosition(M, y + 3)
+		p["rule"].SetSize(110, 1)
+		p["ruleMark"].SetPosition(M + 118, y)
+		p["ruleRight"].SetPosition(M + 134, y + 3)
+		p["ruleRight"].SetSize(110, 1)
+		y += 26
+		levelW = 170
+		monsterW = max(240, min(420, W - 2 * M - levelW - 12))
+		p["levelCard"].SetPosition(M, y)
+		p["levelCard"].SetSize(levelW, 56)
+		p["monsterCard"].SetPosition(M + levelW + 12, y)
+		p["monsterCard"].SetSize(monsterW, 56)
+		p["monsterValue"].SetText(FitText(", ".join(self.monsters), monsterW - 28, Font("bold")))
+
+		tipW = min(400, W - 2 * M)
+		lines = Wrap(self.tip, tipW - 36, Font("body"))[:3]
+		tipH = 44 + 20 * len(lines) + 10
+		p["tipCard"].SetPosition(W - M - tipW, H - 96 - tipH)
+		p["tipCard"].SetSize(tipW, tipH)
+		for line in self.tipLines:
+			line.Hide()
+		self.tipLines = [Text(p["tipCard"], line, 18, 38 + index * 20, "body") for index, line in enumerate(lines)]
+
+		p["step"].SetPosition(M, H - 74)
+		p["percent"].SetPosition(W - M, H - 74)
+		p["track"].SetPosition(M, H - 46)
+		p["track"].SetSize(W - 2 * M, 2)
+		p["error"].SetPosition(M, H - 110)
+		self.__SetProgress(self.progress)
+
+	def __SetProgress(self, progress):
+		self.progress = progress
+		p = self.parts
+		if not p:
+			return
+		W, H = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
+		M = self.MARGIN if W >= 1000 else 36
+		length = int((W - 2 * M) * max(0, min(100, progress)) / 100.0)
+		p["fill"].SetPosition(M, H - 46)
+		p["fill"].SetSize(max(1, length), 2)
+		p["marker"].SetPosition(M + length - 4, H - 49)
+		p["percent"].SetText("%d%%" % progress)
+		p["step"].SetText(loadingtipsdata.GetStepDescription(progress, self.isTurkish))
 
 	def __UpdateMapInfo(self, playerX, playerY):
 		mapName = loadingtipsdata.GetMapNameByPosition(playerX, playerY)
@@ -176,20 +212,27 @@ class LoadingWindow(ui.ScriptWindow):
 				mapName = background.GetCurrentMapName()
 			except:
 				mapName = ""
+		self.__ShowMap(mapName)
 
-		if self.mapNameText and mapName:
-			displayName = loadingtipsdata.GetMapDisplayName(mapName, self.isTurkish)
-			self.mapNameText.SetText(displayName)
-
-		targetBg = loadingtipsdata.GetLoadingBackground(mapName)
-		if targetBg and self.loadingImage:
-			try:
-				self.loadingImage.LoadImage(targetBg)
-				width = float(wndMgr.GetScreenWidth()) / float(self.loadingImage.GetWidth())
-				height = float(wndMgr.GetScreenHeight()) / float(self.loadingImage.GetHeight())
-				self.loadingImage.SetScale(width, height)
-			except:
-				pass
+	def __ShowMap(self, mapName):
+		if not mapName or not self.parts:
+			return
+		if mapName != self.mapName:
+			image = loadingtipsdata.GetLoadingBackground(mapName)
+			if image != loadingtipsdata.GetLoadingBackground(self.mapName):
+				self.__Build(image)
+			self.mapName = mapName
+		p = self.parts
+		p["title"].SetText(loadingtipsdata.GetMapTitle(mapName, self.isTurkish))
+		level = loadingtipsdata.GetMapLevel(mapName)
+		p["levelValue"].SetText(level.replace("-", " - ") if level else "-")
+		# Monster names in the spawn data are Turkish only.
+		self.monsters = loadingtipsdata.GetMapMonsters(mapName) if self.isTurkish else []
+		if self.monsters:
+			p["monsterCard"].Show()
+		else:
+			p["monsterCard"].Hide()
+		self.__Layout()
 
 	def DEBUG_LoadData(self, playerX, playerY):
 		self.playerX = playerX
@@ -251,8 +294,9 @@ class LoadingWindow(ui.ScriptWindow):
 
 			try:
 				runFunc()
-			except:	
-				self.errMsg.Show()
+			except:
+				if self.parts:
+					self.parts["error"].Show()
 				self.loadStepList = []
 
 				import dbg
@@ -265,14 +309,10 @@ class LoadingWindow(ui.ScriptWindow):
 
 			self.__SetProgress(progress)
 
-			# After map is loaded at step 10, re-check map name if not yet displayed
-			if progress == 10 and self.mapNameText:
+			# The map is loaded at step 10: its real name replaces the guess from coordinates.
+			if progress == 10:
 				try:
-					currentMap = background.GetCurrentMapName()
-					if currentMap:
-						displayName = loadingtipsdata.GetMapDisplayName(currentMap, self.isTurkish)
-						if displayName:
-							self.mapNameText.SetText(displayName)
+					self.__ShowMap(background.GetCurrentMapName())
 				except:
 					pass
 

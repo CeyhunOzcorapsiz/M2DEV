@@ -228,24 +228,24 @@ JOB_WARRIOR1	Power of Arahan
 JOB_WARRIOR2	Power of Partisans	
 LEFT_TIME	Time Remaining	
 LOCALE_CHANGE_CONFIRM	Change language to %s and reload the game?
-LOGIN_CONNECT_FAILURE	Error while connecting to the server.	
+LOGIN_CONNECT_FAILURE	Could not reach the server. Check your connection and the channel state, then try again.
 LOGIN_CONNECT_SUCCESS	You have been connected to the server.
 LOGIN_CONNETING	You will be connected to the server...
-LOGIN_FAILURE_ALREAY	Your account is already connected.	
-LOGIN_FAILURE_BE_SAME_KEY	Registration problem.	
-LOGIN_FAILURE_BLOCK_ID	Your account is banned.	
-LOGIN_FAILURE_BLOCK_LOGIN	Please choose one of the other servers!
+LOGIN_FAILURE_ALREAY	This account is already in the game. If you just left, wait a few seconds and try again.
+LOGIN_FAILURE_BE_SAME_KEY	Session key conflict. Please sign in again in a few seconds.
+LOGIN_FAILURE_BLOCK_ID	This account is blocked. Please contact support for details.
+LOGIN_FAILURE_BLOCK_LOGIN	This channel is not accepting sign-ins right now. Pick another channel below.
 LOGIN_FAILURE_NOBILL	Your account had no play time.	
 LOGIN_FAILURE_NOT_AVAIL	Your account cannot be used.	
-LOGIN_FAILURE_NOT_EXIST_ID	Account name or password incorrect.
-LOGIN_FAILURE_REPAIR_ID	Items have been restored for this account.	
-LOGIN_FAILURE_SHUTDOWN	The server is not open yet.	
-LOGIN_FAILURE_TOO_MANY_USER	You could not connect because too many players are online.	
-LOGIN_FAILURE_UNKNOWN	You could not register for unknown reasons.	
+LOGIN_FAILURE_NOT_EXIST_ID	Wrong username or password.
+LOGIN_FAILURE_REPAIR_ID	This account is under maintenance. Please try again shortly.
+LOGIN_FAILURE_SHUTDOWN	The server is closed or under maintenance. Check the news.
+LOGIN_FAILURE_TOO_MANY_USER	The channel is full. Try the RECOMMENDED channel.
+LOGIN_FAILURE_UNKNOWN	Sign-in could not be completed.
 LOGIN_FAILURE_WEB_BLOCK	You have been blocked at the website. Please check your EMails.	
-LOGIN_FAILURE_WRONG_PASSWORD	Account name or password incorrect.
-LOGIN_INPUT_ID	Enter the ID.	
-LOGIN_INPUT_PASSWORD	Enter the password.	
+LOGIN_FAILURE_WRONG_PASSWORD	Wrong username or password.
+LOGIN_INPUT_ID	Enter your username.
+LOGIN_INPUT_PASSWORD	Enter your password.
 LOGIN_PROCESSING	Logging in...
 MALL_CANNOT_INSERT	You cannot place the Item.	
 MALL_PASSWORD_TITLE	Password	

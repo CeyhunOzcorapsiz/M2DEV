@@ -229,25 +229,25 @@ JOB_WARRIOR1	Bedensel Güç
 JOB_WARRIOR2	Zihinsel Güç
 LEFT_TIME	Kalan Süre
 LOCALE_CHANGE_CONFIRM	Dili %s olarak değiştirip oyunu yeniden yükleyeyim mi?
-LOGIN_CONNECT_FAILURE	Sunucuya bağlanırken hata
+LOGIN_CONNECT_FAILURE	Sunucuya ulaşılamadı. İnternet bağlantını ve kanal durumunu kontrol edip tekrar dene.
 LOGIN_CONNECT_SUCCESS	Sunucuya bağlandın.
 LOGIN_CONNETING	Sunucuya bağlanıyorsun...
-LOGIN_FAILURE_ALREAY	Hesap zaten bağlı.
-LOGIN_FAILURE_BE_SAME_KEY	Kayıt problemi
-LOGIN_FAILURE_BLOCK_ID	Hesabınız engellendi!
-LOGIN_FAILURE_BLOCK_LOGIN	Lütfen başka server seç!
+LOGIN_FAILURE_ALREAY	Bu hesap şu anda oyunda açık. Az önce çıktıysan birkaç saniye bekleyip tekrar dene.
+LOGIN_FAILURE_BE_SAME_KEY	Oturum anahtarı çakıştı. Lütfen birkaç saniye sonra tekrar giriş yap.
+LOGIN_FAILURE_BLOCK_ID	Bu hesap engellendi. Ayrıntı için destek ekibine başvur.
+LOGIN_FAILURE_BLOCK_LOGIN	Bu kanala şu anda giriş yapılamıyor. Alttaki şeritten başka bir kanal seç.
 LOGIN_FAILURE_NOBILL	Hesabınızın oyun süresi yok.
 LOGIN_FAILURE_NOT_AVAIL	Hesabınız kullanılamaz.
-LOGIN_FAILURE_NOT_EXIST_ID	Hesap ismi veya şifre yanlış.
-LOGIN_FAILURE_REPAIR_ID	Bu hesap için, nesneler yüklendi.
+LOGIN_FAILURE_NOT_EXIST_ID	Kullanıcı adı veya şifre yanlış.
+LOGIN_FAILURE_REPAIR_ID	Bu hesap şu anda bakımda. Kısa bir süre sonra tekrar dene.
 LOGIN_FAILURE_SAMELOGIN	Biri senin hesabınla giriş yaptı.
-LOGIN_FAILURE_SHUTDOWN	Sunucu henüz açılmadı.
-LOGIN_FAILURE_TOO_MANY_USER	Çok fazla kullanıcı bağlı olduğu için bağlanamazsınız.
-LOGIN_FAILURE_UNKNOWN	Bilinmeyen bir nedenle kaydolamadınız.
+LOGIN_FAILURE_SHUTDOWN	Sunucu şu anda kapalı ya da bakımda. Duyuruları kontrol et.
+LOGIN_FAILURE_TOO_MANY_USER	Kanal dolu. ÖNERİLEN etiketli kanalı dene.
+LOGIN_FAILURE_UNKNOWN	Giriş tamamlanamadı.
 LOGIN_FAILURE_WEB_BLOCK	Web sitesine erişiminiz engellendi. Lütfen E-Postanızı kontrol ediniz.
-LOGIN_FAILURE_WRONG_PASSWORD	Hesap ismi veya şifre yanlış.
-LOGIN_INPUT_ID	ID nizi yazın.
-LOGIN_INPUT_PASSWORD	Şifreyi gir.
+LOGIN_FAILURE_WRONG_PASSWORD	Kullanıcı adı veya şifre yanlış.
+LOGIN_INPUT_ID	Kullanıcı adını yaz.
+LOGIN_INPUT_PASSWORD	Şifreni yaz.
 LOGIN_PROCESSING	Giriş işlemi yapılıyor...
 MALL_CANNOT_INSERT	Nesne için yeriniz yok.
 MALL_PASSWORD_TITLE	Şifre

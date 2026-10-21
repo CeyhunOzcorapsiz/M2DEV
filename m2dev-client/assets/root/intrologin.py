@@ -24,6 +24,7 @@ import uiScriptLocale
 import debugInfo
 
 import accountstore
+from uiyesim import *   # Yeşim colours, fonts and widgets
 from uilocaleselector import LocaleSelector
 
 LOGIN_DELAY_SEC = 0.0
@@ -33,26 +34,7 @@ SKIP_LOGIN_PHASE_SUPPORT_CHANNEL = False
 ID_LIMIT_COUNT = 19
 PW_LIMIT_COUNT = 16
 CHANNEL_FILE = "config/channel.inf"
-MODERN = "d:/ymir work/ui/modern/"
 
-# Yeşim identity (docs/design/modern-ui-tokens.json).
-C_CANVAS = 0xFF0F1715
-C_PANEL = 0xEB0F1715
-C_CARD = 0xFF1D2B27
-C_RAISED = 0xFF26372F
-C_INPUT = 0xFF0A110F
-C_EDGE = 0xFF34483F
-C_EDGE_HOVER = 0xFF4A635A
-C_BRASS = 0xFFC9A45C
-C_BRASS_LIGHT = 0xFFDDBB76
-C_OLIVE = 0xFF4E5A2C
-C_OLIVE_HOVER = 0xFF5E6B36
-C_TEXT = 0xFFEEF2EC
-C_MUTED = 0xFFA9BAB2
-C_DISABLED = 0xFF7D8A84
-C_JADE = 0xFF3FA38A
-C_JADE_TEXT = 0xFF7FD3B6
-C_DIM = 0xB80B110F
 
 # Channel state as the checker reports it -> (label key, gauge share, gauge colour, text colour).
 STATE_LOOK = {
@@ -63,24 +45,6 @@ STATE_LOOK = {
 STATE_LOOK["...."] = ("LOGIN_V3_STATE_OFF", 0.0, C_EDGE, C_DISABLED)   # the server answered: channel down
 STATE_UNKNOWN = ("LOGIN_V3_STATE_NONE", 0.0, C_EDGE, C_MUTED)          # no answer yet
 STATE_REFRESH_SEC = 10.0
-
-
-def T(key, fallback=""):
-	return getattr(uiScriptLocale, key, fallback)
-
-
-def Font(kind):
-	body = getattr(localeInfo, "UI_DEF_FONT", "Nunito Sans:13")
-	family = body.split(":")[0]
-	title = getattr(localeInfo, "UI_TITLE_FONT", "Philosopher Bold:15").split(":")[0]
-	return {
-		"body": body,
-		"small": family + ":11",
-		"bold": family + " Bold:13",
-		"strong": family + " Bold:15",
-		"title": title + ":24",
-		"brand": title + ":20",
-	}[kind]
 
 
 def IsLoginDelay():
@@ -97,142 +61,6 @@ app.SetGuildMarkPath("test")
 ###############################################################################
 # Building blocks
 ###############################################################################
-
-def Text(parent, text, x, y, font="body", color=C_TEXT):
-	line = ui.TextLine()
-	line.SetParent(parent)
-	line.AddFlag("not_pick")
-	line.SetFontName(Font(font))
-	line.SetPackedFontColor(color)
-	line.SetPosition(x, y)
-	line.SetText(text)
-	line.Show()
-	return line
-
-
-def Rect(parent, x, y, w, h, color):
-	bar = ui.Bar()
-	bar.SetParent(parent)
-	bar.AddFlag("not_pick")
-	bar.SetPosition(x, y)
-	bar.SetSize(w, h)
-	bar.SetColor(color)
-	bar.Show()
-	return bar
-
-
-class Frame(ui.Window):
-	"""Filled rectangle with a 1 px border; optionally clickable with hover and selected looks."""
-
-	def __init__(self, parent, fill=C_CARD, edge=C_EDGE, clickable=False):
-		ui.Window.__init__(self)
-		self.SetParent(parent)
-		self.fill, self.edge = fill, edge
-		self.hoverFill, self.hoverEdge = fill, C_EDGE_HOVER
-		self.selectFill, self.selectEdge = C_RAISED, C_BRASS
-		self.clickable, self.selected, self.hover, self.enabled = clickable, False, False, True
-		self.event = None
-		self.bg = Rect(self, 0, 0, 1, 1, fill)
-		self.border = ui.Box()
-		self.border.SetParent(self)
-		self.border.AddFlag("not_pick")
-		self.border.Show()
-		if not clickable:
-			self.AddFlag("not_pick")
-		self.Show()
-		self.__Paint()
-
-	def SetSize(self, w, h):
-		ui.Window.SetSize(self, w, h)
-		self.bg.SetSize(w, h)
-		self.border.SetSize(w, h)
-
-	def SetEvent(self, event):
-		self.event = event
-
-	def SetLook(self, fill, edge, hoverFill=None, hoverEdge=None):
-		self.fill, self.edge = fill, edge
-		self.hoverFill = hoverFill if hoverFill is not None else fill
-		self.hoverEdge = hoverEdge if hoverEdge is not None else C_EDGE_HOVER
-		self.__Paint()
-
-	def SetSelected(self, selected):
-		self.selected = selected
-		self.__Paint()
-
-	def SetEnabled(self, enabled):
-		self.enabled = enabled
-		self.__Paint()
-
-	def __Paint(self):
-		if not self.enabled:
-			fill, edge = 0xFF141C1A, C_RAISED
-		elif self.selected:
-			fill, edge = self.selectFill, self.selectEdge
-		elif self.hover and self.clickable:
-			fill, edge = self.hoverFill, self.hoverEdge
-		else:
-			fill, edge = self.fill, self.edge
-		self.bg.SetColor(fill)
-		self.border.SetColor(edge)
-
-	def OnMouseOverIn(self):
-		self.hover = True
-		self.__Paint()
-
-	def OnMouseOverOut(self):
-		self.hover = False
-		self.__Paint()
-
-	def OnMouseLeftButtonUp(self):
-		if self.clickable and self.enabled and self.event:
-			snd.PlaySound("sound/ui/click.wav")
-			self.event()
-		return True
-
-
-class TextButton(Frame):
-	"""Solid button with a centred caption (primary: olive with brass border)."""
-
-	def __init__(self, parent, text, primary=False, font="bold"):
-		Frame.__init__(self, parent, clickable=True)
-		if primary:
-			self.SetLook(C_OLIVE, C_BRASS, C_OLIVE_HOVER, C_BRASS_LIGHT)
-		else:
-			self.SetLook(C_RAISED, C_EDGE_HOVER, 0xFF2E433B, C_BRASS)
-		self.caption = Text(self, text, 0, 0, font)
-		self.caption.SetHorizontalAlignCenter()
-		self.caption.SetVerticalAlignCenter()
-
-	def SetSize(self, w, h):
-		Frame.SetSize(self, w, h)
-		self.caption.SetPosition(w // 2, h // 2)
-
-	def SetText(self, text):
-		self.caption.SetText(text)
-
-
-class Gauge(ui.Window):
-	def __init__(self, parent):
-		ui.Window.__init__(self)
-		self.SetParent(parent)
-		self.AddFlag("not_pick")
-		self.back = Rect(self, 0, 0, 1, 1, C_INPUT)
-		self.fillBar = Rect(self, 0, 0, 0, 1, C_JADE)
-		self.share = 0.0
-		self.Show()
-
-	def SetSize(self, w, h):
-		ui.Window.SetSize(self, w, h)
-		self.back.SetSize(w, h)
-		self.SetShare(self.share)
-
-	def SetShare(self, share, color=None):
-		self.share = max(0.0, min(1.0, share))
-		self.fillBar.SetSize(int(self.GetWidth() * self.share), self.GetHeight())
-		if color is not None:
-			self.fillBar.SetColor(color)
-
 
 class CheckRow(ui.Window):
 	def __init__(self, parent, text, checked):
@@ -265,28 +93,6 @@ class CheckRow(ui.Window):
 		if self.event:
 			self.event(self.checked)
 		return True
-
-
-class Corners(ui.Window):
-	"""Brass corner brackets and a small top lozenge: the frame of important panels."""
-
-	def __init__(self, parent):
-		ui.Window.__init__(self)
-		self.SetParent(parent)
-		self.AddFlag("not_pick")
-		self.pieces = [Rect(self, 0, 0, 1, 1, C_BRASS) for _ in range(8)]
-		self.mark = Rect(self, 0, -3, 6, 6, C_BRASS)
-		self.Show()
-
-	def Fit(self, w, h, arm=22):
-		self.SetPosition(0, 0)
-		self.SetSize(w, h)
-		boxes = ((0, 0, arm, 2), (0, 0, 2, arm), (w - arm, 0, arm, 2), (w - 2, 0, 2, arm),
-			(0, h - 2, arm, 2), (0, h - arm, 2, arm), (w - arm, h - 2, arm, 2), (w - 2, h - arm, 2, arm))
-		for piece, (x, y, bw, bh) in zip(self.pieces, boxes):
-			piece.SetPosition(x, y)
-			piece.SetSize(bw, bh)
-		self.mark.SetPosition(w // 2 - 3, -3)
 
 
 class InputField(Frame):
@@ -387,14 +193,6 @@ class ChannelChip(Frame):
 		self.__FitBadge()
 
 
-def FitText(text, width, fontName):
-	try:
-		import uimodern
-		return uimodern.FitText(text, width, fontName)
-	except Exception:
-		return text
-
-
 ###############################################################################
 # Login window
 ###############################################################################
@@ -487,7 +285,6 @@ class LoginWindow(ui.Window):
 		self.selectedAccount = -1
 		self.passwordVisible = False
 		self.serverID, self.channelID = self.__InitialChannel()
-		self.artTime = 0.0
 		self.dust = []
 
 	def __del__(self):
@@ -575,20 +372,7 @@ class LoginWindow(ui.Window):
 
 	def __Build(self):
 		u = self.ui
-		u["art"] = ui.ExpandedImageBox()
-		u["art"].SetParent(self)
-		u["art"].AddFlag("not_pick")
-		u["art"].LoadImage(MODERN + "art/login_key.jpg")
-		u["art"].Show()
-		# Native size, read before any scaling: a scaled image box reports its scaled size.
-		self.artSize = (max(1, u["art"].GetWidth()), max(1, u["art"].GetHeight()))
-		for name in ("shade_left", "shade_bottom"):
-			shade = ui.ExpandedImageBox()
-			shade.SetParent(self)
-			shade.AddFlag("not_pick")
-			shade.LoadImage(MODERN + name + ".tga")
-			shade.Show()
-			u[name] = shade
+		u["art"] = CoverArt(self, MODERN + "art/login_key.jpg")
 		for index in range(14):
 			mote = ui.ExpandedImageBox()
 			mote.SetParent(self)
@@ -736,14 +520,7 @@ class LoginWindow(ui.Window):
 		W, H = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
 		M = self.MARGIN if W >= 1000 else 32
 
-		# Key art covers the screen; the Ken Burns drift adds up to 6% on top.
-		art = u["art"]
-		self.artBase = max(float(W) / self.artSize[0], float(H) / self.artSize[1])
-		self.__UpdateArt()
-		u["shade_left"].SetPosition(0, 0)
-		u["shade_left"].SetScale(float(min(W, 1100)) / 512.0, float(H) / 4.0)
-		u["shade_bottom"].SetPosition(0, H - 256)
-		u["shade_bottom"].SetScale(float(W) / 4.0, 1.0)
+		u["art"].Fit(W, H)
 
 		u["logo"].SetPosition(M - 12, 14)
 		u["brand"].SetPosition(M + 60, 32)
@@ -896,21 +673,6 @@ class LoginWindow(ui.Window):
 			self.dustState.append([random.uniform(W * 0.35, W), random.uniform(0, H), random.uniform(6, 18),
 				random.uniform(-14, -4), size, random.uniform(0, 6.28)])
 			mote.SetScale(size, size)
-
-	def __UpdateArt(self):
-		import math
-		art = self.ui.get("art")
-		if not art:
-			return
-		W, H = self.GetWidth(), self.GetHeight()
-		# Slow drift: 1.03-1.06 zoom and a few pixels of pan over about 40 seconds.
-		phase = self.artTime / 40.0 * 2 * math.pi
-		scale = self.artBase * (1.045 + 0.015 * math.sin(phase))
-		art.SetScale(scale, scale)
-		w, h = self.artSize[0] * scale, self.artSize[1] * scale
-		x = (W - w) / 2.0 + math.sin(phase * 0.5) * (w - W) * 0.3
-		y = (H - h) / 2.0 + math.cos(phase * 0.5) * (h - H) * 0.3
-		art.SetPosition(int(x), int(y))
 
 	# ------------------------------------------------------------------ accounts
 
@@ -1258,7 +1020,7 @@ class LoginWindow(ui.Window):
 		if self.connectingDialog:
 			self.connectingDialog.Close()
 		self.connectingDialog = None
-		message = self.loginFailureMsgDict.get(error, localeInfo.LOGIN_FAILURE_UNKNOWN + error)
+		message = self.loginFailureMsgDict.get(error, "%s (%s)" % (localeInfo.LOGIN_FAILURE_UNKNOWN, error))
 		func = self.loginFailureFuncDict.get(error, self.SetPasswordEditLineFocus)
 		if app.loggined:
 			self.PopupNotifyMessage(message, self.__ExitGame)
@@ -1300,14 +1062,13 @@ class LoginWindow(ui.Window):
 		last = getattr(self, "lastUpdate", now)
 		self.lastUpdate = now
 		step = max(0.0, min(0.1, now - last))
-		self.artTime += step
 		if not self.ui:
 			return
 		if now - getattr(self, "lastStateRequest", now) > STATE_REFRESH_SEC:
 			self.__RequestServerStates()
 		elif getattr(self, "answeredAt", 0) and now - self.answeredAt > 1.0:
 			self.__MarkSilentChannels()
-		self.__UpdateArt()
+		self.ui["art"].Advance(step)
 		self.__UpdateDust(step)
 		if hasattr(app, "IsCapsLockOn"):
 			focused = self.ui["pwd"].edit.IsFocus() or self.ui["id"].edit.IsFocus()

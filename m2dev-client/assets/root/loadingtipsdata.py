@@ -95,74 +95,16 @@ MAP_DISPLAY_NAMES = {
 	"metin2_map_zombietower":             ("Zombi Kulesi",            "Zombie Tower",            "100-130"),
 }
 
-# Image files per category
-CATEGORY_BACKGROUNDS = {
-	"base": [
-		"d:/ymir work/uiloading/base/background_loading_warrior.sub",
-		"d:/ymir work/uiloading/base/background_loading_shaman.sub",
-		"d:/ymir work/uiloading/base/background_loading_sura.sub",
-		"d:/ymir work/uiloading/base/background_loading_assassin.sub",
-		"d:/ymir work/uiloading/base/background_loading_assassin2.sub",
-		"d:/ymir work/uiloading/base/background_loading_assassin3.sub",
-		"d:/ymir work/uiloading/base/background_loading_sura2.sub",
-	],
-	"grotto": [
-		"d:/ymir work/uiloading/grotto/background_loading_samahi1.sub",
-		"d:/ymir work/uiloading/grotto/background_loading_warrior5.sub",
-		"d:/ymir work/uiloading/grotto/background_loading_warriorghist1.sub",
-	],
-	"catacomb": [
-		"d:/ymir work/uiloading/catacomb/loading0.sub",
-		"d:/ymir work/uiloading/catacomb/loading1.sub",
-		"d:/ymir work/uiloading/catacomb/loading2.sub",
-		"d:/ymir work/uiloading/catacomb/loading3.sub",
-	],
-	"dark_dragons": [
-		"d:/ymir work/uiloading/dark_dragons/loading0.sub",
-		"d:/ymir work/uiloading/dark_dragons/loading1.sub",
-		"d:/ymir work/uiloading/dark_dragons/loading2.sub",
-		"d:/ymir work/uiloading/dark_dragons/loading3.sub",
-	],
-	"purgatory": [
-		"d:/ymir work/uiloading/purgatory/loading0.sub",
-		"d:/ymir work/uiloading/purgatory/loading1.sub",
-		"d:/ymir work/uiloading/purgatory/loading2.sub",
-		"d:/ymir work/uiloading/purgatory/loading3.sub",
-	],
-}
-
-ALL_BACKGROUNDS = (
-	CATEGORY_BACKGROUNDS["base"] +
-	CATEGORY_BACKGROUNDS["grotto"] +
-	CATEGORY_BACKGROUNDS["catacomb"] +
-	CATEGORY_BACKGROUNDS["dark_dragons"] +
-	CATEGORY_BACKGROUNDS["purgatory"]
+# Loading art (our own key art, docs/design/ASSET_SOURCES.md). A map takes the first region whose
+# keyword is part of its name; other open-world maps use the valley and other dungeons the misty peaks.
+ART_ROOT = "d:/ymir work/ui/modern/art/"
+REGION_ART = (
+	(("flame", "devil", "zombie", "BayBlackSand", "Mt_Thunder"), "region_volcano.jpg"),
+	(("snow",), "region_snow.jpg"),
+	(("desert",), "region_desert.jpg"),
+	(("dungeon", "skipia", "milgyo"), "login_key.jpg"),
 )
-
-# Map name -> preferred category
-MAP_LOADING_BACKGROUNDS = {
-	"metin2_map_spiderdungeon":             "grotto",
-	"metin2_map_spiderdungeon_02":          "grotto",
-	"metin2_map_spiderdungeon_03":          "grotto",
-	"metin2_map_monkeydungeon":             "grotto",
-	"metin2_map_monkeydungeon_02":          "grotto",
-	"metin2_map_monkeydungeon_03":          "grotto",
-	"season2/metin2_map_skipia_dungeon_01": "grotto",
-	"season2/metin2_map_skipia_dungeon_02": "grotto",
-	"metin2_map_skipia_dungeon_boss":       "grotto",
-	"metin2_map_skipia_dungeon_boss2":      "grotto",
-	"metin2_map_deviltower1":               "catacomb",
-	"metin2_map_devilsCatacomb":            "catacomb",
-	"metin2_map_zombietower":               "catacomb",
-	"metin2_map_n_flame_01":                "purgatory",
-	"season2/metin2_map_n_flame_02":        "purgatory",
-	"metin2_map_n_flame_dungeon_01":        "purgatory",
-	"metin2_map_BayBlackSand":              "dark_dragons",
-	"metin2_map_Mt_Thunder":                "dark_dragons",
-	"metin2_map_dawnmistwood":              "dark_dragons",
-	"Metin2_map_CapeDragonHead":            "dark_dragons",
-	"hightlevel_farm_map":                  "dark_dragons",
-}
+DEFAULT_ART = "region_valley.jpg"
 
 # Step number -> (TR step label, EN step label)
 STEP_NAMES = {
@@ -240,20 +182,47 @@ def GetMapDisplayName(mapName, isTurkish=True):
 	return clean
 
 def GetLoadingBackground(mapName=None):
-	"""Picks an appropriate loading background image path based on map category or random."""
-	category = MAP_LOADING_BACKGROUNDS.get(mapName) if mapName else None
-	images = CATEGORY_BACKGROUNDS.get(category) if category else None
-	if not images:
-		# Open-world maps get class art; dungeon art (catacomb, flames...) only shows for its own map.
-		images = CATEGORY_BACKGROUNDS["base"]
+	"""Key art for the map being entered (valley art when the map is not known yet)."""
+	if mapName:
+		for keywords, image in REGION_ART:
+			if any(keyword.lower() in mapName.lower() for keyword in keywords):
+				return ART_ROOT + image
+	return ART_ROOT + DEFAULT_ART
 
-	if images:
-		try:
-			idx = app.GetRandom(0, len(images) - 1)
-			return images[idx]
-		except:
-			return images[0]
-	return "d:/ymir work/uiloading/base/background_loading_warrior.sub"
+def GetMapLevel(mapName):
+	"""Recommended level band from the server's spawn data, or "" when unknown."""
+	if not mapName:
+		return ""
+	try:
+		import mapinfodata
+		info = mapinfodata.Lookup(mapName.split("/")[-1])
+	except ImportError:
+		info = None
+	return info[2] if info else ""
+
+def GetMapMonsters(mapName, count=3):
+	"""The most common monsters of a map (server spawn data), for the loading poster."""
+	try:
+		import mapinfodata
+		info = mapinfodata.MAPS.get(mapName.split("/")[-1])
+	except (ImportError, AttributeError):
+		info = None
+	return list(info[5][:count]) if info else []
+
+def GetMapTitle(mapName, isTurkish=True):
+	"""Map name without the level suffix (the loading poster shows the level separately)."""
+	if not mapName:
+		return ""
+	try:
+		import mapinfodata
+		info = mapinfodata.Lookup(mapName.split("/")[-1])
+	except ImportError:
+		info = None
+	if info:
+		return info[0] if isTurkish else info[1]
+	if mapName in MAP_DISPLAY_NAMES:
+		return MAP_DISPLAY_NAMES[mapName][0 if isTurkish else 1]
+	return mapName.split("/")[-1].replace("metin2_map_", "").replace("map_", "").replace("_", " ").title()
 
 def GetRandomTip(isTurkish=True):
 	"""Returns a random tip text string."""
