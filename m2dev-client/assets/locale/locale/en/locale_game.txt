@@ -853,3 +853,4 @@ EMPIRE_C_NAME	Jinno Empire
 EMPIRE_C_TAGLINE	Military Discipline & Might
 EMPIRE_SELECT_TITLE	Empire Selection
 EMPIRE_SELECT_SUBTITLE	Pledge your allegiance to one of three great empires.
+ATLAS_NEW_TARGET	A new target is marked on the area map (map: M).

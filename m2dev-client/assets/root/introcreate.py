@@ -663,6 +663,10 @@ class CreateCharacterWindow(ui.Window):
 		return True
 
 	def OnUpdate(self):
+		# The circle belongs to the character in front: it fades while the carousel turns.
+		if getattr(self, "summonCircle", None) and 0 <= self.slot < len(self.curRotation):
+			turn = app.GetDegreeDifference(self.destRotation[self.slot], self.curRotation[self.slot])
+			self.summonCircle.SetPresence(1.0 - min(1.0, abs(turn) / 25.0))
 		chr.Update()
 
 		(xposEventSet, yposEventSet) = self.textBoard.GetGlobalPosition()

@@ -853,3 +853,4 @@ EMPIRE_C_NAME	Jinno Krallığı
 EMPIRE_C_TAGLINE	Askeri Disiplin ve Kudret
 EMPIRE_SELECT_TITLE	İmparatorluk Seçimi
 EMPIRE_SELECT_SUBTITLE	Sadakatini sunacağın krallığı seç. Seçimin kaderini belirleyecek.
+ATLAS_NEW_TARGET	Bölge haritasında yeni bir hedef işaretlendi (harita: M).

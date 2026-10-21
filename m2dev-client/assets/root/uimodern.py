@@ -507,6 +507,9 @@ def ModernizeHudLayout(window):
     images = {"Base_Board_01": "hud_base.tga", "Gauge_Board": "hud_gauge_board.tga",
               "OpenWindowBGI": "minimap_frame.tga"}
     gauges = {"HPGauge": "hud_hp.tga", "SPGauge": "hud_sp.tga", "STGauge": "hud_st.tga"}
+    # Minimap buttons -> glyph of tools/ui/generate_hud_parts.py
+    buttons = {"ScaleUpButton": "plus", "ScaleDownButton": "minus", "MiniMapHideButton": "close",
+               "AtlasShowButton": "map", "MiniMapShowButton": "compass"}
     def visit(node):
         kind = node.get("type")
         name = node.get("name", "")
@@ -520,6 +523,9 @@ def ModernizeHudLayout(window):
             node["type"] = "modern_board"
         if name in images and "image" in node:
             node["image"] = ASSET_ROOT + images[name]
+        if name in buttons and "default_image" in node:
+            for key, state in (("default_image", "default"), ("over_image", "over"), ("down_image", "down")):
+                node[key] = ASSET_ROOT + "hud_btn_%s_%s.tga" % (buttons[name], state)
         if name in gauges and "images" in node:
             node["images"] = tuple(ASSET_ROOT + gauges[name] for _ in node["images"])
         if kind == "grid_table":

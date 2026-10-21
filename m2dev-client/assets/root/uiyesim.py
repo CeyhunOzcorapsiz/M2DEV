@@ -349,6 +349,7 @@ class SummonCircle(ui.Window):
 			self.motes.append([mote, index / float(self.MOTES)])
 		self.burst = 0.0
 		self.shown = 0.0
+		self.presence = 1.0
 		self.last = None
 		self.Show()
 
@@ -360,6 +361,10 @@ class SummonCircle(ui.Window):
 
 	def Burst(self):
 		self.burst = 1.0
+
+	def SetPresence(self, presence):
+		"""1 while the chosen character stands at the front; 0 while the carousel turns it there."""
+		self.presence = max(0.0, min(1.0, presence))
 
 	def OnUpdate(self):
 		import app
@@ -383,7 +388,7 @@ class SummonCircle(ui.Window):
 		cx, cy = width * self.FEET[0], height * self.FEET[1]
 		self.circle.SetScale(w / self.size[0], h / self.size[1])
 		self.circle.SetPosition(int(cx - w / 2), int(cy - h / 2))
-		self.circle.SetAlpha(self.shown * min(1.0, 0.55 + 0.25 * breathe + 0.6 * self.burst))
+		self.circle.SetAlpha(self.shown * self.presence * min(1.0, 0.55 + 0.25 * breathe + 0.6 * self.burst))
 		for state in self.motes:
 			mote, phase = state
 			phase = (phase + step / (2.8 - 1.4 * self.burst)) % 1.0
@@ -393,4 +398,4 @@ class SummonCircle(ui.Window):
 			my = cy + math.sin(angle) * h * 0.38 - phase * height * 0.32
 			mote.SetScale(0.45, 0.45)
 			mote.SetPosition(int(mx), int(my))
-			mote.SetAlpha(self.shown * (1.0 - phase) * 0.85)
+			mote.SetAlpha(self.shown * self.presence * (1.0 - phase) * 0.85)

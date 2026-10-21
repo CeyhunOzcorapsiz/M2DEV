@@ -1462,8 +1462,16 @@ class Interface(object):
 		self.ShowAllWhisperButton()
 
 	def BINARY_OpenAtlasWindow(self):
-		if self.wndMiniMap:
-			self.wndMiniMap.ShowAtlas()
+		# The engine calls this whenever a quest marks a target, including every target restored at
+		# sign-in. The area map no longer pops up; a short chat line points to it instead.
+		now = app.GetTime()
+		first = getattr(self, "atlasNoticeStart", None)
+		if first is None:
+			self.atlasNoticeStart = first = now
+		if now - first < 15.0 or now - getattr(self, "atlasNoticeAt", -999.0) < 30.0:
+			return
+		self.atlasNoticeAt = now
+		chat.AppendChat(chat.CHAT_TYPE_INFO, getattr(localeInfo, "ATLAS_NEW_TARGET", "A new target is marked on the area map."))
 
 	def BINARY_SetObserverMode(self, flag):
 		self.wndGameButton.SetObserverMode(flag)

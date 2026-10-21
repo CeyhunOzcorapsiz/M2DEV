@@ -1,5 +1,8 @@
 import uiScriptLocale
 
+def T(key, fallback):
+	return getattr(uiScriptLocale, key, fallback)
+
 if "SCREEN_WIDTH" not in globals():
 	SCREEN_WIDTH = 1024
 if "SCREEN_HEIGHT" not in globals():
@@ -60,8 +63,8 @@ window = {
 			"color" : 0xC00F1715,
 			"children" :
 			(
-				{"name" : "HeaderTitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 10, "text" : "KRALLIK SEÇİMİ", "text_horizontal_align" : "center", "color" : COLOR_ACCENT},
-				{"name" : "HeaderSubtitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 30, "text" : "Sadakatini sunacağın krallığı seç. Her krallığın kendi tarihi ve felsefesi vardır.", "text_horizontal_align" : "center", "color" : COLOR_MUTED},
+				{"name" : "HeaderTitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 10, "text" : T("EMPIRE_V3_TITLE", "KRALLIK SEÇİMİ"), "text_horizontal_align" : "center", "color" : COLOR_ACCENT},
+				{"name" : "HeaderSubtitle", "type" : "text", "x" : SCREEN_WIDTH // 2, "y" : 30, "text" : T("EMPIRE_V3_SUBTITLE", "Sadakatini sunacağın krallığı seç. Her krallığın kendi tarihi ve felsefesi vardır."), "text_horizontal_align" : "center", "color" : COLOR_MUTED},
 				{"name" : "HeaderBorder", "type" : "line", "x" : 0, "y" : 53, "width" : SCREEN_WIDTH, "height" : 0, "color" : COLOR_BORDER},
 			),
 		},
@@ -98,8 +101,8 @@ window = {
 				},
 
 				## Title & Slogan
-				{"name" : "shinsoo_name", "type" : "text", "x" : CARD_W // 2, "y" : 142, "text" : "Shinsoo Krallığı", "text_horizontal_align" : "center", "color" : 0xFFE0857D},
-				{"name" : "shinsoo_tagline", "type" : "text", "x" : CARD_W // 2, "y" : 162, "text" : "Ticaret, Refah & Savunma", "text_horizontal_align" : "center", "color" : COLOR_MUTED},
+				{"name" : "shinsoo_name", "type" : "text", "x" : CARD_W // 2, "y" : 142, "text" : T("EMPIRE_V3_A_NAME", "Shinsoo Krallığı"), "text_horizontal_align" : "center", "color" : 0xFFE0857D},
+				{"name" : "shinsoo_tagline", "type" : "text", "x" : CARD_W // 2, "y" : 162, "text" : T("EMPIRE_V3_A_TAG", "Ticaret, Refah & Savunma"), "text_horizontal_align" : "center", "color" : COLOR_MUTED},
 				{"name" : "shinsoo_div", "type" : "line", "x" : 16, "y" : 180, "width" : CARD_W - 32, "height" : 0, "color" : COLOR_LINE},
 
 				## Traits & Lore Summary
@@ -107,18 +110,18 @@ window = {
 					"name" : "shinsoo_traits_box", "type" : "bar", "x" : 16, "y" : 190, "width" : CARD_W - 32, "height" : 136, "color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "st1", "type" : "text", "x" : 10, "y" : 10, "text" : "• Kıtanın güney ticaret kalbi", "color" : COLOR_TEXT},
-						{"name" : "st2", "type" : "text", "x" : 10, "y" : 34, "text" : "• Güçlü savunma & zengin pazar", "color" : COLOR_TEXT},
-						{"name" : "st3", "type" : "text", "x" : 10, "y" : 58, "text" : "• Tüccar ve sadık koruyucular", "color" : COLOR_TEXT},
-						{"name" : "st4", "type" : "text", "x" : 10, "y" : 82, "text" : "• Lider: Yoon-Yoing", "color" : COLOR_MUTED},
-						{"name" : "st5", "type" : "text", "x" : 10, "y" : 106, "text" : "• Renk: Kırmızı Ejderha", "color" : 0xFFE0857D},
+						{"name" : "st1", "type" : "text", "x" : 10, "y" : 10, "text" : T("EMPIRE_V3_A_T1", "• Kıtanın güney ticaret kalbi"), "color" : COLOR_TEXT},
+						{"name" : "st2", "type" : "text", "x" : 10, "y" : 34, "text" : T("EMPIRE_V3_A_T2", "• Güçlü savunma & zengin pazar"), "color" : COLOR_TEXT},
+						{"name" : "st3", "type" : "text", "x" : 10, "y" : 58, "text" : T("EMPIRE_V3_A_T3", "• Tüccar ve sadık koruyucular"), "color" : COLOR_TEXT},
+						{"name" : "st4", "type" : "text", "x" : 10, "y" : 82, "text" : T("EMPIRE_V3_A_T4", "• Lider: Yoon-Yoing"), "color" : COLOR_MUTED},
+						{"name" : "st5", "type" : "text", "x" : 10, "y" : 106, "text" : T("EMPIRE_V3_A_T5", "• Renk: Kırmızı Ejderha"), "color" : 0xFFE0857D},
 					),
 				},
 
 				## Card Select Button
 				{
 					"name" : "empire_card_button_1", "type" : "button",
-					"x" : (CARD_W - 180) // 2, "y" : CARD_H - 46, "text" : "Shinsoo'yu Seç  [1]", "text_color" : COLOR_TEXT,
+					"x" : (CARD_W - 180) // 2, "y" : CARD_H - 46, "text" : T("EMPIRE_V3_A_PICK", "Shinsoo'yu Seç  [1]"), "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "system_180x25_secondary_default.tga",
 					"over_image" : MODERN + "system_180x25_secondary_hover.tga",
 					"down_image" : MODERN + "system_180x25_primary_default.tga",
@@ -168,8 +171,8 @@ window = {
 				},
 
 				## Title & Slogan
-				{"name" : "chunjo_name", "type" : "text", "x" : CARD_W // 2, "y" : 142, "text" : "Chunjo Krallığı", "text_horizontal_align" : "center", "color" : 0xFFDDBB76},
-				{"name" : "chunjo_tagline", "type" : "text", "x" : CARD_W // 2, "y" : 162, "text" : "Ruhani İnanç & Kadim Büyü", "text_horizontal_align" : "center", "color" : COLOR_MUTED},
+				{"name" : "chunjo_name", "type" : "text", "x" : CARD_W // 2, "y" : 142, "text" : T("EMPIRE_V3_B_NAME", "Chunjo Krallığı"), "text_horizontal_align" : "center", "color" : 0xFFDDBB76},
+				{"name" : "chunjo_tagline", "type" : "text", "x" : CARD_W // 2, "y" : 162, "text" : T("EMPIRE_V3_B_TAG", "Ruhani İnanç & Kadim Büyü"), "text_horizontal_align" : "center", "color" : COLOR_MUTED},
 				{"name" : "chunjo_div", "type" : "line", "x" : 16, "y" : 180, "width" : CARD_W - 32, "height" : 0, "color" : COLOR_LINE},
 
 				## Traits & Lore Summary
@@ -177,18 +180,18 @@ window = {
 					"name" : "chunjo_traits_box", "type" : "bar", "x" : 16, "y" : 190, "width" : CARD_W - 32, "height" : 136, "color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "ct1", "type" : "text", "x" : 10, "y" : 10, "text" : "• Batı kıtasında ruhani liderlik", "color" : COLOR_TEXT},
-						{"name" : "ct2", "type" : "text", "x" : 10, "y" : 34, "text" : "• Kadim büyü direnci ve bilgelik", "color" : COLOR_TEXT},
-						{"name" : "ct3", "type" : "text", "x" : 10, "y" : 58, "text" : "• Mistik tapınaklar ve irade", "color" : COLOR_TEXT},
-						{"name" : "ct4", "type" : "text", "x" : 10, "y" : 82, "text" : "• Lider: Yoon-Young", "color" : COLOR_MUTED},
-						{"name" : "ct5", "type" : "text", "x" : 10, "y" : 106, "text" : "• Renk: Sarı Şahin", "color" : 0xFFDDBB76},
+						{"name" : "ct1", "type" : "text", "x" : 10, "y" : 10, "text" : T("EMPIRE_V3_B_T1", "• Batı kıtasında ruhani liderlik"), "color" : COLOR_TEXT},
+						{"name" : "ct2", "type" : "text", "x" : 10, "y" : 34, "text" : T("EMPIRE_V3_B_T2", "• Kadim büyü direnci ve bilgelik"), "color" : COLOR_TEXT},
+						{"name" : "ct3", "type" : "text", "x" : 10, "y" : 58, "text" : T("EMPIRE_V3_B_T3", "• Mistik tapınaklar ve irade"), "color" : COLOR_TEXT},
+						{"name" : "ct4", "type" : "text", "x" : 10, "y" : 82, "text" : T("EMPIRE_V3_B_T4", "• Lider: Yoon-Young"), "color" : COLOR_MUTED},
+						{"name" : "ct5", "type" : "text", "x" : 10, "y" : 106, "text" : T("EMPIRE_V3_B_T5", "• Renk: Sarı Şahin"), "color" : 0xFFDDBB76},
 					),
 				},
 
 				## Card Select Button
 				{
 					"name" : "empire_card_button_2", "type" : "button",
-					"x" : (CARD_W - 180) // 2, "y" : CARD_H - 46, "text" : "Chunjo'yu Seç  [2]", "text_color" : COLOR_TEXT,
+					"x" : (CARD_W - 180) // 2, "y" : CARD_H - 46, "text" : T("EMPIRE_V3_B_PICK", "Chunjo'yu Seç  [2]"), "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "system_180x25_secondary_default.tga",
 					"over_image" : MODERN + "system_180x25_secondary_hover.tga",
 					"down_image" : MODERN + "system_180x25_primary_default.tga",
@@ -238,8 +241,8 @@ window = {
 				},
 
 				## Title & Slogan
-				{"name" : "jinno_name", "type" : "text", "x" : CARD_W // 2, "y" : 142, "text" : "Jinno Krallığı", "text_horizontal_align" : "center", "color" : 0xFF7FA9D6},
-				{"name" : "jinno_tagline", "type" : "text", "x" : CARD_W // 2, "y" : 162, "text" : "Askeri Disiplin & Kudret", "text_horizontal_align" : "center", "color" : COLOR_MUTED},
+				{"name" : "jinno_name", "type" : "text", "x" : CARD_W // 2, "y" : 142, "text" : T("EMPIRE_V3_C_NAME", "Jinno Krallığı"), "text_horizontal_align" : "center", "color" : 0xFF7FA9D6},
+				{"name" : "jinno_tagline", "type" : "text", "x" : CARD_W // 2, "y" : 162, "text" : T("EMPIRE_V3_C_TAG", "Askeri Disiplin & Kudret"), "text_horizontal_align" : "center", "color" : COLOR_MUTED},
 				{"name" : "jinno_div", "type" : "line", "x" : 16, "y" : 180, "width" : CARD_W - 32, "height" : 0, "color" : COLOR_LINE},
 
 				## Traits & Lore Summary
@@ -247,18 +250,18 @@ window = {
 					"name" : "jinno_traits_box", "type" : "bar", "x" : 16, "y" : 190, "width" : CARD_W - 32, "height" : 136, "color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "jt1", "type" : "text", "x" : 10, "y" : 10, "text" : "• Doğu kıtasında askeri nizam", "color" : COLOR_TEXT},
-						{"name" : "jt2", "type" : "text", "x" : 10, "y" : 34, "text" : "• Sarsılmaz disiplin & fetih", "color" : COLOR_TEXT},
-						{"name" : "jt3", "type" : "text", "x" : 10, "y" : 58, "text" : "• Kudretli generaller & ordular", "color" : COLOR_TEXT},
-						{"name" : "jt4", "type" : "text", "x" : 10, "y" : 82, "text" : "• Lider: Ee-Ryoong", "color" : COLOR_MUTED},
-						{"name" : "jt5", "type" : "text", "x" : 10, "y" : 106, "text" : "• Renk: Mavi Kaplan", "color" : 0xFF7FA9D6},
+						{"name" : "jt1", "type" : "text", "x" : 10, "y" : 10, "text" : T("EMPIRE_V3_C_T1", "• Doğu kıtasında askeri nizam"), "color" : COLOR_TEXT},
+						{"name" : "jt2", "type" : "text", "x" : 10, "y" : 34, "text" : T("EMPIRE_V3_C_T2", "• Sarsılmaz disiplin & fetih"), "color" : COLOR_TEXT},
+						{"name" : "jt3", "type" : "text", "x" : 10, "y" : 58, "text" : T("EMPIRE_V3_C_T3", "• Kudretli generaller & ordular"), "color" : COLOR_TEXT},
+						{"name" : "jt4", "type" : "text", "x" : 10, "y" : 82, "text" : T("EMPIRE_V3_C_T4", "• Lider: Ee-Ryoong"), "color" : COLOR_MUTED},
+						{"name" : "jt5", "type" : "text", "x" : 10, "y" : 106, "text" : T("EMPIRE_V3_C_T5", "• Renk: Mavi Kaplan"), "color" : 0xFF7FA9D6},
 					),
 				},
 
 				## Card Select Button
 				{
 					"name" : "empire_card_button_3", "type" : "button",
-					"x" : (CARD_W - 180) // 2, "y" : CARD_H - 46, "text" : "Jinno'yu Seç  [3]", "text_color" : COLOR_TEXT,
+					"x" : (CARD_W - 180) // 2, "y" : CARD_H - 46, "text" : T("EMPIRE_V3_C_PICK", "Jinno'yu Seç  [3]"), "text_color" : COLOR_TEXT,
 					"default_image" : MODERN + "system_180x25_secondary_default.tga",
 					"over_image" : MODERN + "system_180x25_secondary_hover.tga",
 					"down_image" : MODERN + "system_180x25_primary_default.tga",
@@ -330,7 +333,7 @@ window = {
 		{
 			"name" : "exit_button", "type" : "button",
 			"x" : START_X, "y" : SCREEN_HEIGHT - 54,
-			"text" : "Geri [ESC]", "text_color" : COLOR_TEXT,
+			"text" : T("EMPIRE_V3_BACK", "Geri [ESC]"), "text_color" : COLOR_TEXT,
 			"default_image" : MODERN + "secondary_middle_default.tga",
 			"over_image" : MODERN + "secondary_middle_hover.tga",
 			"down_image" : MODERN + "secondary_middle_pressed.tga",
@@ -352,7 +355,7 @@ window = {
 		{
 			"name" : "select_button", "type" : "button",
 			"x" : START_X + TOTAL_W - 180, "y" : SCREEN_HEIGHT - 52,
-			"text" : "Seçimi Onayla [Enter]", "text_color" : COLOR_TEXT,
+			"text" : T("EMPIRE_V3_CONFIRM", "Seçimi Onayla [Enter]"), "text_color" : COLOR_TEXT,
 			"default_image" : MODERN + "system_180x25_primary_default.tga",
 			"over_image" : MODERN + "system_180x25_primary_hover.tga",
 			"down_image" : MODERN + "system_180x25_primary_pressed.tga",

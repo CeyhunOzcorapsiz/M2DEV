@@ -36,6 +36,13 @@ MEDALLIONS = {
     "stat_str": ("stat_icons", (0, 1), (28,), 0.66),
     "stat_dex": ("stat_icons", (1, 1), (28,), 0.66),
 }
+# Menu button icons: sheet -> 2x2 cells (left-right, top-bottom); each gets default/hover/pressed.
+MENU_ICONS = {
+    "icons_menu_a": ("hub", "emblem", "loot", "arts"),
+    "icons_menu_b": ("starmap", "switchbot", "filter", "pass"),
+    "icons_menu_c": ("market", "biologist", "dungeon", "quest"),
+}
+MENU_ICON_SIZE = 34
 # Light drawn on black (the summoning circle): brightness becomes alpha.
 GLOWS = {"select_circle": ("magic_circle", 512)}
 TINT = 0.12          # share of the canvas colour mixed in: lifts shadows toward jade
@@ -103,6 +110,22 @@ def main():
             target = MODERN / ("%s%s.tga" % (name, "_large" if index else ""))
             cut_medallion(image, size, inner).save(target)
             print("wrote", target, size)
+    for stem, names in MENU_ICONS.items():
+        path = source / (stem + ".jpg")
+        if not path.exists():
+            print("missing", path)
+            continue
+        sheet = Image.open(path).convert("RGB")
+        half = sheet.size[0] // 2
+        for index, name in enumerate(names):
+            cx, cy = index % 2, index // 2
+            icon = cut_medallion(sheet.crop((cx * half, cy * half, cx * half + half, cy * half + half)), MENU_ICON_SIZE)
+            rgb, alpha = icon.convert("RGB"), icon.getchannel("A")
+            for state, light in (("default", 1.0), ("hover", 1.25), ("pressed", 0.8)):
+                image = ImageEnhance.Brightness(rgb).enhance(light).convert("RGBA")
+                image.putalpha(alpha)
+                image.save(MODERN / ("menu_%s_%s.tga" % (name, state)))
+        print("wrote menu icons", ", ".join(names))
     for name, (stem, size) in GLOWS.items():
         path = source / (stem + ".jpg")
         if path.exists():

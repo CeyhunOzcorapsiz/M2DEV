@@ -238,11 +238,14 @@ class BeltInventoryWindow(ui.ScriptWindow):
 
 		
 class QuickSystemToolbar(ui.Bar):
+	"""Icon column beside the inventory: one brass medallion per system, name and hotkey in the tooltip."""
+	ICON = 34
+	STEP = 38
+
 	def __init__(self, inventory):
 		ui.Bar.__init__(self)
 		self.inventory = inventory
-		self.SetSize(44, 268)
-		self.SetColor(0xEE0B0F17)
+		self.SetColor(0xEB0F1715)
 		self.buttons = []
 		self.InitButtons()
 
@@ -251,29 +254,37 @@ class QuickSystemToolbar(ui.Bar):
 
 	def InitButtons(self):
 		btnConfigs = [
-			("AMB", "Amblem & Rün Envanteri (U)", lambda: self.inventory.interface.ToggleEmblemWindow()),
-			("LOOT", "Canlı Loot & Yang Analizörü (F12)", lambda: self.inventory.interface.ToggleLiveLootWindow()),
-			("ARTS", "Alternative Arts HUD (Y)", lambda: self.inventory.interface.ToggleAlternativeArtsHUD()),
-			("STAR", "Star Map (F7 / X)", lambda: self.inventory.interface.ToggleStarMapWindow()),
-			("BOT", "Sunucu Efsun Botu (F5)", lambda: self.inventory.interface.ToggleSwitchbot()),
-			("FILT", "Loot & Drop Filtresi (F6)", lambda: self.inventory.interface.ToggleLootFilter()),
-			("PASS", "Savaş Bileti (F10)", lambda: self.inventory.interface.ToggleBattlePassWindow()),
-			("SHOP", "Pazar / Pazar Aynası (F11)", lambda: self.inventory.interface.ToggleOfflineShopWindow()),
-			("BIO", "Biyolog Görevleri (F8)", lambda: self.inventory.interface.ToggleBiologistWindow()),
-			("DUN", "Zindan Bilgisi (F9)", lambda: self.inventory.interface.ToggleDungeonInfoWindow()),
+			("emblem", "Amblem & Rün Envanteri (U)", lambda: self.inventory.interface.ToggleEmblemWindow()),
+			("loot", "Canlı Loot & Yang Analizörü (F12)", lambda: self.inventory.interface.ToggleLiveLootWindow()),
+			("arts", "Alternative Arts HUD (Y)", lambda: self.inventory.interface.ToggleAlternativeArtsHUD()),
+			("starmap", "Star Map (F7 / X)", lambda: self.inventory.interface.ToggleStarMapWindow()),
+			("switchbot", "Sunucu Efsun Botu (F5)", lambda: self.inventory.interface.ToggleSwitchbot()),
+			("filter", "Loot & Drop Filtresi (F6)", lambda: self.inventory.interface.ToggleLootFilter()),
+			("pass", "Savaş Bileti (F10)", lambda: self.inventory.interface.ToggleBattlePassWindow()),
+			("market", "Pazar / Pazar Aynası (F11)", lambda: self.inventory.interface.ToggleOfflineShopWindow()),
+			("biologist", "Biyolog Görevleri (F8)", lambda: self.inventory.interface.ToggleBiologistWindow()),
+			("dungeon", "Zindan Bilgisi (F9)", lambda: self.inventory.interface.ToggleDungeonInfoWindow()),
 		]
 		if getattr(app, "ENABLE_MODERN_UI", False):
-			btnConfigs.insert(0, ("MENU", "Sistem Merkezi / System Hub", lambda: self.inventory.interface.ToggleSystemHub()))
-			self.SetSize(44, 4 + len(btnConfigs) * 26 + 4)
+			btnConfigs.insert(0, ("hub", "Sistem Merkezi / System Hub", lambda: self.inventory.interface.ToggleSystemHub()))
+		self.SetSize(self.ICON + 8, 6 + len(btnConfigs) * self.STEP + 2)
 
-		for i, (text, tooltip, evt) in enumerate(btnConfigs):
+		edge = ui.Box()
+		edge.SetParent(self)
+		edge.AddFlag("not_pick")
+		edge.SetSize(self.GetWidth(), self.GetHeight())
+		edge.SetColor(0xFF34483F)
+		edge.Show()
+		self.edge = edge
+
+		prefix = "d:/ymir work/ui/modern/menu_"
+		for i, (icon, tooltip, evt) in enumerate(btnConfigs):
 			btn = ui.Button()
 			btn.SetParent(self)
-			btn.SetPosition(2, 4 + i * 26)
-			btn.SetUpVisual("d:/ymir work/ui/public/small_button_01.sub")
-			btn.SetOverVisual("d:/ymir work/ui/public/small_button_02.sub")
-			btn.SetDownVisual("d:/ymir work/ui/public/small_button_03.sub")
-			btn.SetText(text)
+			btn.SetPosition(4, 6 + i * self.STEP)
+			btn.SetUpVisual(prefix + icon + "_default.tga")
+			btn.SetOverVisual(prefix + icon + "_hover.tga")
+			btn.SetDownVisual(prefix + icon + "_pressed.tga")
 			btn.SetEvent(evt)
 			btn.SetToolTipText(tooltip)
 			btn.Show()
@@ -543,7 +554,7 @@ class InventoryWindow(ui.ScriptWindow):
 		import uimodern
 		self.categoryPanel = uimodern.SystemBoardClass()()
 		self.categoryPanel.SetParent(self)
-		self.categoryPanel.SetPosition(-174, 246)
+		self.categoryPanel.SetPosition(-216, 246)   # left of the 42 px icon column at -46
 		self.categoryPanel.SetSize(166, 202)
 		self.categoryPanel.SetTitleName("Kategoriler")
 		self.categoryPanel.SetCloseEvent(ui.__mem_func__(self.categoryPanel.Hide))

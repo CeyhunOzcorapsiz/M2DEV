@@ -401,3 +401,31 @@ LOADING_V3_ENTERING	ENTERING
 LOADING_V3_LEVEL	RECOMMENDED LEVEL
 LOADING_V3_MONSTERS	IN THIS AREA
 LOADING_V3_TIP	TIP
+EMPIRE_V3_TITLE	KINGDOM SELECTION
+EMPIRE_V3_SUBTITLE	Choose the kingdom you will serve. Each has its own history and philosophy.
+EMPIRE_V3_A_NAME	Shinsoo Kingdom
+EMPIRE_V3_A_TAG	Trade, Prosperity & Defense
+EMPIRE_V3_A_T1	• Trade heart of the southern continent
+EMPIRE_V3_A_T2	• Strong defense & a rich market
+EMPIRE_V3_A_T3	• Merchants and loyal guardians
+EMPIRE_V3_A_T4	• Leader: Yoon-Yoing
+EMPIRE_V3_A_T5	• Emblem: Red Dragon
+EMPIRE_V3_A_PICK	Choose Shinsoo  [1]
+EMPIRE_V3_B_NAME	Chunjo Kingdom
+EMPIRE_V3_B_TAG	Spiritual Faith & Ancient Magic
+EMPIRE_V3_B_T1	• Spiritual leadership of the west
+EMPIRE_V3_B_T2	• Ancient magic resistance and wisdom
+EMPIRE_V3_B_T3	• Mystic temples and will
+EMPIRE_V3_B_T4	• Leader: Yoon-Young
+EMPIRE_V3_B_T5	• Emblem: Golden Hawk
+EMPIRE_V3_B_PICK	Choose Chunjo  [2]
+EMPIRE_V3_C_NAME	Jinno Kingdom
+EMPIRE_V3_C_TAG	Military Discipline & Might
+EMPIRE_V3_C_T1	• Military order of the east
+EMPIRE_V3_C_T2	• Unshakeable discipline & conquest
+EMPIRE_V3_C_T3	• Mighty generals & armies
+EMPIRE_V3_C_T4	• Leader: Ee-Ryoong
+EMPIRE_V3_C_T5	• Emblem: Blue Tiger
+EMPIRE_V3_C_PICK	Choose Jinno  [3]
+EMPIRE_V3_BACK	Back [ESC]
+EMPIRE_V3_CONFIRM	Confirm [Enter]

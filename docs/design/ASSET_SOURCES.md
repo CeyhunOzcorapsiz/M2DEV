@@ -10,6 +10,8 @@ Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
 | `art/empire_key.jpg` | Google Gemini, 2026-10-21 | Krallık seçme arka planı: üç şehirli vadi manzarası. |
 | `kingdom_a/b/c(_large).tga` | Google Gemini, 2026-10-21 | Krallık armaları: kırmızı ejderha (Shinsoo), altın şahin (Chunjo), mavi kaplan (Jinno); yuvarlak kesim `prepare_key_art.py`. |
 | `stat_hth/int/str/dex.tga` | Google Gemini, 2026-10-21 | Stat ikonları (kalp, nilüfer, yumruk, tüy); tek sayfadan kesildi. |
+| `menu_*_{default,hover,pressed}.tga` | Google Gemini, 2026-10-21 | Yan menü ikonları (pusula, rün taşı, sandık, parşömen, yıldız haritası, dişli, huni, sancak, terazi, şişe, zindan kapısı, görev parşömeni); üç sayfadan kesildi. |
+| `minimap_frame.tga`, `hud_btn_*.tga` | Kendi çizimimiz (`tools/ui/generate_hud_parts.py`) | Mini harita halkası ve yuvarlak HUD butonları. |
 | `select_circle.tga` | Google Gemini, 2026-10-21 | Karakterin altındaki büyü dairesi; siyah zemin parlaklıktan saydamlığa çevrildi. |
 | `locale/*/ui/select/class_*.tga`, `kingdom_card_glow.tga` | Kendi çizimimiz (`tools/ui/generate_intro_marks.py`) | Sınıf adı başlıkları (Philosopher) ve krallık kartı vurgusu. |
 | `art/region_valley.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: pirinç teraslı vadi köyü. |

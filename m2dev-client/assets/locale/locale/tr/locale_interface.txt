@@ -402,3 +402,31 @@ LOADING_V3_ENTERING	BÖLGEYE GİRİLİYOR
 LOADING_V3_LEVEL	ÖNERİLEN SEVİYE
 LOADING_V3_MONSTERS	BÖLGEDE
 LOADING_V3_TIP	İPUCU
+EMPIRE_V3_TITLE	KRALLIK SEÇİMİ
+EMPIRE_V3_SUBTITLE	Sadakatini sunacağın krallığı seç. Her krallığın kendi tarihi ve felsefesi vardır.
+EMPIRE_V3_A_NAME	Shinsoo Krallığı
+EMPIRE_V3_A_TAG	Ticaret, Refah & Savunma
+EMPIRE_V3_A_T1	• Kıtanın güney ticaret kalbi
+EMPIRE_V3_A_T2	• Güçlü savunma & zengin pazar
+EMPIRE_V3_A_T3	• Tüccar ve sadık koruyucular
+EMPIRE_V3_A_T4	• Lider: Yoon-Yoing
+EMPIRE_V3_A_T5	• Renk: Kırmızı Ejderha
+EMPIRE_V3_A_PICK	Shinsoo'yu Seç  [1]
+EMPIRE_V3_B_NAME	Chunjo Krallığı
+EMPIRE_V3_B_TAG	Ruhani İnanç & Kadim Büyü
+EMPIRE_V3_B_T1	• Batı kıtasında ruhani liderlik
+EMPIRE_V3_B_T2	• Kadim büyü direnci ve bilgelik
+EMPIRE_V3_B_T3	• Mistik tapınaklar ve irade
+EMPIRE_V3_B_T4	• Lider: Yoon-Young
+EMPIRE_V3_B_T5	• Renk: Sarı Şahin
+EMPIRE_V3_B_PICK	Chunjo'yu Seç  [2]
+EMPIRE_V3_C_NAME	Jinno Krallığı
+EMPIRE_V3_C_TAG	Askeri Disiplin & Kudret
+EMPIRE_V3_C_T1	• Doğu kıtasında askeri nizam
+EMPIRE_V3_C_T2	• Sarsılmaz disiplin & fetih
+EMPIRE_V3_C_T3	• Kudretli generaller & ordular
+EMPIRE_V3_C_T4	• Lider: Ee-Ryoong
+EMPIRE_V3_C_T5	• Renk: Mavi Kaplan
+EMPIRE_V3_C_PICK	Jinno'yu Seç  [3]
+EMPIRE_V3_BACK	Geri [ESC]
+EMPIRE_V3_CONFIRM	Seçimi Onayla [Enter]
