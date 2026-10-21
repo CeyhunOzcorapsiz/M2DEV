@@ -209,6 +209,10 @@ class LoginWindow(ui.ScriptWindow):
 			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
 			return
 
+		# Live map behind the panels; the old artwork stays only as a fallback.
+		import introscene
+		introscene.Attach(self)
+
 		# Changed .xml -> .py because pack.Get does not allow .xml extension
 		self.__LoadLoginInfo("loginInfo.py")
 		
@@ -256,6 +260,8 @@ class LoginWindow(ui.ScriptWindow):
 		app.ShowCursor()
 
 	def Close(self):
+		import introscene
+		introscene.Get().Close()
 
 		if self.connectingDialog:
 			self.connectingDialog.Close()

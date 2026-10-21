@@ -477,6 +477,13 @@ PyObject * backgroundGlobalPositionToMapInfo(PyObject * poSelf, PyObject * poArg
 }
 
 
+// Creates the map manager and properties the way a warp does, so the intro screens can show a map.
+PyObject * backgroundCreate(PyObject * poSelf, PyObject * poArgs)
+{
+	CPythonBackground::Instance().Create();
+	return Py_BuildNone();
+}
+
 PyObject * backgroundWarpTest(PyObject * poSelf, PyObject * poArgs)
 {
 	int iX;
@@ -535,6 +542,7 @@ void initBackground()
 		{ "GetRenderShadowTime",				backgroundGetRenderShadowTime,				METH_VARARGS },
 		{ "LoadMap",							backgroundLoadMap,							METH_VARARGS },
 		{ "Destroy",							backgroundDestroy,							METH_VARARGS },
+		{ "Create",								backgroundCreate,							METH_VARARGS },
 		{ "RegisterEnvironmentData",			backgroundRegisterEnvironmentData,			METH_VARARGS },
 		{ "SetEnvironmentData",					backgroundSetEnvironmentData,				METH_VARARGS },
 		{ "GetCurrentMapName",					backgroundGetCurrentMapName,				METH_VARARGS },

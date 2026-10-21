@@ -143,7 +143,10 @@ class SelectCharacterWindow(ui.Window):
 		else:
 			selectPath = "UIScript/selectcharacterwindow.py"
 
-		if not self.__LoadBoardDialog(selectPath):
+		if self.__LoadBoardDialog(selectPath):
+			import introscene
+			introscene.Attach(self.dlgBoard)
+		else:
 			import dbg
 			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
 			return
@@ -190,6 +193,8 @@ class SelectCharacterWindow(ui.Window):
 		app.ShowCursor()
 
 	def Close(self):
+		import introscene
+		introscene.Get().Close()
 		if musicInfo.selectMusic != "":
 			snd.FadeOutMusic("BGM/"+musicInfo.selectMusic)
 

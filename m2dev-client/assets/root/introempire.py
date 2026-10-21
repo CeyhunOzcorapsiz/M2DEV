@@ -97,6 +97,8 @@ class SelectEmpireWindow(ui.ScriptWindow):
 		if not self.__LoadScript(selectPath):
 			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
 			return
+		import introscene
+		introscene.Attach(self)
 
 		self.OnSelectEmpire(self.empireID)
 		self.__CreateButtons()
