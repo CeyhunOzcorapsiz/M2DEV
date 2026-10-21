@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Windows.dds"
-left 469
-top 135
-right 482
-bottom 148
+image "game/windows/v3_btn_plus_down.tga"
+left 0
+top 0
+right 13
+bottom 13

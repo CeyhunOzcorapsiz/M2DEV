@@ -1,0 +1,218 @@
+"""Yeşim versions of legacy window sprites, so every window that uses them changes at once.
+
+    python tools/ui/retheme_sprites.py
+
+Each legacy sprite definition (.sub) is pointed at a new image of the same size: value boxes,
+the face frame, +/- buttons, the horizontal header bar and the character window's baked-in
+labels and tabs (drawn per language with our fonts, at the rows the window places its values).
+"""
+import json
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "m2dev-client/assets"
+UI = ASSETS / "ETC/ymir work/ui"
+TOKENS = ROOT / "docs/design/modern-ui-tokens.json"
+FONTS = ROOT / "m2dev-client/fonts"
+S = 4
+
+# Character window texts per language, in the order the legacy images showed them.
+LABELS = {
+    "tr": {"level": "Seviye", "cur_exp": "EXP", "last_exp": "Gerekli EXP", "std": "Karakter Durumu", "ext": "Nitelikler",
+           "uppt": "Puan", "std1": ("VIT", "INT", "STR", "DEX"), "std2": ("HP", "SP", "Saldırı|Hasarı", "Savunma"),
+           "ext1": ("Hareket|Hızı", "Saldırı|Hızı", "Büyü|Hızı"), "ext2": ("Büyü|Hasarı", "Büyü|Savunması", "Savuşturma"),
+           "tabs": ("Durum", "Yetenekler", "Duygular", "Görevler")},
+    "en": {"level": "Level", "cur_exp": "EXP", "last_exp": "Required EXP", "std": "Character Status", "ext": "Attributes",
+           "uppt": "Points", "std1": ("VIT", "INT", "STR", "DEX"), "std2": ("HP", "SP", "Attack|Damage", "Defence"),
+           "ext1": ("Moving|Speed", "Attack|Speed", "Casting|Speed"), "ext2": ("Magic|Damage", "Magic|Defence", "Evading"),
+           "tabs": ("Status", "Abilities", "Emotions", "Missions")},
+}
+STD_ROWS = (14, 35, 56, 75)     # centres of the four stat rows in label_std_item*.sub
+EXT_ROWS = (9, 30, 53)          # centres of the three attribute rows in label_ext_item*.sub
+TAB_EDGES = (0, 62, 127, 189, 253)
+
+
+def hex_rgb(value):
+    value = value.lstrip("#")
+    return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def shade(rgb, k):
+    return tuple(max(0, min(255, int(c * k))) for c in rgb)
+
+
+class Palette:
+    def __init__(self):
+        tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.canvas = hex_rgb(tokens["surface"]["canvas"])
+        self.panel = hex_rgb(tokens["surface"]["panel"])
+        self.raised = hex_rgb(tokens["surface"]["raised"])
+        self.input = hex_rgb(tokens["surface"]["input"])
+        self.edge = hex_rgb("#34483F")
+        self.brass = hex_rgb(tokens["accent"]["brass"])
+        self.text = hex_rgb(tokens["text"]["normal"])
+        self.muted = hex_rgb("#A9BAB2")
+
+
+def font(size, bold=True):
+    return ImageFont.truetype(str(FONTS / ("nunito sans bold.ttf" if bold else "nunito sans semibold.ttf")), size * S)
+
+
+def canvas_of(size):
+    image = Image.new("RGBA", (size[0] * S, size[1] * S), (0, 0, 0, 0))
+    return image, ImageDraw.Draw(image)
+
+
+def finish(image, size):
+    return image.resize(size, Image.LANCZOS)
+
+
+def text_at(draw, text, x, y, f, fill, anchor="mm"):
+    draw.text((x * S, y * S), text, font=f, fill=fill, anchor=anchor)
+
+
+def lines_at(draw, text, x, cy, f, fill, anchor_x="l", gap=9):
+    parts = text.split("|")
+    top = cy - gap * (len(parts) - 1) / 2.0
+    for index, part in enumerate(parts):
+        text_at(draw, part, x, top + gap * index, f, fill, anchor_x + "m")
+
+
+def value_box(p, size):
+    image, draw = canvas_of(size)
+    draw.rounded_rectangle((0, 0, size[0] * S - 1, size[1] * S - 1), radius=3 * S, fill=p.input + (255,), outline=p.edge + (255,), width=S)
+    return finish(image, size)
+
+
+def caption_box(p, size, caption):
+    """Value box with a small brass caption on top (level / EXP boxes; the value is drawn by code)."""
+    image, draw = canvas_of(size)
+    draw.rounded_rectangle((0, 0, size[0] * S - 1, size[1] * S - 1), radius=4 * S, fill=p.input + (255,), outline=p.edge + (255,), width=S)
+    f = font(9)
+    while f.getlength(caption) > (size[0] - 6) * S and f.size > 6 * S:
+        f = ImageFont.truetype(f.path, f.size - S)
+    text_at(draw, caption, size[0] / 2.0, 8, f, p.brass + (255,))
+    return finish(image, size)
+
+
+def header(p, size, caption):
+    image, draw = canvas_of(size)
+    text_at(draw, caption, 2, size[1] / 2.0, font(11), p.brass + (255,), "lm")
+    return finish(image, size)
+
+
+def points_label(p, size, caption):
+    image, draw = canvas_of(size)
+    text_at(draw, caption, 2, size[1] / 2.0, font(10), p.muted + (255,), "lm")
+    draw.rounded_rectangle((50 * S, 0, size[0] * S - 1, size[1] * S - 1), radius=3 * S, fill=p.input + (255,), outline=p.brass + (255,), width=S)
+    return finish(image, size)
+
+
+def row_labels(p, size, rows, centres, gap=9):
+    image, draw = canvas_of(size)
+    f = font(9)
+    for caption, cy in zip(rows, centres):
+        lines_at(draw, caption, 2, cy, f, p.muted + (255,), gap=gap)
+    return finish(image, size)
+
+
+def tab_strip(p, size, captions, active):
+    image, draw = canvas_of(size)
+    h = size[1] * S
+    draw.rectangle((0, h - 2 * S, size[0] * S, h), fill=p.brass + (150,))
+    for index, caption in enumerate(captions):
+        x0, x1 = TAB_EDGES[index] * S + S, TAB_EDGES[index + 1] * S - S
+        on = index == active
+        draw.rounded_rectangle((x0, 5 * S, x1, h - 2 * S), radius=5 * S, fill=(p.raised if on else p.canvas) + (250,),
+                               outline=(p.brass if on else p.edge) + (255,), width=S)
+        text_at(draw, caption, (TAB_EDGES[index] + TAB_EDGES[index + 1]) / 2.0, 20, font(10), (p.brass if on else p.muted) + (255,))
+    return finish(image, size)
+
+
+def face_frame(p, size):
+    image, draw = canvas_of(size)
+    draw.rounded_rectangle((S, S, size[0] * S - S, size[1] * S - S), radius=6 * S, outline=p.brass + (255,), width=2 * S)
+    draw.rounded_rectangle((4 * S, 4 * S, size[0] * S - 4 * S, size[1] * S - 4 * S), radius=4 * S, outline=p.edge + (255,), width=S)
+    return finish(image, size)
+
+
+def small_button(p, size, glyph, state):
+    k = {"up": 1.0, "over": 1.4, "down": 0.7}[state]
+    image, draw = canvas_of(size)
+    draw.rounded_rectangle((0, 0, size[0] * S - 1, size[1] * S - 1), radius=3 * S, fill=shade(p.raised, k) + (255,), outline=shade(p.brass, 0.9 * k) + (255,), width=S)
+    c, g = size[0] * S / 2.0, size[0] * S * 0.27
+    draw.line((c - g, c, c + g, c), fill=p.text + (255,), width=int(1.6 * S))
+    if glyph == "plus":
+        draw.line((c, c - g, c, c + g), fill=p.text + (255,), width=int(1.6 * S))
+    return finish(image, size)
+
+
+def header_bar(p, part):
+    """32x32 tiles of the horizontal header bar (17 px high): raised band with a brass underline."""
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    left = 2 if part == "left" else 0
+    right = 29 if part == "right" else 31
+    draw.rectangle((left, 0, right, 16), fill=p.raised + (235,))
+    draw.line((left, 16, right, 16), fill=p.brass + (210,))
+    if part == "left":
+        draw.line((left, 0, left, 16), fill=p.brass + (210,))
+    return image
+
+
+def point(sub, image_name, size, version="1.0", image_path=None):
+    sub.write_text('title subImage\nversion %s\nimage "%s"\nleft 0\ntop 0\nright %d\nbottom %d\n' % (version, image_path or image_name, size[0], size[1]), encoding="latin-1")
+
+
+def find_ci(path):
+    if path.exists():
+        return path
+    for child in path.parent.iterdir():
+        if child.name.lower() == path.name.lower():
+            return child
+    raise SystemExit("missing " + str(path))
+
+
+def main():
+    p = Palette()
+    # Shared pieces under d:/ymir work/ui (version 1.0: the image path is relative to ui/).
+    for name, size in (("Parameter_Slot_00", (39, 18)), ("Parameter_Slot_01", (52, 18)), ("Parameter_Slot_03", (90, 18))):
+        value_box(p, size).save(UI / "public" / ("v3_%s.tga" % name.lower()))
+        point(find_ci(UI / "public" / (name + ".sub")), None, size, image_path="public/v3_%s.tga" % name.lower())
+    face_frame(p, (53, 53)).save(UI / "game/windows/v3_box_face.tga")
+    point(find_ci(UI / "game/windows/box_face.sub"), None, (53, 53), image_path="game/windows/v3_box_face.tga")
+    for glyph in ("plus", "minus"):
+        for state in ("up", "over", "down"):
+            name = "btn_%s_%s" % (glyph, state)
+            small_button(p, (13, 13), glyph, state).save(UI / "game/windows" / ("v3_%s.tga" % name))
+            point(find_ci(UI / "game/windows" / (name + ".sub")), None, (13, 13), image_path="game/windows/v3_%s.tga" % name)
+    for part in ("left", "center", "right"):
+        header_bar(p, part).save(UI / "pattern" / ("horizontalbar_%s.tga" % part))
+
+    # Character window labels and tabs per language (version 2.0: the image sits next to the .sub).
+    for code, texts in LABELS.items():
+        folder = ASSETS / "locale/locale" / code / "ui/windows"
+        pieces = {
+            "label_level": caption_box(p, (37, 42), texts["level"]),
+            "label_cur_exp": caption_box(p, (90, 42), texts["cur_exp"]),
+            "label_last_exp": caption_box(p, (90, 42), texts["last_exp"]),
+            "label_std": header(p, (113, 15), texts["std"]),
+            "label_ext": header(p, (113, 15), texts["ext"]),
+            "label_uppt": points_label(p, (75, 14), texts["uppt"]),
+            "label_std_item1": row_labels(p, (36, 91), texts["std1"], STD_ROWS),
+            "label_std_item2": row_labels(p, (46, 91), texts["std2"], STD_ROWS),
+            "label_ext_item1": row_labels(p, (53, 65), texts["ext1"], EXT_ROWS),
+            "label_ext_item2": row_labels(p, (53, 65), texts["ext2"], EXT_ROWS),
+        }
+        for index in range(4):
+            pieces["tab_%d" % (index + 1)] = tab_strip(p, (253, 37), texts["tabs"], index)
+        for name, image in pieces.items():
+            image.save(folder / ("v3_%s.tga" % name))
+            point(find_ci(folder / (name + ".sub")), "v3_%s.tga" % name, image.size, version="2.0")
+    print("rethemed value boxes, face frame, +/- buttons, header bar and character window labels (tr, en)")
+
+
+if __name__ == "__main__":
+    main()

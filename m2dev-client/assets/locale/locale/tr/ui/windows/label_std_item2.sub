@@ -1,7 +1,7 @@
 title subImage
 version 2.0
-image "windows.dds"
-left 36
-top 74
-right 82
-bottom 165
+image "v3_label_std_item2.tga"
+left 0
+top 0
+right 46
+bottom 91

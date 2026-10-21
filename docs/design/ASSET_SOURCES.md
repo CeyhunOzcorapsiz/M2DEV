@@ -12,6 +12,7 @@ Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
 | `stat_hth/int/str/dex.tga` | Google Gemini, 2026-10-21 | Stat ikonları (kalp, nilüfer, yumruk, tüy); tek sayfadan kesildi. |
 | `menu_*_{default,hover,pressed}.tga` | Google Gemini, 2026-10-21 | Yan menü ikonları (pusula, rün taşı, sandık, parşömen, yıldız haritası, dişli, huni, sancak, terazi, şişe, zindan kapısı, görev parşömeni); üç sayfadan kesildi. |
 | `minimap_frame.tga`, `hud_btn_*.tga`, `hud_base.tga`, `ui/game/taskbar/v3_*.tga` | Kendi çizimimiz (`tools/ui/generate_hud_parts.py`) | Mini harita halkası, yuvarlak HUD butonları ve görev çubuğu seti (sistem ve fare modu butonları, EXP küreleri, sohbet butonları); eski `.sub` tanımları bu görsellere yönlenir. |
+| `ui/public/v3_parameter_slot_*.tga`, `ui/game/windows/v3_*.tga`, `ui/pattern/horizontalbar_*.tga`, `locale/*/ui/windows/v3_*.tga` | Kendi çizimimiz (`tools/ui/retheme_sprites.py`) | Değer kutuları, yüz çerçevesi, +/- butonları, başlık çubuğu, karakter penceresi etiketleri ve sekmeleri (TR/EN, Nunito Sans); eski `.sub` tanımları bu görsellere yönlenir. |
 | `select_circle.tga` | Google Gemini, 2026-10-21 | Karakterin altındaki büyü dairesi; siyah zemin parlaklıktan saydamlığa çevrildi. |
 | `locale/*/ui/select/class_*.tga`, `kingdom_card_glow.tga` | Kendi çizimimiz (`tools/ui/generate_intro_marks.py`) | Sınıf adı başlıkları (Philosopher) ve krallık kartı vurgusu. |
 | `art/region_valley.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: pirinç teraslı vadi köyü. |

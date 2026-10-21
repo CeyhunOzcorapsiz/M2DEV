@@ -44,6 +44,7 @@ import uiScriptLocale
 
 import event
 import localeInfo
+import uimodern
 
 IsQBHide = 0
 class Interface(object):
@@ -1597,11 +1598,18 @@ class Interface(object):
 			btn.SetUpVisual("locale/ymir_ui/highlighted_quest.tga")
 			btn.SetOverVisual("locale/ymir_ui/highlighted_quest_r.tga")
 			btn.SetDownVisual("locale/ymir_ui/highlighted_quest_r.tga")
+		elif uimodern.ENABLED:
+			# Quest scroll medallion of the Yeşim icon set instead of the old letter.
+			btn.SetUpVisual("d:/ymir work/ui/modern/menu_quest_default.tga")
+			btn.SetOverVisual("d:/ymir work/ui/modern/menu_quest_hover.tga")
+			btn.SetDownVisual("d:/ymir work/ui/modern/menu_quest_pressed.tga")
+			btn._modernTextButton = False   # an icon, not a text button: keep the quest name label under it
 		else:
 			btn.SetUpVisual(localeInfo.GetLetterCloseImageName())
 			btn.SetOverVisual(localeInfo.GetLetterOpenImageName())
 			btn.SetDownVisual(localeInfo.GetLetterOpenImageName())
 
+		if "highlight" != iconType:
 			btn.Flash()
 		# MR-7: -- END OF -- Fix quest letter icon flashing
 		# END_OF_QUEST_LETTER_IMAGE

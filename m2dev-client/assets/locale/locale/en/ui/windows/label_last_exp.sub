@@ -1,7 +1,7 @@
 title subImage
 version 2.0
-image "windows.dds"
-left 278
-top 74
-right 368
-bottom 116
+image "v3_label_last_exp.tga"
+left 0
+top 0
+right 90
+bottom 42
