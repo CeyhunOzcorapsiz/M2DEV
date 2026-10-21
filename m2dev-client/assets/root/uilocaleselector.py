@@ -78,51 +78,40 @@ class LocaleSelector(ui.Window):
 
 	def Create(self, parent):
 		"""
-		Create and display the locale selector UI.
+		Create and display the locale selector UI: compact language buttons at the top right.
 
 		Args:
 			parent: The parent window to attach to
 		"""
+		count = max(1, len(AVAILABLE_LOCALES))
+		width = count * 76 - 4
 		self.SetParent(parent)
-		self.SetSize(wndMgr.GetScreenWidth(), 35)
-		self.SetPosition(0, 20)
+		self.SetSize(width, 26)
+		self.SetPosition(wndMgr.GetScreenWidth() - width - 24, 20)
+		self.background = None
 
-		# Create background board
-		self.background = ui.ThinBoard()
-		self.background.SetParent(self)
-		self.background.SetSize(wndMgr.GetScreenWidth(), 35)
-		self.background.SetPosition(0, 0)
-		self.background.Show()
-
-		# Create flag buttons
 		self._CreateFlagButtons()
 
 		self.Show()
 
 	def _CreateFlagButtons(self):
-		"""Create flag buttons for all available locales."""
-		localeCount = len(AVAILABLE_LOCALES)
-		if localeCount == 0:
-			return
-
-		buttonSpacing = wndMgr.GetScreenWidth() / localeCount
+		"""One small button per locale; the active language is the highlighted one."""
+		import app
+		import uimodern
+		current = app.GetLocalePath().replace("\\", "/").split("/")[-1].lower()
 		xPosition = 0
-
 		for locale in AVAILABLE_LOCALES:
-			flagPath = FLAG_IMAGE_PATH % locale["flag"]
-
-			button = ui.Button()
-			button.SetParent(self.background)
-			button.SetPosition(xPosition + 15, 10)
-			button.SetUpVisual(flagPath)
-			button.SetOverVisual(flagPath)
-			button.SetDownVisual(flagPath)
+			role = "primary" if locale["code"] == current else "secondary"
+			button = uimodern.CreateButton(role, "compact")
+			button.SetParent(self)
+			button.SetPosition(xPosition, 0)
+			button.SetText(locale["code"].upper())
 			button.SetToolTipText(locale["name"])
 			button.SetEvent(ui.__mem_func__(self._OnClickFlag), locale["code"])
 			button.Show()
 
 			self.flagButtons.append(button)
-			xPosition += buttonSpacing
+			xPosition += 76
 
 	def _OnClickFlag(self, localeCode):
 		"""

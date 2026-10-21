@@ -347,17 +347,19 @@ window = {
 		## ========================================================
 		{
 			"name" : "left_button", "type" : "button",
-			"x" : SCREEN_WIDTH // 2 - 70, "y" : SCREEN_HEIGHT - 60,
-			"default_image" : "d:/ymir work/ui/intro/select/dragon_left_button_01.sub",
-			"over_image" : "d:/ymir work/ui/intro/select/dragon_left_button_02.sub",
-			"down_image" : "d:/ymir work/ui/intro/select/dragon_left_button_03.sub",
+			"x" : SCREEN_WIDTH // 2 - 80, "y" : SCREEN_HEIGHT - 48,
+			"text" : "<", "text_color" : 0xFFEEF2EC,
+			"default_image" : "d:/ymir work/ui/modern/secondary_compact_default.tga",
+			"over_image" : "d:/ymir work/ui/modern/secondary_compact_hover.tga",
+			"down_image" : "d:/ymir work/ui/modern/secondary_compact_pressed.tga",
 		},
 		{
 			"name" : "right_button", "type" : "button",
-			"x" : SCREEN_WIDTH // 2 + 35, "y" : SCREEN_HEIGHT - 60,
-			"default_image" : "d:/ymir work/ui/intro/select/dragon_right_button_01.sub",
-			"over_image" : "d:/ymir work/ui/intro/select/dragon_right_button_02.sub",
-			"down_image" : "d:/ymir work/ui/intro/select/dragon_right_button_03.sub",
+			"x" : SCREEN_WIDTH // 2 + 8, "y" : SCREEN_HEIGHT - 48,
+			"text" : ">", "text_color" : 0xFFEEF2EC,
+			"default_image" : "d:/ymir work/ui/modern/secondary_compact_default.tga",
+			"over_image" : "d:/ymir work/ui/modern/secondary_compact_hover.tga",
+			"down_image" : "d:/ymir work/ui/modern/secondary_compact_pressed.tga",
 		},
 	),
 }

@@ -18,7 +18,7 @@ BACKGROUND_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 1.0)
 DARK_COLOR = grp.GenerateColor(0.2, 0.2, 0.2, 1.0)
 BRIGHT_COLOR = grp.GenerateColor(0.7, 0.7, 0.7, 1.0)
 
-SELECT_COLOR = grp.GenerateColor(0.0, 0.0, 0.5, 0.3)
+SELECT_COLOR = grp.GenerateColor(0.79, 0.64, 0.36, 0.35)   # brass (Yeşim identity) instead of navy
 
 WHITE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 0.5)
 HALF_WHITE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 0.2)
@@ -1138,6 +1138,7 @@ class Button(Window):
 		if not self.ButtonText:
 			textLine = TextLine()
 			textLine.SetParent(self)
+			textLine.AddFlag("not_pick")   # zero-sized at the button centre: a click there must reach the button
 			textLine.SetPosition(self.GetWidth()/2, self.GetHeight()/2)
 			textLine.SetVerticalAlignCenter()
 			textLine.SetHorizontalAlignCenter()

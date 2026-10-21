@@ -11,17 +11,18 @@ PW_LIMIT_COUNT = 16
 def T(key, fallback):
 	return getattr(uiScriptLocale, key, fallback)
 
-PANEL_WIDTH = min(400, SCREEN_WIDTH)
-CONTENT_X = (PANEL_WIDTH - 280) // 2
-CONTENT_TOP = max(120, (SCREEN_HEIGHT - 330) // 2)
+PANEL_WIDTH = min(420, SCREEN_WIDTH)
+CONTENT_X = 48
+FORM_W = PANEL_WIDTH - 2 * CONTENT_X
+CONTENT_TOP = max(150, (SCREEN_HEIGHT - 330) // 2)
 
 COLOR_PANEL = 0xE60F1715
 COLOR_RAISED = 0xFF26372F
 COLOR_INPUT = 0xFF0A110F
-COLOR_EDGE = 0xFF3A4556
+COLOR_EDGE = 0xFF34483F
 COLOR_ACCENT = 0xFFC9A45C
 COLOR_TEXT = 0xFFEEF2EC
-COLOR_MUTED = 0xFF7D8A84
+COLOR_MUTED = 0xFFA9BAB2
 
 def Button(name, x, y, role, size, text, extra=None):
 	element = {
@@ -38,9 +39,9 @@ def Button(name, x, y, role, size, text, extra=None):
 
 def InputBox(name, y, children):
 	return {
-		"name" : name, "type" : "bar", "x" : 0, "y" : y, "width" : 280, "height" : 32, "color" : COLOR_INPUT,
+		"name" : name, "type" : "bar", "x" : 0, "y" : y, "width" : FORM_W, "height" : 32, "color" : COLOR_INPUT,
 		"children" : (
-			{"name" : name + "Edge", "style" : ("not_pick",), "type" : "line", "x" : 0, "y" : 31, "width" : 280, "height" : 0, "color" : COLOR_EDGE},
+			{"name" : name + "Edge", "style" : ("not_pick",), "type" : "line", "x" : 0, "y" : 31, "width" : FORM_W, "height" : 0, "color" : COLOR_EDGE},
 		) + children,
 	}
 
@@ -59,8 +60,8 @@ window = {
 			"children" : (
 				{"name" : "SideEdge", "type" : "bar", "x" : PANEL_WIDTH - 2, "y" : 0, "width" : 2, "height" : SCREEN_HEIGHT, "color" : 0x80C9A45C},
 				{"name" : "BrandLogo", "type" : "image", "x" : CONTENT_X, "y" : CONTENT_TOP - 112, "image" : MODERN + "rokin2_logo.tga"},
-				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 100, "fontsize" : "BRAND", "text" : "ROKIN2", "color" : COLOR_ACCENT},
-				{"name" : "BrandTagline", "type" : "text", "x" : CONTENT_X + 76, "y" : CONTENT_TOP - 76, "text" : T("LOGIN_MODERN_TAGLINE", "PvE"), "color" : COLOR_MUTED},
+				{"name" : "BrandTitle", "type" : "text", "x" : CONTENT_X + 80, "y" : CONTENT_TOP - 102, "fontsize" : "BRAND", "text" : "ROKIN2", "color" : COLOR_ACCENT},
+				{"name" : "BrandTagline", "type" : "text", "x" : CONTENT_X + 80, "y" : CONTENT_TOP - 72, "text" : T("LOGIN_MODERN_TAGLINE", "PvE"), "color" : COLOR_MUTED},
 				{"name" : "BrandRule", "type" : "bar", "x" : CONTENT_X, "y" : CONTENT_TOP - 48, "width" : 48, "height" : 2, "color" : COLOR_ACCENT},
 				{"name" : "Footer", "type" : "text", "x" : CONTENT_X, "y" : SCREEN_HEIGHT - 34, "text" : T("LOGIN_MODERN_HINT", ""), "color" : COLOR_MUTED},
 			),
@@ -69,19 +70,19 @@ window = {
 		## Server chip
 		{
 			"name" : "ConnectBoard", "type" : "bar",
-			"x" : CONTENT_X, "y" : CONTENT_TOP, "width" : 280, "height" : 46, "color" : COLOR_RAISED,
+			"x" : CONTENT_X, "y" : CONTENT_TOP, "width" : FORM_W, "height" : 46, "color" : COLOR_RAISED,
 			"children" : (
 				{"name" : "ConnectAccent", "type" : "bar", "x" : 0, "y" : 0, "width" : 3, "height" : 46, "color" : COLOR_ACCENT},
 				{"name" : "ConnectCaption", "type" : "text", "x" : 14, "y" : 7, "text" : T("LOGIN_MODERN_SERVER", "SERVER"), "color" : COLOR_MUTED},
 				{"name" : "ConnectName", "type" : "text", "x" : 14, "y" : 24, "text" : uiScriptLocale.LOGIN_DEFAULT_SERVERADDR, "color" : COLOR_TEXT},
-				Button("SelectConnectButton", 280 - 72 - 10, 11, "secondary", "compact", T("LOGIN_MODERN_CHANGE", uiScriptLocale.LOGIN_SELECT_BUTTON)),
+				Button("SelectConnectButton", FORM_W - 72 - 10, 11, "secondary", "compact", T("LOGIN_MODERN_CHANGE", uiScriptLocale.LOGIN_SELECT_BUTTON)),
 			),
 		},
 
 		## Sign-in form
 		{
 			"name" : "LoginBoard", "type" : "window",
-			"x" : CONTENT_X, "y" : CONTENT_TOP + 66, "width" : 280, "height" : 264,
+			"x" : CONTENT_X, "y" : CONTENT_TOP + 66, "width" : FORM_W, "height" : 264,
 			"children" : (
 				{"name" : "Heading", "type" : "text", "x" : 0, "y" : 0, "fontsize" : "LARGE", "text" : T("LOGIN_MODERN_TITLE", ""), "color" : COLOR_TEXT},
 				{"name" : "SubHeading", "type" : "text", "x" : 0, "y" : 22, "text" : T("LOGIN_MODERN_SUBTITLE", ""), "color" : COLOR_MUTED},
@@ -89,7 +90,7 @@ window = {
 				{"name" : "ID_Text", "type" : "text", "x" : 0, "y" : 50, "text" : uiScriptLocale.LOGIN_ID, "color" : COLOR_MUTED},
 				InputBox("ID_Box", 68, (
 					{
-						"name" : "ID_EditLine", "type" : "editline", "x" : 10, "y" : 9, "width" : 260, "height" : 18,
+						"name" : "ID_EditLine", "type" : "editline", "x" : 10, "y" : 9, "width" : FORM_W - 20, "height" : 18,
 						"input_limit" : ID_LIMIT_COUNT, "r" : 0.95, "g" : 0.93, "b" : 0.89, "a" : 1.0,
 					},
 				)),
@@ -97,10 +98,10 @@ window = {
 				{"name" : "Password_Text", "type" : "text", "x" : 0, "y" : 110, "text" : uiScriptLocale.LOGIN_PASSWORD, "color" : COLOR_MUTED},
 				InputBox("Password_Box", 128, (
 					{
-						"name" : "Password_EditLine", "type" : "editline", "x" : 10, "y" : 9, "width" : 190, "height" : 18,
+						"name" : "Password_EditLine", "type" : "editline", "x" : 10, "y" : 9, "width" : FORM_W - 90, "height" : 18,
 						"input_limit" : PW_LIMIT_COUNT, "secret_flag" : 1, "r" : 0.95, "g" : 0.93, "b" : 0.89, "a" : 1.0,
 					},
-					Button("ShowPasswordButton", 280 - 72 - 4, 4, "secondary", "compact", T("LOGIN_MODERN_SHOW", "Show")),
+					Button("ShowPasswordButton", FORM_W - 72 - 4, 4, "secondary", "compact", T("LOGIN_MODERN_SHOW", "Show")),
 				)),
 
 				{
@@ -113,33 +114,33 @@ window = {
 				},
 
 				Button("LoginButton", 0, 204, "primary", "large", uiScriptLocale.LOGIN_CONNECT, {"x" : 0}),
-				Button("LoginExitButton", 280 - 112, 204, "secondary", "large", uiScriptLocale.LOGIN_EXIT),
+				Button("LoginExitButton", FORM_W - 112, 204, "secondary", "large", uiScriptLocale.LOGIN_EXIT),
 			),
 		},
 
 		## Server and channel picker
 		{
 			"name" : "ServerBoard", "type" : "bar",
-			"x" : CONTENT_X, "y" : CONTENT_TOP, "width" : 280, "height" : 330, "color" : COLOR_RAISED,
+			"x" : CONTENT_X, "y" : CONTENT_TOP, "width" : FORM_W, "height" : 330, "color" : COLOR_RAISED,
 			"children" : (
-				{"name" : "ServerAccent", "type" : "bar", "x" : 0, "y" : 0, "width" : 280, "height" : 2, "color" : COLOR_ACCENT},
+				{"name" : "ServerAccent", "type" : "bar", "x" : 0, "y" : 0, "width" : FORM_W, "height" : 2, "color" : COLOR_ACCENT},
 				{"name" : "Title", "type" : "text", "x" : 14, "y" : 12, "fontsize" : "LARGE", "text" : uiScriptLocale.LOGIN_SELECT_TITLE, "color" : COLOR_TEXT},
 				{"name" : "ServersCaption", "type" : "text", "x" : 14, "y" : 40, "text" : T("LOGIN_MODERN_SERVERS", ""), "color" : COLOR_MUTED},
 				{
-					"name" : "ServerListBack", "type" : "bar", "x" : 10, "y" : 58, "width" : 260, "height" : 96, "color" : COLOR_INPUT,
+					"name" : "ServerListBack", "type" : "bar", "x" : 10, "y" : 58, "width" : FORM_W - 20, "height" : 96, "color" : COLOR_INPUT,
 					"children" : (
-						{"name" : "ServerList", "type" : "listbox2", "x" : 4, "y" : 4, "width" : 252, "height" : 88, "row_count" : 5, "item_align" : 0},
+						{"name" : "ServerList", "type" : "listbox2", "x" : 4, "y" : 4, "width" : FORM_W - 28, "height" : 88, "row_count" : 5, "item_align" : 0},
 					),
 				},
 				{"name" : "ChannelsCaption", "type" : "text", "x" : 14, "y" : 164, "text" : T("LOGIN_MODERN_CHANNELS", ""), "color" : COLOR_MUTED},
 				{
-					"name" : "ChannelListBack", "type" : "bar", "x" : 10, "y" : 182, "width" : 260, "height" : 96, "color" : COLOR_INPUT,
+					"name" : "ChannelListBack", "type" : "bar", "x" : 10, "y" : 182, "width" : FORM_W - 20, "height" : 96, "color" : COLOR_INPUT,
 					"children" : (
-						{"name" : "ChannelList", "type" : "listbox", "x" : 4, "y" : 4, "width" : 252, "height" : 88, "item_align" : 0},
+						{"name" : "ChannelList", "type" : "listbox", "x" : 4, "y" : 4, "width" : FORM_W - 28, "height" : 88, "item_align" : 0},
 					),
 				},
 				Button("ServerSelectButton", 10, 292, "primary", "large", uiScriptLocale.OK),
-				Button("ServerExitButton", 280 - 112 - 10, 292, "secondary", "large", uiScriptLocale.LOGIN_SELECT_EXIT),
+				Button("ServerExitButton", FORM_W - 112 - 10, 292, "secondary", "large", uiScriptLocale.LOGIN_SELECT_EXIT),
 			),
 		},
 	),
