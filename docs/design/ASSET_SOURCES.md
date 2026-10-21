@@ -8,7 +8,10 @@ Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
 | `art/select_key.jpg` | Google Gemini, 2026-10-21 | Karakter seçme arka planı: tapınak terası, ortada boş taş platform. |
 | `art/create_key.jpg` | Google Gemini, 2026-10-21 | Karakter oluşturma arka planı: talim avlusu. |
 | `art/empire_key.jpg` | Google Gemini, 2026-10-21 | Krallık seçme arka planı: üç şehirli vadi manzarası. |
-| `kingdom_a/b/c.tga`, `locale/*/ui/select/class_*.tga` | Kendi çizimimiz (`tools/ui/generate_intro_marks.py`) | Krallık armaları ve sınıf adı başlıkları (Philosopher). |
+| `kingdom_a/b/c(_large).tga` | Google Gemini, 2026-10-21 | Krallık armaları: kırmızı ejderha (Shinsoo), altın şahin (Chunjo), mavi kaplan (Jinno); yuvarlak kesim `prepare_key_art.py`. |
+| `stat_hth/int/str/dex.tga` | Google Gemini, 2026-10-21 | Stat ikonları (kalp, nilüfer, yumruk, tüy); tek sayfadan kesildi. |
+| `select_circle.tga` | Google Gemini, 2026-10-21 | Karakterin altındaki büyü dairesi; siyah zemin parlaklıktan saydamlığa çevrildi. |
+| `locale/*/ui/select/class_*.tga`, `kingdom_card_glow.tga` | Kendi çizimimiz (`tools/ui/generate_intro_marks.py`) | Sınıf adı başlıkları (Philosopher) ve krallık kartı vurgusu. |
 | `art/region_valley.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: pirinç teraslı vadi köyü. |
 | `art/region_desert.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: kızıl kanyon ve taş kapı. |
 | `art/region_snow.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: donmuş şelale ve fenerli tapınak. |

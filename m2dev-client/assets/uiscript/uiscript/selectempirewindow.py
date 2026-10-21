@@ -91,7 +91,7 @@ window = {
 					(
 						{
 							"name" : "EmpireFlag_A", "type" : "expanded_image",
-							"x" : 0, "y" : 0, "horizontal_align" : "center", "vertical_align" : "center",
+							"x" : 0, "y" : 0, "horizontal_align" : "center", "vertical_align" : "center", "x_scale" : 0.84, "y_scale" : 0.84,
 							"image" : MODERN + "kingdom_a_large.tga"
 						},
 					),
@@ -161,7 +161,7 @@ window = {
 					(
 						{
 							"name" : "EmpireFlag_B", "type" : "expanded_image",
-							"x" : 0, "y" : 0, "horizontal_align" : "center", "vertical_align" : "center",
+							"x" : 0, "y" : 0, "horizontal_align" : "center", "vertical_align" : "center", "x_scale" : 0.84, "y_scale" : 0.84,
 							"image" : MODERN + "kingdom_b_large.tga"
 						},
 					),
@@ -231,7 +231,7 @@ window = {
 					(
 						{
 							"name" : "EmpireFlag_C", "type" : "expanded_image",
-							"x" : 0, "y" : 0, "horizontal_align" : "center", "vertical_align" : "center",
+							"x" : 0, "y" : 0, "horizontal_align" : "center", "vertical_align" : "center", "x_scale" : 0.84, "y_scale" : 0.84,
 							"image" : MODERN + "kingdom_c_large.tga"
 						},
 					),

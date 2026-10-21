@@ -377,6 +377,105 @@ class ModernGauge(ui.Window):
         else:
             self._fill.Hide()
 
+class StatGauge(ui.Window):
+    """Character-screen stat bar: recessed track in a brass rim, two-tone fill with a bright tip,
+    tick marks every tenth and a slow light sweep. Same interface as Gauge (MakeGauge/SetPercentage)."""
+    HEIGHT = 10
+    RIM = 0xFF6B5A33
+    TRACK = 0xFF0A110F
+    TICK = 0x40000000
+    SHEEN = 0x38FFFFFF
+
+    def __init__(self):
+        ui.Window.__init__(self)
+        self.width = 0
+        self.percentage = 0.0
+        self.sweep = 0.0
+        self._rim = self._Bar(self.RIM)
+        self._track = self._Bar(self.TRACK)
+        self._fill = self._Bar(0)
+        self._light = self._Bar(0)      # upper half, lighter
+        self._shade = self._Bar(0)      # bottom line, darker
+        self._tip = self._Bar(0xFFFFF4D6)
+        self._sheen = self._Bar(self.SHEEN)
+        self._ticks = []
+
+    def _Bar(self, color):
+        bar = ui.Bar()
+        bar.SetParent(self)
+        bar.AddFlag("not_pick")
+        bar.SetColor(color)
+        bar.Show()
+        return bar
+
+    @staticmethod
+    def _Mix(color, target, share):
+        a = color >> 24 & 255
+        rgb = [color >> shift & 255 for shift in (16, 8, 0)]
+        tr = [target >> shift & 255 for shift in (16, 8, 0)]
+        r, g, b = [int(c + (t - c) * share) for c, t in zip(rgb, tr)]
+        return a << 24 | r << 16 | g << 8 | b
+
+    def MakeGauge(self, width, color):
+        self.width = max(48, int(width))
+        base = GAUGE_COLORS.get(color, GAUGE_COLORS["red"])
+        self.SetSize(self.width, self.HEIGHT)
+        self._rim.SetSize(self.width, self.HEIGHT)
+        self._track.SetPosition(1, 1)
+        self._track.SetSize(self.width - 2, self.HEIGHT - 2)
+        self._fill.SetColor(base)
+        self._light.SetColor(self._Mix(base, 0xFFFFFFFF, 0.28))
+        self._shade.SetColor(self._Mix(base, 0xFF000000, 0.35))
+        for tick in self._ticks:
+            tick.Hide()
+        self._ticks = []
+        for index in range(1, 10):
+            tick = self._Bar(self.TICK)
+            tick.SetPosition(1 + (self.width - 2) * index // 10, 1)
+            tick.SetSize(1, self.HEIGHT - 2)
+            self._ticks.append(tick)
+        self.SetPercentage(self.percentage, 1)
+
+    def SetPercentage(self, current, maximum):
+        self.percentage = max(0.0, min(1.0, float(current) / float(maximum))) if maximum > 0 else 0.0
+        inner = self.width - 2
+        length = int(inner * self.percentage)
+        for bar in (self._fill, self._light, self._shade, self._tip, self._sheen):
+            if length > 1:
+                bar.Show()
+            else:
+                bar.Hide()
+        if length <= 1:
+            return
+        self._fill.SetPosition(1, 1)
+        self._fill.SetSize(length, self.HEIGHT - 2)
+        self._light.SetPosition(1, 1)
+        self._light.SetSize(length, (self.HEIGHT - 2) // 2)
+        self._shade.SetPosition(1, self.HEIGHT - 2)
+        self._shade.SetSize(length, 1)
+        self._tip.SetPosition(1 + length - 2, 1)
+        self._tip.SetSize(2, self.HEIGHT - 2)
+        self._PlaceSheen(length)
+
+    def _PlaceSheen(self, length):
+        # A 14 px light band crossing the fill once every few seconds.
+        x = int(self.sweep * (length + 40)) - 20
+        left, right = max(0, x), min(length - 2, x + 14)
+        if right <= left:
+            self._sheen.Hide()
+            return
+        self._sheen.Show()
+        self._sheen.SetPosition(1 + left, 1)
+        self._sheen.SetSize(right - left, self.HEIGHT - 2)
+
+    def OnUpdate(self):
+        import app
+        self.sweep = (app.GetTime() / 3.2) % 1.0
+        length = int((self.width - 2) * self.percentage)
+        if length > 1:
+            self._PlaceSheen(length)
+
+
 def CreateGauge():
     return ModernGauge() if ENABLED else ui.Gauge()
 

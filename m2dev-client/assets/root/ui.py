@@ -3171,8 +3171,11 @@ class PythonScriptLoader(object):
 				parent.Children[Index].SetParent(parent)
 				self.LoadElementSlotBar(parent.Children[Index], ElementValue, parent)
 
-			elif Type in ("gauge", "modern_gauge"):
-				if Type == "modern_gauge":
+			elif Type in ("gauge", "modern_gauge", "stat_gauge"):
+				if Type == "stat_gauge":
+					import uimodern
+					parent.Children[Index] = uimodern.StatGauge() if uimodern.ENABLED else Gauge()
+				elif Type == "modern_gauge":
 					import uimodern
 					parent.Children[Index] = uimodern.CreateGauge()
 				else:

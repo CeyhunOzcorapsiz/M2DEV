@@ -216,24 +216,28 @@ window = {
 				{"name" : "StatsCaption", "type" : "text", "x" : 16, "y" : 188, "text" : uiScriptLocale.SELECT_MODERN_STATS, "color" : COLOR_MUTED},
 
 				# HTH / CON (Canlilik)
-				{"name" : "hth_label", "type" : "text", "x" : 16, "y" : 212, "text" : "HTH", "color" : COLOR_TEXT},
-				{"name" : "gauge_hth", "type" : "modern_gauge", "x" : 54, "y" : 214, "width" : RIGHT_PANEL_W - 120, "color" : "red"},
-				{"name" : "character_hth_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 212, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
+				{"name" : "hth_icon", "style" : ("not_pick",), "type" : "image", "x" : 14, "y" : 205, "image" : MODERN + "stat_hth.tga"},
+				{"name" : "hth_label", "type" : "text", "x" : 48, "y" : 212, "text" : "HTH", "color" : COLOR_TEXT},
+				{"name" : "gauge_hth", "type" : "stat_gauge", "x" : 84, "y" : 214, "width" : RIGHT_PANEL_W - 128, "color" : "red"},
+				{"name" : "character_hth_value", "type" : "text", "x" : RIGHT_PANEL_W - 16, "y" : 212, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				# INT (Zeka)
-				{"name" : "int_label", "type" : "text", "x" : 16, "y" : 238, "text" : "INT", "color" : COLOR_TEXT},
-				{"name" : "gauge_int", "type" : "modern_gauge", "x" : 54, "y" : 240, "width" : RIGHT_PANEL_W - 120, "color" : "blue"},
-				{"name" : "character_int_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 238, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
+				{"name" : "int_icon", "style" : ("not_pick",), "type" : "image", "x" : 14, "y" : 235, "image" : MODERN + "stat_int.tga"},
+				{"name" : "int_label", "type" : "text", "x" : 48, "y" : 242, "text" : "INT", "color" : COLOR_TEXT},
+				{"name" : "gauge_int", "type" : "stat_gauge", "x" : 84, "y" : 244, "width" : RIGHT_PANEL_W - 128, "color" : "blue"},
+				{"name" : "character_int_value", "type" : "text", "x" : RIGHT_PANEL_W - 16, "y" : 242, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				# STR (Guc)
-				{"name" : "str_label", "type" : "text", "x" : 16, "y" : 264, "text" : "STR", "color" : COLOR_TEXT},
-				{"name" : "gauge_str", "type" : "modern_gauge", "x" : 54, "y" : 266, "width" : RIGHT_PANEL_W - 120, "color" : "yellow"},
-				{"name" : "character_str_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 264, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
+				{"name" : "str_icon", "style" : ("not_pick",), "type" : "image", "x" : 14, "y" : 265, "image" : MODERN + "stat_str.tga"},
+				{"name" : "str_label", "type" : "text", "x" : 48, "y" : 272, "text" : "STR", "color" : COLOR_TEXT},
+				{"name" : "gauge_str", "type" : "stat_gauge", "x" : 84, "y" : 274, "width" : RIGHT_PANEL_W - 128, "color" : "yellow"},
+				{"name" : "character_str_value", "type" : "text", "x" : RIGHT_PANEL_W - 16, "y" : 272, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				# DEX (Ceviklik)
-				{"name" : "dex_label", "type" : "text", "x" : 16, "y" : 290, "text" : "DEX", "color" : COLOR_TEXT},
-				{"name" : "gauge_dex", "type" : "modern_gauge", "x" : 54, "y" : 292, "width" : RIGHT_PANEL_W - 120, "color" : "jade"},
-				{"name" : "character_dex_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 290, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
+				{"name" : "dex_icon", "style" : ("not_pick",), "type" : "image", "x" : 14, "y" : 295, "image" : MODERN + "stat_dex.tga"},
+				{"name" : "dex_label", "type" : "text", "x" : 48, "y" : 302, "text" : "DEX", "color" : COLOR_TEXT},
+				{"name" : "gauge_dex", "type" : "stat_gauge", "x" : 84, "y" : 304, "width" : RIGHT_PANEL_W - 128, "color" : "jade"},
+				{"name" : "character_dex_value", "type" : "text", "x" : RIGHT_PANEL_W - 16, "y" : 302, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				## Action Buttons
 				{

@@ -289,6 +289,10 @@ class CreateCharacterWindow(ui.Window):
 		self.chrRenderer = self.CharacterRenderer()
 		self.chrRenderer.SetParent(self.backGround)
 		self.chrRenderer.Show()
+		# Glowing circle under the class in front; the renderer stays above it.
+		self.summonCircle = uiyesim.SummonCircle(self.backGround)
+		self.summonCircle.Fit(wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight(), self.backGround.GetLocalPosition())
+		self.chrRenderer.SetTop()
 
 		self.toolTip = uiToolTip.ToolTip()
 		self.toolTip.ClearToolTip()
@@ -346,6 +350,9 @@ class CreateCharacterWindow(ui.Window):
 		self.btnRight = 0
 		self.textBoard = 0
 		self.editCharacterName = 0
+		if getattr(self, "summonCircle", None):
+			self.summonCircle.Hide()
+		self.summonCircle = None
 		self.backGround = None
 
 		if musicInfo.createMusic != "":
@@ -478,6 +485,8 @@ class CreateCharacterWindow(ui.Window):
 
 		self.slot = slot
 		self.ResetStat()
+		if getattr(self, "summonCircle", None):
+			self.summonCircle.Burst()
 
 		# Update class radio buttons
 		for idx, btn in enumerate(self.classButtonList):

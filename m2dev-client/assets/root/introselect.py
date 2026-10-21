@@ -146,6 +146,10 @@ class SelectCharacterWindow(ui.Window):
 
 		if self.__LoadBoardDialog(selectPath):
 			uiyesim.ApplyBackdrop(self.dlgBoard, "select_key.jpg")
+			# The circle sits on the art under the 3D characters: the renderer goes back on top.
+			self.summonCircle = uiyesim.SummonCircle(self.backGround)
+			self.summonCircle.Fit(wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight(), self.backGround.GetLocalPosition())
+			self.chrRenderer.SetTop()
 		else:
 			import dbg
 			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
@@ -220,6 +224,9 @@ class SelectCharacterWindow(ui.Window):
 		self.btnExit = None
 		self.btnLeft = None
 		self.btnRight = None
+		if getattr(self, "summonCircle", None):
+			self.summonCircle.Hide()
+		self.summonCircle = None
 		self.backGround = None
 
 		self.dlgQuestion.ClearDictionary()
@@ -707,6 +714,11 @@ class SelectCharacterWindow(ui.Window):
 		self.slot = index
 
 		chr.SelectInstance(self.slot)
+		if chr.HasInstance(self.slot):
+			# Entrance: the chosen character greets and the circle under it flares.
+			chr.PushOnceMotion(chr.MOTION_INTRO_SELECTED, 0.1)
+			if getattr(self, "summonCircle", None):
+				self.summonCircle.Burst()
 
 		for i in range(self.CHARACTER_TYPE_COUNT):
 			self.destNameAlpha[i] = 0.0

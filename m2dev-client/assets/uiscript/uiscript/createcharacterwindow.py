@@ -224,14 +224,14 @@ window = {
 					(
 						{
 							"name" : "prev_button", "type" : "button",
-							"x" : RIGHT_PANEL_W - 24 - 100, "y" : 78, "text" : uiScriptLocale.CREATE_PREV,
+							"x" : RIGHT_PANEL_W - 24 - 100, "y" : 78, "text" : "<",
 							"default_image" : MODERN_UI + "system_43x21_secondary_default.tga",
 							"over_image" : MODERN_UI + "system_43x21_secondary_hover.tga",
 							"down_image" : MODERN_UI + "system_43x21_primary_default.tga",
 						},
 						{
 							"name" : "next_button", "type" : "button",
-							"x" : RIGHT_PANEL_W - 24 - 52, "y" : 78, "text" : uiScriptLocale.CREATE_NEXT,
+							"x" : RIGHT_PANEL_W - 24 - 52, "y" : 78, "text" : ">",
 							"default_image" : MODERN_UI + "system_43x21_secondary_default.tga",
 							"over_image" : MODERN_UI + "system_43x21_secondary_hover.tga",
 							"down_image" : MODERN_UI + "system_43x21_primary_default.tga",
@@ -247,32 +247,36 @@ window = {
 				{"name" : "StatsCaption", "type" : "text", "x" : 14, "y" : 244, "text" : uiScriptLocale.CREATE_MODERN_STATS, "color" : COLOR_MUTED},
 
 				# HTH (Canlılık / CON)
-				{"name" : "hth", "type" : "text", "x" : 14, "y" : 264, "text" : uiScriptLocale.CREATE_HP, "color" : COLOR_TEXT},
-				{"name" : "hth_gauge", "type" : "modern_gauge", "x" : 52, "y" : 266, "width" : 190, "color" : "red"},
+				{"name" : "hth_icon", "style" : ("not_pick",), "type" : "expanded_image", "x" : 12, "y" : 261, "x_scale" : 0.75, "y_scale" : 0.75, "image" : MODERN_UI + "stat_hth.tga"},
+				{"name" : "hth", "type" : "text", "x" : 38, "y" : 264, "text" : uiScriptLocale.CREATE_HP, "color" : COLOR_TEXT},
+				{"name" : "hth_gauge", "type" : "stat_gauge", "x" : 76, "y" : 266, "width" : 166, "color" : "red"},
 				{
 					"name" : "hth_slot", "type" : "bar", "x" : 252, "y" : 263, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "hth_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# INT (Zeka / SP)
-				{"name" : "int", "type" : "text", "x" : 14, "y" : 286, "text" : uiScriptLocale.CREATE_SP, "color" : COLOR_TEXT},
-				{"name" : "int_gauge", "type" : "modern_gauge", "x" : 52, "y" : 288, "width" : 190, "color" : "blue"},
+				{"name" : "int_icon", "style" : ("not_pick",), "type" : "expanded_image", "x" : 12, "y" : 283, "x_scale" : 0.75, "y_scale" : 0.75, "image" : MODERN_UI + "stat_int.tga"},
+				{"name" : "int", "type" : "text", "x" : 38, "y" : 286, "text" : uiScriptLocale.CREATE_SP, "color" : COLOR_TEXT},
+				{"name" : "int_gauge", "type" : "stat_gauge", "x" : 76, "y" : 288, "width" : 166, "color" : "blue"},
 				{
 					"name" : "int_slot", "type" : "bar", "x" : 252, "y" : 285, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "int_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# STR (Güç / ATT)
-				{"name" : "str", "type" : "text", "x" : 14, "y" : 308, "text" : uiScriptLocale.CREATE_ATT_GRADE, "color" : COLOR_TEXT},
-				{"name" : "str_gauge", "type" : "modern_gauge", "x" : 52, "y" : 310, "width" : 190, "color" : "yellow"},
+				{"name" : "str_icon", "style" : ("not_pick",), "type" : "expanded_image", "x" : 12, "y" : 305, "x_scale" : 0.75, "y_scale" : 0.75, "image" : MODERN_UI + "stat_str.tga"},
+				{"name" : "str", "type" : "text", "x" : 38, "y" : 308, "text" : uiScriptLocale.CREATE_ATT_GRADE, "color" : COLOR_TEXT},
+				{"name" : "str_gauge", "type" : "stat_gauge", "x" : 76, "y" : 310, "width" : 166, "color" : "yellow"},
 				{
 					"name" : "str_slot", "type" : "bar", "x" : 252, "y" : 307, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "str_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# DEX (Çeviklik)
-				{"name" : "dex", "type" : "text", "x" : 14, "y" : 330, "text" : uiScriptLocale.CREATE_DEX_GRADE, "color" : COLOR_TEXT},
-				{"name" : "dex_gauge", "type" : "modern_gauge", "x" : 52, "y" : 332, "width" : 190, "color" : "jade"},
+				{"name" : "dex_icon", "style" : ("not_pick",), "type" : "expanded_image", "x" : 12, "y" : 327, "x_scale" : 0.75, "y_scale" : 0.75, "image" : MODERN_UI + "stat_dex.tga"},
+				{"name" : "dex", "type" : "text", "x" : 38, "y" : 330, "text" : uiScriptLocale.CREATE_DEX_GRADE, "color" : COLOR_TEXT},
+				{"name" : "dex_gauge", "type" : "stat_gauge", "x" : 76, "y" : 332, "width" : 166, "color" : "jade"},
 				{
 					"name" : "dex_slot", "type" : "bar", "x" : 252, "y" : 329, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "dex_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),

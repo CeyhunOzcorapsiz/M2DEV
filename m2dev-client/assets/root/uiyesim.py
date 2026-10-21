@@ -318,3 +318,79 @@ def ApplyBackdrop(board, image):
 		if piece:
 			piece.Hide()
 	return True
+
+
+class SummonCircle(ui.Window):
+	"""Glowing circle on the ground under the character of the selection and creation screens.
+	It breathes slowly, flares when a character is chosen (Burst) and sends light motes upward."""
+
+	FEET = (0.5, 0.828)    # feet of the shown character, as a share of the screen
+	WIDTH = 0.36           # circle width as a share of the screen width
+	TILT = 0.30            # ground perspective: height / width
+	MOTES = 10
+
+	def __init__(self, parent):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.AddFlag("not_pick")
+		self.circle = ui.ExpandedImageBox()
+		self.circle.SetParent(self)
+		self.circle.AddFlag("not_pick")
+		self.circle.LoadImage(MODERN + "select_circle.tga")
+		self.circle.Show()
+		self.size = (max(1, self.circle.GetWidth()), max(1, self.circle.GetHeight()))
+		self.motes = []
+		for index in range(self.MOTES):
+			mote = ui.ExpandedImageBox()
+			mote.SetParent(self)
+			mote.AddFlag("not_pick")
+			mote.LoadImage(MODERN + "dust.tga")
+			mote.Show()
+			self.motes.append([mote, index / float(self.MOTES)])
+		self.burst = 0.0
+		self.shown = 0.0
+		self.last = None
+		self.Show()
+
+	def Fit(self, width, height, origin=(0, 0)):
+		"""origin: local position of the parent (the key art is offset to cover the screen)."""
+		self.SetPosition(-origin[0], -origin[1])
+		self.SetSize(width, height)
+		self.Advance(0.0)
+
+	def Burst(self):
+		self.burst = 1.0
+
+	def OnUpdate(self):
+		import app
+		now = app.GetTime()
+		step = 0.0 if self.last is None else max(0.0, min(0.1, now - self.last))
+		self.last = now
+		self.Advance(step)
+
+	def Advance(self, step):
+		import math
+		import app
+		width, height = self.GetWidth(), self.GetHeight()
+		if not width:
+			return
+		self.shown = min(1.0, self.shown + step / 1.2)          # fades in when the screen opens
+		self.burst = max(0.0, self.burst - step / 0.9)
+		breathe = 0.5 + 0.5 * math.sin(app.GetTime() * 1.6)
+		grow = 1.0 + 0.18 * self.burst * self.burst
+		w = width * self.WIDTH * grow
+		h = w * self.TILT
+		cx, cy = width * self.FEET[0], height * self.FEET[1]
+		self.circle.SetScale(w / self.size[0], h / self.size[1])
+		self.circle.SetPosition(int(cx - w / 2), int(cy - h / 2))
+		self.circle.SetAlpha(self.shown * min(1.0, 0.55 + 0.25 * breathe + 0.6 * self.burst))
+		for state in self.motes:
+			mote, phase = state
+			phase = (phase + step / (2.8 - 1.4 * self.burst)) % 1.0
+			state[1] = phase
+			angle = phase * 9.0 + self.motes.index(state) * 2.3
+			mx = cx + math.cos(angle) * w * 0.38
+			my = cy + math.sin(angle) * h * 0.38 - phase * height * 0.32
+			mote.SetScale(0.45, 0.45)
+			mote.SetPosition(int(mx), int(my))
+			mote.SetAlpha(self.shown * (1.0 - phase) * 0.85)
