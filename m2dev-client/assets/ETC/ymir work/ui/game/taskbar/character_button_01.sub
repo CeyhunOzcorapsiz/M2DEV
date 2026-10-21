@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
-left 263
+image "game/taskbar/v3_character_button_01.tga"
+left 0
 top 0
-right 295
+right 32
 bottom 32

@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
+image "game/taskbar/v3_chat_button_01.tga"
 left 0
-top 159
+top 0
 right 14
-bottom 194
+bottom 35

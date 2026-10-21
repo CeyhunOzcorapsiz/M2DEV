@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
-left 480
-top 47
-right 512
-bottom 79
+image "game/taskbar/v3_inventory_button_02.tga"
+left 0
+top 0
+right 32
+bottom 32

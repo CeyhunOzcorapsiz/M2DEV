@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
-left 391
+image "game/taskbar/v3_community_button_02.tga"
+left 0
 top 0
-right 423
+right 32
 bottom 32

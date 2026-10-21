@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
-left 487
+image "game/taskbar/v3_exp_gauge_point.tga"
+left 0
 top 0
-right 506
+right 19
 bottom 19

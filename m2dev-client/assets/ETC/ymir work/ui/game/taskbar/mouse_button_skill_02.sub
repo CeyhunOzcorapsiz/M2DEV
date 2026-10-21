@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
-left 256
-top 127
-right 288
-bottom 159
+image "game/taskbar/v3_mouse_button_skill_02.tga"
+left 0
+top 0
+right 32
+bottom 32
