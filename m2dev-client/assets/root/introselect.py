@@ -10,6 +10,7 @@ import localeInfo
 import chr
 
 import ui
+import uiyesim
 import uiScriptLocale
 import networkModule
 import musicInfo
@@ -144,8 +145,7 @@ class SelectCharacterWindow(ui.Window):
 			selectPath = "UIScript/selectcharacterwindow.py"
 
 		if self.__LoadBoardDialog(selectPath):
-			import introscene
-			introscene.Attach(self.dlgBoard)
+			uiyesim.ApplyBackdrop(self.dlgBoard, "select_key.jpg")
 		else:
 			import dbg
 			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
@@ -203,8 +203,6 @@ class SelectCharacterWindow(ui.Window):
 		app.ShowCursor()
 
 	def Close(self):
-		import introscene
-		introscene.Get().Close()
 		if musicInfo.selectMusic != "":
 			snd.FadeOutMusic("BGM/"+musicInfo.selectMusic)
 

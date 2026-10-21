@@ -9,6 +9,7 @@ import systemSetting
 import localeInfo
 
 import ui
+import uiyesim
 import networkModule
 import math
 import snd
@@ -169,8 +170,7 @@ class CreateCharacterWindow(ui.Window):
 			import exception
 			exception.Abort("CreateCharacterWindow.Open.LoadObject")
 
-		import introscene
-		introscene.Attach(dlgBoard)
+		uiyesim.ApplyBackdrop(dlgBoard, "create_key.jpg")
 
 		try:
 			getChild = dlgBoard.GetChild
@@ -325,8 +325,6 @@ class CreateCharacterWindow(ui.Window):
 
 	def Close(self):
 		print("---------------------------------------------------------------------------- CLOSE CREATE WINDOW")
-		import introscene
-		introscene.Get().Close()
 
 		self.editCharacterName.Enable()
 		self.dlgBoard.ClearDictionary()

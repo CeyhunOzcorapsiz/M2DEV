@@ -6,6 +6,7 @@ if "SCREEN_HEIGHT" not in globals():
 	SCREEN_HEIGHT = 768
 
 ROOT_PATH = "d:/ymir work/ui/public/"
+MODERN_UI = "d:/ymir work/ui/modern/"
 LOCALE_PATH = uiScriptLocale.SELECT_PATH
 MODERN = "d:/ymir work/ui/modern/"
 
@@ -54,7 +55,7 @@ window = {
 		## Top Header Banner
 		{
 			"name" : "TopHeaderBar", "type" : "bar", "x" : 0, "y" : 0, "width" : SCREEN_WIDTH, "height" : 54,
-			"color" : 0xC00A0D14,
+			"color" : 0xC00F1715,
 			"children" :
 			(
 				{"name" : "HeaderTitle", "type" : "text", "x" : 0, "y" : -10, "text" : uiScriptLocale.CREATE_MODERN_TITLE, "all_align" : "center", "color" : COLOR_ACCENT},
@@ -88,9 +89,9 @@ window = {
 					"name" : "class_button_0", "type" : "radio_button",
 					"x" : 12, "y" : 36,
 					"text" : uiScriptLocale.CREATE_MODERN_WARRIOR,
-					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
-					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
-					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
+					"default_image" : MODERN_UI + "system_180x25_secondary_default.tga",
+					"over_image" : MODERN_UI + "system_180x25_secondary_hover.tga",
+					"down_image" : MODERN_UI + "system_180x25_primary_default.tga",
 				},
 				{"name" : "class_sub_0", "type" : "text", "x" : 20, "y" : 58, "text" : uiScriptLocale.CREATE_MODERN_WARRIOR_SUB, "color" : COLOR_MUTED},
 
@@ -99,9 +100,9 @@ window = {
 					"name" : "class_button_1", "type" : "radio_button",
 					"x" : 12, "y" : 80,
 					"text" : uiScriptLocale.CREATE_MODERN_ASSASSIN,
-					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
-					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
-					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
+					"default_image" : MODERN_UI + "system_180x25_secondary_default.tga",
+					"over_image" : MODERN_UI + "system_180x25_secondary_hover.tga",
+					"down_image" : MODERN_UI + "system_180x25_primary_default.tga",
 				},
 				{"name" : "class_sub_1", "type" : "text", "x" : 20, "y" : 102, "text" : uiScriptLocale.CREATE_MODERN_ASSASSIN_SUB, "color" : COLOR_MUTED},
 
@@ -110,9 +111,9 @@ window = {
 					"name" : "class_button_2", "type" : "radio_button",
 					"x" : 12, "y" : 124,
 					"text" : uiScriptLocale.CREATE_MODERN_SURA,
-					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
-					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
-					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
+					"default_image" : MODERN_UI + "system_180x25_secondary_default.tga",
+					"over_image" : MODERN_UI + "system_180x25_secondary_hover.tga",
+					"down_image" : MODERN_UI + "system_180x25_primary_default.tga",
 				},
 				{"name" : "class_sub_2", "type" : "text", "x" : 20, "y" : 146, "text" : uiScriptLocale.CREATE_MODERN_SURA_SUB, "color" : COLOR_MUTED},
 
@@ -121,9 +122,9 @@ window = {
 					"name" : "class_button_3", "type" : "radio_button",
 					"x" : 12, "y" : 168,
 					"text" : uiScriptLocale.CREATE_MODERN_SHAMAN,
-					"default_image" : ROOT_PATH + "XLarge_Button_01.sub",
-					"over_image" : ROOT_PATH + "XLarge_Button_02.sub",
-					"down_image" : ROOT_PATH + "XLarge_Button_03.sub",
+					"default_image" : MODERN_UI + "system_180x25_secondary_default.tga",
+					"over_image" : MODERN_UI + "system_180x25_secondary_hover.tga",
+					"down_image" : MODERN_UI + "system_180x25_primary_default.tga",
 				},
 				{"name" : "class_sub_3", "type" : "text", "x" : 20, "y" : 190, "text" : uiScriptLocale.CREATE_MODERN_SHAMAN_SUB, "color" : COLOR_MUTED},
 
@@ -136,16 +137,16 @@ window = {
 				{
 					"name" : "gender_button_01", "type" : "radio_button",
 					"x" : 14, "y" : 278, "text" : uiScriptLocale.CREATE_MAN,
-					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
-					"over_image"	: ROOT_PATH + "Middle_Button_02.sub",
-					"down_image"	: ROOT_PATH + "Middle_Button_03.sub",
+					"default_image" : MODERN_UI + "system_61x21_secondary_default.tga",
+					"over_image"	: MODERN_UI + "system_61x21_secondary_hover.tga",
+					"down_image"	: MODERN_UI + "system_61x21_primary_default.tga",
 				},
 				{
 					"name" : "gender_button_02", "type" : "radio_button",
 					"x" : 110, "y" : 278, "text" : uiScriptLocale.CREATE_WOMAN,
-					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
-					"over_image"	: ROOT_PATH + "Middle_Button_02.sub",
-					"down_image"	: ROOT_PATH + "Middle_Button_03.sub",
+					"default_image" : MODERN_UI + "system_61x21_secondary_default.tga",
+					"over_image"	: MODERN_UI + "system_61x21_secondary_hover.tga",
+					"down_image"	: MODERN_UI + "system_61x21_primary_default.tga",
 				},
 
 				## Shape / Style Selection
@@ -153,16 +154,16 @@ window = {
 				{
 					"name" : "shape_button_01", "type" : "radio_button",
 					"x" : 14, "y" : 338, "text" : uiScriptLocale.CREATE_MODERN_STYLE1,
-					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
-					"over_image" : ROOT_PATH + "Middle_Button_02.sub",
-					"down_image" : ROOT_PATH + "Middle_Button_03.sub",
+					"default_image" : MODERN_UI + "system_61x21_secondary_default.tga",
+					"over_image" : MODERN_UI + "system_61x21_secondary_hover.tga",
+					"down_image" : MODERN_UI + "system_61x21_primary_default.tga",
 				},
 				{
 					"name" : "shape_button_02", "type" : "radio_button",
 					"x" : 110, "y" : 338, "text" : uiScriptLocale.CREATE_MODERN_STYLE2,
-					"default_image" : ROOT_PATH + "Middle_Button_01.sub",
-					"over_image" : ROOT_PATH + "Middle_Button_02.sub",
-					"down_image" : ROOT_PATH + "Middle_Button_03.sub",
+					"default_image" : MODERN_UI + "system_61x21_secondary_default.tga",
+					"over_image" : MODERN_UI + "system_61x21_secondary_hover.tga",
+					"down_image" : MODERN_UI + "system_61x21_primary_default.tga",
 				},
 
 				## Hotkey Tips
@@ -206,10 +207,10 @@ window = {
 					"children" :
 					(
 						{"name" : "subclass1_name", "type" : "text", "x" : 8, "y" : 6, "text" : uiScriptLocale.CREATE_MODERN_W_S1, "color" : COLOR_ACCENT},
-						{"name" : "subclass1_desc", "type" : "text", "x" : 8, "y" : 22, "text" : uiScriptLocale.CREATE_MODERN_W_D1, "color" : COLOR_TEXT},
+						{"name" : "subclass1_desc", "type" : "text", "fontsize" : "SMALL", "x" : 8, "y" : 22, "text" : uiScriptLocale.CREATE_MODERN_W_D1, "color" : COLOR_TEXT},
 						{"name" : "subclass_sep", "type" : "line", "x" : 8, "y" : 42, "width" : RIGHT_PANEL_W - 40, "height" : 0, "color" : COLOR_LINE},
 						{"name" : "subclass2_name", "type" : "text", "x" : 8, "y" : 46, "text" : uiScriptLocale.CREATE_MODERN_W_S2, "color" : COLOR_ACCENT},
-						{"name" : "subclass2_desc", "type" : "text", "x" : 8, "y" : 62, "text" : uiScriptLocale.CREATE_MODERN_W_D2, "color" : COLOR_TEXT},
+						{"name" : "subclass2_desc", "type" : "text", "fontsize" : "SMALL", "x" : 8, "y" : 62, "text" : uiScriptLocale.CREATE_MODERN_W_D2, "color" : COLOR_TEXT},
 					),
 				},
 
@@ -218,22 +219,22 @@ window = {
 					"name" : "text_board", "type" : "bar",
 					"x" : 12, "y" : 136,
 					"width" : RIGHT_PANEL_W - 24, "height" : 102,
-					"color" : 0xFF141A23,
+					"color" : 0xFF0A110F,
 					"children" :
 					(
 						{
 							"name" : "prev_button", "type" : "button",
 							"x" : RIGHT_PANEL_W - 24 - 100, "y" : 78, "text" : uiScriptLocale.CREATE_PREV,
-							"default_image" : ROOT_PATH + "Small_Button_01.sub",
-							"over_image" : ROOT_PATH + "Small_Button_02.sub",
-							"down_image" : ROOT_PATH + "Small_Button_03.sub",
+							"default_image" : MODERN_UI + "system_43x21_secondary_default.tga",
+							"over_image" : MODERN_UI + "system_43x21_secondary_hover.tga",
+							"down_image" : MODERN_UI + "system_43x21_primary_default.tga",
 						},
 						{
 							"name" : "next_button", "type" : "button",
 							"x" : RIGHT_PANEL_W - 24 - 52, "y" : 78, "text" : uiScriptLocale.CREATE_NEXT,
-							"default_image" : ROOT_PATH + "Small_Button_01.sub",
-							"over_image" : ROOT_PATH + "Small_Button_02.sub",
-							"down_image" : ROOT_PATH + "Small_Button_03.sub",
+							"default_image" : MODERN_UI + "system_43x21_secondary_default.tga",
+							"over_image" : MODERN_UI + "system_43x21_secondary_hover.tga",
+							"down_image" : MODERN_UI + "system_43x21_primary_default.tga",
 						},
 						{"name" : "right_line", "type" : "line", "x" : RIGHT_PANEL_W - 25, "y" : 0, "width" : 0, "height" : 102, "color" : COLOR_BORDER},
 						{"name" : "bottom_line", "type" : "line", "x" : 0, "y" : 101, "width" : RIGHT_PANEL_W - 24, "height" : 0, "color" : COLOR_BORDER},
@@ -247,33 +248,33 @@ window = {
 
 				# HTH (Canlılık / CON)
 				{"name" : "hth", "type" : "text", "x" : 14, "y" : 264, "text" : uiScriptLocale.CREATE_HP, "color" : COLOR_TEXT},
-				{"name" : "hth_gauge", "type" : "gauge", "x" : 52, "y" : 266, "width" : 190, "color" : "red"},
+				{"name" : "hth_gauge", "type" : "modern_gauge", "x" : 52, "y" : 266, "width" : 190, "color" : "red"},
 				{
-					"name" : "hth_slot", "type" : "slotbar", "x" : 252, "y" : 263, "width" : 28, "height" : 16,
+					"name" : "hth_slot", "type" : "bar", "x" : 252, "y" : 263, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "hth_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# INT (Zeka / SP)
 				{"name" : "int", "type" : "text", "x" : 14, "y" : 286, "text" : uiScriptLocale.CREATE_SP, "color" : COLOR_TEXT},
-				{"name" : "int_gauge", "type" : "gauge", "x" : 52, "y" : 288, "width" : 190, "color" : "pink"},
+				{"name" : "int_gauge", "type" : "modern_gauge", "x" : 52, "y" : 288, "width" : 190, "color" : "blue"},
 				{
-					"name" : "int_slot", "type" : "slotbar", "x" : 252, "y" : 285, "width" : 28, "height" : 16,
+					"name" : "int_slot", "type" : "bar", "x" : 252, "y" : 285, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "int_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# STR (Güç / ATT)
 				{"name" : "str", "type" : "text", "x" : 14, "y" : 308, "text" : uiScriptLocale.CREATE_ATT_GRADE, "color" : COLOR_TEXT},
-				{"name" : "str_gauge", "type" : "gauge", "x" : 52, "y" : 310, "width" : 190, "color" : "purple"},
+				{"name" : "str_gauge", "type" : "modern_gauge", "x" : 52, "y" : 310, "width" : 190, "color" : "yellow"},
 				{
-					"name" : "str_slot", "type" : "slotbar", "x" : 252, "y" : 307, "width" : 28, "height" : 16,
+					"name" : "str_slot", "type" : "bar", "x" : 252, "y" : 307, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "str_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
 				# DEX (Çeviklik)
 				{"name" : "dex", "type" : "text", "x" : 14, "y" : 330, "text" : uiScriptLocale.CREATE_DEX_GRADE, "color" : COLOR_TEXT},
-				{"name" : "dex_gauge", "type" : "gauge", "x" : 52, "y" : 332, "width" : 190, "color" : "blue"},
+				{"name" : "dex_gauge", "type" : "modern_gauge", "x" : 52, "y" : 332, "width" : 190, "color" : "jade"},
 				{
-					"name" : "dex_slot", "type" : "slotbar", "x" : 252, "y" : 329, "width" : 28, "height" : 16,
+					"name" : "dex_slot", "type" : "bar", "x" : 252, "y" : 329, "width" : 28, "height" : 16, "color" : 0xFF0A110F,
 					"children" : ({"name" : "dex_value", "type" : "text", "x" : 0, "y" : 1, "all_align" : "center", "text" : "99", "color" : COLOR_TEXT},),
 				},
 
@@ -291,7 +292,7 @@ window = {
 					"color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "character_name_slot", "type" : "image", "x" : 4, "y" : 3, "image" : "d:/ymir work/ui/public/parameter_slot_04.sub"},
+						{"name" : "character_name_slot", "style" : ("not_pick",), "type" : "bar", "x" : 4, "y" : 3, "width" : RIGHT_PANEL_W - 32, "height" : 22, "color" : 0xFF0A110F},
 						{
 							"name" : "character_name_value", "type" : "editline",
 							"x" : 10, "y" : 6, "width" : RIGHT_PANEL_W - 48, "height" : 18,
@@ -327,19 +328,19 @@ window = {
 		## Legacy Name Images (Bound for alpha fade compatibility in introcreate.py)
 		{
 			"name" : "name_warrior", "type" : "image",
-			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_warrior.sub",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "class_warrior.tga",
 		},
 		{
 			"name" : "name_assassin", "type" : "image",
-			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_assassin.sub",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "class_assassin.tga",
 		},
 		{
 			"name" : "name_sura", "type" : "image",
-			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_sura.sub",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "class_sura.tga",
 		},
 		{
 			"name" : "name_shaman", "type" : "image",
-			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "name_shaman.sub",
+			"x" : -200, "y" : -200, "image" : LOCALE_PATH + "class_shaman.tga",
 		},
 
 		## ========================================================

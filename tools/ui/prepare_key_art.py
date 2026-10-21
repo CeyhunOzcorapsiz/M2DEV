@@ -16,6 +16,9 @@ OUTPUT = ROOT / "m2dev-client/assets/ETC/ymir work/ui/modern/art"
 # Output name -> source file name (without extension) and output width.
 ART = {
     "login_key": ("login_pagoda", 1920),
+    "select_key": ("select_terrace", 1920),
+    "create_key": ("create_courtyard", 1920),
+    "empire_key": ("empire_vista", 1920),
     "region_valley": ("region_valley", 1600),
     "region_desert": ("region_desert", 1600),
     "region_snow": ("region_snow", 1600),

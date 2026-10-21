@@ -286,3 +286,35 @@ class CoverArt(ui.Window):
 		x = (width - w) / 2.0 + math.sin(phase * 0.5) * (w - width) * 0.3
 		y = (height - h) / 2.0 + math.cos(phase * 0.5) * (h - height) * 0.3
 		self.art.SetPosition(int(x), int(y))
+
+
+# Old artwork pieces of the intro layouts that the key art replaces.
+LEGACY_SHADES = ("Alpha", "BackdropShade", "Shade")
+
+
+def ApplyBackdrop(board, image):
+	"""Puts our key art (art/<image>, else the login art) into an intro layout's BackGround, scaled to
+	cover the screen. The 3D character renderer is a child of BackGround, so it stays shown."""
+	import pack
+	import wndMgr
+	path = MODERN + "art/" + image
+	if not pack.Exist(path):
+		path = MODERN + "art/login_key.jpg"
+	lookup = getattr(board, "GetChild2", None)
+	art = lookup("BackGround") if lookup else None
+	if not art:
+		return False
+	art.LoadImage(path)
+	# Native size, read before scaling: a scaled image box reports its scaled size.
+	imageW, imageH = max(1, art.GetWidth()), max(1, art.GetHeight())
+	width, height = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
+	scale = max(float(width) / imageW, float(height) / imageH)
+	art.SetScale(scale, scale)
+	art.SetPosition(int((width - imageW * scale) / 2), int((height - imageH * scale) / 2))
+	art.SetAlpha(1.0)
+	art.Show()
+	for name in LEGACY_SHADES:
+		piece = lookup(name)
+		if piece:
+			piece.Hide()
+	return True

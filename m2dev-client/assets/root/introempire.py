@@ -1,4 +1,5 @@
 import ui
+import uiyesim
 import net
 import wndMgr
 import dbg
@@ -97,8 +98,7 @@ class SelectEmpireWindow(ui.ScriptWindow):
 		if not self.__LoadScript(selectPath):
 			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
 			return
-		import introscene
-		introscene.Attach(self)
+		uiyesim.ApplyBackdrop(self, "empire_key.jpg")
 
 		self.OnSelectEmpire(self.empireID)
 		self.__CreateButtons()

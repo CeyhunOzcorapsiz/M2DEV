@@ -9,7 +9,7 @@ COLORS = {"canvas": 0xFF0F1715, "panel": 0xFF1D2B27,
           "raised": 0xFF26372F, "input": 0xFF0A110F,
           "text": 0xFFEEF2EC, "disabled": 0xFF7D8A84}
 GAUGE_COLORS = {"red": 0xFFD45F6B, "blue": 0xFF5B9BD5,
-                "yellow": 0xFFC9A45C}
+                "yellow": 0xFFC9A45C, "jade": 0xFF3FA38A}
 
 class ModernButton(ui.Button):
     def __init__(self, role, size):

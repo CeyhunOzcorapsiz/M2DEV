@@ -77,9 +77,9 @@ window = {
 					"color" : COLOR_RAISED,
 					"children" :
 					(
-						{"name" : "EmpireFlag_A", "type" : "expanded_image", "x" : 8, "y" : 9, "x_scale" : 0.45, "y_scale" : 0.45, "image" : "d:/ymir work/ui/intro/empire/empireflag_a.sub"},
-						{"name" : "EmpireFlag_B", "type" : "expanded_image", "x" : 8, "y" : 9, "x_scale" : 0.45, "y_scale" : 0.45, "image" : "d:/ymir work/ui/intro/empire/empireflag_b.sub"},
-						{"name" : "EmpireFlag_C", "type" : "expanded_image", "x" : 8, "y" : 9, "x_scale" : 0.45, "y_scale" : 0.45, "image" : "d:/ymir work/ui/intro/empire/empireflag_c.sub"},
+						{"name" : "EmpireFlag_A", "type" : "image", "x" : 12, "y" : 3, "image" : MODERN + "kingdom_a.tga"},
+						{"name" : "EmpireFlag_B", "type" : "image", "x" : 12, "y" : 3, "image" : MODERN + "kingdom_b.tga"},
+						{"name" : "EmpireFlag_C", "type" : "image", "x" : 12, "y" : 3, "image" : MODERN + "kingdom_c.tga"},
 						{"name" : "EmpireName", "type" : "text", "x" : 74, "y" : 15, "text" : uiScriptLocale.SELECT_EMPIRE_NAME, "color" : COLOR_TEXT},
 					),
 				},
@@ -99,7 +99,7 @@ window = {
 						{"name" : "slot_card_0_name", "type" : "text", "x" : 34, "y" : 8, "text" : "", "color" : COLOR_TEXT},
 						{"name" : "slot_card_0_level", "type" : "text", "x" : CARD_W - 14, "y" : 8, "text" : "", "text_horizontal_align" : "right", "color" : COLOR_ACCENT},
 						{"name" : "slot_card_0_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
-						{"name" : "slot_card_0_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
+						{"name" : "slot_card_0_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFA9BAB2},
 						{"name" : "slot_card_0_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #1", "color" : COLOR_MUTED},
 						{"name" : "slot_card_0_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
@@ -117,7 +117,7 @@ window = {
 						{"name" : "slot_card_1_name", "type" : "text", "x" : 34, "y" : 8, "text" : "", "color" : COLOR_TEXT},
 						{"name" : "slot_card_1_level", "type" : "text", "x" : CARD_W - 14, "y" : 8, "text" : "", "text_horizontal_align" : "right", "color" : COLOR_ACCENT},
 						{"name" : "slot_card_1_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
-						{"name" : "slot_card_1_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
+						{"name" : "slot_card_1_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFA9BAB2},
 						{"name" : "slot_card_1_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #2", "color" : COLOR_MUTED},
 						{"name" : "slot_card_1_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
@@ -135,7 +135,7 @@ window = {
 						{"name" : "slot_card_2_name", "type" : "text", "x" : 34, "y" : 8, "text" : "", "color" : COLOR_TEXT},
 						{"name" : "slot_card_2_level", "type" : "text", "x" : CARD_W - 14, "y" : 8, "text" : "", "text_horizontal_align" : "right", "color" : COLOR_ACCENT},
 						{"name" : "slot_card_2_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
-						{"name" : "slot_card_2_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
+						{"name" : "slot_card_2_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFA9BAB2},
 						{"name" : "slot_card_2_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #3", "color" : COLOR_MUTED},
 						{"name" : "slot_card_2_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
@@ -153,7 +153,7 @@ window = {
 						{"name" : "slot_card_3_name", "type" : "text", "x" : 34, "y" : 8, "text" : "", "color" : COLOR_TEXT},
 						{"name" : "slot_card_3_level", "type" : "text", "x" : CARD_W - 14, "y" : 8, "text" : "", "text_horizontal_align" : "right", "color" : COLOR_ACCENT},
 						{"name" : "slot_card_3_desc", "type" : "text", "x" : 12, "y" : 28, "text" : "", "color" : COLOR_MUTED},
-						{"name" : "slot_card_3_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFB0B8C4},
+						{"name" : "slot_card_3_time", "type" : "text", "x" : 12, "y" : 48, "text" : "", "color" : 0xFFA9BAB2},
 						{"name" : "slot_card_3_empty_title", "type" : "text", "x" : CARD_W // 2, "y" : 18, "text_horizontal_align" : "center", "text" : "+ BOS SLOT #4", "color" : COLOR_MUTED},
 						{"name" : "slot_card_3_empty_desc", "type" : "text", "x" : CARD_W // 2, "y" : 40, "text_horizontal_align" : "center", "text" : "Karakter Olustur", "color" : 0xFF4A635A},
 					),
@@ -181,10 +181,10 @@ window = {
 				{"name" : "DetailCaption", "type" : "text", "x" : 16, "y" : 14, "text" : uiScriptLocale.SELECT_MODERN_DETAIL, "color" : COLOR_ACCENT},
 
 				## Class Names (images that fade in depending on selected race)
-				{"name" : "name_warrior", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "name_warrior.sub"},
-				{"name" : "name_assassin", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "name_assassin.sub"},
-				{"name" : "name_sura", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "name_sura.sub"},
-				{"name" : "name_shaman", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "name_shaman.sub"},
+				{"name" : "name_warrior", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "class_warrior.tga"},
+				{"name" : "name_assassin", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "class_assassin.tga"},
+				{"name" : "name_sura", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "class_sura.tga"},
+				{"name" : "name_shaman", "type" : "image", "x" : 16, "y" : 36, "image" : LOCALE_PATH + "class_shaman.tga"},
 
 				## Character Name & Level Box
 				{
@@ -208,7 +208,7 @@ window = {
 						{"name" : "GuildCaption", "type" : "text", "x" : 12, "y" : 6, "text" : uiScriptLocale.SELECT_MODERN_GUILD, "color" : COLOR_MUTED},
 						{"name" : "GuildName", "type" : "text", "x" : 65, "y" : 6, "text" : uiScriptLocale.SELECT_NO_GUILD, "color" : COLOR_TEXT},
 						{"name" : "PlayTimeCaption", "type" : "text", "x" : 12, "y" : 26, "text" : uiScriptLocale.SELECT_MODERN_TIME, "color" : COLOR_MUTED},
-						{"name" : "character_play_time_value", "type" : "text", "x" : 65, "y" : 26, "text" : "", "color" : 0xFFB0B8C4},
+						{"name" : "character_play_time_value", "type" : "text", "x" : 65, "y" : 26, "text" : "", "color" : 0xFFA9BAB2},
 					),
 				},
 
@@ -217,22 +217,22 @@ window = {
 
 				# HTH / CON (Canlilik)
 				{"name" : "hth_label", "type" : "text", "x" : 16, "y" : 212, "text" : "HTH", "color" : COLOR_TEXT},
-				{"name" : "gauge_hth", "type" : "gauge", "x" : 54, "y" : 214, "width" : RIGHT_PANEL_W - 120, "color" : "red"},
+				{"name" : "gauge_hth", "type" : "modern_gauge", "x" : 54, "y" : 214, "width" : RIGHT_PANEL_W - 120, "color" : "red"},
 				{"name" : "character_hth_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 212, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				# INT (Zeka)
 				{"name" : "int_label", "type" : "text", "x" : 16, "y" : 238, "text" : "INT", "color" : COLOR_TEXT},
-				{"name" : "gauge_int", "type" : "gauge", "x" : 54, "y" : 240, "width" : RIGHT_PANEL_W - 120, "color" : "pink"},
+				{"name" : "gauge_int", "type" : "modern_gauge", "x" : 54, "y" : 240, "width" : RIGHT_PANEL_W - 120, "color" : "blue"},
 				{"name" : "character_int_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 238, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				# STR (Guc)
 				{"name" : "str_label", "type" : "text", "x" : 16, "y" : 264, "text" : "STR", "color" : COLOR_TEXT},
-				{"name" : "gauge_str", "type" : "gauge", "x" : 54, "y" : 266, "width" : RIGHT_PANEL_W - 120, "color" : "purple"},
+				{"name" : "gauge_str", "type" : "modern_gauge", "x" : 54, "y" : 266, "width" : RIGHT_PANEL_W - 120, "color" : "yellow"},
 				{"name" : "character_str_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 264, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				# DEX (Ceviklik)
 				{"name" : "dex_label", "type" : "text", "x" : 16, "y" : 290, "text" : "DEX", "color" : COLOR_TEXT},
-				{"name" : "gauge_dex", "type" : "gauge", "x" : 54, "y" : 292, "width" : RIGHT_PANEL_W - 120, "color" : "blue"},
+				{"name" : "gauge_dex", "type" : "modern_gauge", "x" : 54, "y" : 292, "width" : RIGHT_PANEL_W - 120, "color" : "jade"},
 				{"name" : "character_dex_value", "type" : "text", "x" : RIGHT_PANEL_W - 24, "y" : 290, "text_horizontal_align" : "right", "text" : "0", "color" : COLOR_TEXT},
 
 				## Action Buttons

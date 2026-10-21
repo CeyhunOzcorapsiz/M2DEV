@@ -5,6 +5,10 @@ Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
 | Dosya (`m2dev-client/assets/ETC/ymir work/ui/modern/`) | Kaynak | Not |
 |---|---|---|
 | `art/login_key.jpg` | Google Gemini ile üretildi (proje sahibinin Gemini Pro hesabı, 2026-10-21) | Giriş ekranı arka planı. İstem: sisli yeşim dağlar, uçurumda pagoda, sol taraf metin için sade. |
+| `art/select_key.jpg` | Google Gemini, 2026-10-21 | Karakter seçme arka planı: tapınak terası, ortada boş taş platform. |
+| `art/create_key.jpg` | Google Gemini, 2026-10-21 | Karakter oluşturma arka planı: talim avlusu. |
+| `art/empire_key.jpg` | Google Gemini, 2026-10-21 | Krallık seçme arka planı: üç şehirli vadi manzarası. |
+| `kingdom_a/b/c.tga`, `locale/*/ui/select/class_*.tga` | Kendi çizimimiz (`tools/ui/generate_intro_marks.py`) | Krallık armaları ve sınıf adı başlıkları (Philosopher). |
 | `art/region_valley.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: pirinç teraslı vadi köyü. |
 | `art/region_desert.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: kızıl kanyon ve taş kapı. |
 | `art/region_snow.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: donmuş şelale ve fenerli tapınak. |
