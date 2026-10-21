@@ -1,3 +1,11 @@
+# -*- coding: utf-8 -*-
+"""Login screen: saved accounts, sign-in card, world/channel strip and news over the key art.
+
+The whole screen is built in code from the current screen size (Layout), so a window resize or a
+language change rebuilds it in place. Protocol callbacks (OnConnectFailure, OnLoginFailure,
+NotifyChannelState, ...) keep the names the network stream calls.
+"""
+
 import dbg
 import app
 import net
@@ -10,58 +18,385 @@ import serverInfo
 import systemSetting
 import ServerStateChecker
 import localeInfo
-import constInfo
-import uiCommon
 import time
-import serverCommandParser
-import ime
+import uiCommon
 import uiScriptLocale
 import debugInfo
 
-# Multi-language hot-reload system
+import accountstore
 from uilocaleselector import LocaleSelector
 
 LOGIN_DELAY_SEC = 0.0
 SKIP_LOGIN_PHASE = False
 SKIP_LOGIN_PHASE_SUPPORT_CHANNEL = False
-FULL_BACK_IMAGE = False
 
-VIRTUAL_KEYBOARD_NUM_KEYS = 46
-VIRTUAL_KEYBOARD_RAND_KEY = True
+ID_LIMIT_COUNT = 19
+PW_LIMIT_COUNT = 16
+CHANNEL_FILE = "config/channel.inf"
+MODERN = "d:/ymir work/ui/modern/"
 
-ACCOUNT_FILE = "config/account.cfg"
+# Yeşim identity (docs/design/modern-ui-tokens.json).
+C_CANVAS = 0xFF0F1715
+C_PANEL = 0xEB0F1715
+C_CARD = 0xFF1D2B27
+C_RAISED = 0xFF26372F
+C_INPUT = 0xFF0A110F
+C_EDGE = 0xFF34483F
+C_EDGE_HOVER = 0xFF4A635A
+C_BRASS = 0xFFC9A45C
+C_BRASS_LIGHT = 0xFFDDBB76
+C_OLIVE = 0xFF4E5A2C
+C_OLIVE_HOVER = 0xFF5E6B36
+C_TEXT = 0xFFEEF2EC
+C_MUTED = 0xFFA9BAB2
+C_DISABLED = 0xFF7D8A84
+C_JADE = 0xFF3FA38A
+C_JADE_TEXT = 0xFF7FD3B6
+C_DIM = 0xB80B110F
 
-def Suffle(src):
-	if VIRTUAL_KEYBOARD_RAND_KEY:
-		items = [item for item in src]
+# Channel state as the checker reports it -> (label key, gauge share, gauge colour, text colour).
+STATE_LOOK = {
+	"NORM": ("LOGIN_V3_STATE_NORM", 0.45, C_JADE, C_JADE_TEXT),
+	"BUSY": ("LOGIN_V3_STATE_BUSY", 0.8, C_BRASS, C_BRASS_LIGHT),
+	"FULL": ("LOGIN_V3_STATE_FULL", 1.0, 0xFFC9706B, 0xFFE09591),
+}
+STATE_LOOK["...."] = ("LOGIN_V3_STATE_OFF", 0.0, C_EDGE, C_DISABLED)   # the server answered: channel down
+STATE_UNKNOWN = ("LOGIN_V3_STATE_NONE", 0.0, C_EDGE, C_MUTED)          # no answer yet
+STATE_REFRESH_SEC = 10.0
 
-		itemCount = len(items)
-		for oldPos in range(itemCount):
-			newPos = app.GetRandom(0, itemCount-1)
-			items[newPos], items[oldPos] = items[oldPos], items[newPos]
 
-		return "".join(items)
-	else:
-		return src
+def T(key, fallback=""):
+	return getattr(uiScriptLocale, key, fallback)
+
+
+def Font(kind):
+	body = getattr(localeInfo, "UI_DEF_FONT", "Nunito Sans:13")
+	family = body.split(":")[0]
+	title = getattr(localeInfo, "UI_TITLE_FONT", "Philosopher Bold:15").split(":")[0]
+	return {
+		"body": body,
+		"small": family + ":11",
+		"bold": family + " Bold:13",
+		"strong": family + " Bold:15",
+		"title": title + ":24",
+		"brand": title + ":20",
+	}[kind]
+
 
 def IsLoginDelay():
-	global LOGIN_DELAY_SEC
-	if LOGIN_DELAY_SEC > 0.0:
-		return True
-	else:
-		return False
+	return LOGIN_DELAY_SEC > 0.0
+
 
 def GetLoginDelay():
-	global LOGIN_DELAY_SEC
 	return LOGIN_DELAY_SEC
+
 
 app.SetGuildMarkPath("test")
 
+
 ###############################################################################
-# Multi-Language Hot-Reload System
-# All locale selector and hot-reload logic moved to:
-# - uilocaleselector.py (UI component)
-# - uilocalechange.py (hot-reload manager)
+# Building blocks
+###############################################################################
+
+def Text(parent, text, x, y, font="body", color=C_TEXT):
+	line = ui.TextLine()
+	line.SetParent(parent)
+	line.AddFlag("not_pick")
+	line.SetFontName(Font(font))
+	line.SetPackedFontColor(color)
+	line.SetPosition(x, y)
+	line.SetText(text)
+	line.Show()
+	return line
+
+
+def Rect(parent, x, y, w, h, color):
+	bar = ui.Bar()
+	bar.SetParent(parent)
+	bar.AddFlag("not_pick")
+	bar.SetPosition(x, y)
+	bar.SetSize(w, h)
+	bar.SetColor(color)
+	bar.Show()
+	return bar
+
+
+class Frame(ui.Window):
+	"""Filled rectangle with a 1 px border; optionally clickable with hover and selected looks."""
+
+	def __init__(self, parent, fill=C_CARD, edge=C_EDGE, clickable=False):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.fill, self.edge = fill, edge
+		self.hoverFill, self.hoverEdge = fill, C_EDGE_HOVER
+		self.selectFill, self.selectEdge = C_RAISED, C_BRASS
+		self.clickable, self.selected, self.hover, self.enabled = clickable, False, False, True
+		self.event = None
+		self.bg = Rect(self, 0, 0, 1, 1, fill)
+		self.border = ui.Box()
+		self.border.SetParent(self)
+		self.border.AddFlag("not_pick")
+		self.border.Show()
+		if not clickable:
+			self.AddFlag("not_pick")
+		self.Show()
+		self.__Paint()
+
+	def SetSize(self, w, h):
+		ui.Window.SetSize(self, w, h)
+		self.bg.SetSize(w, h)
+		self.border.SetSize(w, h)
+
+	def SetEvent(self, event):
+		self.event = event
+
+	def SetLook(self, fill, edge, hoverFill=None, hoverEdge=None):
+		self.fill, self.edge = fill, edge
+		self.hoverFill = hoverFill if hoverFill is not None else fill
+		self.hoverEdge = hoverEdge if hoverEdge is not None else C_EDGE_HOVER
+		self.__Paint()
+
+	def SetSelected(self, selected):
+		self.selected = selected
+		self.__Paint()
+
+	def SetEnabled(self, enabled):
+		self.enabled = enabled
+		self.__Paint()
+
+	def __Paint(self):
+		if not self.enabled:
+			fill, edge = 0xFF141C1A, C_RAISED
+		elif self.selected:
+			fill, edge = self.selectFill, self.selectEdge
+		elif self.hover and self.clickable:
+			fill, edge = self.hoverFill, self.hoverEdge
+		else:
+			fill, edge = self.fill, self.edge
+		self.bg.SetColor(fill)
+		self.border.SetColor(edge)
+
+	def OnMouseOverIn(self):
+		self.hover = True
+		self.__Paint()
+
+	def OnMouseOverOut(self):
+		self.hover = False
+		self.__Paint()
+
+	def OnMouseLeftButtonUp(self):
+		if self.clickable and self.enabled and self.event:
+			snd.PlaySound("sound/ui/click.wav")
+			self.event()
+		return True
+
+
+class TextButton(Frame):
+	"""Solid button with a centred caption (primary: olive with brass border)."""
+
+	def __init__(self, parent, text, primary=False, font="bold"):
+		Frame.__init__(self, parent, clickable=True)
+		if primary:
+			self.SetLook(C_OLIVE, C_BRASS, C_OLIVE_HOVER, C_BRASS_LIGHT)
+		else:
+			self.SetLook(C_RAISED, C_EDGE_HOVER, 0xFF2E433B, C_BRASS)
+		self.caption = Text(self, text, 0, 0, font)
+		self.caption.SetHorizontalAlignCenter()
+		self.caption.SetVerticalAlignCenter()
+
+	def SetSize(self, w, h):
+		Frame.SetSize(self, w, h)
+		self.caption.SetPosition(w // 2, h // 2)
+
+	def SetText(self, text):
+		self.caption.SetText(text)
+
+
+class Gauge(ui.Window):
+	def __init__(self, parent):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.AddFlag("not_pick")
+		self.back = Rect(self, 0, 0, 1, 1, C_INPUT)
+		self.fillBar = Rect(self, 0, 0, 0, 1, C_JADE)
+		self.share = 0.0
+		self.Show()
+
+	def SetSize(self, w, h):
+		ui.Window.SetSize(self, w, h)
+		self.back.SetSize(w, h)
+		self.SetShare(self.share)
+
+	def SetShare(self, share, color=None):
+		self.share = max(0.0, min(1.0, share))
+		self.fillBar.SetSize(int(self.GetWidth() * self.share), self.GetHeight())
+		if color is not None:
+			self.fillBar.SetColor(color)
+
+
+class CheckRow(ui.Window):
+	def __init__(self, parent, text, checked):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.checked = checked
+		self.event = None
+		self.box = Frame(self, C_INPUT, C_EDGE_HOVER)
+		self.box.SetPosition(0, 2)
+		self.box.SetSize(16, 16)
+		self.mark = Rect(self, 4, 6, 8, 8, C_BRASS)
+		self.label = Text(self, text, 26, 2)
+		self.SetSize(26 + self.label.GetTextSize()[0], 20)
+		self.Refresh()
+		self.Show()
+
+	def Refresh(self):
+		if self.checked:
+			self.mark.Show()
+		else:
+			self.mark.Hide()
+
+	def SetChecked(self, checked):
+		self.checked = checked
+		self.Refresh()
+
+	def OnMouseLeftButtonUp(self):
+		self.checked = not self.checked
+		self.Refresh()
+		if self.event:
+			self.event(self.checked)
+		return True
+
+
+class Corners(ui.Window):
+	"""Brass corner brackets and a small top lozenge: the frame of important panels."""
+
+	def __init__(self, parent):
+		ui.Window.__init__(self)
+		self.SetParent(parent)
+		self.AddFlag("not_pick")
+		self.pieces = [Rect(self, 0, 0, 1, 1, C_BRASS) for _ in range(8)]
+		self.mark = Rect(self, 0, -3, 6, 6, C_BRASS)
+		self.Show()
+
+	def Fit(self, w, h, arm=22):
+		self.SetPosition(0, 0)
+		self.SetSize(w, h)
+		boxes = ((0, 0, arm, 2), (0, 0, 2, arm), (w - arm, 0, arm, 2), (w - 2, 0, 2, arm),
+			(0, h - 2, arm, 2), (0, h - arm, 2, arm), (w - arm, h - 2, arm, 2), (w - 2, h - arm, 2, arm))
+		for piece, (x, y, bw, bh) in zip(self.pieces, boxes):
+			piece.SetPosition(x, y)
+			piece.SetSize(bw, bh)
+		self.mark.SetPosition(w // 2 - 3, -3)
+
+
+class InputField(Frame):
+	"""Dark input box; a click anywhere in it focuses the edit line."""
+
+	def __init__(self, parent, limit, secret=False):
+		Frame.__init__(self, parent, C_INPUT, C_EDGE, clickable=True)
+		self.edit = ui.EditLine()
+		self.edit.SetParent(self)
+		self.edit.SetMax(limit)
+		self.edit.SetFontName(Font("body"))
+		self.edit.SetPackedFontColor(C_TEXT)
+		if secret:
+			self.edit.SetSecret()
+		self.edit.Show()
+		self.SetEvent(self.edit.SetFocus)
+		self.rightInset = 12
+
+	def SetSize(self, w, h):
+		Frame.SetSize(self, w, h)
+		self.edit.SetPosition(12, h // 2 - 8)
+		self.edit.SetSize(w - 12 - self.rightInset, 18)
+
+	def SetFocusLook(self, focused):
+		self.SetLook(C_INPUT, C_BRASS if focused else C_EDGE, C_INPUT, C_BRASS if focused else C_EDGE_HOVER)
+
+
+class AccountChip(Frame):
+	def __init__(self, parent, entry, index):
+		Frame.__init__(self, parent, C_CARD, C_EDGE, clickable=True)
+		self.entry = entry
+		self.avatar = Rect(self, 8, 12, 28, 28, 0xFF2E433B)
+		self.letter = Text(self.avatar, entry["id"][:1].upper(), 14, 14, "bold")
+		self.letter.SetHorizontalAlignCenter()
+		self.letter.SetVerticalAlignCenter()
+		self.name = Text(self, entry["id"], 44, 10, "bold")
+		detail = "F%d" % (index + 1)
+		if entry.get("level"):
+			detail += "  ·  Lv %d" % entry["level"]
+		self.detail = Text(self, detail, 44, 28, "small", C_MUTED)
+		self.forget = Frame(self, 0x00000000, 0x00000000, clickable=True)
+		self.forget.SetLook(0x00000000, 0x00000000, C_RAISED, C_EDGE_HOVER)
+		self.forget.SetSize(18, 18)
+		self.forgetMark = Text(self.forget, "x", 9, 9, "small", C_MUTED)
+		self.forgetMark.SetHorizontalAlignCenter()
+		self.forgetMark.SetVerticalAlignCenter()
+		self.forget.Hide()
+
+	def SetSize(self, w, h):
+		Frame.SetSize(self, w, h)
+		self.forget.SetPosition(w - 20, 2)
+		self.name.SetText(FitText(self.entry["id"], w - 66, Font("bold")))
+
+	def SetSelected(self, selected):
+		Frame.SetSelected(self, selected)
+		self.avatar.SetColor(C_OLIVE if selected else 0xFF2E433B)
+		if selected:
+			self.forget.Show()
+		else:
+			self.forget.Hide()
+
+
+class ChannelChip(Frame):
+	def __init__(self, parent, channelID):
+		Frame.__init__(self, parent, C_CARD, C_EDGE, clickable=True)
+		self.channelID = channelID
+		self.name = Text(self, T("LOGIN_V3_CHANNEL_NAME", "Channel %d") % channelID, 12, 7, "bold")
+		self.badge = Text(self, T("LOGIN_V3_RECOMMENDED", "RECOMMENDED"), 0, 9, "small", C_BRASS)
+		self.badge.Hide()
+		self.recommended = False
+		self.state = Text(self, "", 0, 7, "bold", C_MUTED)
+		self.state.SetHorizontalAlignRight()
+		self.gauge = Gauge(self)
+
+	def SetSize(self, w, h):
+		Frame.SetSize(self, w, h)
+		self.state.SetPosition(w - 12, 7)
+		self.badge.SetPosition(18 + self.name.GetTextSize()[0], 9)
+		self.gauge.SetPosition(12, h - 12)
+		self.gauge.SetSize(w - 24, 4)
+		self.__FitBadge()
+
+	def __FitBadge(self):
+		# The tag only shows when it fits between the name and the state.
+		used = 18 + self.name.GetTextSize()[0] + self.badge.GetTextSize()[0] + 10 + self.state.GetTextSize()[0] + 12
+		if self.recommended and used <= self.GetWidth():
+			self.badge.Show()
+		else:
+			self.badge.Hide()
+
+	def SetState(self, stateName, recommended):
+		label, share, color, textColor = STATE_LOOK.get(stateName, STATE_UNKNOWN)
+		self.state.SetText(T(label, stateName))
+		self.state.SetPackedFontColor(textColor)
+		self.gauge.SetShare(share, color)
+		self.SetEnabled(stateName not in ("FULL", "...."))
+		self.recommended = recommended
+		self.__FitBadge()
+
+
+def FitText(text, width, fontName):
+	try:
+		import uimodern
+		return uimodern.FitText(text, width, fontName)
+	except Exception:
+		return text
+
+
+###############################################################################
+# Login window
 ###############################################################################
 
 class ConnectingDialog(ui.ScriptWindow):
@@ -79,23 +414,19 @@ class ConnectingDialog(ui.ScriptWindow):
 		try:
 			PythonScriptLoader = ui.PythonScriptLoader()
 			PythonScriptLoader.LoadScriptFile(self, "UIScript/ConnectingDialog.py")
-
 			self.board = self.GetChild("board")
 			self.message = self.GetChild("message")
 			self.countdownMessage = self.GetChild("countdown_message")
-
 		except:
 			import exception
 			exception.Abort("ConnectingDialog.LoadDialog.BindObject")
 
 	def Open(self, waitTime):
-		curTime = time.clock()
-		self.endTime = curTime + waitTime
-
+		self.endTime = time.time() + waitTime
 		self.Lock()
 		self.SetCenterPosition()
 		self.SetTop()
-		self.Show()		
+		self.Show()
 
 	def Close(self):
 		self.Unlock()
@@ -118,269 +449,772 @@ class ConnectingDialog(ui.ScriptWindow):
 		self.eventExit = ui.__mem_func__(event)
 
 	def OnUpdate(self):
-		lastTime = max(0, self.endTime - time.clock())
+		lastTime = max(0, self.endTime - time.time())
 		if 0 == lastTime:
 			self.Close()
 			self.eventTimeOver()
 		else:
-			self.SetCountDownMessage(self.endTime - time.clock())
+			self.SetCountDownMessage(self.endTime - time.time())
 
 	def OnPressExitKey(self):
-		#self.eventExit()
 		return True
 
-class LoginWindow(ui.ScriptWindow):
+
+class LoginWindow(ui.Window):
+	CARD_W = 392
+	MARGIN = 64
+
 	def __init__(self, stream):
-		print("NEW LOGIN WINDOW  ----------------------------------------------------------------------------")
-		ui.ScriptWindow.__init__(self)
+		ui.Window.__init__(self)
 		net.SetPhaseWindow(net.PHASE_WINDOW_LOGIN, self)
 		net.SetAccountConnectorHandler(self)
 
-		self.lastLoginTime = 0
-		self.inputDialog = None
+		self.stream = stream
 		self.connectingDialog = None
-		self.stream=stream
-		self.isNowCountDown=False
-		self.isStartError=False
-
-		self.xServerBoard = 0
-		self.yServerBoard = 0
-		
-		self.loadingImage = None
-
-		self.virtualKeyboard = None
-		self.virtualKeyboardMode = "ALPHABET"
-		self.virtualKeyboardIsUpper = False
-		self.timeOutMsg = False #Fix
-
-		# Multi-language hot-reload system
+		self.questionDialog = None
+		self.worldSheet = None
 		self.localeSelector = None
+		self.isNowCountDown = False
+		self.isStartError = False
+		self.timeOutMsg = False
+		self.loginInfo = None
+		self.ui = {}
+		self.chips = []
+		self.channelChips = []
 
-		self.showPasswordButton = None
-		self.rememberWindow = None
-		self.rememberMark = None
+		self.accounts = accountstore.Load()
+		self.options = accountstore.LoadOptions()
+		self.selectedAccount = -1
 		self.passwordVisible = False
-		self.rememberAccount = True
+		self.serverID, self.channelID = self.__InitialChannel()
+		self.artTime = 0.0
+		self.dust = []
 
 	def __del__(self):
 		net.ClearPhaseWindow(net.PHASE_WINDOW_LOGIN, self)
 		net.SetAccountConnectorHandler(0)
-		ui.ScriptWindow.__del__(self)
-		print("---------------------------------------------------------------------------- DELETE LOGIN WINDOW")
+		ui.Window.__del__(self)
+
+	# ------------------------------------------------------------------ lifecycle
 
 	def Open(self):
 		ServerStateChecker.Create(self)
-
-		print("LOGIN WINDOW OPEN ----------------------------------------------------------------------------")
-
-		self.loginFailureMsgDict={
-			#"DEFAULT" : localeInfo.LOGIN_FAILURE_UNKNOWN,
-
-			"ALREADY"	: localeInfo.LOGIN_FAILURE_ALREAY,
-			"NOID"		: localeInfo.LOGIN_FAILURE_NOT_EXIST_ID,
-			"WRONGPWD"	: localeInfo.LOGIN_FAILURE_WRONG_PASSWORD,
-			"FULL"		: localeInfo.LOGIN_FAILURE_TOO_MANY_USER,
-			"SHUTDOWN"	: localeInfo.LOGIN_FAILURE_SHUTDOWN,
-			"REPAIR"	: localeInfo.LOGIN_FAILURE_REPAIR_ID,
-			"BLOCK"		: localeInfo.LOGIN_FAILURE_BLOCK_ID,
-			"BESAMEKEY"	: localeInfo.LOGIN_FAILURE_BE_SAME_KEY,
-			"NOTAVAIL"	: localeInfo.LOGIN_FAILURE_NOT_AVAIL,
-			"NOBILL"	: localeInfo.LOGIN_FAILURE_NOBILL,
-			"BLKLOGIN"	: localeInfo.LOGIN_FAILURE_BLOCK_LOGIN,
-			"WEBBLK"	: localeInfo.LOGIN_FAILURE_WEB_BLOCK,
-			"BADSCLID"	: localeInfo.LOGIN_FAILURE_WRONG_SOCIALID,
-			"AGELIMIT"	: localeInfo.LOGIN_FAILURE_SHUTDOWN_TIME,
-		}
-
+		self.__BuildFailureMessages()
 		self.loginFailureFuncDict = {
-			"WRONGPWD"	: self.__DisconnectAndInputPassword,
-			"QUIT"		: app.Exit,
+			"WRONGPWD": self.__DisconnectAndInputPassword,
+			"QUIT": app.Exit,
 		}
 
 		self.SetSize(wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight())
 		self.SetWindowName("LoginWindow")
+		self.__Build()
 
-		if app.IsRTL():
-			selectPath = uiScriptLocale.LOCALE_UISCRIPT_PATH + "LoginWindow.py"
-		else:
-			selectPath = "UIScript/LoginWindow.py"
-
-		if not self.__LoadScript(selectPath):
-			dbg.TraceError("SelectCharacterWindow.Open - __LoadScript Error")
-			return
-
-		# Live map behind the panels; the old artwork stays only as a fallback.
-		import introscene
-		introscene.Attach(self)
-
-		# Changed .xml -> .py because pack.Get does not allow .xml extension
 		self.__LoadLoginInfo("loginInfo.py")
-		
 		if app.loggined:
-			self.loginFailureFuncDict = {
-			"WRONGPWD"	: app.Exit,
-			"WRONGMAT"	: app.Exit,
-			"QUIT"		: app.Exit,
-			}
+			self.loginFailureFuncDict = {"WRONGPWD": app.Exit, "WRONGMAT": app.Exit, "QUIT": app.Exit}
 
 		if musicInfo.loginMusic != "":
 			snd.SetMusicVolume(systemSetting.GetMusicVolume())
-			snd.FadeInMusic("BGM/"+musicInfo.loginMusic)
-
+			snd.FadeInMusic("BGM/" + musicInfo.loginMusic)
 		snd.SetSoundVolume(systemSetting.GetSoundVolume())
 
-		# pevent key "[" "]"
 		ime.AddExceptKey(91)
 		ime.AddExceptKey(93)
-			
 		self.Show()
 
-		global SKIP_LOGIN_PHASE
-		if SKIP_LOGIN_PHASE:
-			if self.isStartError:
-				self.connectBoard.Hide()
-				self.loginBoard.Hide()
-				self.serverBoard.Hide()
-				self.PopupNotifyMessage(localeInfo.LOGIN_CONNECT_FAILURE, self.__ExitGame)
-				return
-
-			if self.loginInfo:
-				self.serverBoard.Hide()
-			else:
-				self.__RefreshServerList()
-				self.__OpenServerBoard()
+		self.__ApplyChannel(self.serverID, self.channelID, save=False)
+		self.__RequestServerStates()
+		if self.accounts:
+			self.__SelectAccount(self.__LastUsedAccount())
 		else:
-			connectingIP = self.stream.GetConnectAddr()
-			if connectingIP:
-				self.__OpenLoginBoard()
-			else:
-				self.__RefreshServerList()
-				self.__OpenServerBoard()
+			self.ui["id"].edit.SetFocus()
 
+		if SKIP_LOGIN_PHASE and self.isStartError:
+			self.PopupNotifyMessage(localeInfo.LOGIN_CONNECT_FAILURE, self.__ExitGame)
 		app.ShowCursor()
 
 	def Close(self):
-		import introscene
-		introscene.Get().Close()
-
 		if self.connectingDialog:
 			self.connectingDialog.Close()
 		self.connectingDialog = None
-
 		ServerStateChecker.Initialize(self)
 
-		print("---------------------------------------------------------------------------- CLOSE LOGIN WINDOW ")
-		#
-		# Check both since BGM stops if selectMusic is not set. 
-		#
 		if musicInfo.loginMusic != "" and musicInfo.selectMusic != "":
-			snd.FadeOutMusic("BGM/"+musicInfo.loginMusic)
+			snd.FadeOutMusic("BGM/" + musicInfo.loginMusic)
 
-		## NOTE : idEditLine and pwdEditLine have interconnected events
-		##        Events must be forcibly initialized - [levites]
-		self.idEditLine.SetTabEvent(0)
-		self.idEditLine.SetReturnEvent(0)
-		self.pwdEditLine.SetReturnEvent(0)
-		self.pwdEditLine.SetTabEvent(0)
+		self.__Clear()
+		self.KillFocus()
+		self.Hide()
+		self.stream.popupWindow.Close()
+		self.loginFailureFuncDict = None
+		ime.ClearExceptKey()
+		app.HideCursor()
 
-		if self.showPasswordButton:
-			self.showPasswordButton.SetEvent(None)
-		if self.rememberWindow:
-			self.rememberWindow.SetOnMouseLeftButtonUpEvent(None)
-		for boxName in ("ID_Box", "Password_Box"):
-			box = self.GetChild2(boxName)
-			if box:
-				box.SetOnMouseLeftButtonUpEvent(None)
-		self.showPasswordButton = None
-		self.rememberWindow = None
-		self.rememberMark = None
-		self.passwordVisible = False
-
-		self.connectBoard = None
-		self.loginBoard = None
-		self.idEditLine = None
-		self.pwdEditLine = None
-		self.inputDialog = None
-		self.connectingDialog = None
-		self.loadingImage = None
-
+	def __Clear(self):
+		for edit in (self.ui.get("id"), self.ui.get("pwd")):
+			if edit:
+				edit.edit.SetReturnEvent(0)
+				edit.edit.SetTabEvent(0)
+		if self.questionDialog:
+			self.questionDialog.Close()
+			self.questionDialog = None
+		if self.worldSheet:
+			self.worldSheet.Destroy()
+			self.worldSheet = None
 		if self.localeSelector:
 			self.localeSelector.Destroy()
 			self.localeSelector = None
+		for window in list(self.ui.values()) + self.chips + self.channelChips + self.dust + getattr(self, "newsCards", []):
+			try:
+				window.Hide()
+			except Exception:
+				pass
+		self.ui, self.chips, self.channelChips, self.dust, self.newsCards = {}, [], [], [], []
 
-		self.serverBoard = None
-		self.serverList = None
-		self.channelList = None
+	# ------------------------------------------------------------------ building
 
-		self.VIRTUAL_KEY_ALPHABET_LOWERS = None
-		self.VIRTUAL_KEY_ALPHABET_UPPERS = None
-		self.VIRTUAL_KEY_SYMBOLS = None
-		self.VIRTUAL_KEY_NUMBERS = None
+	def __Build(self):
+		u = self.ui
+		u["art"] = ui.ExpandedImageBox()
+		u["art"].SetParent(self)
+		u["art"].AddFlag("not_pick")
+		u["art"].LoadImage(MODERN + "art/login_key.jpg")
+		u["art"].Show()
+		# Native size, read before any scaling: a scaled image box reports its scaled size.
+		self.artSize = (max(1, u["art"].GetWidth()), max(1, u["art"].GetHeight()))
+		for name in ("shade_left", "shade_bottom"):
+			shade = ui.ExpandedImageBox()
+			shade.SetParent(self)
+			shade.AddFlag("not_pick")
+			shade.LoadImage(MODERN + name + ".tga")
+			shade.Show()
+			u[name] = shade
+		for index in range(14):
+			mote = ui.ExpandedImageBox()
+			mote.SetParent(self)
+			mote.AddFlag("not_pick")
+			mote.LoadImage(MODERN + "dust.tga")
+			mote.Show()
+			self.dust.append(mote)
 
-		# VIRTUAL_KEYBOARD_BUG_FIX
-		if self.virtualKeyboard:
-			for keyIndex in range(0, VIRTUAL_KEYBOARD_NUM_KEYS+1):
-				key = self.GetChild2("key_%d" % keyIndex)
-				if key:
-					key.SetEvent(None)
+		# Brand
+		u["logo"] = ui.ImageBox()
+		u["logo"].SetParent(self)
+		u["logo"].AddFlag("not_pick")
+		u["logo"].LoadImage(MODERN + "rokin2_logo.tga")
+		u["logo"].Show()
+		u["brand"] = Text(self, "ROKIN2", 0, 0, "brand", C_BRASS)
 
-			self.GetChild("key_space").SetEvent(None)
-			self.GetChild("key_backspace").SetEvent(None)
-			self.GetChild("key_enter").SetEvent(None)
-			self.GetChild("key_shift").SetToggleDownEvent(None)
-			self.GetChild("key_shift").SetToggleUpEvent(None)
-			self.GetChild("key_at").SetToggleDownEvent(None)
-			self.GetChild("key_at").SetToggleUpEvent(None)
+		# Sign-in card
+		card = u["card"] = Frame(self, C_PANEL, C_EDGE)
+		u["cardCorners"] = Corners(card)
+		u["accountsCaption"] = Text(card, T("LOGIN_V3_ACCOUNTS", "SAVED ACCOUNTS"), 0, 0, "small", C_MUTED)
+		u["accountsHint"] = Text(card, T("LOGIN_V3_ACCOUNTS_HINT", "F1-F4"), 0, 0, "small", C_MUTED)
+		u["accountsHint"].SetHorizontalAlignRight()
+		u["addAccount"] = TextButton(card, "+", font="strong")
+		u["addAccount"].SetLook(0x00000000, C_EDGE_HOVER, C_CARD, C_BRASS)
+		u["addAccount"].SetEvent(ui.__mem_func__(self.__NewAccount))
+		u["emptyAccounts"] = Text(card, T("LOGIN_V3_NO_ACCOUNTS", ""), 0, 0, "small", C_MUTED)
 
-			self.virtualKeyboard = None
+		u["idLabel"] = Text(card, uiScriptLocale.LOGIN_ID, 0, 0, "small", C_MUTED)
+		u["id"] = InputField(card, ID_LIMIT_COUNT)
+		u["pwdLabel"] = Text(card, uiScriptLocale.LOGIN_PASSWORD, 0, 0, "small", C_MUTED)
+		u["pwd"] = InputField(card, PW_LIMIT_COUNT, secret=True)
+		u["pwd"].rightInset = 84
+		u["showPwd"] = TextButton(u["pwd"], T("LOGIN_MODERN_SHOW", "Show"), font="bold")
+		u["showPwd"].SetLook(0x00000000, 0x00000000, C_RAISED, C_EDGE_HOVER)
+		u["showPwd"].caption.SetPackedFontColor(C_BRASS)
+		u["showPwd"].SetEvent(ui.__mem_func__(self.__TogglePasswordVisible))
+		u["caps"] = Text(card, T("LOGIN_V3_CAPS", "Caps Lock is on"), 0, 0, "small", C_BRASS_LIGHT)
+		u["caps"].SetHorizontalAlignRight()
+		u["caps"].Hide()
 
-		self.KillFocus()
-		self.Hide()
+		u["saveAccount"] = CheckRow(card, T("LOGIN_V3_SAVE_ACCOUNT", "Save account"), self.options["saveAccount"])
+		u["saveAccount"].event = ui.__mem_func__(self.__OnSaveAccountChanged)
+		u["savePassword"] = CheckRow(card, T("LOGIN_V3_SAVE_PASSWORD", "Keep password"), False)
+		u["savePassword"].event = ui.__mem_func__(self.__OnSavePasswordChanged)
+		if not accountstore.CanProtect():
+			u["savePassword"].Hide()
+		u["directEnter"] = CheckRow(card, T("LOGIN_V3_DIRECT_ENTER", "Enter with last character"), self.options["directEnter"])
+		u["directEnter"].event = ui.__mem_func__(self.__OnDirectEnterChanged)
 
-		self.stream.popupWindow.Close()
-		self.loginFailureFuncDict=None
+		u["signIn"] = TextButton(card, T("LOGIN_V3_SIGN_IN", "SIGN IN"), primary=True, font="strong")
+		u["signIn"].SetEvent(ui.__mem_func__(self.__OnClickLoginButton))
+		u["hint"] = Text(card, T("LOGIN_V3_HINT", ""), 0, 0, "small", C_MUTED)
+		u["quit"] = TextButton(card, T("LOGIN_V3_QUIT", "Quit"), font="small")
+		u["quit"].SetLook(0x00000000, 0x00000000, C_RAISED, C_EDGE_HOVER)
+		u["quit"].caption.SetPackedFontColor(C_MUTED)
+		u["quit"].SetEvent(ui.__mem_func__(self.__OnClickExitButton))
 
-		ime.ClearExceptKey()
+		idEdit, pwdEdit = u["id"].edit, u["pwd"].edit
+		idEdit.SetReturnEvent(ui.__mem_func__(pwdEdit.SetFocus))
+		idEdit.SetTabEvent(ui.__mem_func__(pwdEdit.SetFocus))
+		pwdEdit.SetReturnEvent(ui.__mem_func__(self.__OnClickLoginButton))
+		pwdEdit.SetTabEvent(ui.__mem_func__(idEdit.SetFocus))
 
-		app.HideCursor()
+		# World and channel strip
+		strip = u["strip"] = Frame(self, C_PANEL, C_EDGE)
+		u["worldButton"] = Frame(strip, C_CARD, C_EDGE_HOVER, clickable=True)
+		u["worldButton"].SetEvent(ui.__mem_func__(self.__OpenWorldSheet))
+		u["worldCaption"] = Text(u["worldButton"], T("LOGIN_V3_WORLD", "WORLD"), 14, 12, "small", C_MUTED)
+		u["worldName"] = Text(u["worldButton"], "", 14, 30, "strong")
+		u["worldChange"] = Text(u["worldButton"], T("LOGIN_MODERN_CHANGE", "Change"), 0, 22, "small", C_BRASS)
+		u["worldChange"].SetHorizontalAlignRight()
+		u["stripDivider"] = Rect(strip, 0, 0, 1, 1, C_EDGE)
+		u["channelCaption"] = Text(strip, T("LOGIN_V3_CHANNEL", "CHANNEL"), 0, 0, "small", C_MUTED)
+		u["lastChannel"] = Text(strip, "", 0, 0, "small", C_MUTED)
+		u["lastChannel"].SetHorizontalAlignRight()
 
-	def __SaveChannelInfo(self):
+		# News
+		# The caption sits on bright sky: a small dark tab keeps it readable.
+		u["newsCaption"] = Frame(self, C_PANEL, C_EDGE)
+		u["newsCaptionText"] = Text(u["newsCaption"], T("LOGIN_V3_NEWS", "NEWS"), 10, 4, "small", C_BRASS)
+		u["newsCaption"].SetSize(u["newsCaptionText"].GetTextSize()[0] + 20, 22)
+		self.news = self.__LoadNews()
+		self.newsCards = []
+		for tag, date, title, body in self.news[:2]:
+			newsCard = Frame(self, C_PANEL, C_EDGE)
+			newsCard.tag = Text(newsCard, tag, 16, 14, "small", C_JADE_TEXT if tag == self.news[0][0] else C_BRASS_LIGHT)
+			newsCard.date = Text(newsCard, date, 0, 14, "small", C_MUTED)
+			newsCard.date.SetHorizontalAlignRight()
+			newsCard.title = Text(newsCard, title, 16, 34, "strong")
+			newsCard.body = Text(newsCard, body, 16, 58, "body", C_MUTED)
+			newsCard.fullBody = body
+			self.newsCards.append(newsCard)
+		if not self.news:
+			u["newsCaption"].Hide()
+
+		self.localeSelector = LocaleSelector()
+		self.localeSelector.Create(self)
+		self.localeSelector.SetLocaleChangedEvent(ui.__mem_func__(self.__OnLocaleChanged))
+
+		self.__BuildAccountChips()
+		self.__BuildChannelChips()
+		self.__Layout()
+
+	def __BuildAccountChips(self):
+		for chip in self.chips:
+			chip.Hide()
+		self.chips = []
+		card = self.ui["card"]
+		for index, entry in enumerate(self.accounts):
+			chip = AccountChip(card, entry, index)
+			chip.SetEvent(lambda i=index: self.__SelectAccount(i))
+			chip.forget.SetEvent(lambda i=index: self.__AskForget(i))
+			self.chips.append(chip)
+		if len(self.accounts) >= accountstore.MAX_ACCOUNTS:
+			self.ui["addAccount"].Hide()
+		else:
+			self.ui["addAccount"].Show()
+		if self.accounts:
+			self.ui["emptyAccounts"].Hide()
+		else:
+			self.ui["emptyAccounts"].Show()
+
+	def __BuildChannelChips(self):
+		for chip in self.channelChips:
+			chip.Hide()
+		self.channelChips = []
+		for channelID in sorted(self.__Channels(self.serverID).keys()):
+			chip = ChannelChip(self.ui["strip"], channelID)
+			chip.SetEvent(lambda c=channelID: self.__ApplyChannel(self.serverID, c))
+			self.channelChips.append(chip)
+		self.__RefreshChannelChips()
+
+	# ------------------------------------------------------------------ layout
+
+	def OnScreenResize(self, width, height, oldW=0, oldH=0):
+		self.SetSize(width, height)
+		if self.ui:
+			self.__Layout()
+		if self.worldSheet:
+			self.worldSheet.Layout()
+		ui.RelayoutTopLevel(oldW or width, oldH or height, width, height, exclude=(self,))
+
+	def __Layout(self):
+		u = self.ui
+		W, H = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
+		M = self.MARGIN if W >= 1000 else 32
+
+		# Key art covers the screen; the Ken Burns drift adds up to 6% on top.
+		art = u["art"]
+		self.artBase = max(float(W) / self.artSize[0], float(H) / self.artSize[1])
+		self.__UpdateArt()
+		u["shade_left"].SetPosition(0, 0)
+		u["shade_left"].SetScale(float(min(W, 1100)) / 512.0, float(H) / 4.0)
+		u["shade_bottom"].SetPosition(0, H - 256)
+		u["shade_bottom"].SetScale(float(W) / 4.0, 1.0)
+
+		u["logo"].SetPosition(M - 12, 14)
+		u["brand"].SetPosition(M + 60, 32)
+
+		# Sign-in card
+		cardW = min(self.CARD_W, W - 2 * M)
+		pad = 24
+		inner = cardW - 2 * pad
+		y = 22
+		u["accountsCaption"].SetPosition(pad, y)
+		u["accountsHint"].SetPosition(cardW - pad, y)
+		y += 20
+		u["emptyAccounts"].SetPosition(pad, y + 18)
+		u["addAccount"].SetPosition(pad + inner - 44, y)
+		u["addAccount"].SetSize(44, 52)
+		self.__LayoutChipRow(pad, inner, y)
+		y += 52 + 18
+
+		u["idLabel"].SetPosition(pad, y)
+		y += 18
+		u["id"].SetPosition(pad, y)
+		u["id"].SetSize(inner, 42)
+		y += 42 + 12
+		u["pwdLabel"].SetPosition(pad, y)
+		u["caps"].SetPosition(cardW - pad, y)
+		y += 18
+		u["pwd"].SetPosition(pad, y)
+		u["pwd"].SetSize(inner, 42)
+		u["showPwd"].SetPosition(inner - 76, 5)
+		u["showPwd"].SetSize(70, 32)
+		y += 42 + 14
+		for name in ("saveAccount", "savePassword", "directEnter"):
+			if name == "savePassword" and not accountstore.CanProtect():
+				continue
+			u[name].SetPosition(pad, y)
+			y += 26
+		y += 6
+		u["signIn"].SetPosition(pad, y)
+		u["signIn"].SetSize(inner, 46)
+		y += 46 + 12
+		u["hint"].SetPosition(pad, y + 4)
+		u["quit"].SetSize(u["quit"].caption.GetTextSize()[0] + 16, 24)
+		u["quit"].SetPosition(cardW - pad - u["quit"].GetWidth() + 8, y)
+		cardH = y + 24 + 16
+		card = u["card"]
+		card.SetSize(cardW, cardH)
+		u["cardCorners"].Fit(cardW, cardH)
+
+		# The strip runs along the bottom when there is room under the card; otherwise beside it.
+		stripH = 92
+		cardTop = max(84, min(110, (H - stripH - 32 - cardH) // 2 + 40))
+		if cardTop + cardH + 24 + stripH + 24 <= H:
+			card.SetPosition(M, cardTop)
+			self.__LayoutStrip(M, H - stripH - 28, W - 2 * M, stripH, row=True)
+			newsTop, newsBottom = cardTop, H - stripH - 52
+		else:
+			card.SetPosition(M, max(72, (H - cardH) // 2))
+			left = M + cardW + 24
+			self.__LayoutStrip(left, H - 220 - 24, max(260, W - left - 24), 220, row=False)
+			newsTop, newsBottom = 72, H - 220 - 48
+
+		# News column (hidden when it would collide with the card)
+		newsW = 320
+		newsX = W - M - newsW
+		room = newsX >= M + cardW + 40
+		y = newsTop
+		u["newsCaption"].SetPosition(newsX, y)
+		y += 30
+		for newsCard in self.newsCards:
+			newsCard.SetPosition(newsX, y)
+			newsCard.SetSize(newsW, 92)
+			newsCard.date.SetPosition(newsW - 16, 14)
+			newsCard.body.SetText(FitText(newsCard.fullBody, newsW - 32, Font("body")))
+			visible = room and y + 92 <= newsBottom
+			if visible:
+				newsCard.Show()
+			else:
+				newsCard.Hide()
+			y += 92 + 12
+		if room and self.news:
+			u["newsCaption"].Show()
+		else:
+			u["newsCaption"].Hide()
+
+		if self.localeSelector:
+			self.localeSelector.SetPosition(W - self.localeSelector.GetWidth() - M + 12, 22)
+			self.localeSelector.SetTop()
+
+		self.__PlaceDust(W, H)
+
+	def __LayoutChipRow(self, pad, inner, y):
+		count = len(self.chips)
+		if count == 0:
+			return
+		slots = count if count >= accountstore.MAX_ACCOUNTS else count + 1   # + the "add" button
+		gap = 8
+		addW = 44
+		if count >= accountstore.MAX_ACCOUNTS:
+			chipW = (inner - gap * (count - 1)) // count
+		else:
+			chipW = (inner - addW - gap * (slots - 1)) // max(1, count)
+			chipW = min(chipW, 150)
+		x = pad
+		for chip in self.chips:
+			chip.SetPosition(x, y)
+			chip.SetSize(chipW, 52)
+			x += chipW + gap
+
+	def __LayoutStrip(self, x, y, w, h, row):
+		u = self.ui
+		strip = u["strip"]
+		strip.SetPosition(x, y)
+		strip.SetSize(w, h)
+		count = max(1, len(self.channelChips))
+		if row:
+			worldW = 210
+			u["worldButton"].SetPosition(16, (h - 60) // 2)
+			u["worldButton"].SetSize(worldW, 60)
+			u["worldChange"].SetPosition(worldW - 14, 22)
+			u["stripDivider"].SetPosition(16 + worldW + 20, 16)
+			u["stripDivider"].SetSize(1, h - 32)
+			left = 16 + worldW + 41
+			gridW = w - left - 16
+			u["channelCaption"].SetPosition(left, 14)
+			u["lastChannel"].SetPosition(left + gridW, 14)
+			chipW = (gridW - 10 * (count - 1)) // count
+			for index, chip in enumerate(self.channelChips):
+				chip.SetPosition(left + index * (chipW + 10), 36)
+				chip.SetSize(chipW, 42)
+		else:
+			worldW = w - 32
+			u["worldButton"].SetPosition(16, 14)
+			u["worldButton"].SetSize(worldW, 56)
+			u["worldChange"].SetPosition(worldW - 14, 20)
+			u["stripDivider"].SetPosition(16, 80)
+			u["stripDivider"].SetSize(worldW, 1)
+			u["channelCaption"].SetPosition(16, 90)
+			u["lastChannel"].SetPosition(w - 16, 90)
+			columns = 2
+			chipW = (worldW - 10) // columns
+			for index, chip in enumerate(self.channelChips):
+				chip.SetPosition(16 + (index % columns) * (chipW + 10), 110 + (index // columns) * 50)
+				chip.SetSize(chipW, 42)
+
+	def __PlaceDust(self, W, H):
+		import random
+		self.dustState = []
+		for mote in self.dust:
+			size = random.uniform(0.25, 0.6)
+			self.dustState.append([random.uniform(W * 0.35, W), random.uniform(0, H), random.uniform(6, 18),
+				random.uniform(-14, -4), size, random.uniform(0, 6.28)])
+			mote.SetScale(size, size)
+
+	def __UpdateArt(self):
+		import math
+		art = self.ui.get("art")
+		if not art:
+			return
+		W, H = self.GetWidth(), self.GetHeight()
+		# Slow drift: 1.03-1.06 zoom and a few pixels of pan over about 40 seconds.
+		phase = self.artTime / 40.0 * 2 * math.pi
+		scale = self.artBase * (1.045 + 0.015 * math.sin(phase))
+		art.SetScale(scale, scale)
+		w, h = self.artSize[0] * scale, self.artSize[1] * scale
+		x = (W - w) / 2.0 + math.sin(phase * 0.5) * (w - W) * 0.3
+		y = (H - h) / 2.0 + math.cos(phase * 0.5) * (h - H) * 0.3
+		art.SetPosition(int(x), int(y))
+
+	# ------------------------------------------------------------------ accounts
+
+	def __LastUsedAccount(self):
+		if not self.accounts:
+			return -1
+		return max(range(len(self.accounts)), key=lambda i: self.accounts[i]["used"])
+
+	def __SelectAccount(self, index):
+		if index < 0 or index >= len(self.accounts):
+			return
+		self.selectedAccount = index
+		for i, chip in enumerate(self.chips):
+			chip.SetSelected(i == index)
+		entry = self.accounts[index]
+		self.ui["id"].edit.SetText(entry["id"])
+		password = accountstore.Password(entry)
+		self.ui["pwd"].edit.SetText(password)
+		self.ui["savePassword"].SetChecked(bool(password))
+		self.ui["pwd"].edit.SetFocus()
+
+	def __NewAccount(self):
+		self.selectedAccount = -1
+		for chip in self.chips:
+			chip.SetSelected(False)
+		self.ui["id"].edit.SetText("")
+		self.ui["pwd"].edit.SetText("")
+		self.ui["savePassword"].SetChecked(False)
+		self.ui["id"].edit.SetFocus()
+
+	def __AskForget(self, index):
+		if index < 0 or index >= len(self.accounts):
+			return
+		dialog = uiCommon.QuestionDialog()
+		dialog.SetText(T("LOGIN_V3_FORGET_Q", "Remove %s?") % self.accounts[index]["id"])
+		dialog.SetAcceptEvent(lambda i=index: self.__Forget(i))
+		dialog.SetCancelEvent(ui.__mem_func__(self.__CloseQuestion))
+		dialog.Open()
+		self.questionDialog = dialog
+
+	def __CloseQuestion(self):
+		if self.questionDialog:
+			self.questionDialog.Close()
+		self.questionDialog = None
+
+	def __Forget(self, index):
+		self.__CloseQuestion()
+		if index < 0 or index >= len(self.accounts):
+			return
+		self.accounts = accountstore.Forget(self.accounts[index]["id"])
+		self.__BuildAccountChips()
+		self.__Layout()
+		self.__NewAccount()
+
+	def __OnSaveAccountChanged(self, checked):
+		self.options["saveAccount"] = checked
+		accountstore.SaveOptions(self.options)
+		if not checked:
+			self.ui["savePassword"].SetChecked(False)
+
+	def __OnSavePasswordChanged(self, checked):
+		if checked and not self.ui["saveAccount"].checked:
+			self.ui["saveAccount"].SetChecked(True)
+			self.__OnSaveAccountChanged(True)
+
+	def __OnDirectEnterChanged(self, checked):
+		self.options["directEnter"] = checked
+		accountstore.SaveOptions(self.options)
+
+	def __TogglePasswordVisible(self):
+		self.passwordVisible = not self.passwordVisible
+		edit = self.ui["pwd"].edit
+		edit.SetSecret(not self.passwordVisible)
+		edit.SetSecretMode(not self.passwordVisible)
+		self.ui["showPwd"].SetText(T("LOGIN_MODERN_HIDE" if self.passwordVisible else "LOGIN_MODERN_SHOW", ""))
+		edit.SetFocus()
+
+	def OnKeyDown(self, key):
+		if self.worldSheet and self.worldSheet.IsShow():
+			return self.worldSheet.OnKeyDown(key)
+		fKeys = (app.DIK_F1, app.DIK_F2, app.DIK_F3, app.DIK_F4)
+		if key in fKeys:
+			self.__SelectAccount(fKeys.index(key))
+			return True
+		return False
+
+	# ------------------------------------------------------------------ worlds and channels
+
+	def __Servers(self):
+		return serverInfo.REGION_DICT.get(0, {})
+
+	def __Channels(self, serverID):
+		return self.__Servers().get(serverID, {}).get("channel", {})
+
+	def __InitialChannel(self):
+		servers = serverInfo.REGION_DICT.get(0, {})
 		try:
-			with open("config/channel.inf", "w") as file:
-				file.write("%d %d %d" % (self.__GetServerID(), self.__GetChannelID(), self.__GetRegionID()))
-		except:
-			print("LoginWindow.__SaveChannelInfo - SaveError")
+			with open(CHANNEL_FILE, "r") as f:
+				tokens = f.read().split()
+			serverID, channelID = int(tokens[0]), int(tokens[1])
+			if channelID in servers.get(serverID, {}).get("channel", {}):
+				return serverID, channelID
+		except Exception:
+			pass
+		serverID = min(servers.keys()) if servers else 1
+		channels = servers.get(serverID, {}).get("channel", {})
+		return serverID, (min(channels.keys()) if channels else 1)
 
-	def __LoadChannelInfo(self):
+	def __RecommendedChannel(self, serverID):
+		channels = self.__Channels(serverID)
+		for wanted in ("NORM", "BUSY"):
+			for channelID in sorted(channels.keys()):
+				if channels[channelID].get("state") == wanted:
+					return channelID
+		return -1
+
+	def __ApplyChannel(self, serverID, channelID, save=True):
+		channels = self.__Channels(serverID)
+		if channelID not in channels:
+			return False
+		channel = channels[channelID]
+		if channel.get("state") == serverInfo.STATE_DICT[3]:
+			self.PopupNotifyMessage(localeInfo.CHANNEL_NOTIFY_FULL)
+			return False
+		changedServer = serverID != self.serverID
+		self.serverID, self.channelID = serverID, channelID
+		serverName = self.__Servers()[serverID].get("name", "")
+		net.SetServerInfo(("%s, %s" % (serverName, channel["name"])).strip())
+
 		try:
-			with open("config/channel.inf", "r") as file:
-				lines=file.readlines()
+			account = serverInfo.REGION_AUTH_SERVER_DICT[0][serverID]
+			accountIP, accountPort = account["ip"], account["port"]
+		except KeyError:
+			accountIP, accountPort = 0, 0
+		try:
+			mark = serverInfo.MARKADDR_DICT[serverID * 10]
+			net.SetMarkServer(mark["ip"], mark["tcp_port"])
+			app.SetGuildMarkPath(mark["mark"])
+			app.SetGuildSymbolPath(mark["symbol_path"])
+		except KeyError:
+			pass
+		self.stream.SetConnectInfo(channel["ip"], channel["tcp_port"], accountIP, accountPort)
+		if hasattr(net, "SendChannelTransfer"):
+			self.stream.channelRealm = (0, serverID)
+			self.stream.channelID = channelID
+		if save:
+			try:
+				with open(CHANNEL_FILE, "w") as f:
+					f.write("%d %d %d" % (serverID, channelID, 0))
+			except Exception:
+				pass
 
-				if len(lines)>0:
-					tokens=lines[0].split()
+		if self.ui:
+			self.ui["worldName"].SetText(serverName)
+			if changedServer:
+				self.__BuildChannelChips()
+				self.__Layout()
+			self.__RefreshChannelChips()
+		return True
 
-					selServerID=int(tokens[0])
-					selChannelID=int(tokens[1])
+	def __MarkSilentChannels(self):
+		"""The reply lists only running channels: once it has come in, the others are down."""
+		self.answeredAt = 0
+		for server in self.__Servers().values():
+			for channel in server.get("channel", {}).values():
+				if (channel["ip"], channel["udp_port"]) not in self.answered:
+					channel["state"] = serverInfo.STATE_DICT[0]
+		self.__RefreshChannelChips()
+		if self.worldSheet:
+			self.worldSheet.Refresh()
 
-					if len(tokens) == 3:
-						regionID = int(tokens[2])
+	def __RequestServerStates(self):
+		self.answered, self.answeredAt = set(), 0
+		self.lastStateRequest = app.GetTime()
+		ServerStateChecker.Initialize()
+		for serverID, server in self.__Servers().items():
+			for channelID, channel in server.get("channel", {}).items():
+				ServerStateChecker.AddChannel(channel["key"], channel["ip"], channel["udp_port"])
+		ServerStateChecker.Request()
 
-					return regionID, selServerID, selChannelID
+	def NotifyChannelState(self, addrKey, state):
+		# The checker answers per port and reports only the first matching key; worlds that share an
+		# address and port are the same channel process, so they all take the state.
+		stateName = serverInfo.STATE_DICT.get(state, serverInfo.STATE_NONE)
+		source = None
+		for server in self.__Servers().values():
+			for channel in server.get("channel", {}).values():
+				if channel["key"] == addrKey:
+					source = (channel["ip"], channel["udp_port"])
+		for server in self.__Servers().values():
+			for channel in server.get("channel", {}).values():
+				if (channel["ip"], channel["udp_port"]) == source:
+					channel["state"] = stateName
+		self.answered.add(source)
+		self.answeredAt = app.GetTime()
+		self.__RefreshChannelChips()
+		if self.worldSheet:
+			self.worldSheet.Refresh()
 
-		except:
-			print("LoginWindow.__LoadChannelInfo - OpenError")
-		return -1, -1, -1
+	def __RefreshChannelChips(self):
+		if not self.ui:
+			return
+		channels = self.__Channels(self.serverID)
+		recommended = self.__RecommendedChannel(self.serverID)
+		for chip in self.channelChips:
+			channel = channels.get(chip.channelID, {})
+			chip.SetState(channel.get("state", ""), chip.channelID == recommended)
+			chip.SetSelected(chip.channelID == self.channelID)
+			chip.SetSize(chip.GetWidth(), chip.GetHeight())
+		lastName = T("LOGIN_V3_CHANNEL_NAME", "Channel %d") % self.channelID
+		self.ui["lastChannel"].SetText(T("LOGIN_V3_LAST_CHANNEL", "%s") % lastName)
+		self.ui["worldName"].SetText(self.__Servers().get(self.serverID, {}).get("name", ""))
+
+	def __OpenWorldSheet(self):
+		if not self.worldSheet:
+			self.worldSheet = WorldSheet(self)
+		self.worldSheet.Open(self.serverID, self.channelID)
+
+	def SelectFromSheet(self, serverID, channelID):
+		if self.__ApplyChannel(serverID, channelID):
+			self.worldSheet.Close()
+			self.ui["pwd"].edit.SetFocus()
+
+	def GetServers(self):
+		return self.__Servers()
+
+	def GetRecommendedChannel(self, serverID):
+		return self.__RecommendedChannel(serverID)
+
+	# ------------------------------------------------------------------ sign-in
+
+	def __OnClickLoginButton(self):
+		id = self.ui["id"].edit.GetText()
+		pwd = self.ui["pwd"].edit.GetText()
+		if len(id) == 0:
+			self.PopupNotifyMessage(localeInfo.LOGIN_INPUT_ID, self.SetIDEditLineFocus)
+			return
+		if len(pwd) == 0:
+			self.PopupNotifyMessage(localeInfo.LOGIN_INPUT_PASSWORD, self.SetPasswordEditLineFocus)
+			return
+
+		if self.ui["saveAccount"].checked:
+			accountstore.SetPending(id, pwd, self.ui["savePassword"].checked)
+		else:
+			accountstore.ClearPending()
+		entry = None
+		index = accountstore.Find(self.accounts, id)
+		if index >= 0:
+			entry = self.accounts[index]
+		# Straight into the last played character: the selection screen picks it and starts.
+		if self.options["directEnter"] and entry and entry.get("slot", -1) >= 0:
+			self.stream.SetCharacterSlot(entry["slot"])
+			self.stream.isAutoSelect = 1
+		else:
+			self.stream.isAutoSelect = 0
+		self.Connect(id, pwd)
+
+	def Connect(self, id, pwd):
+		if IsLoginDelay():
+			self.connectingDialog = ConnectingDialog()
+			self.connectingDialog.Open(GetLoginDelay())
+			self.connectingDialog.SAFE_SetTimeOverEvent(self.OnEndCountDown)
+			self.connectingDialog.SAFE_SetExitEvent(self.OnPressExitKey)
+			self.isNowCountDown = True
+		else:
+			self.stream.popupWindow.Close()
+			self.stream.popupWindow.Open(localeInfo.LOGIN_CONNETING, self.SetPasswordEditLineFocus, localeInfo.UI_CANCEL)
+		self.stream.SetLoginInfo(id, pwd)
+		self.stream.Connect()
+
+	def SetIDEditLineFocus(self):
+		if self.ui.get("id"):
+			self.ui["id"].edit.SetFocus()
+
+	def SetPasswordEditLineFocus(self):
+		if self.ui.get("pwd"):
+			self.ui["pwd"].edit.SetFocus()
+
+	def __OnClickExitButton(self):
+		self.stream.SetPhaseWindow(0)
 
 	def __ExitGame(self):
 		app.Exit()
 
-	def SetIDEditLineFocus(self):
-		if self.idEditLine != None:
-			self.idEditLine.SetFocus()
+	def __DisconnectAndInputPassword(self):
+		if self.connectingDialog:
+			self.connectingDialog.Close()
+		self.connectingDialog = None
+		self.SetPasswordEditLineFocus()
+		net.Disconnect()
 
-	def SetPasswordEditLineFocus(self):
-		if self.pwdEditLine != None:
-			self.pwdEditLine.SetFocus()
+	# ------------------------------------------------------------------ network callbacks
+
+	def __BuildFailureMessages(self):
+		keys = {
+			"ALREADY": "LOGIN_FAILURE_ALREAY", "NOID": "LOGIN_FAILURE_NOT_EXIST_ID",
+			"WRONGPWD": "LOGIN_FAILURE_WRONG_PASSWORD", "FULL": "LOGIN_FAILURE_TOO_MANY_USER",
+			"SHUTDOWN": "LOGIN_FAILURE_SHUTDOWN", "REPAIR": "LOGIN_FAILURE_REPAIR_ID",
+			"BLOCK": "LOGIN_FAILURE_BLOCK_ID", "BESAMEKEY": "LOGIN_FAILURE_BE_SAME_KEY",
+			"NOTAVAIL": "LOGIN_FAILURE_NOT_AVAIL", "NOBILL": "LOGIN_FAILURE_NOBILL",
+			"BLKLOGIN": "LOGIN_FAILURE_BLOCK_LOGIN", "WEBBLK": "LOGIN_FAILURE_WEB_BLOCK",
+			"BADSCLID": "LOGIN_FAILURE_WRONG_SOCIALID", "AGELIMIT": "LOGIN_FAILURE_SHUTDOWN_TIME",
+		}
+		self.loginFailureMsgDict = dict((code, getattr(localeInfo, key, key)) for code, key in keys.items())
 
 	def OnEndCountDown(self):
 		self.isNowCountDown = False
@@ -388,18 +1222,15 @@ class LoginWindow(ui.ScriptWindow):
 		self.OnConnectFailure()
 
 	def OnConnectFailure(self):
+		accountstore.ClearPending()
 		if self.stream.ReconnectFailure():
 			return
-
 		if self.isNowCountDown:
 			return
-
 		snd.PlaySound("sound/ui/loginfail.wav")
-
 		if self.connectingDialog:
 			self.connectingDialog.Close()
 		self.connectingDialog = None
-
 		if app.loggined:
 			self.PopupNotifyMessage(localeInfo.LOGIN_CONNECT_FAILURE, self.__ExitGame)
 		elif self.timeOutMsg:
@@ -421,501 +1252,41 @@ class LoginWindow(ui.ScriptWindow):
 			self.PopupDisplayMessage(localeInfo.LOGIN_PROCESSING)
 
 	def OnLoginFailure(self, error):
+		accountstore.ClearPending()
 		if self.stream.ReconnectFailure(fatal=True):
 			return
 		if self.connectingDialog:
 			self.connectingDialog.Close()
 		self.connectingDialog = None
-
-		try:
-			loginFailureMsg = self.loginFailureMsgDict[error]
-		except KeyError:
-			loginFailureMsg = localeInfo.LOGIN_FAILURE_UNKNOWN  + error
-
-
-		#0000685: [M2EU] ID/password guessing bug fix: always set focus to password field
-		loginFailureFunc=self.loginFailureFuncDict.get(error, self.SetPasswordEditLineFocus)
-
+		message = self.loginFailureMsgDict.get(error, localeInfo.LOGIN_FAILURE_UNKNOWN + error)
+		func = self.loginFailureFuncDict.get(error, self.SetPasswordEditLineFocus)
 		if app.loggined:
-			self.PopupNotifyMessage(loginFailureMsg, self.__ExitGame)
+			self.PopupNotifyMessage(message, self.__ExitGame)
 		else:
-			self.PopupNotifyMessage(loginFailureMsg, loginFailureFunc)
-
+			self.PopupNotifyMessage(message, func)
 		snd.PlaySound("sound/ui/loginfail.wav")
 
-	def __DisconnectAndInputID(self):
-		if self.connectingDialog:
-			self.connectingDialog.Close()
-		self.connectingDialog = None
+	def SameLogin_OpenUI(self):
+		self.stream.popupWindow.Close()
+		self.stream.popupWindow.Open(localeInfo.LOGIN_FAILURE_SAMELOGIN, 0, localeInfo.UI_OK)
 
-		self.SetIDEditLineFocus()
-		net.Disconnect()
-
-	def __DisconnectAndInputPassword(self):
-		if self.connectingDialog:
-			self.connectingDialog.Close()
-		self.connectingDialog = None
-
-		self.SetPasswordEditLineFocus()
-		net.Disconnect()
-
-	def __LoadScript(self, fileName):
-		import dbg
-		try:
-			pyScrLoader = ui.PythonScriptLoader()
-			pyScrLoader.LoadScriptFile(self, fileName)
-		except:
-			import exception
-			exception.Abort("LoginWindow.__LoadScript.LoadObject")
-		try:
-			GetObject=self.GetChild
-			self.serverBoard			= GetObject("ServerBoard")
-			self.serverList				= GetObject("ServerList")
-			self.channelList			= GetObject("ChannelList")
-			self.serverSelectButton		= GetObject("ServerSelectButton")
-			self.serverExitButton		= GetObject("ServerExitButton")
-			self.connectBoard			= GetObject("ConnectBoard")
-			self.loginBoard				= GetObject("LoginBoard")
-			self.idText					= GetObject("ID_Text")
-			self.idEditLine				= GetObject("ID_EditLine")
-			self.pwdText				= GetObject("Password_Text")
-			self.pwdEditLine			= GetObject("Password_EditLine")
-			self.serverInfo				= GetObject("ConnectName")
-			self.selectConnectButton	= GetObject("SelectConnectButton")
-			self.loginButton			= GetObject("LoginButton")
-			self.loginExitButton		= GetObject("LoginExitButton")
-
-			self.virtualKeyboard		= self.GetChild2("VirtualKeyboard")
-
-			if self.virtualKeyboard:
-				self.VIRTUAL_KEY_ALPHABET_UPPERS = Suffle(localeInfo.VIRTUAL_KEY_ALPHABET_UPPERS)
-				self.VIRTUAL_KEY_ALPHABET_LOWERS = "".join([localeInfo.VIRTUAL_KEY_ALPHABET_LOWERS[localeInfo.VIRTUAL_KEY_ALPHABET_UPPERS.index(e)] for e in self.VIRTUAL_KEY_ALPHABET_UPPERS])
-				self.VIRTUAL_KEY_SYMBOLS = Suffle(localeInfo.VIRTUAL_KEY_SYMBOLS)
-				self.VIRTUAL_KEY_NUMBERS = Suffle(localeInfo.VIRTUAL_KEY_NUMBERS)
-				self.__VirtualKeyboard_SetAlphabetMode()
-			
-				self.GetChild("key_space").SetEvent(lambda : self.__VirtualKeyboard_PressKey(' '))
-				self.GetChild("key_backspace").SetEvent(lambda : self.__VirtualKeyboard_PressBackspace())
-				self.GetChild("key_enter").SetEvent(lambda : self.__VirtualKeyboard_PressReturn())
-				self.GetChild("key_shift").SetToggleDownEvent(lambda : self.__VirtualKeyboard_SetUpperMode())
-				self.GetChild("key_shift").SetToggleUpEvent(lambda : self.__VirtualKeyboard_SetLowerMode())
-				self.GetChild("key_at").SetToggleDownEvent(lambda : self.__VirtualKeyboard_SetSymbolMode())
-				self.GetChild("key_at").SetToggleUpEvent(lambda : self.__VirtualKeyboard_SetAlphabetMode())
-
-			# Create locale selector (only if it doesn't exist - during hot-reload we keep the old one)
-			if not self.localeSelector:
-				self.localeSelector = LocaleSelector()
-				self.localeSelector.Create(self)
-				self.localeSelector.SetLocaleChangedEvent(ui.__mem_func__(self.__OnLocaleChanged))
-
-		except:
-			import exception
-			exception.Abort("LoginWindow.__LoadScript.BindObject")
-
-		self.selectConnectButton.SetEvent(ui.__mem_func__(self.__OnClickSelectConnectButton))
-		self.__BindModernControls()
-
-		self.serverBoard.OnKeyUp = ui.__mem_func__(self.__ServerBoard_OnKeyUp)
-		self.xServerBoard, self.yServerBoard = self.serverBoard.GetLocalPosition()
-
-		self.serverSelectButton.SetEvent(ui.__mem_func__(self.__OnClickSelectServerButton))
-		self.serverExitButton.SetEvent(ui.__mem_func__(self.__OnClickExitButton))
-
-		self.loginButton.SetEvent(ui.__mem_func__(self.__OnClickLoginButton))
-		self.loginExitButton.SetEvent(ui.__mem_func__(self.__OnClickExitButton))
-
-		self.serverList.SetEvent(ui.__mem_func__(self.__OnSelectServer))
-		
-		self.idEditLine.SetReturnEvent(ui.__mem_func__(self.pwdEditLine.SetFocus))
-		self.idEditLine.SetTabEvent(ui.__mem_func__(self.pwdEditLine.SetFocus))
-
-		self.pwdEditLine.SetReturnEvent(ui.__mem_func__(self.__OnClickLoginButton))
-		self.pwdEditLine.SetTabEvent(ui.__mem_func__(self.idEditLine.SetFocus))
-		self.pwdEditLine.SetSecretMode(1)
-
-		self.__FillSavedAccount()
-
-		return 1
-
-	# Modern login: the password is never written to disk; only the username is remembered,
-	# and only while "remember" is on. Older files that kept a password are rewritten
-	# without it on the next sign-in.
-	def __LoadSavedAccount(self):
-		try:
-			import os
-			if os.path.exists(ACCOUNT_FILE):
-				with open(ACCOUNT_FILE, "r", encoding="utf-8", errors="ignore") as f:
-					return f.read().strip().split("\t")[0][:19]
-		except:
-			pass
-		return ""
-
-	def __StoreSavedAccount(self, id):
-		try:
-			import os
-			if not self.rememberAccount:
-				if os.path.exists(ACCOUNT_FILE):
-					os.remove(ACCOUNT_FILE)
-				return
-			if not os.path.exists("config"):
-				os.makedirs("config")
-			with open(ACCOUNT_FILE, "w", encoding="utf-8") as f:
-				f.write(id)
-		except:
-			pass
-
-	def __FillSavedAccount(self):
-		savedId = self.__LoadSavedAccount()
-		if self.idEditLine:
-			self.idEditLine.SetText(savedId)
-		if self.pwdEditLine:
-			self.pwdEditLine.SetText("")
-		self.__RefreshRemember()
-
-	def __BindModernControls(self):
-		self.showPasswordButton = self.GetChild2("ShowPasswordButton")
-		self.rememberWindow = self.GetChild2("RememberWindow")
-		self.rememberMark = self.GetChild2("RememberMark")
-		if self.showPasswordButton:
-			self.showPasswordButton.SetEvent(ui.__mem_func__(self.__TogglePasswordVisible))
-		if self.rememberWindow:
-			self.rememberWindow.SetOnMouseLeftButtonUpEvent(ui.__mem_func__(self.__ToggleRemember))
-		for boxName, line in (("ID_Box", self.idEditLine), ("Password_Box", self.pwdEditLine)):
-			box = self.GetChild2(boxName)
-			if box and line:
-				box.SetOnMouseLeftButtonUpEvent(ui.__mem_func__(line.SetFocus))
-
-	def __TogglePasswordVisible(self):
-		self.passwordVisible = not self.passwordVisible
-		self.pwdEditLine.SetSecret(not self.passwordVisible)
-		self.pwdEditLine.SetSecretMode(not self.passwordVisible)
-		if self.showPasswordButton:
-			key = "LOGIN_MODERN_HIDE" if self.passwordVisible else "LOGIN_MODERN_SHOW"
-			self.showPasswordButton.SetText(getattr(uiScriptLocale, key, ""))
-		self.pwdEditLine.SetFocus()
-
-	def __ToggleRemember(self):
-		self.rememberAccount = not self.rememberAccount
-		self.__RefreshRemember()
-
-	def __RefreshRemember(self):
-		if self.rememberMark:
-			if self.rememberAccount:
-				self.rememberMark.Show()
-			else:
-				self.rememberMark.Hide()
-
-	def __VirtualKeyboard_SetKeys(self, keyCodes):
-		uiDefFontBackup = localeInfo.UI_DEF_FONT
-		localeInfo.UI_DEF_FONT = localeInfo.UI_DEF_FONT_LARGE
-
-		keyIndex = 1
-		for keyCode in keyCodes:					
-			key = self.GetChild2("key_%d" % keyIndex)
-			if key:
-				key.SetEvent(lambda x=keyCode: self.__VirtualKeyboard_PressKey(x))
-				key.SetText(keyCode)
-				key.ButtonText.SetFontColor(0, 0, 0)
-				keyIndex += 1
-			
-		for keyIndex in range(keyIndex, VIRTUAL_KEYBOARD_NUM_KEYS+1):
-			key = self.GetChild2("key_%d" % keyIndex)
-			if key:
-				key.SetEvent(lambda x=' ': self.__VirtualKeyboard_PressKey(x))
-				key.SetText(' ')
-		
-		localeInfo.UI_DEF_FONT = uiDefFontBackup
-
-	def __VirtualKeyboard_PressKey(self, code):
-		ime.PasteString(code)
-		
-		#if self.virtualKeyboardMode == "ALPHABET" and self.virtualKeyboardIsUpper:
-		#	self.__VirtualKeyboard_SetLowerMode()
-			
-	def __VirtualKeyboard_PressBackspace(self):
-		ime.PasteBackspace()
-		
-	def __VirtualKeyboard_PressReturn(self):
-		ime.PasteReturn()		
-
-	def __VirtualKeyboard_SetUpperMode(self):
-		self.virtualKeyboardIsUpper = True
-		
-		if self.virtualKeyboardMode == "ALPHABET":
-			self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_ALPHABET_UPPERS)
-		elif self.virtualKeyboardMode == "NUMBER":
-			self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_SYMBOLS)
-		else:
-			self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_NUMBERS)
-			
-	def __VirtualKeyboard_SetLowerMode(self):
-		self.virtualKeyboardIsUpper = False
-		
-		if self.virtualKeyboardMode == "ALPHABET":
-			self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_ALPHABET_LOWERS)
-		elif self.virtualKeyboardMode == "NUMBER":
-			self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_NUMBERS)			
-		else:
-			self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_SYMBOLS)
-			
-	def __VirtualKeyboard_SetAlphabetMode(self):
-		self.virtualKeyboardIsUpper = False
-		self.virtualKeyboardMode = "ALPHABET"		
-		self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_ALPHABET_LOWERS)	
-
-	def __VirtualKeyboard_SetNumberMode(self):			
-		self.virtualKeyboardIsUpper = False
-		self.virtualKeyboardMode = "NUMBER"
-		self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_NUMBERS)
-					
-	def __VirtualKeyboard_SetSymbolMode(self):
-		self.virtualKeyboardIsUpper = False
-		self.virtualKeyboardMode = "SYMBOL"
-		self.__VirtualKeyboard_SetKeys(self.VIRTUAL_KEY_SYMBOLS)
-				
-	def Connect(self, id, pwd):
-
-		if IsLoginDelay():
-			loginDelay = GetLoginDelay()
-			self.connectingDialog = ConnectingDialog()
-			self.connectingDialog.Open(loginDelay)
-			self.connectingDialog.SAFE_SetTimeOverEvent(self.OnEndCountDown)
-			self.connectingDialog.SAFE_SetExitEvent(self.OnPressExitKey)
-			self.isNowCountDown = True
-
-		else:
-			self.stream.popupWindow.Close()
-			self.stream.popupWindow.Open(localeInfo.LOGIN_CONNETING, self.SetPasswordEditLineFocus, localeInfo.UI_CANCEL)
-
-		self.stream.SetLoginInfo(id, pwd)
-		self.stream.Connect()
-
-	def __OnClickExitButton(self):
-		self.stream.SetPhaseWindow(0)
-
-	def __OnLocaleChanged(self, newLocaleCode):
-		"""Handle locale change - save config, reload, and refresh UI"""
-		import dbg
-
-		# Remember old RTL state to detect direction change
-		wasRTL = app.IsRTL()
-
-		# 1) Save locale code to config/locale.cfg
-		try:
-			import os
-			if not os.path.exists("config"):
-				os.makedirs("config")
-			with open("config/locale.cfg", "w") as f:
-				f.write(newLocaleCode)
-			dbg.TraceError("Saved new locale to config: %s" % newLocaleCode)
-		except Exception as e:
-			dbg.TraceError("Failed to save locale.cfg: %s" % str(e))
-			return
-
-		# 2) Call C++ to reload locale data (C++ data + Python modules)
-		if not app.ReloadLocale():
-			dbg.TraceError("app.ReloadLocale() failed")
-			return
-
-		dbg.TraceError("Locale changed successfully, refreshing UI...")
-
-		# 3) If RTL/LTR direction changed, reload UI script in-place
-		#    (different UI scripts, element positioning, text alignment)
-		if wasRTL != app.IsRTL():
-			dbg.TraceError("RTL/LTR direction changed, reloading UI script...")
-
-			# Save current state before Close() destroys references
-			wasOnLoginBoard = self.connectBoard and self.connectBoard.IsShow()
-			savedId = self.idEditLine.GetText() if self.idEditLine else ""
-			savedPwd = self.pwdEditLine.GetText() if self.pwdEditLine else ""
-
-			# Rebuild popup dialog for new direction
-			self.stream.popupWindow.Destroy()
-			self.stream.CreatePopupDialog()
-
-			# Close and reopen with correct RTL/LTR script
-			self.Close()
-			self.Open()
-
-			# Restore the board the user was on
-			if wasOnLoginBoard:
-				self.__OpenLoginBoard()
-				if savedId:
-					self.idEditLine.SetText(savedId)
-				if savedPwd:
-					self.pwdEditLine.SetText(savedPwd)
-			else:
-				self.__RefreshServerList()
-				self.__OpenServerBoard()
-			return
-
-		# 4) Same direction - just refresh text elements
-		self.__RefreshLocaleUI()
-
-	def __RefreshLocaleUI(self):
-		"""
-		Refresh all UI text elements after locale change
-
-		Uses the generic uiLocaleRefresh module to update all visible text elements
-		without needing to reload the entire UI.
-		"""
-		import uiScriptLocale
-		import uiLocaleRefresh
-
-		try:
-			# Refresh button and text elements using element mapping
-			elementMapping = {
-				self.serverInfo: "LOGIN_DEFAULT_SERVERADDR",
-				self.selectConnectButton: "LOGIN_SELECT_BUTTON",
-				self.loginButton: "LOGIN_CONNECT",
-				self.loginExitButton: "LOGIN_EXIT",
-				self.serverSelectButton: "OK",
-				self.serverExitButton: "LOGIN_SELECT_EXIT",
-				self.idText: "LOGIN_ID",
-				self.pwdText: "LOGIN_PASSWORD",
-			}
-			for childName, key in (("Heading", "LOGIN_MODERN_TITLE"), ("SubHeading", "LOGIN_MODERN_SUBTITLE"),
-					("BrandTagline", "LOGIN_MODERN_TAGLINE"), ("ConnectCaption", "LOGIN_MODERN_SERVER"),
-					("SelectConnectButton", "LOGIN_MODERN_CHANGE"), ("RememberText", "LOGIN_MODERN_REMEMBER"),
-					("ServersCaption", "LOGIN_MODERN_SERVERS"), ("ChannelsCaption", "LOGIN_MODERN_CHANNELS"),
-					("Footer", "LOGIN_MODERN_HINT"),
-					("ShowPasswordButton", "LOGIN_MODERN_HIDE" if self.passwordVisible else "LOGIN_MODERN_SHOW")):
-				child = self.GetChild2(childName)
-				if child:
-					elementMapping[child] = key
-			uiLocaleRefresh.RefreshByMapping(elementMapping)
-
-			# Refresh ServerBoard Title (special case - accessed via GetChild)
-			try:
-				serverBoardTitle = self.GetChild("Title")
-				serverBoardTitle.SetText(uiScriptLocale.LOGIN_SELECT_TITLE)
-			except:
-				pass
-
-			# Rebuild login error message dictionary with new locale strings
-			loginFailureTemplate = {
-				"ALREADY"	: "LOGIN_FAILURE_ALREAY",
-				"NOID"		: "LOGIN_FAILURE_NOT_EXIST_ID",
-				"WRONGPWD"	: "LOGIN_FAILURE_WRONG_PASSWORD",
-				"FULL"		: "LOGIN_FAILURE_TOO_MANY_USER",
-				"SHUTDOWN"	: "LOGIN_FAILURE_SHUTDOWN",
-				"REPAIR"	: "LOGIN_FAILURE_REPAIR_ID",
-				"BLOCK"		: "LOGIN_FAILURE_BLOCK_ID",
-				"BESAMEKEY"	: "LOGIN_FAILURE_BE_SAME_KEY",
-				"NOTAVAIL"	: "LOGIN_FAILURE_NOT_AVAIL",
-				"NOBILL"	: "LOGIN_FAILURE_NOBILL",
-				"BLKLOGIN"	: "LOGIN_FAILURE_BLOCK_LOGIN",
-				"WEBBLK"	: "LOGIN_FAILURE_WEB_BLOCK",
-				"BADSCLID"	: "LOGIN_FAILURE_WRONG_SOCIALID",
-				"AGELIMIT"	: "LOGIN_FAILURE_SHUTDOWN_TIME",
-			}
-			self.loginFailureMsgDict = uiLocaleRefresh.RebuildDictionary(loginFailureTemplate, "localeInfo")
-
-			# Recreate locale selector to ensure it's on top with updated text
-			if self.localeSelector:
-				self.localeSelector.Destroy()
-				self.localeSelector = None
-
-			self.localeSelector = LocaleSelector()
-			self.localeSelector.Create(self)
-			self.localeSelector.SetLocaleChangedEvent(ui.__mem_func__(self.__OnLocaleChanged))
-			self.localeSelector.Show()
-			self.localeSelector.SetTop()
-
-		except Exception as e:
-			dbg.TraceError("LoginWindow.__RefreshLocaleUI failed: %s" % str(e))
-
-	def __SetServerInfo(self, name):
-		net.SetServerInfo(name.strip())
-		self.serverInfo.SetText(name)
-
-	def __LoadLoginInfo(self, loginInfoFileName):
-		# This should not work in production
-		if not debugInfo.IsDebugMode():
-			app.loggined = FALSE
-		else:
-			try:
-				loginInfo={}
-				exec(compile(open(loginInfoFileName, "rb").read(), loginInfoFileName, 'exec'), loginInfo)
-			except IOError:
-				print((\
-					"For automatic login, please create" + loginInfoFileName + "file\n"\
-					"\n"\
-					"Contents:\n"\
-					"================================================================\n"\
-					"addr=address\n"\
-					"port=port number\n"\
-					"id=user ID\n"\
-					"pwd=password\n"\
-					"slot=character selection index (if absent or -1, no auto-selection)\n"\
-					"autoLogin=enable auto login\n"
-					"autoSelect=enable auto select\n"
-					"locale=(ymir) works as ymir for LC_Ymir. Works as korea if not specified\n"
-				));
-
-			id=loginInfo.get("id", "")
-			pwd=loginInfo.get("pwd", "")
-
-			addr=loginInfo.get("addr", "")
-			port=loginInfo.get("port", 0)
-			account_addr=loginInfo.get("account_addr", addr)
-			account_port=loginInfo.get("account_port", port)
-
-			locale = loginInfo.get("locale", "")
-
-			if addr and port:
-				net.SetMarkServer(addr, port)
-
-				net.SetServerInfo(addr+":"+str(port))
-				self.serverInfo.SetText("K:"+addr+":"+str(port))
-
-			slot=loginInfo.get("slot", 0)
-			isAutoLogin=loginInfo.get("auto", 0)
-			isAutoLogin=loginInfo.get("autoLogin", 0)
-			isAutoSelect=loginInfo.get("autoSelect", 0)
-
-			self.stream.SetCharacterSlot(slot)
-			self.stream.SetConnectInfo(addr, port, account_addr, account_port)
-			self.stream.isAutoLogin=isAutoLogin
-			self.stream.isAutoSelect=isAutoSelect
-
-			self.id = None
-			self.pwd = None		
-			self.loginnedServer = None
-			self.loginnedChannel = None			
-			app.loggined = FALSE
-
-			self.loginInfo = loginInfo
-
-			if self.id and self.pwd:
-				app.loggined = TRUE
-
-			if isAutoLogin:
-				self.Connect(id, pwd)
-				
-				print("==================================================================================")
-				print(("Auto login: %s - %s:%d %s" % (loginInfoFileName, addr, port, id)))
-				print("==================================================================================")
-
-		
 	def PopupDisplayMessage(self, msg):
 		self.stream.popupWindow.Close()
 		self.stream.popupWindow.Open(msg)
 
 	def PopupNotifyMessage(self, msg, func=0):
 		if not func:
-			func=self.EmptyFunc
-
+			func = self.EmptyFunc
 		self.stream.popupWindow.Close()
 		self.stream.popupWindow.Open(msg, func, localeInfo.UI_OK)
 
-	def __OnCloseInputDialog(self):
-		if self.inputDialog:
-			self.inputDialog.Close()
-		self.inputDialog = None
-		return True
+	def EmptyFunc(self):
+		pass
 
 	def OnPressExitKey(self):
+		if self.worldSheet and self.worldSheet.IsShow():
+			self.worldSheet.Close()
+			return True
 		self.stream.popupWindow.Close()
 		self.stream.SetPhaseWindow(0)
 		return True
@@ -925,334 +1296,299 @@ class LoginWindow(ui.ScriptWindow):
 
 	def OnUpdate(self):
 		ServerStateChecker.Update()
+		now = app.GetTime()
+		last = getattr(self, "lastUpdate", now)
+		self.lastUpdate = now
+		step = max(0.0, min(0.1, now - last))
+		self.artTime += step
+		if not self.ui:
+			return
+		if now - getattr(self, "lastStateRequest", now) > STATE_REFRESH_SEC:
+			self.__RequestServerStates()
+		elif getattr(self, "answeredAt", 0) and now - self.answeredAt > 1.0:
+			self.__MarkSilentChannels()
+		self.__UpdateArt()
+		self.__UpdateDust(step)
+		if hasattr(app, "IsCapsLockOn"):
+			focused = self.ui["pwd"].edit.IsFocus() or self.ui["id"].edit.IsFocus()
+			if focused and app.IsCapsLockOn():
+				self.ui["caps"].Show()
+			else:
+				self.ui["caps"].Hide()
+		self.ui["id"].SetFocusLook(self.ui["id"].edit.IsFocus())
+		self.ui["pwd"].SetFocusLook(self.ui["pwd"].edit.IsFocus())
 
-	def EmptyFunc(self):
-		pass
+	def __UpdateDust(self, step):
+		import math
+		W, H = self.GetWidth(), self.GetHeight()
+		for mote, state in zip(self.dust, getattr(self, "dustState", [])):
+			state[0] += state[2] * step
+			state[1] += state[3] * step
+			state[5] += step * 0.8
+			if state[1] < -20 or state[0] > W + 20:
+				state[0], state[1] = W * 0.35 + (state[5] * 97) % (W * 0.65), H + 10
+			mote.SetPosition(int(state[0] + math.sin(state[5]) * 6), int(state[1]))
+			mote.SetAlpha(0.35 + 0.35 * math.sin(state[5] * 0.7) ** 2)
 
-	#####################################################################################
+	# ------------------------------------------------------------------ news and locale
 
-	def __ServerBoard_OnKeyUp(self, key):
-		if self.serverBoard.IsShow():
-			if app.DIK_RETURN==key:
-				self.__OnClickSelectServerButton()
+	def __LoadNews(self):
+		"""News cards: locale/<code>/news.txt, one "TAG<tab>DATE<tab>TITLE<tab>TEXT" line each."""
+		import pack
+		news = []
+		try:
+			path = app.GetLocalePath() + "/news.txt"
+			if pack.Exist(path):
+				data = pack.Get(path)
+				if isinstance(data, bytes):
+					data = data.decode("utf-8", "ignore")
+				for line in data.splitlines():
+					parts = line.split("\t")
+					if len(parts) == 4 and not line.startswith("#"):
+						news.append(tuple(part.strip() for part in parts))
+		except Exception:
+			pass
+		return news
+
+	def __OnLocaleChanged(self, newLocaleCode):
+		try:
+			import os
+			if not os.path.exists("config"):
+				os.makedirs("config")
+			with open("config/locale.cfg", "w") as f:
+				f.write(newLocaleCode)
+		except Exception as e:
+			dbg.TraceError("Failed to save locale.cfg: %s" % str(e))
+			return
+		if not app.ReloadLocale():
+			dbg.TraceError("app.ReloadLocale() failed")
+			return
+		# Rebuild in the new language; typed text and the chosen account survive.
+		idText = self.ui["id"].edit.GetText()
+		pwdText = self.ui["pwd"].edit.GetText()
+		selected = self.selectedAccount
+		self.__BuildFailureMessages()
+		self.__Clear()
+		self.__Build()
+		self.__ApplyChannel(self.serverID, self.channelID, save=False)
+		if selected >= 0:
+			self.__SelectAccount(selected)
+		self.ui["id"].edit.SetText(idText)
+		self.ui["pwd"].edit.SetText(pwdText)
+
+	def __LoadLoginInfo(self, loginInfoFileName):
+		# Developer auto-login (debug builds only).
+		if not debugInfo.IsDebugMode():
+			app.loggined = False
+			return
+		try:
+			loginInfo = {}
+			exec(compile(open(loginInfoFileName, "rb").read(), loginInfoFileName, "exec"), loginInfo)
+		except IOError:
+			return
+		addr, port = loginInfo.get("addr", ""), loginInfo.get("port", 0)
+		if addr and port:
+			net.SetMarkServer(addr, port)
+			net.SetServerInfo(addr + ":" + str(port))
+		self.stream.SetCharacterSlot(loginInfo.get("slot", 0))
+		self.stream.SetConnectInfo(addr, port, loginInfo.get("account_addr", addr), loginInfo.get("account_port", port))
+		self.stream.isAutoLogin = loginInfo.get("autoLogin", 0)
+		self.stream.isAutoSelect = loginInfo.get("autoSelect", 0)
+		app.loggined = False
+		self.loginInfo = loginInfo
+		if self.stream.isAutoLogin:
+			self.Connect(loginInfo.get("id", ""), loginInfo.get("pwd", ""))
+
+
+###############################################################################
+# World and channel sheet
+###############################################################################
+
+class WorldSheet(ui.Window):
+	"""Modal two-step picker: world cards on the left, channel rows on the right."""
+
+	def __init__(self, owner):
+		ui.Window.__init__(self)
+		self.owner = owner
+		self.SetParent(owner)
+		self.dim = ui.Bar()   # pickable: clicks outside the panel must not reach the login screen
+		self.dim.SetParent(self)
+		self.dim.SetColor(C_DIM)
+		self.dim.Show()
+		self.panel = Frame(self, C_CANVAS, C_EDGE)
+		self.corners = Corners(self.panel)
+		self.side = Frame(self.panel, 0xFF131D1A, C_EDGE)
+		self.step1 = Text(self.side, T("LOGIN_V3_STEP1", "STEP 1"), 24, 24, "small", C_BRASS)
+		self.title1 = Text(self.side, T("LOGIN_V3_WORLD_TITLE", "Choose a world"), 24, 42, "title")
+		self.note = Text(self.side, T("LOGIN_V3_WORLD_NOTE", ""), 24, 0, "small", C_MUTED)
+		self.step2 = Text(self.panel, T("LOGIN_V3_STEP2", "STEP 2"), 0, 24, "small", C_BRASS)
+		self.title2 = Text(self.panel, T("LOGIN_V3_CHANNEL_TITLE", "Choose a channel"), 0, 42, "title")
+		self.headers = [Text(self.panel, T(key, key), 0, 0, "small", C_MUTED)
+			for key in ("LOGIN_V3_COL_CHANNEL", "LOGIN_V3_COL_LOAD", "LOGIN_V3_COL_STATE")]
+		self.footRule = Rect(self.panel, 0, 0, 1, 1, C_EDGE)
+		self.selectedText = Text(self.panel, "", 0, 0, "body", C_MUTED)
+		self.cancel = TextButton(self.panel, T("LOGIN_V3_CANCEL", "Cancel"))
+		self.cancel.SetEvent(ui.__mem_func__(self.Close))
+		self.accept = TextButton(self.panel, T("LOGIN_V3_USE_CHANNEL", "Use this channel"), primary=True)
+		self.accept.SetEvent(ui.__mem_func__(self.__Accept))
+		self.serverCards, self.rows = [], []
+		self.serverID, self.channelID = 0, 0
+
+	def Destroy(self):
+		self.Hide()
+		self.owner = None
+		self.serverCards, self.rows = [], []
+
+	def Open(self, serverID, channelID):
+		self.serverID, self.channelID = serverID, channelID
+		self.__BuildServers()
+		self.__BuildRows()
+		self.Layout()
+		self.Show()
+		self.SetTop()
+		self.SetFocus()
+
+	def Close(self):
+		self.Hide()
+
+	def __BuildServers(self):
+		for card in self.serverCards:
+			card.Hide()
+		self.serverCards = []
+		recommendedID = min(self.owner.GetServers().keys()) if self.owner.GetServers() else -1
+		for serverID, server in sorted(self.owner.GetServers().items()):
+			card = Frame(self.side, C_CARD, C_EDGE, clickable=True)
+			card.serverID = serverID
+			card.name = Text(card, server.get("name", ""), 16, 14, "strong")
+			card.desc = Text(card, T("LOGIN_V3_CHANNEL_COUNT", "%d") % len(server.get("channel", {})), 16, 38, "small", C_MUTED)
+			card.badge = Text(card, T("LOGIN_V3_RECOMMENDED", "") if serverID == recommendedID else "", 0, 16, "small", C_BRASS)
+			card.badge.SetHorizontalAlignRight()
+			card.gauge = Gauge(card)
+			card.SetEvent(lambda s=serverID: self.__PickServer(s))
+			self.serverCards.append(card)
+
+	def __BuildRows(self):
+		for row in self.rows:
+			row.Hide()
+		self.rows = []
+		channels = self.owner.GetServers().get(self.serverID, {}).get("channel", {})
+		for channelID in sorted(channels.keys()):
+			row = Frame(self.panel, C_CARD, C_EDGE, clickable=True)
+			row.channelID = channelID
+			row.name = Text(row, T("LOGIN_V3_CHANNEL_NAME", "Channel %d") % channelID, 18, 0, "strong")
+			row.gauge = Gauge(row)
+			row.state = Text(row, "", 0, 0, "bold")
+			row.badge = Text(row, T("LOGIN_V3_RECOMMENDED", ""), 0, 0, "small", C_BRASS)
+			row.SetEvent(lambda c=channelID: self.__PickChannel(c))
+			self.rows.append(row)
+		if self.channelID not in channels:
+			recommended = self.owner.GetRecommendedChannel(self.serverID)
+			self.channelID = recommended if recommended > 0 else (min(channels.keys()) if channels else 0)
+
+	def Layout(self):
+		W, H = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
+		self.SetPosition(0, 0)
+		self.SetSize(W, H)
+		self.dim.SetSize(W, H)
+		pw, ph = min(900, W - 48), min(540, H - 48)
+		self.panel.SetPosition((W - pw) // 2, (H - ph) // 2)
+		self.panel.SetSize(pw, ph)
+		self.corners.Fit(pw, ph, 26)
+		sideW = min(300, pw // 3)
+		self.side.SetPosition(0, 0)
+		self.side.SetSize(sideW, ph)
+		y = 92
+		for card in self.serverCards:
+			card.SetPosition(20, y)
+			card.SetSize(sideW - 40, 84)
+			card.badge.SetPosition(sideW - 56, 16)
+			card.gauge.SetPosition(16, 62)
+			card.gauge.SetSize(sideW - 72, 4)
+			y += 96
+		self.note.SetPosition(24, ph - 40)
+
+		left = sideW + 28
+		right = pw - 28
+		self.step2.SetPosition(left, 24)
+		self.title2.SetPosition(left, 42)
+		columns = (left + 16, left + int((right - left) * 0.32), left + int((right - left) * 0.78))
+		for header, x in zip(self.headers, columns):
+			header.SetPosition(x, 90)
+		y = 112
+		rowH = 50 if ph < 520 else 54
+		for row in self.rows:
+			row.SetPosition(left, y)
+			row.SetSize(right - left, rowH)
+			row.name.SetPosition(18, rowH // 2 - 15)
+			row.badge.SetPosition(18, rowH // 2 + 4)
+			row.gauge.SetPosition(columns[1] - left, rowH // 2 - 3)
+			row.gauge.SetSize(int((right - left) * 0.38), 6)
+			row.state.SetPosition(columns[2] - left, rowH // 2 - 9)
+			y += rowH + 8
+		self.footRule.SetPosition(left, ph - 76)
+		self.footRule.SetSize(right - left, 1)
+		self.selectedText.SetPosition(left, ph - 50)
+		self.accept.SetSize(max(160, self.accept.caption.GetTextSize()[0] + 40), 44)
+		self.accept.SetPosition(right - self.accept.GetWidth(), ph - 62)
+		self.cancel.SetSize(max(100, self.cancel.caption.GetTextSize()[0] + 32), 44)
+		self.cancel.SetPosition(self.accept.GetLocalPosition()[0] - 10 - self.cancel.GetWidth(), ph - 62)
+		self.Refresh()
+
+	def Refresh(self):
+		if not self.IsShow() and not self.rows:
+			return
+		servers = self.owner.GetServers()
+		for card in self.serverCards:
+			card.SetSelected(card.serverID == self.serverID)
+			states = [c.get("state") for c in servers.get(card.serverID, {}).get("channel", {}).values()]
+			busy = [STATE_LOOK.get(s, STATE_UNKNOWN)[1] for s in states if s in STATE_LOOK]
+			card.gauge.SetShare(sum(busy) / len(busy) if busy else 0.0)
+		channels = servers.get(self.serverID, {}).get("channel", {})
+		recommended = self.owner.GetRecommendedChannel(self.serverID)
+		for row in self.rows:
+			state = channels.get(row.channelID, {}).get("state", "")
+			label, share, color, textColor = STATE_LOOK.get(state, STATE_UNKNOWN)
+			row.gauge.SetShare(share, color)
+			row.state.SetText(T(label, state))
+			row.state.SetPackedFontColor(textColor)
+			row.SetEnabled(state not in ("FULL", "...."))
+			row.SetSelected(row.channelID == self.channelID)
+			rowH = row.GetHeight()
+			if row.channelID == recommended:
+				row.name.SetPosition(18, rowH // 2 - 15)
+				row.badge.Show()
+			else:
+				row.name.SetPosition(18, rowH // 2 - 9)
+				row.badge.Hide()
+		name = servers.get(self.serverID, {}).get("name", "")
+		channelName = T("LOGIN_V3_CHANNEL_NAME", "Channel %d") % self.channelID
+		self.selectedText.SetText(T("LOGIN_V3_SELECTED", "%s") % ("%s  ·  %s" % (name, channelName)))
+
+	def __PickServer(self, serverID):
+		if serverID == self.serverID:
+			return
+		self.serverID = serverID
+		self.channelID = 0
+		self.__BuildRows()
+		self.Layout()
+
+	def __PickChannel(self, channelID):
+		self.channelID = channelID
+		self.Refresh()
+
+	def __Accept(self):
+		if self.owner and self.channelID:
+			self.owner.SelectFromSheet(self.serverID, self.channelID)
+
+	def OnKeyDown(self, key):
+		if key == app.DIK_RETURN:
+			self.__Accept()
+			return True
+		if key == app.DIK_ESCAPE:
+			self.Close()
+			return True
 		return True
 
-	def __GetRegionID(self):
-		return 0
-
-	def __GetServerID(self):
-		return self.serverList.GetSelectedItem()
-
-	def __GetChannelID(self):
-		return self.channelList.GetSelectedItem()
-
-	# SEVER_LIST_BUG_FIX
-	def __ServerIDToServerIndex(self, regionID, targetServerID):
-		try:
-			regionDict = serverInfo.REGION_DICT[regionID]
-		except KeyError:
-			return -1
-
-		retServerIndex = 0
-		for eachServerID, regionDataDict in list(regionDict.items()):
-			if eachServerID == targetServerID:
-				return retServerIndex
-
-			retServerIndex += 1		
-		
-		return -1
-
-	def __ChannelIDToChannelIndex(self, channelID):
-		return channelID - 1
-	# END_OF_SEVER_LIST_BUG_FIX
-
-	def __OpenServerBoard(self):
-
-		loadRegionID, loadServerID, loadChannelID = self.__LoadChannelInfo()
-		
-		serverIndex = self.__ServerIDToServerIndex(loadRegionID, loadServerID)
-		channelIndex = self.__ChannelIDToChannelIndex(loadChannelID)
-
-		self.serverList.SelectItem(serverIndex)
-
-		if channelIndex >= 0:
-			self.channelList.SelectItem(channelIndex)
-
-		## Temporary fix for Show/Hide code issue - [levites]
-		self.serverBoard.SetPosition(self.xServerBoard, self.yServerBoard)
-		self.serverBoard.Show()
-		self.connectBoard.Hide()
-		self.loginBoard.Hide()
-
-		if self.virtualKeyboard:
-			self.virtualKeyboard.Hide()
-
-		if app.loggined and not SKIP_LOGIN_PHASE_SUPPORT_CHANNEL:
-			self.serverList.SelectItem(self.loginnedServer-1)
-			self.channelList.SelectItem(self.loginnedChannel-1)
-			self.__OnClickSelectServerButton()
-
-	def __OpenLoginBoard(self):
-
-		# self.serverExitButton.SetEvent(ui.__mem_func__(self.__OnClickExitServerButton))
-		self.serverExitButton.SetText(localeInfo.UI_CLOSE)
-
-		self.serverBoard.SetPosition(self.xServerBoard, wndMgr.GetScreenHeight())
-		self.serverBoard.Hide()
-
-		if self.virtualKeyboard:
-			self.virtualKeyboard.Show()
-
-		if app.loggined:
-			self.Connect(self.id, self.pwd)
-			self.connectBoard.Hide()
-			self.loginBoard.Hide()
-		elif not self.stream.isAutoLogin:
-			self.connectBoard.Show()
-			self.loginBoard.Show()
-
-		## Remembered username only; focus goes where typing starts.
-		if self.idEditLine != None and not self.idEditLine.GetText():
-			self.__FillSavedAccount()
-
-		if self.idEditLine != None and self.idEditLine.GetText():
-			self.pwdEditLine.SetFocus()
-		elif self.idEditLine != None:
-			self.idEditLine.SetFocus()
-
-		global SKIP_LOGIN_PHASE
-		if SKIP_LOGIN_PHASE:
-			if not self.loginInfo:
-				self.connectBoard.Hide()
-
-	def __OnSelectRegionGroup(self):
-		self.__RefreshServerList()
-
-	def __OnSelectSettlementArea(self):
-		# SEVER_LIST_BUG_FIX
-		regionID = self.__GetRegionID()
-		serverID = self.serverListOnRegionBoard.GetSelectedItem()
-
-		serverIndex = self.__ServerIDToServerIndex(regionID, serverID)
-		self.serverList.SelectItem(serverIndex)
-		# END_OF_SEVER_LIST_BUG_FIX
-		
-		self.__OnSelectServer()
-
-	def __RefreshServerList(self):
-		regionID = self.__GetRegionID()
-		
-		if regionID not in serverInfo.REGION_DICT:
-			return
-
-		self.serverList.ClearItem()
-
-		regionDict = serverInfo.REGION_DICT[regionID]
-
-		# SEVER_LIST_BUG_FIX
-		visible_index = 1
-		for id, regionDataDict in list(regionDict.items()):
-			name = regionDataDict.get("name", "noname")
-			try:
-				server_id = serverInfo.SERVER_ID_DICT[id]
-			except:
-				server_id = visible_index
-
-			self.serverList.InsertItem(id, "  %02d. %s" % (int(server_id), name))
-			visible_index += 1
-		# END_OF_SEVER_LIST_BUG_FIX
-
-	def __OnSelectServer(self):
-		self.__OnCloseInputDialog()
-		self.__RequestServerStateList()
-		self.__RefreshServerStateList()
-
-	def __RequestServerStateList(self):
-		regionID = self.__GetRegionID()
-		serverID = self.__GetServerID()
-
-		try:
-			channelDict = serverInfo.REGION_DICT[regionID][serverID]["channel"]
-		except:
-			print((" __RequestServerStateList - serverInfo.REGION_DICT(%d, %d)" % (regionID, serverID)))
-			return
-
-		ServerStateChecker.Initialize();
-		for id, channelDataDict in list(channelDict.items()):
-			key=channelDataDict["key"]
-			ip=channelDataDict["ip"]
-			udp_port=channelDataDict["udp_port"]
-			ServerStateChecker.AddChannel(key, ip, udp_port)
-
-		ServerStateChecker.Request()
-
-	def __RefreshServerStateList(self):
-
-		regionID = self.__GetRegionID()
-		serverID = self.__GetServerID()
-		bakChannelID = self.channelList.GetSelectedItem()
-
-		self.channelList.ClearItem()
-
-		try:
-			channelDict = serverInfo.REGION_DICT[regionID][serverID]["channel"]
-		except:
-			print((" __RequestServerStateList - serverInfo.REGION_DICT(%d, %d)" % (regionID, serverID)))
-			return
-
-		for channelID, channelDataDict in list(channelDict.items()):
-			channelName = channelDataDict["name"]
-			channelState = channelDataDict["state"]
-			self.channelList.InsertItem(channelID, " %s %s" % (channelName, channelState))
-
-		self.channelList.SelectItem(bakChannelID-1)
-
-	def __GetChannelName(self, regionID, selServerID, selChannelID):
-		try:
-			return serverInfo.REGION_DICT[regionID][selServerID]["channel"][selChannelID]["name"]
-		except KeyError:
-			if 9==selChannelID:
-				return localeInfo.CHANNEL_PVP
-			else:
-				return localeInfo.CHANNEL_NORMAL % (selChannelID)
-
-	def NotifyChannelState(self, addrKey, state):
-		try:
-			stateName=serverInfo.STATE_DICT[state]
-		except:
-			stateName=serverInfo.STATE_NONE
-
-		regionID=self.__GetRegionID()
-		serverID=self.__GetServerID()
-		channelID=addrKey%10
-
-		try:
-			serverInfo.REGION_DICT[regionID][serverID]["channel"][channelID]["state"] = stateName
-			self.__RefreshServerStateList()
-
-		except:
-			import exception
-			exception.Abort(localeInfo.CHANNEL_NOT_FIND_INFO)
-
-	def __OnClickExitServerButton(self):
-		print("exit server")
-		self.__OpenLoginBoard()
-
-	def __OnClickSelectRegionButton(self):
-		regionID = self.__GetRegionID()
-		serverID = self.__GetServerID()
-
-		if (regionID not in serverInfo.REGION_DICT):
-			self.PopupNotifyMessage(localeInfo.CHANNEL_SELECT_REGION)
-			return
-
-		if (serverID not in serverInfo.REGION_DICT[regionID]):
-			self.PopupNotifyMessage(localeInfo.CHANNEL_SELECT_SERVER)
-			return		
-
-		self.__SaveChannelInfo()
-
-		self.serverExitButton.SetEvent(ui.__mem_func__(self.__OnClickExitServerButton))
-		self.serverExitButton.SetText(localeInfo.UI_CLOSE)
-
-		self.__RefreshServerList()
-		self.__OpenServerBoard()
-
-	def __OnClickSelectServerButton(self):
-		regionID = self.__GetRegionID()
-		serverID = self.__GetServerID()
-		channelID = self.__GetChannelID()
-
-		if (regionID not in serverInfo.REGION_DICT):
-			self.PopupNotifyMessage(localeInfo.CHANNEL_SELECT_REGION)
-			return
-
-		if (serverID not in serverInfo.REGION_DICT[regionID]):
-			self.PopupNotifyMessage(localeInfo.CHANNEL_SELECT_SERVER)
-			return
-
-		try:
-			channelDict = serverInfo.REGION_DICT[regionID][serverID]["channel"]
-		except KeyError:
-			return
-
-		try:
-			state = channelDict[channelID]["state"]
-		except KeyError:
-			self.PopupNotifyMessage(localeInfo.CHANNEL_SELECT_CHANNEL)
-			return
-
-		# Entry is prohibited if status equals FULL
-		if state == serverInfo.STATE_DICT[3]: 
-			self.PopupNotifyMessage(localeInfo.CHANNEL_NOTIFY_FULL)
-			return
-
-		self.__SaveChannelInfo()
-
-		try:
-			serverName = serverInfo.REGION_DICT[regionID][serverID]["name"]
-			channelName = serverInfo.REGION_DICT[regionID][serverID]["channel"][channelID]["name"]
-			addrKey = serverInfo.REGION_DICT[regionID][serverID]["channel"][channelID]["key"]
-		except:
-			print((" ERROR __OnClickSelectServerButton(%d, %d, %d)" % (regionID, serverID, channelID)))
-			serverName = localeInfo.CHANNEL_EMPTY_SERVER
-			channelName = localeInfo.CHANNEL_NORMAL % channelID
-
-		self.__SetServerInfo("%s, %s " % (serverName, channelName))
-
-		try:
-			ip = serverInfo.REGION_DICT[regionID][serverID]["channel"][channelID]["ip"]
-			tcp_port = serverInfo.REGION_DICT[regionID][serverID]["channel"][channelID]["tcp_port"]
-		except:
-			import exception
-			exception.Abort("LoginWindow.__OnClickSelectServerButton - server selection failed")
-
-		try:
-			account_ip = serverInfo.REGION_AUTH_SERVER_DICT[regionID][serverID]["ip"]
-			account_port = serverInfo.REGION_AUTH_SERVER_DICT[regionID][serverID]["port"]
-		except:
-			account_ip = 0
-			account_port = 0
-
-		try:
-			markKey = regionID*1000 + serverID*10
-			markAddrValue=serverInfo.MARKADDR_DICT[markKey]
-			net.SetMarkServer(markAddrValue["ip"], markAddrValue["tcp_port"])
-			app.SetGuildMarkPath(markAddrValue["mark"])
-			# GUILD_SYMBOL
-			app.SetGuildSymbolPath(markAddrValue["symbol_path"])
-			# END_OF_GUILD_SYMBOL
-
-		except:
-			import exception
-			exception.Abort("LoginWindow.__OnClickSelectServerButton - mark information missing")
-			
-		self.stream.SetConnectInfo(ip, tcp_port, account_ip, account_port)
-		if hasattr(net,"SendChannelTransfer"):
-			self.stream.channelRealm=(regionID,serverID)
-			self.stream.channelID=channelID
-		self.__OpenLoginBoard()
-
-	def __OnClickSelectConnectButton(self):
-		self.__RefreshServerList()
-		self.__OpenServerBoard()
-
-	def __OnClickLoginButton(self):
-		id = self.idEditLine.GetText()
-		pwd = self.pwdEditLine.GetText()		
-
-		if len(id)==0:
-			self.PopupNotifyMessage(localeInfo.LOGIN_INPUT_ID, self.SetIDEditLineFocus)
-			return
-
-		if len(pwd)==0:
-			self.PopupNotifyMessage(localeInfo.LOGIN_INPUT_PASSWORD, self.SetPasswordEditLineFocus)
-			return
-
-		self.__StoreSavedAccount(id)
-
-		self.Connect(id, pwd)
-	
-	def SameLogin_OpenUI(self):
-		self.stream.popupWindow.Close()
-		self.stream.popupWindow.Open(localeInfo.LOGIN_FAILURE_SAMELOGIN, 0, localeInfo.UI_OK)
+	def OnPressEscapeKey(self):
+		self.Close()
+		return True

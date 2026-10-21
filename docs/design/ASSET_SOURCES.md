@@ -1,0 +1,16 @@
+# Görsel kaynakları
+
+Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
+
+| Dosya (`m2dev-client/assets/ETC/ymir work/ui/modern/`) | Kaynak | Not |
+|---|---|---|
+| `art/login_key.jpg` | Google Gemini ile üretildi (proje sahibinin Gemini Pro hesabı, 2026-10-21) | Giriş ekranı arka planı. İstem: sisli yeşim dağlar, uçurumda pagoda, sol taraf metin için sade. |
+| `art/region_valley.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: pirinç teraslı vadi köyü. |
+| `art/region_desert.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: kızıl kanyon ve taş kapı. |
+| `art/region_snow.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: donmuş şelale ve fenerli tapınak. |
+| `art/region_volcano.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: lav nehirleri ve yıkık tapınak. |
+| `rokin2_logo.tga` | Kendi çizimimiz (`tools/ui/generate_brand_logo.py`) | Philosopher (OFL) harfi. |
+
+İstemlerde başka oyunların karakter, logo veya tarzı istenmedi; görsellerde yazı, logo ve karakter yoktur.
+Kaynak dosyalar depoya girmez (`C:\m2wt\gemini_art`); oyundaki kopyalar `tools/ui/prepare_key_art.py` ile üretilir.
+Fontlar: Nunito Sans ve Philosopher, SIL Open Font License (`m2dev-client/fonts`).

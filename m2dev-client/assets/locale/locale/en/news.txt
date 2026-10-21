@@ -1,0 +1,3 @@
+# TAG<tab>DATE<tab>TITLE<tab>TEXT  (at most 2 lines are shown)
+UPDATE	Oct 2026	New login screen	Saved accounts, channel load and a new look.
+GUIDE	Tip	Picking a channel	The RECOMMENDED tag marks the calmest channel.

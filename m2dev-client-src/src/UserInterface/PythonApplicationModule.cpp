@@ -9,6 +9,8 @@
 #include <utf8.h>
 #ifdef ENABLE_INPUT_CUSTOMIZATION
 #include <Xinput.h>
+#include <wincrypt.h>
+#pragma comment(lib, "crypt32.lib")
 #include "EterPythonLib/PythonWindowManager.h"
 #endif
 
@@ -245,6 +247,88 @@ PyObject* appGetLocalePath(PyObject* poSelf, PyObject* poArgs)
 PyObject* appGetLocalePathCommon(PyObject* poSelf, PyObject* poArgs)
 {
 	return Py_BuildValue("s", GetLocalePathCommon());
+}
+
+// Saved-account passwords: Windows DPAPI binds the ciphertext to this Windows user, so a copied
+// config file cannot be opened elsewhere. Python only ever stores the hex ciphertext.
+static DATA_BLOB SecretEntropy()
+{
+	static const char entropy[] = "Rokin2/accounts/v1";
+	DATA_BLOB blob;
+	blob.pbData = (BYTE*)entropy;
+	blob.cbData = sizeof(entropy) - 1;
+	return blob;
+}
+
+PyObject* appProtectSecret(PyObject* poSelf, PyObject* poArgs)
+{
+	char* plain;
+	if (!PyTuple_GetString(poArgs, 0, &plain))
+		return Py_BuildException();
+
+	DATA_BLOB in = { (DWORD)strlen(plain), (BYTE*)plain };
+	DATA_BLOB entropy = SecretEntropy();
+	DATA_BLOB out = {};
+	if (!CryptProtectData(&in, L"Rokin2", &entropy, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
+		return Py_BuildValue("s", "");
+
+	static const char digits[] = "0123456789abcdef";
+	std::string hex;
+	hex.reserve(out.cbData * 2);
+	for (DWORD i = 0; i < out.cbData; ++i)
+	{
+		hex.push_back(digits[out.pbData[i] >> 4]);
+		hex.push_back(digits[out.pbData[i] & 15]);
+	}
+	LocalFree(out.pbData);
+	return Py_BuildValue("s", hex.c_str());
+}
+
+static int HexDigit(char c)
+{
+	if (c >= '0' && c <= '9') return c - '0';
+	if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+	if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+	return -1;
+}
+
+PyObject* appUnprotectSecret(PyObject* poSelf, PyObject* poArgs)
+{
+	char* hex;
+	if (!PyTuple_GetString(poArgs, 0, &hex))
+		return Py_BuildException();
+
+	const size_t length = strlen(hex);
+	if (length == 0 || length % 2 != 0 || length > 8192)
+		return Py_BuildValue("s", "");
+
+	std::vector<BYTE> cipher(length / 2);
+	for (size_t i = 0; i < cipher.size(); ++i)
+	{
+		const int high = HexDigit(hex[i * 2]);
+		const int low = HexDigit(hex[i * 2 + 1]);
+		if (high < 0 || low < 0)
+			return Py_BuildValue("s", "");
+		cipher[i] = (BYTE)((high << 4) | low);
+	}
+
+	DATA_BLOB in = { (DWORD)cipher.size(), cipher.data() };
+	DATA_BLOB entropy = SecretEntropy();
+	DATA_BLOB out = {};
+	if (!CryptUnprotectData(&in, nullptr, &entropy, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
+		return Py_BuildValue("s", "");
+
+	std::string plain((const char*)out.pbData, out.cbData);
+	SecureZeroMemory(out.pbData, out.cbData);
+	LocalFree(out.pbData);
+	PyObject* result = Py_BuildValue("s", plain.c_str());
+	SecureZeroMemory(&plain[0], plain.size());
+	return result;
+}
+
+PyObject* appIsCapsLockOn(PyObject* poSelf, PyObject* poArgs)
+{
+	return Py_BuildValue("i", (GetKeyState(VK_CAPITAL) & 1) ? 1 : 0);
 }
 // END_OF_LOCALE
 
@@ -1476,6 +1560,10 @@ void initapp()
 
 		{ "ReloadLocaleConfig",			appReloadLocaleConfig,			METH_VARARGS },
 		{ "ReloadLocale",				appReloadLocale,				METH_VARARGS },
+
+		{ "ProtectSecret",				appProtectSecret,				METH_VARARGS },
+		{ "UnprotectSecret",			appUnprotectSecret,				METH_VARARGS },
+		{ "IsCapsLockOn",				appIsCapsLockOn,				METH_VARARGS },
 
 		{ NULL, NULL },
 	};

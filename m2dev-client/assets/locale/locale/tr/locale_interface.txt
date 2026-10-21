@@ -373,3 +373,37 @@ CREATE_MODERN_H_S1	Ejderha Gücü
 CREATE_MODERN_H_D1	Ejderha Yardımı ve Kutsama ile kritik vuruş ve savunma.
 CREATE_MODERN_H_S2	İyileştirme
 CREATE_MODERN_H_D2	Çabukluk, İyileştirme ve şimşek hasarı.
+LOGIN_V3_ACCOUNTS	KAYITLI HESAPLAR
+LOGIN_V3_ACCOUNTS_HINT	F1–F4 hızlı seçim
+LOGIN_V3_NO_ACCOUNTS	Giriş yaptığın hesaplar burada listelenir.
+LOGIN_V3_SAVE_ACCOUNT	Hesabı listeye kaydet
+LOGIN_V3_SAVE_PASSWORD	Şifreyi bu bilgisayarda şifreli sakla
+LOGIN_V3_DIRECT_ENTER	Doğrudan son karakterimle gir
+LOGIN_V3_CAPS	Caps Lock açık
+LOGIN_V3_SIGN_IN	GİRİŞ YAP
+LOGIN_V3_QUIT	Oyundan çık
+LOGIN_V3_HINT	Enter: giriş  ·  Tab: alan  ·  F1–F4: hesap
+LOGIN_V3_WORLD	DÜNYA
+LOGIN_V3_CHANNEL	KANAL
+LOGIN_V3_CHANNEL_NAME	Kanal %d
+LOGIN_V3_LAST_CHANNEL	Seçili: %s
+LOGIN_V3_RECOMMENDED	ÖNERİLEN
+LOGIN_V3_STATE_NORM	Normal
+LOGIN_V3_STATE_BUSY	Yoğun
+LOGIN_V3_STATE_FULL	Dolu
+LOGIN_V3_STATE_NONE	Kontrol ediliyor
+LOGIN_V3_NEWS	HABERLER
+LOGIN_V3_STEP1	ADIM 1
+LOGIN_V3_STEP2	ADIM 2
+LOGIN_V3_WORLD_TITLE	Dünya seç
+LOGIN_V3_CHANNEL_TITLE	Kanal seç
+LOGIN_V3_WORLD_NOTE	Karakterler dünyaya bağlıdır.
+LOGIN_V3_CHANNEL_COUNT	%d kanal
+LOGIN_V3_COL_CHANNEL	KANAL
+LOGIN_V3_COL_LOAD	DOLULUK
+LOGIN_V3_COL_STATE	DURUM
+LOGIN_V3_SELECTED	Seçili: %s
+LOGIN_V3_CANCEL	Vazgeç
+LOGIN_V3_USE_CHANNEL	Bu kanalı kullan
+LOGIN_V3_FORGET_Q	"%s" listeden kaldırılsın mı? Kayıtlı şifresi de silinir.
+LOGIN_V3_STATE_OFF	Kapalı

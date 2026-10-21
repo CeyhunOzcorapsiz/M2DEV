@@ -1,0 +1,3 @@
+# TAG<tab>DATE<tab>TITLE<tab>TEXT  (en fazla 2 satır gösterilir)
+GÜNCELLEME	Ekim 2026	Yeni giriş ekranı	Kayıtlı hesaplar, kanal doluluğu ve yeni görünüm.
+REHBER	İpucu	Kanal seçimi	ÖNERİLEN etiketi en sakin kanalı gösterir.

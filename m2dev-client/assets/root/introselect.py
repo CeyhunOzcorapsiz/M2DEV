@@ -182,10 +182,20 @@ class SelectCharacterWindow(ui.Window):
 		self.isLoad=1
 		self.Refresh()
 
+		# The account was accepted: now the login screen's "save account" choice is written.
+		try:
+			import accountstore
+			accountstore.CommitPending()
+		except Exception:
+			pass
+
 		if self.stream.isAutoSelect:
+			# One-shot: coming back to this screen later must not start the game again.
+			self.stream.isAutoSelect = 0
 			chrSlot=self.stream.GetCharacterSlot()
-			self.SelectSlot(chrSlot)
-			self.StartGame()
+			if 0 <= chrSlot < self.SLOT_COUNT and net.GetAccountCharacterSlotDataString(chrSlot, net.ACCOUNT_CHARACTER_SLOT_NAME):
+				self.SelectSlot(chrSlot)
+				self.StartGame()
 
 		self.HideAllFlag()
 		self.SetEmpire(net.GetEmpireID())
@@ -440,6 +450,13 @@ class SelectCharacterWindow(ui.Window):
 		self.dlgQuestion.Hide()
 
 		self.stream.SetCharacterSlot(self.slot)
+		try:
+			import accountstore
+			accountstore.SetCharacter(self.stream.id, self.slot,
+				net.GetAccountCharacterSlotDataString(self.slot, net.ACCOUNT_CHARACTER_SLOT_NAME),
+				net.GetAccountCharacterSlotDataInteger(self.slot, net.ACCOUNT_CHARACTER_SLOT_LEVEL))
+		except Exception:
+			pass
 
 		self.startIndex = self.slot
 		self.startReservingTime = app.GetTime()
