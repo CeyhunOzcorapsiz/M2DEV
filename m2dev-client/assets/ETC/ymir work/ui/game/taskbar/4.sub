@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "TaskBar.tga"
-left 184
-top 37
-right 189
-bottom 44
+image "game/taskbar/v3_key_4.tga"
+left 0
+top 0
+right 5
+bottom 7

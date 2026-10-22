@@ -162,6 +162,47 @@ def header_bar(p, part):
     return image
 
 
+def slot_well(p, size=32):
+    """Item/skill slot: dark jade well with an inner shadow, a thin edge and brass corner ticks."""
+    w = size * S
+    image = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((0, 0, w - 1, w - 1), radius=3 * S, fill=p.edge + (255,))
+    inner = (S, S, w - 1 - S, w - 1 - S)
+    for y in range(inner[1], inner[3] + 1):
+        t = (y - inner[1]) / float(inner[3] - inner[1])
+        color = tuple(int(a + (b - a) * t) for a, b in zip((7, 12, 11), (20, 31, 28)))
+        draw.line((inner[0], y, inner[2], y), fill=color + (255,))
+    shadow = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rectangle((S, S, w - 1 - S, 3 * S), fill=(0, 0, 0, 110))
+    image = Image.alpha_composite(image, shadow)
+    draw = ImageDraw.Draw(image)
+    tick = 5 * S
+    for cx, cy, dx, dy in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, w - 1, 1, -1), (w - 1, w - 1, -1, -1)):
+        draw.line((cx, cy + dy * S * 0.5, cx + dx * tick, cy + dy * S * 0.5), fill=shade(p.brass, 0.75) + (255,), width=S)
+        draw.line((cx + dx * S * 0.5, cy, cx + dx * S * 0.5, cy + dy * tick), fill=shade(p.brass, 0.75) + (255,), width=S)
+    return finish(image, (size, size))
+
+
+def tinted(atlas, box, color):
+    """A legacy glyph cut from its atlas and recoloured (alpha kept, brightness becomes the tint)."""
+    piece = Image.open(atlas).convert("RGBA").crop(box)
+    out = Image.new("RGBA", piece.size, (0, 0, 0, 0))
+    for y in range(piece.size[1]):
+        for x in range(piece.size[0]):
+            r, g, b, a = piece.getpixel((x, y))
+            k = max(r, g, b) / 255.0
+            out.putpixel((x, y), (int(color[0] * k), int(color[1] * k), int(color[2] * k), a))
+    return out
+
+
+def sub_box(sub):
+    import re
+    text = sub.read_text(encoding="latin-1")
+    v = dict((k, int(n)) for k, n in re.findall(r"(left|top|right|bottom)\s+(\d+)", text))
+    return re.search(r'image\s+"([^"]+)"', text).group(1), (v["left"], v["top"], v["right"], v["bottom"])
+
+
 def point(sub, image_name, size, version="1.0", image_path=None):
     sub.write_text('title subImage\nversion %s\nimage "%s"\nleft 0\ntop 0\nright %d\nbottom %d\n' % (version, image_path or image_name, size[0], size[1]), encoding="latin-1")
 
@@ -190,6 +231,20 @@ def main():
             point(find_ci(UI / "game/windows" / (name + ".sub")), None, (13, 13), image_path="game/windows/v3_%s.tga" % name)
     for part in ("left", "center", "right"):
         header_bar(p, part).save(UI / "pattern" / ("horizontalbar_%s.tga" % part))
+    # Slot well for every grid (inventory, quick slots, shops, storage) and the modern layouts.
+    well = slot_well(p)
+    well.save(UI / "public/v3_slot_base.tga")
+    well.save(UI / "modern/slot_base.tga")
+    point(find_ci(UI / "public/slot_base.sub"), None, (32, 32), image_path="public/v3_slot_base.tga")
+    # Quick slot key labels in brass. The legacy cut is read from the atlas until the .sub points at us.
+    for key in ("1", "2", "3", "4", "f1", "f2", "f3", "f4"):
+        sub = find_ci(UI / "game/taskbar" / (key + ".sub"))
+        image_name, box = sub_box(sub)
+        target = UI / "game/taskbar" / ("v3_key_%s.tga" % key)
+        if not image_name.startswith("game/taskbar/v3_"):
+            tinted(find_ci(UI / image_name), box, p.brass).save(target)
+        size = Image.open(target).size
+        point(sub, None, size, image_path="game/taskbar/v3_key_%s.tga" % key)
 
     # Character window labels and tabs per language (version 2.0: the image sits next to the .sub).
     for code, texts in LABELS.items():
