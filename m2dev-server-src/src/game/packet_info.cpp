@@ -5,6 +5,7 @@
 #include "common/offline_shop_info.h"
 #include "common/dungeon_journal.h"
 #include "common/material_storage.h"
+#include "common/rune_packets.h"
 #include "packet_info.h"
 
 CPacketInfo::CPacketInfo()
@@ -118,6 +119,9 @@ CPacketInfoCG::CPacketInfoCG()
     Set(SealVault::CGHeader,sizeof(SealVault::Request),"SealVault");
     Set(SealVault::CraftHeader,sizeof(SealVault::CraftRequest),"SealCraft");
     Set(SealVault::LoadoutHeader,sizeof(SealVault::LoadoutRequest),"SealLoadout");
+#ifdef ENABLE_RUNE_CIRCLE
+    Set(Rune::CGRequest,sizeof(Rune::Request),"Rune");
+#endif
 #ifdef ENABLE_EMBLEM_V2
     Set(EmblemNet::CGInput,sizeof(EmblemNet::Input),"EmblemInput");
 #endif

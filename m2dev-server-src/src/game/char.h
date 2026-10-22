@@ -9,6 +9,7 @@
 #include "common/mailbox.h"
 #include "common/inventory_sort.h"
 #include "common/seal_vault.h"
+#include "common/rune_packets.h"
 #include "common/achievements.h"
 #include "common/titles.h"
 #include "common/wardrobe.h"
@@ -1311,6 +1312,10 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		void			SealCraftRequest(const SealVault::CraftRequest& request);
 		void			SealLoadoutRequest(const SealVault::LoadoutRequest& request);
 		uint32_t		m_sealSequence = 0;
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+		void			RuneRequest(const Rune::Request& request);
+		uint32_t		m_runeSequence = 0;
 #endif
 #ifdef ENABLE_SKILL_MARKS
 		uint8_t			GetSkillMarks(uint32_t skill) const;

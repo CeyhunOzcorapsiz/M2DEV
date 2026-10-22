@@ -1,5 +1,5 @@
 #pragma once
-#include "common/rune_table.h"
+#include "rune_table.h"
 #include <array>
 #include <cstddef>
 #include <cstring>

@@ -89,6 +89,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+#include "rune_engine.h"
+#endif
 
 
 // #ifndef OS_WINDOWS
@@ -294,6 +297,10 @@ void heartbeat(LPHEART ht, int pulse)
 	if (!(pulse % MAX(1, passes_per_sec / 4))) // 250 ms server tick (K13 timing windows)
 		CEmblemEngine::instance().Pulse();
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+	if (!(pulse % MAX(1, passes_per_sec / 4))) // 250 ms (K29 burns, delayed hits, orbs)
+		CRuneEngine::instance().Pulse();
+#endif
 
 	// 약 5.08초마다
 	if (!(pulse % (passes_per_sec * 5 + 2)))
@@ -430,6 +437,9 @@ int main(int argc, char **argv)
 #endif
 #ifdef ENABLE_EMBLEM_V2
 	CEmblemEngine emblemEngine;
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+	CRuneEngine runeEngine;
 #endif
 
 

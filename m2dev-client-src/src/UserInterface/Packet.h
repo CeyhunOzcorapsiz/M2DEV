@@ -23,6 +23,7 @@
 #include "../../../m2dev-server-src/src/common/telegraph.h"
 #include "../../../m2dev-server-src/src/common/ancient_portals.h"
 #include "../../../m2dev-server-src/src/common/emblem_packets.h"
+#include "../../../m2dev-server-src/src/common/rune_packets.h"
 #include "../../../m2dev-server-src/src/common/skill_marks.h"
 #include "../../../m2dev-server-src/src/common/contracts.h"
 #include "StdAfx.h"

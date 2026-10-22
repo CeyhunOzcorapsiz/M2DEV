@@ -2124,6 +2124,18 @@
 205503	Mark Draft: Focus	Stamps one Focus family mark in a Skill Tree. Consumed on use; tradable.
 205510	Mark Ink	Needed to change a stamped mark. Exactly half of the old draft returns as Seal Dust.
 205520	Mastery Inscription	Use to give every skill of your subclass +2 effective levels (cap 50). Once per subclass. Drops in heroic dungeons.
+300001	Rune: Flint	Your critical hits burn the target for 3 s. Every crit emits a Spark. Awakened (Lv5): A dying target's burn jumps to the nearest enemy.
+300002	Rune: Chain Striker	Needs: 3 Spark. After 3 Sparks from a neighbour, lightning bounces to 3 enemies and emits an Echo. Awakened (Lv5): Every bounce gives one Spark back (at most 2).
+300003	Rune: Echo Stone	When you cast a skill, a 25% echo of it strikes 0.6 s later. Emits an Echo. Awakened (Lv5): The echo also strikes the nearest second enemy.
+300004	Rune: Harvest	Enemies you kill leave an Essence orb that restores SP when you walk over it. Emits Essence. Awakened (Lv5): Orbs are collected from 2 m away.
+300005	Rune: Essence Burst	Needs: 5 Essence. After 5 Essence from a neighbour you burst, pushing small enemies away. Emits a Pulse. Awakened (Lv5): Pushed enemies are stunned for 1.5 s (not bosses).
+300006	Rune: Mist Step	When you dodge or block you gain speed for 1.5 s. Emits a Shadow. Awakened (Lv5): Your dodge chance rises for 3 s.
+300007	Rune: Shadow Dagger	Needs: 1 Shadow. A Shadow from a neighbour drives a two-hit dagger into the target's back; a crit emits a Spark. Awakened (Lv5): If the target dies the dagger moves to the nearest enemy.
+300008	Rune: Pull Stone	Needs: 1 Echo. An Echo from a neighbour pulls small enemies around the target onto it. Awakened (Lv5): Pulled enemies take 15% more damage for 3 s.
+300009	Rune: Pulse Shield	Needs: 1 Pulse. A Pulse from a neighbour shields your party for 4 s (6% of max HP). Awakened (Lv5): A broken shield strikes back at the attacker.
+300101	Rune: Split Mirror	Skill rune: a single-target skill splits onto a second target at 60%.
+300102	Rune: Flood	Skill rune: the skill also sends a wave forward.
+300103	Rune: Seal Ring	Skill rune: leaves a 4 s ring at the target; enemies inside are slowed and kills inside count twice for Essence.
 711151	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711152	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711153	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.

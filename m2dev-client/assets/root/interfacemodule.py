@@ -378,6 +378,9 @@ class Interface(object):
 		if getattr(self,"wndSealVault",None):
 			self.wndSealVault.Destroy()
 			self.wndSealVault=None
+		if getattr(self,"wndRuneCircle",None):
+			self.wndRuneCircle.Hide()
+			self.wndRuneCircle=None
 		if getattr(self,"wndAchievement",None):
 			self.wndAchievement.Destroy()
 			self.wndAchievement=None
@@ -1158,6 +1161,26 @@ class Interface(object):
 
 	def OnSealVault(self,*args):
 		if getattr(self,"wndSealVault",None):self.wndSealVault.Receive(*args)
+
+	# Rün Çemberi (K29)
+	def ToggleRuneCircleWindow(self):
+		if not getattr(app,"ENABLE_RUNE_CIRCLE",False) or player.IsObserverMode():return
+		if not getattr(self,"wndRuneCircle",None):
+			import uirunecircle
+			self.wndRuneCircle=uirunecircle.RuneCircleWindow()
+			if getattr(self,"runeState",None):self.wndRuneCircle.OnState(self.runeState)
+		if self.wndRuneCircle.IsShow():self.wndRuneCircle.Close()
+		else:self.wndRuneCircle.Open()
+
+	def OnRuneResult(self,*args):
+		if getattr(self,"wndRuneCircle",None):self.wndRuneCircle.OnResult(*args)
+
+	def OnRuneState(self,slots):
+		self.runeState=slots
+		if getattr(self,"wndRuneCircle",None):self.wndRuneCircle.OnState(slots)
+
+	def OnRuneFx(self,action,slot,vid,x,y,radius):
+		pass  # rune effects get their own VFX set (K19 layers); the server already resolved the hit
 
 	def _AchievementWindow(self):
 		if not getattr(self,"wndAchievement",None):

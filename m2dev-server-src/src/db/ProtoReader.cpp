@@ -127,7 +127,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 	static string arSub28[] = { "COSTUME_BODY", "COSTUME_HAIR" };
 	static string arSub29[] = { "DS_SLOT1", "DS_SLOT2", "DS_SLOT3", "DS_SLOT4", "DS_SLOT5", "DS_SLOT6" };
 	static string arSub31[] = { "EXTRACT_DRAGON_SOUL", "EXTRACT_DRAGON_HEART" };
-	static string arSub35[] = { "SEAL_SCHOOL", "SEAL_OATH", "SEAL_MEMORY", "SEAL_COMPANION" };
+	static string arSub35[] = { "SEAL_SCHOOL", "SEAL_OATH", "SEAL_MEMORY", "SEAL_COMPANION", "SEAL_RUNE", "SEAL_SKILL_RUNE" };
 	
 	static string* arSubType[] = {0,	//0
 		arSub1,		//1

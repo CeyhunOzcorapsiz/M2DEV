@@ -3738,6 +3738,16 @@ int CInputMain::HandleSealLoadout(LPDESC desc,const char* data){
     if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->SealLoadoutRequest(request);
     return 0;
 }
+#ifdef ENABLE_RUNE_CIRCLE
+int CInputMain::HandleRune(LPDESC desc,const char* data){
+    uint16_t length=0;memcpy(&length,data+2,sizeof(length));
+    if(length!=sizeof(Rune::Request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    Rune::Request request;memcpy(&request,data,sizeof(request));
+    if(!Rune::Valid(request)){desc->SetPhase(PHASE_CLOSE);return 0;}
+    if(auto* ch=desc->GetCharacter())if(desc->IsPhase(PHASE_GAME))ch->RuneRequest(request);
+    return 0;
+}
+#endif
 #endif
 #ifdef ENABLE_EMBLEM_V2
 int CInputMain::HandleEmblemInput(LPDESC desc,const char* data){
@@ -3846,6 +3856,9 @@ void CInputMain::RegisterHandlers()
     reg(SealVault::CGHeader,&CInputMain::HandleSealVault,true);
     reg(SealVault::CraftHeader,&CInputMain::HandleSealCraft,true);
     reg(SealVault::LoadoutHeader,&CInputMain::HandleSealLoadout,true);
+#ifdef ENABLE_RUNE_CIRCLE
+    reg(Rune::CGRequest,&CInputMain::HandleRune,true);
+#endif
 #ifdef ENABLE_EMBLEM_V2
     reg(EmblemNet::CGInput,&CInputMain::HandleEmblemInput,true);
 #endif

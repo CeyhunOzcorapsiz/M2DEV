@@ -1881,6 +1881,11 @@ void initapp()
 #else
     PyModule_AddIntConstant(poModule,"ENABLE_SEAL_VAULT",0);
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+    PyModule_AddIntConstant(poModule,"ENABLE_RUNE_CIRCLE",1);
+#else
+    PyModule_AddIntConstant(poModule,"ENABLE_RUNE_CIRCLE",0);
+#endif
 #ifdef ENABLE_INVENTORY_SORT
     PyModule_AddIntConstant(poModule,"ENABLE_INVENTORY_SORT",1);
 #else

@@ -827,6 +827,11 @@ void CPythonNetworkStream::RegisterGameHandlers()
     h[EmblemNet::GCState]={&CPythonNetworkStream::RecvEmblemState,sizeof(EmblemNet::State),false};
     h[EmblemNet::GCVfx]={&CPythonNetworkStream::RecvEmblemVfx,sizeof(EmblemNet::Vfx),false};
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+    h[Rune::GCResult]={&CPythonNetworkStream::RecvRuneResult,sizeof(Rune::Result),false};
+    h[Rune::GCState]={&CPythonNetworkStream::RecvRuneState,sizeof(Rune::State),false};
+    h[Rune::GCFx]={&CPythonNetworkStream::RecvRuneFx,sizeof(Rune::Fx),false};
+#endif
 #endif
 #ifdef ENABLE_MAILBOX
     h[Mailbox::GCHeader]={&CPythonNetworkStream::RecvMailbox,sizeof(Mailbox::Result),false};

@@ -30,6 +30,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+#include "rune_engine.h"
+#endif
 
 
 extern int test_server;
@@ -2687,6 +2690,10 @@ bool CHARACTER::UseSkill(DWORD dwVnum, LPCHARACTER pkVictim, bool bUseGrandMaste
 	// The cast is accepted and paid: school cores react after the legacy skill resolved.
 	if (IsPC())
 		CEmblemEngine::instance().OnSkillCast(this, dwVnum, pkVictim);
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+	if (IsPC())
+		CRuneEngine::instance().OnSkillCast(this, dwVnum, pkVictim);
 #endif
 
 	return true;

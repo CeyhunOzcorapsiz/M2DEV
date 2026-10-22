@@ -16,6 +16,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+#include "rune_engine.h"
+#endif
 #include "questevent.h"
 
 CDungeon::CDungeon(IdType id, long lOriginalMapIndex, long lMapIndex)
@@ -1207,6 +1210,11 @@ void CDungeon::IncKillCount(LPCHARACTER pkKiller, LPCHARACTER pkVictim)
 		for (LPCHARACTER member : m_set_pkCharacter)
 			if (member && member->IsPC())
 				CEmblemEngine::instance().OnStageCleared(member, inTime);
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+		for (LPCHARACTER member : m_set_pkCharacter)
+			if (member && member->IsPC())
+				CRuneEngine::instance().OnStageCleared(member);
 #endif
 		// K17: 1.5 s after the goal the quest's server timer starts the next stage by itself.
 		if (!m_goalTimer.empty())

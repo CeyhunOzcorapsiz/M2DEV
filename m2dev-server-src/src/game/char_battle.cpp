@@ -39,6 +39,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+#include "rune_engine.h"
+#endif
 #ifdef ENABLE_DEV_TEST_LAB
 #include "dev_test_lab.h"
 #endif
@@ -1280,6 +1283,12 @@ void CHARACTER::Dead(LPCHARACTER pkKiller, bool bImmediateDead)
 #endif
 	if (IsDead())
 		return;
+#ifdef ENABLE_RUNE_CIRCLE
+	if (IsPC())
+		CRuneEngine::instance().Clear(this);
+	else if (pkKiller && pkKiller->IsPC())
+		CRuneEngine::instance().OnKill(pkKiller, this);
+#endif
 
 	{
 		if (IsHorseRiding())
@@ -1786,6 +1795,12 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 	else if (IsPC() && pAttacker != this && !pAttacker->IsPC())
 		dam = CEmblemEngine::instance().OnTakeDamage(this, pAttacker, dam, type);
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+	if (pAttacker->IsPC() && !IsPC())
+		dam = CRuneEngine::instance().OnDealDamage(pAttacker, this, dam);
+	else if (IsPC() && pAttacker != this && !pAttacker->IsPC())
+		dam = CRuneEngine::instance().OnTakeDamage(this, pAttacker, dam);
+#endif
 #ifdef ENABLE_DEV_TEST_LAB
 	if (pAttacker->IsPC() && !IsPC())
 		CDevTestLabManager::instance().OnDamageDealt(pAttacker, this, dam);
@@ -2030,6 +2045,10 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 				}
 
 				SendDamagePacket(pAttacker, 0, DAMAGE_BLOCK);
+#ifdef ENABLE_RUNE_CIRCLE
+				if (IsPC())
+					CRuneEngine::instance().OnDodgeOrBlock(this);
+#endif
 				return false;
 			}
 		}
@@ -2045,6 +2064,10 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 				}
 
 				SendDamagePacket(pAttacker, 0, DAMAGE_DODGE);
+#ifdef ENABLE_RUNE_CIRCLE
+				if (IsPC())
+					CRuneEngine::instance().OnDodgeOrBlock(this);
+#endif
 				return false;
 			}
 		}
@@ -2433,6 +2456,10 @@ bool CHARACTER::Damage(LPCHARACTER pAttacker, int dam, EDamageType type) // retu
 
 		if (IsCritical == true)
 			damageFlag |= DAMAGE_CRITICAL;
+#ifdef ENABLE_RUNE_CIRCLE
+		if (IsCritical && pAttacker->IsPC() && !IsPC() && !CRuneEngine::instance().Busy())
+			CRuneEngine::instance().OnCrit(pAttacker, this);
+#endif
 
 		if (IsPenetrate == true)
 			damageFlag |= DAMAGE_PENETRATE;

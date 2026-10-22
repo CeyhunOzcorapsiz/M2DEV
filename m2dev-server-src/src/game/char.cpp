@@ -64,6 +64,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+#include "rune_engine.h"
+#endif
 #ifdef ENABLE_DEV_TEST_LAB
 #include "dev_test_lab.h"
 #endif
@@ -425,6 +428,10 @@ void CHARACTER::Destroy()
 #ifdef ENABLE_EMBLEM_V2
 	if (IsPC())
 		CEmblemEngine::instance().Remove(this);
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+	if (IsPC())
+		CRuneEngine::instance().Remove(this);
 #endif
 #ifdef ENABLE_DEV_TEST_LAB
 	if (IsPC())

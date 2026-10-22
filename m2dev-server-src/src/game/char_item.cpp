@@ -461,7 +461,7 @@ void CHARACTER::SetItem(TItemPos Cell, LPITEM pItem)
 LPITEM CHARACTER::GetWear(BYTE bCell) const
 {
 	// > WEAR_MAX_NUM : 용혼석 슬롯들.
-	if (bCell >= WEAR_MAX_NUM + MAX((DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX, (DWORD)(SealVault::Enabled ? SealVault::SlotCount : 0)))
+	if (bCell >= WEAR_MAX_NUM + MAX((DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX, (DWORD)(SealVault::Enabled ? SealVault::WearCells : 0)))
 	{
 		sys_err("CHARACTER::GetWear: invalid wear cell %d", bCell);
 		return NULL;
@@ -473,7 +473,7 @@ LPITEM CHARACTER::GetWear(BYTE bCell) const
 void CHARACTER::SetWear(BYTE bCell, LPITEM item)
 {
 	// > WEAR_MAX_NUM : 용혼석 슬롯들.
-	if (bCell >= WEAR_MAX_NUM + MAX((DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX, (DWORD)(SealVault::Enabled ? SealVault::SlotCount : 0)))
+	if (bCell >= WEAR_MAX_NUM + MAX((DWORD)DRAGON_SOUL_DECK_MAX_NUM * (DWORD)DS_SLOT_MAX, (DWORD)(SealVault::Enabled ? SealVault::WearCells : 0)))
 	{
 		sys_err("CHARACTER::SetItem: invalid item cell %d", bCell);
 		return;
@@ -5592,7 +5592,7 @@ bool CHARACTER::MoveItem(TItemPos Cell, TItemPos DestCell, BYTE count)
 	{
 		const auto sealSlot = [](const TItemPos& pos) {
 			return (pos.window_type == INVENTORY || pos.window_type == EQUIPMENT) && pos.cell >= INVENTORY_MAX_NUM + WEAR_MAX_NUM &&
-				pos.cell < INVENTORY_MAX_NUM + WEAR_MAX_NUM + SealVault::SlotCount;
+				pos.cell < INVENTORY_MAX_NUM + WEAR_MAX_NUM + SealVault::WearCells;
 		};
 		if (sealSlot(Cell) || sealSlot(DestCell))
 			return false;

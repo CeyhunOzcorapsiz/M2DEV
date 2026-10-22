@@ -150,6 +150,9 @@ class CInputMain : public CInputProcessor
         int HandleSealVault(LPDESC,const char*);
         int HandleSealCraft(LPDESC,const char*);
         int HandleSealLoadout(LPDESC,const char*);
+#ifdef ENABLE_RUNE_CIRCLE
+        int HandleRune(LPDESC,const char*);
+#endif
 #ifdef ENABLE_EMBLEM_V2
         int HandleEmblemInput(LPDESC,const char*);
 #endif

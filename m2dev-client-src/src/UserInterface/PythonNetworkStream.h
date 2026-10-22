@@ -223,6 +223,12 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 #endif
         bool RecvSealVault();
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+        bool SendRune(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot);
+        bool RecvRuneResult();
+        bool RecvRuneState();
+        bool RecvRuneFx();
+#endif
 #ifdef ENABLE_MAILBOX
         bool SendMailbox(const Mailbox::Request&);
         bool RecvMailbox();

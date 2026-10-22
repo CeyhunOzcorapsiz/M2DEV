@@ -861,7 +861,7 @@ bool CItem::EquipTo(LPCHARACTER ch, BYTE bWearCell)
 	// 용혼석 슬롯 index는 WEAR_MAX_NUM 보다 큼.
 	if (IsSeal())
 	{
-		if (bWearCell < WEAR_MAX_NUM || bWearCell >= WEAR_MAX_NUM + SealVault::SlotCount)
+		if (bWearCell < WEAR_MAX_NUM || bWearCell >= WEAR_MAX_NUM + SealVault::WearCells)
 		{
 			sys_err("EquipTo: invalid seal cell (this: #%d %s cell: %d)", GetOriginalVnum(), GetName(), bWearCell - WEAR_MAX_NUM);
 			return false;

@@ -11,6 +11,9 @@
 #ifdef ENABLE_EMBLEM_V2
 #include "emblem_engine.h"
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+#include "rune_engine.h"
+#endif
 #include "char.h"
 #include "char_manager.h"
 #include "cmd.h"
@@ -576,6 +579,9 @@ void CInputLogin::Entergame(LPDESC d, const char * data)
 	ch->StartCheckSpeedHackEvent();
 #ifdef ENABLE_EMBLEM_V2
 	CEmblemEngine::instance().Refresh(ch);
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+	CRuneEngine::instance().Refresh(ch);
 #endif
 #ifdef ENABLE_SKILL_MARKS
 	ch->LoadSkillMarks();

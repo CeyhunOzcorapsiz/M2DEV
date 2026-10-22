@@ -5190,6 +5190,33 @@ bool CPythonNetworkStream::RecvAchievement(){
     return true;
 }
 #endif
+#ifdef ENABLE_RUNE_CIRCLE
+bool CPythonNetworkStream::SendRune(uint8_t action,uint32_t sequence,uint16_t cell,uint8_t slot){
+    Rune::Request request{};request.action=action;request.sequence=sequence;request.cell=cell;request.slot=slot;
+    return m_strPhase=="Game" && Rune::Valid(request) && Send(sizeof(request),&request);
+}
+bool CPythonNetworkStream::RecvRuneResult(){
+    Rune::Result result{};if(!Recv(sizeof(result),&result))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_RuneResult",
+        Py_BuildValue("(Iiii)",result.sequence,int(result.action),int(result.status),int(result.slot)));
+    return true;
+}
+// 12 slots: 0..5 circle (rune, level, signals collected, cooldown ms), 6..11 skill runes.
+bool CPythonNetworkStream::RecvRuneState(){
+    Rune::State st{};if(!Recv(sizeof(st),&st))return false;
+    PyObject* slots=PyTuple_New(Rune::WearSlots);
+    for(int i=0;i<Rune::WearSlots;++i)
+        PyTuple_SetItem(slots,i,Py_BuildValue("(iiii)",int(st.slot[i].rune),int(st.slot[i].level),int(st.slot[i].counter),int(st.slot[i].cooldown)));
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_RuneState",Py_BuildValue("(N)",slots));
+    return true;
+}
+bool CPythonNetworkStream::RecvRuneFx(){
+    Rune::Fx fx{};if(!Recv(sizeof(fx),&fx))return false;
+    PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_RuneFx",
+        Py_BuildValue("(iiIiii)",int(fx.action),int(fx.slot),fx.vid,int(fx.x),int(fx.y),int(fx.radius)));
+    return true;
+}
+#endif
 bool CPythonNetworkStream::RecvSealVault(){
     uint16_t frame[2]{};if(!Peek(sizeof(frame),frame))return false;
     if(frame[0]!=SealVault::GCHeader || frame[1]!=sizeof(SealVault::Result)){ClearRecvBuffer();return false;}

@@ -6036,6 +6036,18 @@ VNUM	LOCALE_NAME
 60087	Çırak Mor İksir(B)
 60088	Çırak Oyma Taş
 60089	Çırak Zırhlı At Kitabı
+300001	Rün: Çakmak
+300002	Rün: Zincir Çarpan
+300003	Rün: Yankı Taşı
+300004	Rün: Hasat
+300005	Rün: Öz Patlaması
+300006	Rün: Sis Adımı
+300007	Rün: Gölge Hançer
+300008	Rün: Çekim Taşı
+300009	Rün: Nabız Kalkanı
+300101	Rün: Kırık Ayna
+300102	Rün: Taşkın
+300103	Rün: Mühür Halkası
 1205000	Çırak Kızıl Tempo Çekirdeği
 1205020	Çırak Fay Hattı Çekirdeği
 1205040	Çırak Gölge Eş Çekirdeği

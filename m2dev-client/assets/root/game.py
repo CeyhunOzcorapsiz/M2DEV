@@ -2175,6 +2175,15 @@ class GameWindow(ui.ScriptWindow):
 	def BINARY_SealVault(self,*args):
 		if self.interface: self.interface.OnSealVault(*args)
 
+	def BINARY_RuneResult(self,*args):
+		if self.interface: self.interface.OnRuneResult(*args)
+
+	def BINARY_RuneState(self,slots):
+		if self.interface: self.interface.OnRuneState(slots)
+
+	def BINARY_RuneFx(self,*args):
+		if self.interface: self.interface.OnRuneFx(*args)
+
 	def BINARY_Achievement(self,*args):
 		if self.interface: self.interface.OnAchievement(*args)
 

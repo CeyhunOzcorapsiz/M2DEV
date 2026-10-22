@@ -13,6 +13,13 @@ constexpr uint8_t Enabled=0;
 #endif
 constexpr uint16_t CGHeader=0x0360,GCHeader=0x0361;
 constexpr uint8_t SlotCount=14;
+// Rune circle (K29) wears in the cells right after the seals: 6 circle + 6 skill runes.
+#ifdef ENABLE_RUNE_CIRCLE
+constexpr uint8_t RuneWearCells=12;
+#else
+constexpr uint8_t RuneWearCells=0;
+#endif
+constexpr uint8_t WearCells=SlotCount+RuneWearCells;
 // slot index -> wear cell = WEAR_MAX_NUM + index
 enum Category:uint8_t {School=0,Oath=1,Memory=2,Companion=3};
 constexpr Category SlotCategory(uint8_t slot){return slot<6?School:slot<9?Oath:slot<13?Memory:Companion;}

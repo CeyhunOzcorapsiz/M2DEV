@@ -85,6 +85,8 @@ enum ESealSubTypes
 	SEAL_OATH,
 	SEAL_MEMORY,
 	SEAL_COMPANION,
+	SEAL_RUNE,			// Rün Çemberi rune (K29), wears in the circle
+	SEAL_SKILL_RUNE,	// rune that reshapes one attack skill (K29)
 	SEAL_SUBTYPE_MAX
 };
 

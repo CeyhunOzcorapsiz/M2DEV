@@ -2289,6 +2289,18 @@
 205503	Damga Taslağı: Odak	Hüner Ağacı'nda Odak ailesinden bir damga basar (Ekol Damgası). Basınca tükenir; satılabilir.
 205510	Hüner Mürekkebi	Basılmış bir damgayı değiştirmek için gerekir. Eski taslağın yarısı kesin olarak Mühür Tozu olarak döner.
 205520	Ustalık Yazıtı	Kullanınca alt sınıfının bütün becerileri +2 seviye güçte vurur (etkin tavan 50). Alt sınıf başına bir kez. Kahraman zindanında düşer.
+300001	Rün: Çakmak	Kritik vuruşunda hedef 3 sn yanar. Her kritik bir Kıvılcım yayar. Uyanış (Sv5): Ölen hedefin yanığı en yakın düşmana geçer.
+300002	Rün: Zincir Çarpan	Girdi: 3 Kıvılcım. Komşudan 3 Kıvılcım gelince 3 düşmana seken bir yıldırım çıkar ve Yankı yayar. Uyanış (Sv5): Seken her hedef 1 Kıvılcım geri verir (en fazla 2).
+300003	Rün: Yankı Taşı	Beceri kullandığında becerinin %25 güçte yankısı 0,6 sn sonra vurur. Yankı yayar. Uyanış (Sv5): Yankı en yakın ikinci düşmana da vurur.
+300004	Rün: Hasat	Öldürdüğün düşman yerde bir Öz küresi bırakır; üstünden geçince SP verir. Öz yayar. Uyanış (Sv5): Küreler 2 m içinden kendiliğinden toplanır.
+300005	Rün: Öz Patlaması	Girdi: 5 Öz. Komşudan 5 Öz gelince çevrende patlama olur, küçük düşmanlar itilir. Nabız yayar. Uyanış (Sv5): İtilen düşmanlar 1,5 sn sersemler (boss hariç).
+300006	Rün: Sis Adımı	Kaçındığında veya blokladığında 1,5 sn hızlanırsın. Gölge yayar. Uyanış (Sv5): 3 sn boyunca kaçınma şansın artar.
+300007	Rün: Gölge Hançer	Girdi: 1 Gölge. Komşudan Gölge gelince hedefin arkasından iki vuruşluk hançer saplanır; kritikse Kıvılcım yayar. Uyanış (Sv5): Hedef ölürse hançer en yakın düşmana geçer.
+300008	Rün: Çekim Taşı	Girdi: 1 Yankı. Komşudan Yankı gelince hedefin çevresindeki küçük düşmanlar ona çekilir. Uyanış (Sv5): Çekilen düşmanlar 3 sn %15 fazla hasar alır.
+300009	Rün: Nabız Kalkanı	Girdi: 1 Nabız. Komşudan Nabız gelince partine 4 sn kalkan (maks. HP'nin %6'sı). Uyanış (Sv5): Kalkan kırılınca saldırana geri vurur.
+300101	Rün: Kırık Ayna	Beceri rünü: tek hedefe vuran beceri ikinci bir hedefe %60 güçle bölünür.
+300102	Rün: Taşkın	Beceri rünü: beceri ileri doğru bir dalga da gönderir.
+300103	Rün: Mühür Halkası	Beceri rünü: hedefin yerine 4 sn halka bırakır; içindeki düşmanlar yavaşlar, halkada öldürülenler 2 Öz verir.
 711151	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711152	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711153	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
