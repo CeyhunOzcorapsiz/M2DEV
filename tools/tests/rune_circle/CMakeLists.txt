@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.19)
+project(rune_circle_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(rune_rules_tests "${CMAKE_CURRENT_SOURCE_DIR}/rules_tests.cpp")
+target_compile_features(rune_rules_tests PRIVATE cxx_std_17)
+target_include_directories(rune_rules_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME rune_rules COMMAND rune_rules_tests)

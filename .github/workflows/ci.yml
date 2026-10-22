@@ -92,6 +92,8 @@ jobs:
             /rokin2-unity/Assets/Scripts/Game/DungeonBalanceSystem.cs
             /rokin2-unity/Assets/Scripts/Localization/
             /rokin2-unity/Assets/Scripts/Protocol/
+            /docs/design/runes/
+            /tools/emblem/compile_runes.py
             /tools/emblem_sim.py
             /tools/retirement/
             /tools/starter/
@@ -102,6 +104,7 @@ jobs:
             /tools/tests/dev_test_lab/
             /tools/tests/dungeon_flow/
             /tools/tests/emblem_engine/
+            /tools/tests/rune_circle/
             /tools/tests/event_calendar/
             /tools/tests/global_readiness/
             /tools/tests/inventory_sort/
@@ -192,6 +195,12 @@ jobs:
           cmake --build /tmp/emblem-tests --parallel 2
           ctest --test-dir /tmp/emblem-tests --output-on-failure
           python3 tools/emblem_sim.py --check
+      - name: Rune circle rules
+        run: |
+          python3 tools/emblem/compile_runes.py --check
+          cmake -S tools/tests/rune_circle -B /tmp/rune-tests -G Ninja
+          cmake --build /tmp/rune-tests --parallel 2
+          ctest --test-dir /tmp/rune-tests --output-on-failure
       - name: Client UI checks
         run: |
           python3 tools/tests/ui/early_hide_check.py
