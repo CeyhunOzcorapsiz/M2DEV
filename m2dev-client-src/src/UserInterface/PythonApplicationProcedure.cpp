@@ -328,6 +328,11 @@ LRESULT CPythonApplication::WindowProcedure(HWND hWnd, UINT uiMsg, WPARAM wParam
 			break;
 
 		case WM_SETCURSOR:
+#ifdef ENABLE_WINDOW_RESIZE
+			// Over the frame and title bar Windows shows its own resize/move arrows.
+			if (m_isWindowed && LOWORD(lParam) != HTCLIENT)
+				break;
+#endif
 			if (IsActive())
 			{
 				if (m_bCursorVisible && CURSOR_MODE_HARDWARE == m_iCursorMode)
