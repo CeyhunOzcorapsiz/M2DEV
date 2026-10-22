@@ -184,6 +184,43 @@ def slot_well(p, size=32):
     return finish(image, (size, size))
 
 
+SKILL_COLUMNS = (4, 41, 78, 116, 153, 190)   # slot x on skill_board.sub (characterwindow.py slot x + 3)
+SKILL_ROWS = (4, 40, 76, 112)
+
+
+def skill_board(p, well, size=(227, 152)):
+    """Skill page backdrop: wells under the 24 skill slots, brass chevrons from grade to grade and a
+    divider between the two skill groups."""
+    w, h = size[0] * S, size[1] * S
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((0, 0, w - 1, h - 1), radius=5 * S, fill=p.canvas + (200,), outline=p.edge + (255,), width=S)
+    middle = (SKILL_COLUMNS[2] + 32 + SKILL_COLUMNS[3]) / 2.0 * S
+    draw.line((middle, 6 * S, middle, h - 6 * S), fill=shade(p.brass, 0.5) + (255,), width=S)
+    for row in SKILL_ROWS:
+        cy = (row + 16) * S
+        for left, right in ((0, 1), (1, 2), (3, 4), (4, 5)):
+            x0 = (SKILL_COLUMNS[left] + 32) * S
+            x1 = SKILL_COLUMNS[right] * S
+            cx = (x0 + x1) / 2.0
+            d = 2.2 * S
+            draw.polygon([(cx - d * 0.6, cy - d), (cx + d * 0.8, cy), (cx - d * 0.6, cy + d)], fill=shade(p.brass, 0.85) + (255,))
+    image = image.resize(size, Image.LANCZOS)
+    for row in SKILL_ROWS:
+        for col in SKILL_COLUMNS:
+            image.alpha_composite(well, (col, row))
+    return image
+
+
+def pill_tab(p, size, state):
+    """Small group tab (skill groups): 01 resting, 02 hover, 03 selected."""
+    image, draw = canvas_of(size)
+    fill = {"01": p.canvas, "02": p.raised, "03": p.raised}[state]
+    edge = {"01": p.edge, "02": shade(p.brass, 0.7), "03": p.brass}[state]
+    draw.rounded_rectangle((0, 0, size[0] * S - 1, size[1] * S - 1), radius=size[1] * S / 2.0, fill=fill + (245,), outline=edge + (255,), width=S)
+    return finish(image, size)
+
+
 def tinted(atlas, box, color):
     """A legacy glyph cut from its atlas and recoloured (alpha kept, brightness becomes the tint)."""
     piece = Image.open(atlas).convert("RGBA").crop(box)
@@ -236,6 +273,12 @@ def main():
     well.save(UI / "public/v3_slot_base.tga")
     well.save(UI / "modern/slot_base.tga")
     point(find_ci(UI / "public/slot_base.sub"), None, (32, 32), image_path="public/v3_slot_base.tga")
+    skill_board(p, well).save(UI / "game/windows/v3_skill_board.tga")
+    point(find_ci(UI / "game/windows/skill_board.sub"), None, (227, 152), image_path="game/windows/v3_skill_board.tga")
+    for state in ("01", "02", "03"):
+        name = "skill_tab_button_%s" % state
+        pill_tab(p, (43, 16), state).save(UI / "game/windows" / ("v3_%s.tga" % name))
+        point(find_ci(UI / "game/windows" / (name + ".sub")), None, (43, 16), image_path="game/windows/v3_%s.tga" % name)
     # Quick slot key labels in brass. The legacy cut is read from the atlas until the .sub points at us.
     for key in ("1", "2", "3", "4", "f1", "f2", "f3", "f4"):
         sub = find_ci(UI / "game/taskbar" / (key + ".sub"))

@@ -153,10 +153,13 @@ def taskbar_button(glyph, panel, brass, text, size=32):
     return images
 
 
-def small_button(glyph, panel, brass, text, size=(20, 18)):
-    """Chat bar buttons: rounded rectangle with a small glyph."""
+def small_button(glyph, panel, brass, text, size=(20, 18), disabled=False):
+    """Chat bar and messenger buttons: rounded rectangle with a small glyph."""
     images = {}
-    for state, fill_k, ink_k in (("default", 1.0, 0.9), ("over", 1.35, 1.05), ("down", 0.75, 0.8)):
+    looks = [("default", 1.0, 0.9), ("over", 1.35, 1.05), ("down", 0.75, 0.8)]
+    if disabled:
+        looks.append(("disabled", 0.8, 0.45))
+    for state, fill_k, ink_k in looks:
         w, h = size[0] * S, size[1] * S
         image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
@@ -172,6 +175,21 @@ def small_button(glyph, panel, brass, text, size=(20, 18)):
         elif glyph == "log":
             for k in (-0.6, 0.0, 0.6):
                 draw.line((cx - g * 1.1, cy + g * k, cx + g * 1.1, cy + g * k), fill=ink, width=lw)
+        elif glyph in ("add_friend", "remove_friend"):
+            hx = cx - g * 0.45
+            draw.ellipse((hx - g * 0.42, cy - g * 1.05, hx + g * 0.42, cy - g * 0.2), fill=ink)
+            draw.pieslice((hx - g * 0.8, cy - g * 0.05, hx + g * 0.8, cy + g * 1.5), 180, 360, fill=ink)
+            mx, my, m = cx + g * 0.85, cy - g * 0.2, g * 0.45
+            if glyph == "add_friend":
+                draw.line((mx - m, my, mx + m, my), fill=ink, width=lw)
+                draw.line((mx, my - m, mx, my + m), fill=ink, width=lw)
+            else:
+                draw.line((mx - m, my - m, mx + m, my + m), fill=ink, width=lw)
+                draw.line((mx - m, my + m, mx + m, my - m), fill=ink, width=lw)
+        elif glyph == "guild":
+            draw.line((cx - g * 0.8, cy - g * 1.1, cx - g * 0.8, cy + g * 1.1), fill=ink, width=lw)
+            draw.polygon([(cx - g * 0.8, cy - g * 1.0), (cx + g * 1.0, cy - g * 1.0), (cx + g * 0.55, cy - g * 0.45),
+                          (cx + g * 1.0, cy + g * 0.1), (cx - g * 0.8, cy + g * 0.1)], fill=ink)
         elif glyph == "ignore":
             draw.ellipse((cx - g, cy - g, cx + g, cy + g), outline=ink, width=lw)
             draw.line((cx - g * 0.7, cy + g * 0.7, cx + g * 0.7, cy - g * 0.7), fill=ink, width=lw)
@@ -400,10 +418,41 @@ def vitals_set(canvas, panel, brass):
     vitals_medal(brass, over=True).save(OUTPUT / "hud_vitals_medal_over.tga")
 
 
-def point_sub(sub_name, image_name, size):
+def point_sub(sub_name, image_name, size, folder="taskbar"):
     """Points a legacy sprite definition at our image (the whole image, no atlas offsets).
     Version 1.0 sprites resolve their image from d:/ymir work/ui/."""
-    (TASKBAR / sub_name).write_text('title subImage\nversion 1.0\nimage "game/taskbar/%s"\nleft 0\ntop 0\nright %d\nbottom %d\n' % (image_name, size[0], size[1]), encoding="latin-1")
+    (TASKBAR.parent / folder / sub_name).write_text('title subImage\nversion 1.0\nimage "game/%s/%s"\nleft 0\ntop 0\nright %d\nbottom %d\n' % (folder, image_name, size[0], size[1]), encoding="latin-1")
+
+
+def list_mark(kind, brass, text, size):
+    """Messenger list markers: online / offline dots, open / closed group chevrons."""
+    w, h = size[0] * S, size[1] * S
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    cx, cy, g = w / 2.0, h / 2.0, min(w, h) * 0.24
+    if kind == "online":
+        draw.ellipse((cx - g * 1.25, cy - g * 1.25, cx + g * 1.25, cy + g * 1.25), fill=(30, 70, 60, 255))
+        draw.ellipse((cx - g, cy - g, cx + g, cy + g), fill=(110, 220, 180, 255))
+    elif kind == "offline":
+        draw.ellipse((cx - g, cy - g, cx + g, cy + g), outline=shade(text, 0.5) + (255,), width=int(1.3 * S))
+    elif kind == "open":
+        draw.polygon([(cx - g * 1.2, cy - g * 0.6), (cx + g * 1.2, cy - g * 0.6), (cx, cy + g * 0.9)], fill=brass + (255,))
+    else:
+        draw.polygon([(cx - g * 0.6, cy - g * 1.2), (cx + g * 0.9, cy), (cx - g * 0.6, cy + g * 1.2)], fill=brass + (255,))
+    return image.resize(size, Image.LANCZOS)
+
+
+def messenger_set(panel, brass, text):
+    for name, glyph in (("add_friend", "add_friend"), ("whisper", "whisper"), ("delete", "remove_friend"), ("guild", "guild")):
+        images = small_button(glyph, panel, brass, text, size=(21, 18), disabled=True)
+        for number, state in STATES + (("04", "disabled"),):
+            image_name = "v3_messenger_%s_%s.tga" % (name, number)
+            images[state].save(TASKBAR.parent / "windows" / image_name)
+            point_sub("messenger_%s_%s.sub" % (name, number), image_name, (21, 18), folder="windows")
+    for kind, size in (("online", (15, 16)), ("offline", (15, 16)), ("open", (15, 15)), ("close", (15, 15))):
+        image_name = "v3_messenger_list_%s.tga" % kind
+        list_mark(kind, brass, text, size).save(TASKBAR.parent / "windows" / image_name)
+        point_sub("messenger_list_%s.sub" % kind, image_name, size, folder="windows")
 
 
 def taskbar_base(canvas, brass, size=(256, 37)):
@@ -454,6 +503,7 @@ def main():
             image.save(OUTPUT / ("hud_btn_%s_%s.tga" % (glyph, state)))
     taskbar_set(canvas, panel, brass, text)
     vitals_set(canvas, panel, brass)
+    messenger_set(panel, brass, text)
     print("wrote minimap_frame.tga, hud_btn_*, hud_vitals_* and the taskbar set (ui/game/taskbar/v3_*)")
 
 

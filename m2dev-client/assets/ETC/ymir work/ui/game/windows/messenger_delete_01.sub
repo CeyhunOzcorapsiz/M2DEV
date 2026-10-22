@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Windows.dds"
-left 4
-top 340
-right 25
-bottom 358
+image "game/windows/v3_messenger_delete_01.tga"
+left 0
+top 0
+right 21
+bottom 18

@@ -1581,7 +1581,7 @@ class Interface(object):
 		if 0 != btn:
 			self.__DestroyQuestButton(btn)
 
-		btn = uiWhisper.WhisperButton()
+		btn = uiWhisper.QuestButton()
 
 		# QUEST_LETTER_IMAGE
 		## Quest image replacement

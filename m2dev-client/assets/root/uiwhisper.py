@@ -31,6 +31,15 @@ class WhisperButton(ui.Button):
 		if 0 != self.ToolTipText:
 			self.ToolTipText.Show()
 
+
+class QuestButton(WhisperButton):
+	"""Quest icons at the screen edge sit below the windows (whisper buttons stay on top)."""
+	def __init__(self):
+		ui.Button.__init__(self, "UI_BOTTOM")
+
+	def __del__(self):
+		ui.Button.__del__(self)
+
 class WhisperDialog(ui.ScriptWindow):
 
 	class TextRenderer(ui.Window):

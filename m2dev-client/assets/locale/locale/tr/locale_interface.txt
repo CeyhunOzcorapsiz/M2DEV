@@ -1,7 +1,7 @@
 ACCEPT	Kabul Et.
 ATTACH_METIN_INFO	Ruh Taşı'nı eklemek istiyor musun?
 ATTACH_METIN_TITLE	Ruh Taşı'nı ekle
-CANCEL	iptal
+CANCEL	İptal
 CHANGE_PASSWORD_CONFIRM	Yeni şifreyi tekrarla
 CHANGE_PASSWORD_NEW	Yeni şifre
 CHANGE_PASSWORD_OLD	Eski şifre

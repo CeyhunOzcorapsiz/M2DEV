@@ -1,6 +1,6 @@
 title subImage
 version 1.0
-image "Windows.dds"
+image "game/windows/v3_skill_board.tga"
 left 0
 top 0
 right 227

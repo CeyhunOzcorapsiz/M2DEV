@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Windows.dds"
-left 461
-top 116
-right 504
-bottom 132
+image "game/windows/v3_skill_tab_button_01.tga"
+left 0
+top 0
+right 43
+bottom 16
