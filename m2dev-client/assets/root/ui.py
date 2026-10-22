@@ -2980,7 +2980,7 @@ class PythonScriptLoader(object):
 				lower = FileName.lower().replace("\\", "/")
 				if "inventorywindow.py" in lower:
 					uimodern.ModernizeInventoryLayout(Body)
-				elif any(k in lower for k in ("taskbar.py", "expandedtaskbar.py", "minimap.py")):
+				elif any(k in lower for k in ("taskbar.py", "expandedtaskbar.py", "minimap.py", "energybar.py")):
 					uimodern.ModernizeHudLayout(Body)
 				elif not any(k in lower for k in (
 					"loginwindow.py",

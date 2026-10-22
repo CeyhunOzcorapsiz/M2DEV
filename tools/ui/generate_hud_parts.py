@@ -220,6 +220,186 @@ def exp_orb(size=19):
     return image.resize((size, size), Image.LANCZOS)
 
 
+# Vitals block at the left of the taskbar (158x47; its top 10 px rise above the bar). The rows are
+# where uimodern.ModernizeHudLayout puts the HP, SP and stamina gauges.
+VITALS_SIZE = (158, 47)
+VITALS_MEDAL = (28, 24, 22.5)                       # centre and radius of the item mall medallion socket
+VITALS_ROWS = {"hp": (59, 12, 95, 11), "sp": (59, 25, 95, 11), "st": (59, 39, 95, 6)}
+VITALS_FILLS = {"hp": ((236, 104, 96), (168, 40, 44), (96, 20, 26)),
+                "sp": ((112, 176, 236), (44, 102, 184), (22, 52, 108)),
+                "st": ((232, 204, 130), (201, 164, 92), (120, 92, 44))}
+
+
+def vitals_board(canvas, panel, brass):
+    w, h = VITALS_SIZE[0] * S, VITALS_SIZE[1] * S
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    top = 10 * S
+    # Body: canvas fading to panel, a brass hairline on top and a notched right edge.
+    for y in range(top, h):
+        t = (y - top) / float(h - top)
+        draw.line((0, y, w - 4 * S, y), fill=tuple(int(a + (b - a) * t) for a, b in zip(panel, canvas)) + (240,))
+    draw.polygon([(w - 4 * S, top), (w, top + 4 * S), (w, h), (w - 4 * S, h)], fill=canvas + (240,))
+    draw.line((0, top, w - 4 * S, top, w, top + 4 * S), fill=brass + (220,), width=S)
+    # Medallion socket rising above the body.
+    cx, cy, r = (v * S for v in VITALS_MEDAL)
+    draw.ellipse((cx - r - 1.5 * S, cy - r - 1.5 * S, cx + r + 1.5 * S, cy + r + 1.5 * S), fill=canvas + (250,))
+    draw.ellipse((cx - r - 1.5 * S, cy - r - 1.5 * S, cx + r + 1.5 * S, cy + r + 1.5 * S), outline=brass + (255,), width=int(1.2 * S))
+    draw.ellipse((cx - r + 0.5 * S, cy - r + 0.5 * S, cx + r - 0.5 * S, cy + r - 0.5 * S), outline=shade(brass, 0.5) + (255,), width=S)
+    for step in range(8):
+        a = math.radians(step * 45 + 22.5)
+        p = (cx + math.cos(a) * (r + 1.6 * S), cy + math.sin(a) * (r + 1.6 * S))
+        draw.ellipse((p[0] - 0.9 * S, p[1] - 0.9 * S, p[0] + 0.9 * S, p[1] + 0.9 * S), fill=brass + (255,))
+    # Gauge wells: inset tracks with a dark top edge and a faint brass lower lip.
+    for x, y, gw, gh in VITALS_ROWS.values():
+        x0, y0, x1, y1 = (x - 1) * S, (y - 1) * S, (x + gw + 1) * S, (y + gh + 1) * S
+        draw.rounded_rectangle((x0, y0, x1, y1), radius=2.5 * S, fill=(6, 10, 9, 255), outline=shade(brass, 0.42) + (255,), width=S)
+        draw.line((x0 + 2 * S, y0 + S, x1 - 2 * S, y0 + S), fill=(0, 0, 0, 200), width=S)
+    # Quarter ticks under the HP and SP wells.
+    for key in ("hp", "sp"):
+        x, y, gw, gh = VITALS_ROWS[key]
+        for q in (1, 2, 3):
+            tx = (x + gw * q / 4.0) * S
+            draw.line((tx, (y + gh - 2) * S, tx, (y + gh) * S), fill=shade(brass, 0.55) + (200,), width=S)
+    return image.resize(VITALS_SIZE, Image.LANCZOS)
+
+
+def vitals_fill(key):
+    """Gauge fill: light top band, mid body, dark bottom, a soft sheen and a bright leading edge."""
+    _, _, gw, gh = VITALS_ROWS[key]
+    light, mid, dark = VITALS_FILLS[key]
+    w, h = gw * S, gh * S
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    for y in range(h):
+        t = y / float(h - 1)
+        if t < 0.45:
+            k = t / 0.45
+            color = tuple(int(a + (b - a) * k) for a, b in zip(light, mid))
+        else:
+            k = (t - 0.45) / 0.55
+            color = tuple(int(a + (b - a) * k) for a, b in zip(mid, dark))
+        draw.line((0, y, w, y), fill=color + (255,))
+    # Translucent strokes go on their own layer: ImageDraw replaces pixels instead of blending.
+    sheen = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    glaze = ImageDraw.Draw(sheen)
+    glaze.line((0, S * 0.6, w, S * 0.6), fill=(255, 255, 255, 80), width=S)
+    # Diagonal sheen stripes, faint, so a full bar still reads as a texture.
+    for x in range(-h, w, 9 * S):
+        glaze.line((x, h, x + h, 0), fill=(255, 255, 255, 22), width=3 * S)
+    image = Image.alpha_composite(image, sheen)
+    ImageDraw.Draw(image).line((w - S, 0, w - S, h), fill=light + (255,), width=S)
+    return image.resize((gw, gh), Image.LANCZOS)
+
+
+def vitals_medal(brass, over=False):
+    """Item mall medallion: jade disc with a brass lotus-cut gem; brighter with a halo when hovered."""
+    size = 40
+    big = size * S
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    c = big / 2.0
+    k = 1.25 if over else 1.0
+    r = 18.5 * S
+    for step in range(16, 0, -1):
+        t = step / 16.0
+        rr = r * t
+        color = shade((22 + int(40 * (1 - t)), 70 + int(80 * (1 - t)), 60 + int(60 * (1 - t))), k)
+        draw.ellipse((c - rr, c - rr - (1 - t) * 2 * S, c + rr, c + rr - (1 - t) * 2 * S), fill=color + (255,))
+    draw.ellipse((c - r, c - r, c + r, c + r), outline=shade(brass, k) + (255,), width=int(1.4 * S))
+    # Eight lotus petals around a cut gem.
+    for step in range(8):
+        a = math.radians(step * 45)
+        tip = (c + math.cos(a) * 13 * S, c + math.sin(a) * 13 * S)
+        left = (c + math.cos(a - 0.38) * 6 * S, c + math.sin(a - 0.38) * 6 * S)
+        right = (c + math.cos(a + 0.38) * 6 * S, c + math.sin(a + 0.38) * 6 * S)
+        draw.polygon([left, tip, right, (c, c)], fill=shade(brass, 0.8 * k) + (255,), outline=shade(brass, 0.45) + (255,))
+    g = 6.5 * S
+    draw.polygon([(c, c - g), (c + g, c), (c, c + g), (c - g, c)], fill=shade((96, 214, 176), k) + (255,), outline=shade(brass, 1.1 * k) + (255,))
+    facet = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    ImageDraw.Draw(facet).polygon([(c, c - g), (c + g * 0.5, c - g * 0.5), (c, c), (c - g * 0.5, c - g * 0.5)], fill=(225, 255, 240, 110))
+    image = Image.alpha_composite(image, facet)
+    if over:
+        glow = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).ellipse((c - r - 1.5 * S, c - r - 1.5 * S, c + r + 1.5 * S, c + r + 1.5 * S), outline=brass + (140,), width=2 * S)
+        image = Image.alpha_composite(glow, image)
+    return image.resize((size, size), Image.LANCZOS)
+
+
+# Energy crystal crown (EnergyBar.py): a band arching over the medallion. The base is 68x40 and its
+# window images 46x17 sit at (5, 8); the medallion centre is at (28, 42) in the base's frame.
+ENERGY_CENTRE = (28, 42)
+ENERGY_BAND = (26.5, 34.0)
+ENERGY_WINDOW = (5, 8, 46, 17)
+
+
+def energy_band_mask(size, offset, inner, outer):
+    w, h = size[0] * S, size[1] * S
+    mask = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(mask)
+    cx, cy = (ENERGY_CENTRE[0] - offset[0]) * S, (ENERGY_CENTRE[1] - offset[1]) * S
+    draw.ellipse((cx - outer * S, cy - outer * S, cx + outer * S, cy + outer * S), fill=255)
+    draw.ellipse((cx - inner * S, cy - inner * S, cx + inner * S, cy + inner * S), fill=0)
+    return mask
+
+
+def energy_base(canvas, brass):
+    size = (68, 40)
+    w, h = size[0] * S, size[1] * S
+    inner, outer = ENERGY_BAND
+    x0, y0, ww, wh = ENERGY_WINDOW
+    # Only the part of the ring above the window bottom is drawn; below it the medallion takes over.
+    clip = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(clip).rectangle((x0 * S - 2 * S, 0, (x0 + ww) * S + 2 * S, (y0 + wh) * S), fill=255)
+    rim = energy_band_mask(size, (0, 0), inner - 1.3, outer + 1.3)
+    well = energy_band_mask(size, (0, 0), inner, outer)
+    image = Image.new("RGBA", (w, h), brass + (0,))
+    image.paste(Image.new("RGBA", (w, h), brass + (255,)), (0, 0), Image.composite(rim, Image.new("L", (w, h), 0), clip))
+    image.paste(Image.new("RGBA", (w, h), (6, 10, 9, 255)), (0, 0), Image.composite(well, Image.new("L", (w, h), 0), clip))
+    # A brass stud at the crown and one at each end.
+    draw = ImageDraw.Draw(image)
+    cx, cy = ENERGY_CENTRE[0] * S, ENERGY_CENTRE[1] * S
+    top = cy - (outer + 1.6) * S
+    d = 2.6 * S
+    draw.polygon([(cx, top - d), (cx + d * 0.8, top), (cx, top + d), (cx - d * 0.8, top)], fill=brass + (255,), outline=shade(brass, 0.55) + (255,))
+    return image.resize(size, Image.LANCZOS)
+
+
+def energy_fill(state):
+    x0, y0, ww, wh = ENERGY_WINDOW
+    inner, outer = ENERGY_BAND
+    w, h = ww * S, wh * S
+    colors = {"empty": ((20, 30, 27), (12, 18, 16)), "hungry": ((236, 190, 104), (150, 96, 36)),
+              "full": ((140, 236, 200), (36, 140, 112))}[state]
+    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    for y in range(h):
+        t = y / float(h - 1)
+        draw.line((0, y, w, y), fill=tuple(int(a + (b - a) * t) for a, b in zip(*colors)) + (255,))
+    if state != "empty":
+        sheen = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        glaze = ImageDraw.Draw(sheen)
+        cx, cy = (ENERGY_CENTRE[0] - x0) * S, (ENERGY_CENTRE[1] - y0) * S
+        r = (outer - 1.2) * S
+        glaze.arc((cx - r, cy - r, cx + r, cy + r), 200, 340, fill=(255, 255, 255, 110), width=S)
+        image = Image.alpha_composite(image, sheen)
+    mask = energy_band_mask((ww, wh), (x0, y0), inner, outer)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(image, (0, 0), mask)
+    return out.resize((ww, wh), Image.LANCZOS)
+
+
+def vitals_set(canvas, panel, brass):
+    energy_base(canvas, brass).save(OUTPUT / "hud_energy_base.tga")
+    for state in ("empty", "hungry", "full"):
+        energy_fill(state).save(OUTPUT / ("hud_energy_%s.tga" % state))
+    vitals_board(canvas, panel, brass).save(OUTPUT / "hud_vitals_board.tga")
+    for key in VITALS_ROWS:
+        vitals_fill(key).save(OUTPUT / ("hud_vitals_%s.tga" % key))
+    vitals_medal(brass).save(OUTPUT / "hud_vitals_medal.tga")
+    vitals_medal(brass, over=True).save(OUTPUT / "hud_vitals_medal_over.tga")
+
+
 def point_sub(sub_name, image_name, size):
     """Points a legacy sprite definition at our image (the whole image, no atlas offsets).
     Version 1.0 sprites resolve their image from d:/ymir work/ui/."""
@@ -273,7 +453,8 @@ def main():
         for state, image in round_button(glyph, panel, brass, text, size).items():
             image.save(OUTPUT / ("hud_btn_%s_%s.tga" % (glyph, state)))
     taskbar_set(canvas, panel, brass, text)
-    print("wrote minimap_frame.tga, hud_btn_* and the taskbar set (ui/game/taskbar/v3_*)")
+    vitals_set(canvas, panel, brass)
+    print("wrote minimap_frame.tga, hud_btn_*, hud_vitals_* and the taskbar set (ui/game/taskbar/v3_*)")
 
 
 if __name__ == "__main__":

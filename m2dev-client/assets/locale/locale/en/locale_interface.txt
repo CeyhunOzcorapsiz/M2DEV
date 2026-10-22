@@ -429,3 +429,6 @@ EMPIRE_V3_C_T5	• Emblem: Blue Tiger
 EMPIRE_V3_C_PICK	Choose Jinno  [3]
 EMPIRE_V3_BACK	Back [ESC]
 EMPIRE_V3_CONFIRM	Confirm [Enter]
+AREA_V3_REGION	REGION
+AREA_V3_LEVEL	Recommended level %s
+AREA_V3_FLOOR	Floor %d

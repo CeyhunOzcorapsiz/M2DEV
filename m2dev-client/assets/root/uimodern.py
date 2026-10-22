@@ -504,9 +504,14 @@ def FitText(text, maxWidth, fontName=None):
 def ModernizeHudLayout(window):
     if not ENABLED:
         return
-    images = {"Base_Board_01": "hud_base.tga", "Gauge_Board": "hud_gauge_board.tga",
-              "OpenWindowBGI": "minimap_frame.tga"}
-    gauges = {"HPGauge": "hud_hp.tga", "SPGauge": "hud_sp.tga", "STGauge": "hud_st.tga"}
+    images = {"Base_Board_01": "hud_base.tga", "Gauge_Board": "hud_vitals_board.tga",
+              "OpenWindowBGI": "minimap_frame.tga", "EnergyGauge_Board": "hud_energy_base.tga",
+              "EnergyGauge_Empty": "hud_energy_empty.tga", "EnergyGauge_Hungry": "hud_energy_hungry.tga",
+              "EnergyGauge_Full": "hud_energy_full.tga"}
+    gauges = {"HPGauge": "hud_vitals_hp.tga", "SPGauge": "hud_vitals_sp.tga", "STGauge": "hud_vitals_st.tga",
+              "RampageGauge": "hud_vitals_medal.tga", "RampageGauge2": "hud_vitals_medal_over.tga"}
+    # Gauge rows of the vitals board (tools/ui/generate_hud_parts.py VITALS_ROWS).
+    rows = {"HPGauge_Board": 12, "SPGauge_Board": 25, "STGauge_Board": 39}
     # Minimap buttons -> glyph of tools/ui/generate_hud_parts.py
     buttons = {"ScaleUpButton": "plus", "ScaleDownButton": "minus", "MiniMapHideButton": "close",
                "AtlasShowButton": "map", "MiniMapShowButton": "compass"}
@@ -527,7 +532,12 @@ def ModernizeHudLayout(window):
             for key, state in (("default_image", "default"), ("over_image", "over"), ("down_image", "down")):
                 node[key] = ASSET_ROOT + "hud_btn_%s_%s.tga" % (buttons[name], state)
         if name in gauges and "images" in node:
-            node["images"] = tuple(ASSET_ROOT + gauges[name] for _ in node["images"])
+            node["images"] = (ASSET_ROOT + gauges[name],)
+        if name in rows:
+            node["y"] = rows[name]
+        if name in ("HPRecoveryGaugeBar", "SPRecoveryGaugeBar"):
+            node["height"] = 11
+            node["color"] = 0x40FFFFFF
         if kind == "grid_table":
             node["image"] = ASSET_ROOT + "slot_base.tga"
         if name == "NameSlot" and kind == "bar":

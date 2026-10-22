@@ -255,7 +255,7 @@ class TaskBar(ui.ScriptWindow):
 	EVENT_AUTO = 5
 
 	GAUGE_WIDTH = 95
-	GAUGE_HEIGHT = 13
+	GAUGE_HEIGHT = 11
 
 	QUICKPAGE_NUMBER_FILENAME = [
 		"d:/ymir work/ui/game/taskbar/1.sub",
@@ -540,6 +540,8 @@ class TaskBar(ui.ScriptWindow):
 
 		self.hpGaugeBoard=self.GetChild("HPGauge_Board")
 		self.mpGaugeBoard=self.GetChild("SPGauge_Board")
+		self.hpValue = self.__MakeGaugeValue(self.hpGaugeBoard)
+		self.mpValue = self.__MakeGaugeValue(self.mpGaugeBoard)
 		self.stGaugeBoard=self.GetChild("STGauge_Board")
 		self.expGaugeBoard=self.GetChild("EXP_Gauge_Board")
 		
@@ -551,6 +553,35 @@ class TaskBar(ui.ScriptWindow):
 		self.__LoadMouseSettings()
 		self.RefreshStatus()
 		self.RefreshQuickSlot()
+
+	def __MakeGaugeValue(self, board):
+		# Current / maximum written inside the HP and SP bars of the Yeşim vitals block.
+		import uimodern
+		if not uimodern.ENABLED:
+			return None
+		import uiyesim
+		value = ui.TextLine()
+		value.SetParent(board)
+		value.AddFlag("not_pick")
+		value.SetFontName(uiyesim.Font("small").split(":")[0] + ":10")
+		value.SetPackedFontColor(uiyesim.C_TEXT)
+		value.SetOutline()
+		value.SetWindowHorizontalAlignCenter()
+		value.SetHorizontalAlignCenter()
+		value.SetPosition(0, -1)
+		value.Show()
+		return value
+
+	def __SetGaugeValue(self, value, curPoint, maxPoint):
+		if not value:
+			return
+		def short(point):
+			if point >= 1000000:
+				return "%.1fM" % (point / 1000000.0)
+			if point >= 100000:
+				return "%dk" % (point // 1000)
+			return "%d" % point
+		value.SetText("%s / %s" % (short(curPoint), short(maxPoint)))
 
 	def __RampageGauge_OverIn(self):
 		print("rampage_over_in")
@@ -618,6 +649,8 @@ class TaskBar(ui.ScriptWindow):
 		self.toggleButtonDict = 0
 
 		self.hpGaugeBoard = 0
+		self.hpValue = None
+		self.mpValue = None
 		self.mpGaugeBoard = 0
 		self.stGaugeBoard = 0
 		
@@ -703,6 +736,7 @@ class TaskBar(ui.ScriptWindow):
 		if maxPoint > 0:
 			self.hpGauge.SetPercentage(curPoint, maxPoint)
 			self.tooltipHP.SetText("%s : %d / %d" % (localeInfo.TASKBAR_HP, curPoint, maxPoint))
+			self.__SetGaugeValue(self.hpValue, curPoint, maxPoint)
 
 			if 0 == recoveryPoint:
 				self.hpRecoveryGaugeBar.Hide()
@@ -717,6 +751,7 @@ class TaskBar(ui.ScriptWindow):
 		if maxPoint > 0:
 			self.mpGauge.SetPercentage(curPoint, maxPoint)
 			self.tooltipSP.SetText("%s : %d / %d" % (localeInfo.TASKBAR_SP, curPoint, maxPoint))
+			self.__SetGaugeValue(self.mpValue, curPoint, maxPoint)
 
 			if 0 == recoveryPoint:
 				self.spRecoveryGaugeBar.Hide()

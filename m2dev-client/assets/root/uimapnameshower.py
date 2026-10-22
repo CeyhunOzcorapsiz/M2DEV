@@ -1,211 +1,179 @@
+# -*- coding: utf-8 -*-
+"""Area title shown when the player enters a map: the map name large in the upper middle of the
+screen with brass rules, the recommended level (or the floor of a tower) under it. It fades in,
+stays a few seconds and fades out. Names come from the same data as the loading poster."""
+
 import app
 import ui
-import uiScriptLocale
-import localeInfo
+import wndMgr
 
-LOCALE_PATH = uiScriptLocale.MAPNAME_PATH
+import loadingtipsdata
+from uiyesim import *
 
-# Static map name -> image suffix mapping (locale-independent)
-_MAP_NAME_SUFFIXES = {
-	"metin2_map_a1": "a1.tga",
-	"map_a2": "a2.tga",
-	"metin2_map_a3": "a3.tga",
-	"metin2_map_b1": "b1.tga",
-	"map_b2": "b2.tga",
-	"metin2_map_b3": "b3.tga",
-	"metin2_map_c1": "c1.tga",
-	"map_c2": "c2.tga",
-	"metin2_map_c3": "c3.tga",
-	"map_n_snowm_01": "snow1.tga",
-	"metin2_map_deviltower1": "devil1_title.tga",
-	"metin2_map_n_flame_01": "frame1.tga",
-	"metin2_map_n_desert_01": "desert1.tga",
-	"metin2_map_milgyo": "milgyo.tga",
-	"metin2_map_monkeydungeon": "monkey1.tga",
-	"metin2_map_monkeydungeon_02": "monkey2.tga",
-	"metin2_map_monkeydungeon_03": "monkey3.tga",
-	"metin2_map_guild_01": "guild1.tga",
-	"metin2_map_guild_02": "guild2.tga",
-	"metin2_map_guild_03": "guild3.tga",
-	"metin2_map_trent": "trent.tga",
-	"metin2_map_trent02": "trent02.tga",
-	"season2/map_n_snowm_02": "snow2.tga",
-	"season2/metin2_map_a2_1": "a2_2.tga",
-	"season2/metin2_map_n_desert_02": "desert2.tga",
-	"season2/metin2_map_n_flame_02": "frame2.tga",
-	"season2/metin2_map_milgyo_a": "milgyo2.TGA",
-	"season2/metin2_map_trent_a": "trent_a.tga",
-	"season2/metin2_map_trent02_a": "trent02_a.tga",
-	"season2/metin2_map_skipia_dungeon_01": "skipia.tga",
-	"season2/metin2_map_skipia_dungeon_02": "skipia.tga",
-	"metin2_map_devilsCatacomb": "devil_basement.tga",
-	"metin2_guild_village_01": "a4.tga",
-	"metin2_guild_village_02": "b4.tga",
-	"metin2_guild_village_03": "c4.tga",
-	"metin2_map_BayBlackSand": "bay.tga",
-	"metin2_map_Mt_Thunder": "thunder.tga",
-	"metin2_map_dawnmistwood": "dawn.tga",
-	"Metin2_map_CapeDragonHead": "cape.tga",
-	"metin2_map_spiderdungeon": "spider1.tga",
-	"metin2_map_spiderdungeon_02": "spider1.tga",
-	"metin2_map_spiderdungeon_03": "spider1.tga",
-}
+FADE_IN, HOLD, FADE_OUT = 0.7, 4.0, 1.2
+DELAY = 0.6                       # let the first frame of the map settle before the title appears
+BAND_H = 112
+BAND_SLICES = 32
+BAND_EDGE = 16                    # soft top and bottom: an inner band is laid over the outer one
 
-def _RebuildLocaleStrings():
-	global LOCALE_PATH
-	LOCALE_PATH = uiScriptLocale.MAPNAME_PATH
 
-localeInfo.RegisterReloadCallback(_RebuildLocaleStrings)
+def _WithAlpha(color, alpha):
+	return (int(((color >> 24) & 0xFF) * alpha) << 24) | (color & 0xFFFFFF)
 
-class MapNameShower(ui.ExpandedImageBox):
 
-	STATE_HIDE = 0
-	STATE_FADE_IN = 1
-	STATE_SHOW = 2
-	STATE_FADE_OUT = 3
+class MapNameShower(ui.Window):
 
 	def __init__(self):
-		ui.ExpandedImageBox.__init__(self, "TOP_MOST")
+		ui.Window.__init__(self, "TOP_MOST")
 		self.AddFlag("not_pick")
-		self.__Initialize()
-
-	def __del__(self):
-		ui.ExpandedImageBox.__del__(self)
-
-	def __Initialize(self):
-		self.floorImage = None
-		self.objectiveImage = None
-		self.fadeStartTime = 0
-		self.state = self.STATE_HIDE
-		self.curAlpha = 0.0
-		self.SetAlpha(0.0)
-		self.SetWindowHorizontalAlignCenter()
-		self.SetPosition(0, 80)
+		self.parts = {}
+		self.band = []
+		self.startTime = 0.0
+		self.alpha = 0.0
 		self.Hide()
 
+	def __del__(self):
+		ui.Window.__del__(self)
+
+	# Tower floors by local position (the maps are split into floor areas).
 	def __GetDevilTowerFloor(self, x, y):
-		if x > 10000 and y > 58000 and x < 25000 and y < 72000:
-			return 1
-		elif x > 10000 and y > 35000 and x < 25000 and y < 50000:
-			return 2
-		elif x > 10000 and y > 10000 and x < 25000 and y < 25000:
-			return 3
-		elif x > 35000 and y > 61000 and x < 43500 and y < 70500:
-			return 4
-		elif x > 35000 and y > 38000 and x < 43500 and y < 48000:
-			return 5
-		elif x > 14000 and y > 14000 and x < 43500 and y < 24500:
-			return 6
-		elif x > 56000 and y > 60000 and x < 68000 and y < 73000:
-			return 7
-		elif x > 56000 and y > 38000 and x < 68000 and y < 49000:
-			return 8
-		elif x > 56000 and y > 13000 and x < 68000 and y < 23000:
-			return 9
+		for floor, (x0, y0, x1, y1) in enumerate((
+				(10000, 58000, 25000, 72000), (10000, 35000, 25000, 50000), (10000, 10000, 25000, 25000),
+				(35000, 61000, 43500, 70500), (35000, 38000, 43500, 48000), (14000, 14000, 43500, 24500),
+				(56000, 60000, 68000, 73000), (56000, 38000, 68000, 49000), (56000, 13000, 68000, 23000)), 1):
+			if x0 < x < x1 and y0 < y < y1:
+				return floor
 		return 0
 
 	def __GetDevilBase(self, x, y):
-		if x > 3000 and y > 4500 and x < 45000 and y < 45000:
-			return 1
-		elif x > 54000 and y > 3900 and x < 100000 and y < 46200:
-			return 2
-		elif x > 104800 and y > 3500 and x < 145500 and y < 45800:
-			return 3
-		elif x > 3100 and y > 54100 and x < 56400 and y < 105800:
-			return 4
-		elif x > 65000 and y > 54000 and x < 105000 and y < 95500:
-			return 5
-		elif x > 117500 and y > 57600 and x < 142000 and y < 81000:
-			return 6
-		elif x > 5000 and y > 104900 and x < 15000 and y < 122000:
-			return 7
+		for floor, (x0, y0, x1, y1) in enumerate((
+				(3000, 4500, 45000, 45000), (54000, 3900, 100000, 46200), (104800, 3500, 145500, 45800),
+				(3100, 54100, 56400, 105800), (65000, 54000, 105000, 95500), (117500, 57600, 142000, 81000),
+				(5000, 104900, 15000, 122000)), 1):
+			if x0 < x < x1 and y0 < y < y1:
+				return floor
 		return 0
 
-	def ShowMapName(self, mapName, x, y):
-		if mapName not in _MAP_NAME_SUFFIXES:
-			print((" [ERROR] - There is no map name image", mapName))
-			return
-
+	def __IsTurkish(self):
 		try:
-			self.LoadImage(LOCALE_PATH + _MAP_NAME_SUFFIXES[mapName])
-		except RuntimeError:
+			return not app.GetLocalePath().replace("\\", "/").rstrip("/").endswith("/en")
+		except:
+			return True
+
+	def __Build(self):
+		if self.parts:
 			return
+		for k in range(BAND_SLICES * 4):
+			self.band.append(Rect(self, 0, 0, 1, BAND_H, C_CANVAS))
+		p = self.parts
+		p["kicker"] = Text(self, "", 0, 0, "small", C_BRASS)
+		p["title"] = Text(self, "", 0, 0, "display", C_TEXT)
+		p["sub"] = Text(self, "", 0, 0, "body", C_MUTED)
+		for side in ("ruleLeft", "ruleRight"):
+			p[side] = Rect(self, 0, 0, 1, 1, C_BRASS)
+		p["markLeft"] = Rect(self, 0, 0, 5, 5, C_BRASS)
+		p["markRight"] = Rect(self, 0, 0, 5, 5, C_BRASS)
+		for name in ("kicker", "title", "sub"):
+			p[name].SetHorizontalAlignCenter()
 
-		self.__Initialize()
+	def ShowMapName(self, mapName, x, y):
+		self.__Build()
+		turkish = self.__IsTurkish()
+		title = loadingtipsdata.GetMapTitle(mapName, turkish)
+		if not title:
+			return
+		sub = ""
+		baseName = mapName.split("/")[-1].lower()
+		if baseName == "metin2_map_deviltower1":
+			floor = self.__GetDevilTowerFloor(x, y)
+		elif baseName == "metin2_map_devilscatacomb":
+			floor = self.__GetDevilBase(x, y)
+		else:
+			floor = 0
+		if floor:
+			sub = T("AREA_V3_FLOOR", "Floor %d") % floor
+		else:
+			level = loadingtipsdata.GetMapLevel(mapName)
+			if level:
+				sub = T("AREA_V3_LEVEL", "Recommended level %s") % level
 
-		if mapName == "metin2_map_deviltower1":
-			self.SetPosition(-60, 80)
-
-			self.floorImage = ui.ExpandedImageBox()
-			self.floorImage.AddFlag("not_pick")
-			self.floorImage.SetWindowHorizontalAlignCenter()
-			self.floorImage.SetPosition(100, 80)
-			self.floorImage.SetAlpha(0.0)
-			self.floorImage.Show()
-
-			try:
-				floor = self.__GetDevilTowerFloor(x, y)
-				print((x, y, floor))
-				self.floorImage.LoadImage(LOCALE_PATH+"devil1_%df.tga" % floor)
-			except RuntimeError:
-				self.SetPosition(0, 80)
-				self.floorImage.Hide()
-				self.floorImage = None
-
-		if mapName == "metin2_map_devilsCatacomb":
-			self.SetPosition(-75, 80)
-
-			self.floorImage = ui.ExpandedImageBox()
-			self.floorImage.AddFlag("not_pick")
-			self.floorImage.SetWindowHorizontalAlignCenter()
-			self.floorImage.SetPosition(100, 80)
-			self.floorImage.SetAlpha(0.0)
-			self.floorImage.Show()
-
-			try:
-				floor = self.__GetDevilBase(x, y)
-				print((x, y, floor))
-				self.floorImage.LoadImage(LOCALE_PATH+"devil1_%df.tga" % floor)
-			except RuntimeError:
-				self.SetPosition(0, 80)
-				self.floorImage.Hide()
-				self.floorImage = None
-
-		self.state = self.STATE_FADE_IN
-		self.fadeStartTime = app.GetTime() + 1.0
+		p = self.parts
+		p["kicker"].SetText(T("AREA_V3_REGION", "REGION"))
+		p["title"].SetText(title)
+		p["sub"].SetText(sub)
+		self.__Layout()
+		self.startTime = app.GetTime() + DELAY
+		self.alpha = -1.0
+		self.__Apply(0.0, 0.0)
 		self.Show()
 
+	def __Layout(self):
+		p = self.parts
+		W, H = wndMgr.GetScreenWidth(), wndMgr.GetScreenHeight()
+		titleW = p["title"].GetTextSize()[0]
+		width = max(420, titleW + 220)
+		self.SetSize(width, BAND_H)
+		self.SetPosition((W - width) // 2, int(H * 0.17))
+		cx = width // 2
+		p["kicker"].SetPosition(cx, 10)
+		p["title"].SetPosition(cx, 26)
+		p["sub"].SetPosition(cx, 82)
+		ruleW = max(40, (width - titleW) // 2 - 70)
+		p["ruleLeft"].SetPosition(cx - titleW // 2 - 24 - ruleW, 52)
+		p["ruleLeft"].SetSize(ruleW, 1)
+		p["ruleRight"].SetPosition(cx + titleW // 2 + 24, 52)
+		p["ruleRight"].SetSize(ruleW, 1)
+		p["markLeft"].SetPosition(cx - titleW // 2 - 24, 50)
+		p["markRight"].SetPosition(cx + titleW // 2 + 19, 50)
+		# Dark band behind the text, fading out towards both ends.
+		slice_w = max(1, (width // 2) // BAND_SLICES + 1)
+		self.bandShape = []
+		for k in range(BAND_SLICES):
+			t = k / float(BAND_SLICES - 1)
+			fall = 1.0 - t * t * (3 - 2 * t)
+			for layer, (top, height) in enumerate(((0, BAND_H), (BAND_EDGE, BAND_H - 2 * BAND_EDGE))):
+				for side in (-1, 1):
+					bar = self.band[(k * 2 + layer) * 2 + (side > 0)]
+					x = cx + k * slice_w if side > 0 else cx - (k + 1) * slice_w
+					bar.SetPosition(x, top)
+					bar.SetSize(slice_w, height)
+					self.bandShape.append((bar, 0.36 * fall))
+
+	def __Apply(self, alpha, rise):
+		p = self.parts
+		for bar, strength in getattr(self, "bandShape", ()):
+			bar.SetColor(_WithAlpha(0xFF0B110F, alpha * strength))
+		p["kicker"].SetPackedFontColor(_WithAlpha(C_BRASS, alpha))
+		p["title"].SetPackedFontColor(_WithAlpha(C_TEXT, alpha))
+		p["sub"].SetPackedFontColor(_WithAlpha(C_MUTED, alpha))
+		for name in ("ruleLeft", "ruleRight", "markLeft", "markRight"):
+			p[name].SetColor(_WithAlpha(C_BRASS, alpha * 0.9))
+		cx = self.GetWidth() // 2
+		p["title"].SetPosition(cx, 26 + int(rise))
+
 	def Update(self):
+		if not self.parts:
+			return
+		elapsed = app.GetTime() - self.startTime
+		if elapsed < 0:
+			return
+		if elapsed < FADE_IN:
+			t = elapsed / FADE_IN
+			alpha = t * t * (3 - 2 * t)
+			rise = 10 * (1.0 - alpha)
+		elif elapsed < FADE_IN + HOLD:
+			alpha, rise = 1.0, 0.0
+		elif elapsed < FADE_IN + HOLD + FADE_OUT:
+			t = (elapsed - FADE_IN - HOLD) / FADE_OUT
+			alpha, rise = 1.0 - t * t * (3 - 2 * t), 0.0
+		else:
+			self.Hide()
+			return
+		if alpha != self.alpha:
+			self.alpha = alpha
+			self.__Apply(alpha, rise)
 
-		self.SetAlpha(self.curAlpha)
-		if self.floorImage:
-			self.floorImage.SetAlpha(self.curAlpha)
-
-		if self.objectiveImage:
-			self.objectiveImage.SetAlpha(self.curAlpha)
-
-		if self.STATE_FADE_IN == self.state:
-			if app.GetTime() > self.fadeStartTime:
-				self.curAlpha += 0.05
-
-				if self.curAlpha > 0.9:
-					self.state = self.STATE_SHOW
-					self.fadeStartTime = app.GetTime() + 5.0
-
-		elif self.STATE_SHOW == self.state:
-			if app.GetTime() > self.fadeStartTime:
-				self.state = self.STATE_FADE_OUT
-
-		elif self.STATE_FADE_OUT == self.state:
-			self.curAlpha -= 0.05
-
-			if self.curAlpha < 0.0001:
-				self.Hide()
-				if self.floorImage:
-					self.floorImage.Hide()
-					self.floorImage = None
-
-				if self.objectiveImage:
-					self.objectiveImage.Hide()
-					self.objectiveImage = None
-				return
+	def OnScreenResize(self, width, height, oldW=0, oldH=0):
+		if self.parts and self.IsShow():
+			self.__Layout()
+			self.__Apply(max(0.0, self.alpha), 0.0)

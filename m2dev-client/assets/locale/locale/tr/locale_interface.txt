@@ -430,3 +430,6 @@ EMPIRE_V3_C_T5	• Renk: Mavi Kaplan
 EMPIRE_V3_C_PICK	Jinno'yu Seç  [3]
 EMPIRE_V3_BACK	Geri [ESC]
 EMPIRE_V3_CONFIRM	Seçimi Onayla [Enter]
+AREA_V3_REGION	BÖLGE
+AREA_V3_LEVEL	Önerilen seviye %s
+AREA_V3_FLOOR	%d. Kat

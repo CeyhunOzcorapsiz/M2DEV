@@ -20,6 +20,7 @@ Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
 | `art/region_snow.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: donmuş şelale ve fenerli tapınak. |
 | `art/region_volcano.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: lav nehirleri ve yıkık tapınak. |
 | `rokin2_logo.tga` | Kendi çizimimiz (`tools/ui/generate_brand_logo.py`) | Philosopher (OFL) harfi. |
+| `hud_vitals_*.tga`, `hud_energy_*.tga` | Kendi çizimimiz (`tools/ui/generate_hud_parts.py`) | Sol alt HP/SP bloğu, item mall madalyonu, enerji kristali tacı. |
 
 İstemlerde başka oyunların karakter, logo veya tarzı istenmedi; görsellerde yazı, logo ve karakter yoktur.
 Kaynak dosyalar depoya girmez (`C:\m2wt\gemini_art`); oyundaki kopyalar `tools/ui/prepare_key_art.py` ile üretilir.
