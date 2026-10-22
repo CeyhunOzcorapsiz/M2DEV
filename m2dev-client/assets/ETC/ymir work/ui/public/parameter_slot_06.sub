@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Public.dds"
+image "public/v3_parameter_slot_06.tga"
 left 0
-top 106
+top 0
 right 220
-bottom 124
+bottom 18

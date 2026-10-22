@@ -221,6 +221,39 @@ def pill_tab(p, size, state):
     return finish(image, size)
 
 
+def page_tab(p, size, state):
+    """Page tabs (storage pages, shop tabs): 01 resting, 02 hover, 03 selected with a brass underline."""
+    image, draw = canvas_of(size)
+    w, h = size[0] * S, size[1] * S
+    fill = {"01": p.canvas, "02": p.raised, "03": p.raised}[state]
+    edge = {"01": p.edge, "02": shade(p.brass, 0.6), "03": shade(p.brass, 0.8)}[state]
+    draw.rounded_rectangle((0, 0, w - 1, h - 1), radius=4 * S, fill=fill + (245,), outline=edge + (255,), width=S)
+    if state == "03":
+        draw.line((4 * S, h - 2.5 * S, w - 4 * S, h - 2.5 * S), fill=p.brass + (255,), width=int(1.5 * S))
+    return finish(image, size)
+
+
+def accept_lamp(p, on, size=(20, 20)):
+    """Trade acceptance lamp: dark socket when waiting, jade with a tick once a side accepted."""
+    image, draw = canvas_of(size)
+    w = size[0] * S
+    c, r = w / 2.0, w / 2.0 - S
+    draw.ellipse((c - r, c - r, c + r, c + r), fill=(6, 10, 9, 255), outline=(p.brass if on else p.edge) + (255,), width=int(1.2 * S))
+    if on:
+        g = r - 2.5 * S
+        draw.ellipse((c - g, c - g, c + g, c + g), fill=(63, 163, 138, 255))
+        draw.line((c - g * 0.5, c, c - g * 0.1, c + g * 0.42, c + g * 0.55, c - g * 0.4), fill=p.text + (255,), width=int(1.8 * S), joint="curve")
+    return finish(image, size)
+
+
+def middle_bar(p, size=(4, 129)):
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.line((1, 0, 1, size[1]), fill=shade(p.brass, 0.55) + (230,))
+    draw.line((2, 0, 2, size[1]), fill=(0, 0, 0, 120))
+    return image
+
+
 def tinted(atlas, box, color):
     """A legacy glyph cut from its atlas and recoloured (alpha kept, brightness becomes the tint)."""
     piece = Image.open(atlas).convert("RGBA").crop(box)
@@ -256,7 +289,9 @@ def find_ci(path):
 def main():
     p = Palette()
     # Shared pieces under d:/ymir work/ui (version 1.0: the image path is relative to ui/).
-    for name, size in (("Parameter_Slot_00", (39, 18)), ("Parameter_Slot_01", (52, 18)), ("Parameter_Slot_03", (90, 18))):
+    for name, size in (("Parameter_Slot_00", (39, 18)), ("Parameter_Slot_01", (52, 18)), ("Parameter_Slot_02", (61, 18)),
+                       ("Parameter_Slot_03", (90, 18)), ("Parameter_Slot_04", (115, 18)), ("Parameter_Slot_05", (130, 18)),
+                       ("Parameter_Slot_06", (220, 18))):
         value_box(p, size).save(UI / "public" / ("v3_%s.tga" % name.lower()))
         point(find_ci(UI / "public" / (name + ".sub")), None, size, image_path="public/v3_%s.tga" % name.lower())
     face_frame(p, (53, 53)).save(UI / "game/windows/v3_box_face.tga")
@@ -275,6 +310,16 @@ def main():
     point(find_ci(UI / "public/slot_base.sub"), None, (32, 32), image_path="public/v3_slot_base.tga")
     skill_board(p, well).save(UI / "game/windows/v3_skill_board.tga")
     point(find_ci(UI / "game/windows/skill_board.sub"), None, (227, 152), image_path="game/windows/v3_skill_board.tga")
+    for kind, size in (("small", (32, 19)), ("middle", (52, 19)), ("large", (78, 19))):
+        for state in ("01", "02", "03"):
+            name = "tab_button_%s_%s" % (kind, state)
+            page_tab(p, size, state).save(UI / "game/windows" / ("v3_%s.tga" % name))
+            point(find_ci(UI / "game/windows" / (name + ".sub")), None, size, image_path="game/windows/v3_%s.tga" % name)
+    for state, on in (("off", False), ("on", True)):
+        accept_lamp(p, on).save(UI / "game/windows" / ("v3_accept_button_%s.tga" % state))
+        point(find_ci(UI / "game/windows" / ("accept_button_%s.sub" % state)), None, (20, 20), image_path="game/windows/v3_accept_button_%s.tga" % state)
+    middle_bar(p).save(UI / "game/windows/v3_middlebar.tga")
+    point(find_ci(UI / "game/windows/middlebar.sub"), None, (4, 129), image_path="game/windows/v3_middlebar.tga")
     for state in ("01", "02", "03"):
         name = "skill_tab_button_%s" % state
         pill_tab(p, (43, 16), state).save(UI / "game/windows" / ("v3_%s.tga" % name))

@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Windows.dds"
-left 449
-top 53
-right 501
-bottom 72
+image "game/windows/v3_tab_button_middle_01.tga"
+left 0
+top 0
+right 52
+bottom 19

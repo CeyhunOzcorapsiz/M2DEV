@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Windows.dds"
+image "game/windows/v3_middlebar.tga"
 left 0
-top 340
+top 0
 right 4
-bottom 469
+bottom 129
