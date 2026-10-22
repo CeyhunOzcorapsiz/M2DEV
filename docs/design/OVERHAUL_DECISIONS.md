@@ -381,3 +381,23 @@ Bu kararlar canlı veriyle değiştirilebilir başlangıç değerleridir. Hepsi 
 - **Sezgi:** Boss'la savaşırken 5 sn boyunca boss'tan hasar almamak bir yığın verir (en fazla 3, 8 sn). Boss telegraph sistemi (GFX-04) eklenince koşul, telegraph'tan kaçmaya genişletilir.
 - **Saat:** K17 aşama hedefi süre sınırı içinde biterse, sonraki aşamanın ilk 20 sn'sinde lütuf aktif olur.
 - **Kâşif:** Keşif seferi sistemi yerine "harita sırları": 30 sn'de bir, yakındaki metin taşının ya da boss'un yönü ve uzaklığı gösterilir.
+
+## 22 Ekim 2026: K29–K31 (kullanıcı kararları, yeni oyun yönü)
+
+Kaynak plan: zindan odaklı yeni mimari. Kopya kuralı güncellendi: rakip mekanikleri esinlenme olarak kullanılabilir; birebir isim, sayı, görsel ve akış yasak. Her uyarlama "Farkımız / neden daha iyi" bölümü taşır (AGENTS.md, VISION).
+
+### K29: Rün Çemberi
+Her rün kendi mekaniğini taşır (tetik + etki + sinyal). Oyuncu 6 rünü bir çembere dizer; komşular birbirinin sinyalini kullanır. Saldırı becerilerine ayrıca birer beceri rünü takılır. Rünler kullanıldıkça uyanır ve ikinci, sabit bir mekanik açılır. Rastgele çekiliş yok.
+
+Hüner Damgaları (K12) beceri rünlerine katılır. Mühür çekirdeği sınıf kimliği olarak kalır. Ayrıntı: `docs/design/RUN_CEMBERI.md`.
+
+### K30: Merkez şehir + zindan kapıları
+- Oyunun merkezi tek bir şehir. Hizmet NPC'leri (zanaat, depo, pazar, rün atölyesi, görünüm salonu, görev panosu) yalnız burada.
+- Zindanlar, yarık ve boss odaları şehirdeki kapılardan açılır.
+- Açık dünya 1–300 arası 4–6 bölgeye iner: seviye, toplama, metin ve dünya boss'u için.
+- Etkinlik, PvP ve test haritaları indeksten ve istemciden çıkar.
+
+### K31: Yeni vnum dünyası
+- Eski eşya kataloğu oyundan çıkar. Kullanılmış vnum'lar arşivde kalır, tekrar kullanılmaz.
+- Yeni içerik temiz aralıklarda kurulur: rünler 300000–300999. Diğer aralıklar `docs/design/ITEM_CATALOG.md`'de tanımlanır.
+- Oyun canlıda olmadığı için sahip dönüşümü gerekmez; test veritabanları yeniden kurulur.
