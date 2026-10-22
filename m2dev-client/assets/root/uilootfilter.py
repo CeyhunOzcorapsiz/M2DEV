@@ -126,7 +126,7 @@ class LootFilterWindow(LootFilterBoard):
             if uimodern.ENABLED:
                 btnClick._modernTextButton = True
                 btnClick.SetToolTipText(label)
-            btnClick.SetEvent(ui.__mem_func__(self.__MakeToggleCheckFunc(key)))
+            btnClick.SetEvent(ui.__mem_func__(self.ToggleCheck), key)
             btnClick.Show()
 
             self.checkboxes[key] = {
@@ -163,7 +163,7 @@ class LootFilterWindow(LootFilterBoard):
             uimodern.SetSystemDisabledVisual(b, "d:/ymir work/ui/public/small_Button_03.sub")
             b.SetPosition(135 + idx * 48, 10)
             b.SetText(text)
-            b.SetEvent(ui.__mem_func__(self.__MakeSelectRefineFunc(val)))
+            b.SetEvent(ui.__mem_func__(self.SelectRefine), val)
             b.Show()
             self.refineButtons.append((val, b))
 
@@ -193,18 +193,12 @@ class LootFilterWindow(LootFilterBoard):
             self.btnMaster.SetText("Filtre: KAPALI")
             self.btnMaster.SetUp()
 
-    def __MakeToggleCheckFunc(self, key):
-        return lambda: self.ToggleCheck(key)
-
     def ToggleCheck(self, key):
         cb = self.checkboxes[key]
         cb["checked"] = not cb["checked"]
         cb["mark"].SetText("V" if cb["checked"] else "")
         self.ApplyToEngine()
         snd.PlaySound("sound/ui/click.wav")
-
-    def __MakeSelectRefineFunc(self, val):
-        return lambda: self.SelectRefine(val)
 
     def SelectRefine(self, val):
         self.cfgMinRefine = val

@@ -2,8 +2,9 @@
 """Read-only screen catalogue; favourites are client preferences, never authority."""
 import json
 import os
-import unicodedata
 import uuid
+
+SEARCH_FOLD = str.maketrans("öüşçğâîûáéíóúàèìòùäëï", "ouscgaiuaeiouaeiouaei")
 
 GROUPS = (
     ("build", "Karakter / Build", "Character / Build"),
@@ -58,8 +59,8 @@ def normalise(text):
         except UnicodeDecodeError:
             text = text.decode("cp1254", "replace")
     text = str(text or "").replace("ı", "i").replace("İ", "I")
-    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
-                   if not unicodedata.combining(c))
+    # The game's static Python runtime has no unicodedata extension: fold the accents by table.
+    return "".join(c for c in text.casefold().translate(SEARCH_FOLD) if not 0x0300 <= ord(c) <= 0x036f)
 
 class Catalogue:
     def __init__(self, favourites=()):

@@ -3954,3 +3954,13 @@ def GetHyperlink():
 	return wndMgr.GetHyperlink()
 
 RegisterToolTipWindow("TEXT", TextLine)
+
+# Yeşim: windows built in code on the titled board (biologist, trade centre, switchbot, DPS meter,
+# system hub...) get the modern panel and title bar. Imported last: uimodern builds on this module.
+try:
+	import uimodern
+	if uimodern.ENABLED:
+		LegacyBoardWithTitleBar = BoardWithTitleBar
+		BoardWithTitleBar = uimodern.ModernBoardWithTitleBar
+except ImportError:
+	pass

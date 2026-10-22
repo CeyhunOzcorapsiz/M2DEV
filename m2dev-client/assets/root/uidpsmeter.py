@@ -7,6 +7,7 @@ import app
 import ui
 import chrmgr
 import uimodern
+import wndMgr
 
 
 class DPSMeterWindow(ui.BoardWithTitleBar):
@@ -22,7 +23,7 @@ class DPSMeterWindow(ui.BoardWithTitleBar):
         self.children = []
 
         self.SetSize(self.WIDTH, self.HEIGHT)
-        self.SetPosition(app.GetScreenWidth() - self.WIDTH - 20, 180)
+        self.SetPosition(wndMgr.GetScreenWidth() - self.WIDTH - 20, 180)
         self.AddFlag("movable")
         self.AddFlag("float")
         self.SetTitleName(self.Text("DPS Ölçer & Seans Analizi", "DPS Meter & Combat Tracker"))

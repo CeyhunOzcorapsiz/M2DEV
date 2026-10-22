@@ -127,7 +127,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
             btn.SetDownVisual("d:/ymir work/ui/public/Middle_Button_03.sub")
             btn.SetPosition(18 + i * (tabW + 4), 38)
             btn.SetText("Slot %d" % (i + 1))
-            btn.SetEvent(ui.__mem_func__(self.__MakeSelectSlotFunc(i)))
+            btn.SetEvent(ui.__mem_func__(self.SelectSlot), i)
             btn.Show()
             self.tabButtons.append(btn)
 
@@ -143,7 +143,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
         self.itemSlot = ui.GridSlotWindow()
         self.itemSlot.SetParent(self.itemCard)
         self.itemSlot.SetPosition(10, 10)
-        self.itemSlot.ArrangeGrid(1, 1, 32, 32)
+        self.itemSlot.ArrangeSlot(0, 1, 1, 32, 32, 0, 0)
         self.itemSlot.SetSelectEmptySlotEvent(ui.__mem_func__(self.__OnSelectEmptySlot))
         self.itemSlot.SetSelectItemSlotEvent(ui.__mem_func__(self.__OnSelectItemSlot))
         self.itemSlot.SetUnselectItemSlotEvent(ui.__mem_func__(self.__OnUnselectItemSlot))
@@ -227,7 +227,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
             btnSelect.SetDownVisual("d:/ymir work/ui/public/large_Button_03.sub")
             btnSelect.SetPosition(28, 4)
             btnSelect.SetText("--- Efsun Secin ---")
-            btnSelect.SetEvent(ui.__mem_func__(self.__MakeOpenDropDownFunc(r)))
+            btnSelect.SetEvent(ui.__mem_func__(self.OpenDropDown), r)
             btnSelect.Show()
 
             # Min Value EditLine
@@ -255,7 +255,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
             btnMax.SetDownVisual("d:/ymir work/ui/public/small_Button_03.sub")
             btnMax.SetPosition(316, 4)
             btnMax.SetText("MAX")
-            btnMax.SetEvent(ui.__mem_func__(self.__MakeSetMaxValFunc(r)))
+            btnMax.SetEvent(ui.__mem_func__(self.SetMaxVal), r)
             btnMax.Show()
 
             # Clear Row Button
@@ -266,7 +266,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
             btnClear.SetDownVisual("d:/ymir work/ui/public/small_Button_03.sub")
             btnClear.SetPosition(370, 4)
             btnClear.SetText("Sil")
-            btnClear.SetEvent(ui.__mem_func__(self.__MakeClearRowFunc(r)))
+            btnClear.SetEvent(ui.__mem_func__(self.ClearRow), r)
             btnClear.Show()
 
             self.attrRows.append({
@@ -337,18 +337,6 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
         self.btnResetConfig.SetText("Formu Temizle")
         self.btnResetConfig.SetEvent(ui.__mem_func__(self.ResetCurrentSlotConfig))
         self.btnResetConfig.Show()
-
-    def __MakeSelectSlotFunc(self, slot):
-        return lambda: self.SelectSlot(slot)
-
-    def __MakeOpenDropDownFunc(self, row):
-        return lambda: self.OpenDropDown(row)
-
-    def __MakeSetMaxValFunc(self, row):
-        return lambda: self.SetMaxVal(row)
-
-    def __MakeClearRowFunc(self, row):
-        return lambda: self.ClearRow(row)
 
     def __SelectAlt1(self):
         self.__SaveCurrentInputsToState()
@@ -555,7 +543,7 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
             btn.SetOverVisual("d:/ymir work/ui/public/large_Button_02.sub")
             btn.SetDownVisual("d:/ymir work/ui/public/large_Button_03.sub")
             btn.SetText("%s (Max: %d)" % (name, maxVal) if maxVal > 0 else name)
-            btn.SetEvent(ui.__mem_func__(self.__MakeSelectBonusFunc(row, bType)))
+            btn.SetEvent(ui.__mem_func__(self.SelectBonus), row, bType)
             listbox.AppendItem(btn)
             wnd.itemButtons.append(btn)
 
@@ -567,16 +555,14 @@ class SwitchbotWindow(ui.BoardWithTitleBar):
             self.wndDropDown.Hide()
             self.wndDropDown = None
 
-    def __MakeSelectBonusFunc(self, row, bType):
-        def SelectBonus():
-            self.attrRows[row]["selectedType"] = bType
-            self.attrRows[row]["btnSelect"].SetText(GetBonusName(bType))
-            if bType > 0:
-                self.attrRows[row]["editVal"].SetText(str(GetBonusMax(bType)))
-            else:
-                self.attrRows[row]["editVal"].SetText("0")
-            self.__CloseDropDown()
-        return SelectBonus
+    def SelectBonus(self, row, bType):
+        self.attrRows[row]["selectedType"] = bType
+        self.attrRows[row]["btnSelect"].SetText(GetBonusName(bType))
+        if bType > 0:
+            self.attrRows[row]["editVal"].SetText(str(GetBonusMax(bType)))
+        else:
+            self.attrRows[row]["editVal"].SetText("0")
+        self.__CloseDropDown()
 
     def SetMaxVal(self, row):
         bType = self.attrRows[row]["selectedType"]
