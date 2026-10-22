@@ -32,7 +32,7 @@ PvE odaklı, build ve keşif temelli modern bir Metin2. Oyuncu "kim daha çok gr
 - **Albion Online:** malzeme ekonomisinin oyunculardan aktığı, yerel üretim/zanaat rolleri.
 
 ## Tasarım ölçütleri (her görev ve review bunlara bakar)
-1. **Farklı mı?** Nihor/Celestial/Origins'te birebir aynı isim, sayı veya mekanik yok. Esinlenme serbest, kopya değil.
+1. **Farklı ve daha iyi mi?** Nihor/Celestial/Origins'te birebir aynı isim, sayı, görsel veya akış yok. Mekanik esinlenmesi serbest; belge "Farkımız / neden daha iyi" bölümünü taşır.
 2. **Daha iyi mi?** Rakibin bilinen bir sorununu çözüyor mu (tabloya bak)?
 3. **Hedeflenebilir mi?** Oyuncu emeği her zaman ilerlemeye dönüşüyor mu (boşa giden RNG yok)?
 4. **Tavanlı mı?** Gücün üst sınırı ve ekonomik etkisi ölçülmüş mü?

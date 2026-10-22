@@ -1,8 +1,8 @@
 # M2DEV — geliştirme kuralları
 
-Yeni mekanik eklerken nihor2.com veritabanında aynı isim/etki/aralık araması yapılır; eşleşme engelleyicidir.
+Yeni mekanik eklerken nihor2.com veritabanında aynı isim/etki/aralık araması yapılır; birebir aynılık (isim, sayı, görsel veya adım adım aynı akış) engelleyicidir. Mekanik ve arayüz esinlenmesi serbesttir, ama uyarlanan her sistemin tasarım belgesinde "Farkımız / neden daha iyi" bölümü zorunludur (kullanıcı kararı, 2026-10-22).
 Yetkili kapsam: `docs/MASTER_PLAN.md`; uygulama sırası ve kabul kriterleri: `docs/tasks/`.
-Yeni sistemler `docs/design/VISION.md` ilkelerine uymalıdır. Nihor2/Celestial World/Origins2'nin birebir kopyası (isim, sayı veya mekanik) engelleyici sayılır.
+Yeni sistemler `docs/design/VISION.md` ilkelerine uymalıdır. Nihor2/Celestial World/Origins2'nin birebir kopyası (isim, sayı, görsel veya aynı akış) engelleyici sayılır; esinlenip daha iyisini yapmak serbesttir.
 Master plandaki eski `feature/<faz>` branch önerisi yerine aşağıdaki kurallar geçerlidir.
 
 ## Branch ve PR

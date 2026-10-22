@@ -1,13 +1,13 @@
 # M2DEV — Claude kod incelemesi
 
-Yeni mekanik eklerken nihor2.com veritabanında aynı isim/etki/aralık araması yapılır; eşleşme engelleyicidir.
+Yeni mekanik eklerken nihor2.com veritabanında aynı isim/etki/aralık araması yapılır; birebir aynılık (isim, sayı, görsel veya adım adım aynı akış) engelleyicidir. Mekanik ve arayüz esinlenmesi serbesttir, ama uyarlanan her sistemin tasarım belgesinde "Farkımız / neden daha iyi" bölümü zorunludur (kullanıcı kararı, 2026-10-22).
 `AGENTS.md`, `docs/MASTER_PLAN.md` ve ilgili `docs/tasks/phase-NN-*.md`
 dosyalarını oku. Codex geliştirir, Claude review yapar; PR otomatik merge edilmez.
 Her incelemeyi güncel PR head SHA'sına bağla. Yeni commit geldiğinde önceki sonucu
 güncel kabul etme. Önerilerden önce tekrarlanabilir hata ve veri kaybını önceliklendir.
 
 Yeni sistemleri `docs/design/VISION.md` ilkelerine göre değerlendir.
-Nihor2/Celestial World/Origins2'nin birebir kopyası (isim, sayı veya mekanik)
+Nihor2/Celestial World/Origins2'nin birebir kopyası (isim, sayı, görsel veya aynı akış)
 engelleyici review bulgusudur.
 
 ## Zorunlu inceleme kriterleri

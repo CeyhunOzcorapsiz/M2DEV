@@ -63,7 +63,6 @@ class Interface(object):
 		self.wndOfflineShop = None
 		self.wndAlternativeArtsHUD = None
 		self.wndLiveLoot = None
-		self.wndEmblem = None
 		self.wndSystemHub = None
 		self.wndExplorationMap = None
 		self.wndDPSMeter = None
@@ -567,9 +566,6 @@ class Interface(object):
 		if self.wndLiveLoot:
 			self.wndLiveLoot.Destroy()
 			self.wndLiveLoot = None
-		if self.wndEmblem:
-			self.wndEmblem.Destroy()
-			self.wndEmblem = None
 
 		self.wndChatLog.Destroy()
 		for btn in self.questButtonList:
@@ -2388,21 +2384,9 @@ class Interface(object):
 			chat.AppendChat(chat.CHAT_TYPE_INFO, "Test laboratuvari istegi reddedildi (durum %d)." % status)
 
 	def ToggleEmblemWindow(self):
-		# The prototype emblem window had no server backing; the Seal Vault replaces it.
+		# Emblems live in the Seal Vault; the old client-only emblem mock is gone.
 		if getattr(app,"ENABLE_SEAL_VAULT",False):
 			self.ToggleSealVaultWindow()
-			return
-		if not hasattr(self, 'wndEmblem') or not self.wndEmblem:
-			try:
-				import uiEmblem
-				self.wndEmblem = uiEmblem.EmblemWindow()
-			except Exception as e:
-				chat.AppendChat(chat.CHAT_TYPE_INFO, "[Emblem Error] " + str(e))
-				return
-		if self.wndEmblem.IsShow():
-			self.wndEmblem.Close()
-		else:
-			self.wndEmblem.Open()
 
 	def OnWardrobeResult(self, sequence, action, status, bodyLook, weaponLook, looks):
 		if getattr(self, "wndWardrobe", None):
