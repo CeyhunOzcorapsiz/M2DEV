@@ -1,7 +1,7 @@
 title subImage
 version 1.0
-image "Public.dds"
-left 234
-top 202
-right 251
-bottom 219
+image "public/v3_scrollbar_thin_down_button_01.tga"
+left 0
+top 0
+right 17
+bottom 17

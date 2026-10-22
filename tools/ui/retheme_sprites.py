@@ -254,6 +254,104 @@ def middle_bar(p, size=(4, 129)):
     return image
 
 
+def chat_bar(p, part):
+    """Drag bar on top of the chat (64x32 tiles, 22 px used): raised band, brass hairline, and a
+    grip at the right end that shows the bar can be dragged to resize the chat."""
+    w, h = 64 * S, 22 * S
+    image = Image.new("RGBA", (64 * S, 32 * S), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    if part == "left":
+        draw.rounded_rectangle((0, 0, w + 8 * S, h - 1), radius=5 * S, fill=p.raised + (235,))
+        draw.line((5 * S, 0, w, 0), fill=p.brass + (220,), width=S)
+        draw.arc((0, 0, 10 * S, 10 * S), 180, 270, fill=p.brass + (220,), width=S)
+    elif part == "right":
+        draw.rounded_rectangle((-8 * S, 0, w - 1, h - 1), radius=5 * S, fill=p.raised + (235,))
+        draw.line((0, 0, w - 5 * S, 0), fill=p.brass + (220,), width=S)
+        draw.arc((w - 10 * S, 0, w, 10 * S), 270, 360, fill=p.brass + (220,), width=S)
+        for k in range(3):
+            x = w - (10 + k * 4) * S
+            draw.line((x, 7 * S, x, h - 7 * S), fill=shade(p.brass, 0.75) + (255,), width=S)
+    else:
+        draw.rectangle((0, 0, w, h - 1), fill=p.raised + (235,))
+        draw.line((0, 0, w, 0), fill=p.brass + (220,), width=S)
+    draw.line((0, h - S, w, h - S), fill=(0, 0, 0, 140), width=S)
+    return image.resize((64, 32), Image.LANCZOS)
+
+
+def chatlog_titlebar(p, part):
+    """Chat log window header (32x64 tiles, 45 px used): title band over the dark body (the close
+    button is a separate widget drawn over the right tile)."""
+    w, h, band = 32 * S, 45 * S, 23 * S
+    image = Image.new("RGBA", (32 * S, 64 * S), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, w, h), fill=p.canvas + (235,))
+    draw.rectangle((0, 0, w, band), fill=p.raised + (245,))
+    draw.line((0, band, w, band), fill=p.brass + (220,), width=S)
+    if part == "left":
+        draw.line((0, 0, 0, h), fill=p.edge + (255,), width=S)
+    if part == "right":
+        draw.line((w - S, 0, w - S, h), fill=p.edge + (255,), width=S)
+    draw.line((0, 0, w, 0), fill=p.edge + (255,), width=S)
+    return image.resize((32, 64), Image.LANCZOS)
+
+
+def scroll_arrow(p, size, up, state):
+    """Scrollbar end button: dark square, thin edge, brass chevron (brighter on hover)."""
+    image, draw = canvas_of(size)
+    w, h = size[0] * S, size[1] * S
+    k = {"01": 1.0, "02": 1.3, "03": 0.75}[state]
+    draw.rounded_rectangle((0, 0, w - 1, h - 1), radius=3 * S, fill=shade(p.canvas, k) + (240,), outline=shade(p.edge, k) + (255,), width=S)
+    cx, cy, g = w / 2.0, h / 2.0, min(w, h) * 0.2
+    tip, base = (cy - g * 0.8, cy + g * 0.6) if up else (cy + g * 0.8, cy - g * 0.6)
+    draw.line((cx - g * 1.3, base, cx, tip, cx + g * 1.3, base), fill=shade(p.brass, k) + (255,), width=int(1.5 * S), joint="curve")
+    return finish(image, size)
+
+
+def scroll_thumb(p, size, state):
+    image, draw = canvas_of(size)
+    w, h = size[0] * S, size[1] * S
+    k = {"01": 1.0, "02": 1.25, "03": 0.85}[state]
+    draw.rounded_rectangle((S, 0, w - 1 - S, h - 1), radius=min(w, h) / 2.5, fill=shade(p.raised, k) + (255,), outline=shade(p.brass, 0.8 * k) + (255,), width=S)
+    return finish(image, size)
+
+
+def scroll_thumb_piece(p, part):
+    """Pieces of the stretched thumb of the large scrollbar (10 px wide inside a 16x4 tile)."""
+    image = Image.new("RGBA", (16, 4), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    edge, fill = shade(p.brass, 0.8) + (255,), p.raised + (255,)
+    if part == "top":
+        draw.rectangle((1, 1, 8, 3), fill=fill)
+        draw.line((2, 0, 7, 0), fill=edge)
+        draw.point([(1, 1), (8, 1)], fill=edge)
+        draw.line((0, 2, 0, 3), fill=edge)
+        draw.line((9, 2, 9, 3), fill=edge)
+    elif part == "bottom":
+        draw.rectangle((1, 0, 8, 2), fill=fill)
+        draw.line((2, 3, 7, 3), fill=edge)
+        draw.point([(1, 2), (8, 2)], fill=edge)
+        draw.line((0, 0, 0, 1), fill=edge)
+        draw.line((9, 0, 9, 1), fill=edge)
+    else:
+        draw.rectangle((1, 0, 8, 3), fill=fill)
+        draw.line((0, 0, 0, 3), fill=edge)
+        draw.line((9, 0, 9, 3), fill=edge)
+    return image
+
+
+def close_button(p, state, size=(15, 15)):
+    """Generic close button: dark square with a muted red edge and a light cross."""
+    image, draw = canvas_of(size)
+    w = size[0] * S
+    k = {"01": 1.0, "02": 1.3, "03": 0.75}[state]
+    red = (201, 112, 107)
+    draw.rounded_rectangle((0, 0, w - 1, w - 1), radius=3 * S, fill=shade(p.canvas, k) + (250,), outline=shade(red, k) + (255,), width=S)
+    c, g = w / 2.0, w * 0.2
+    draw.line((c - g, c - g, c + g, c + g), fill=shade(p.text, k) + (255,), width=int(1.4 * S))
+    draw.line((c - g, c + g, c + g, c - g), fill=shade(p.text, k) + (255,), width=int(1.4 * S))
+    return finish(image, size)
+
+
 def tinted(atlas, box, color):
     """A legacy glyph cut from its atlas and recoloured (alpha kept, brightness becomes the tint)."""
     piece = Image.open(atlas).convert("RGBA").crop(box)
@@ -303,6 +401,25 @@ def main():
             point(find_ci(UI / "game/windows" / (name + ".sub")), None, (13, 13), image_path="game/windows/v3_%s.tga" % name)
     for part in ("left", "center", "right"):
         header_bar(p, part).save(UI / "pattern" / ("horizontalbar_%s.tga" % part))
+    for state in ("01", "02", "03"):
+        close_button(p, state).save(UI / "public" / ("v3_close_button_%s.tga" % state))
+        point(find_ci(UI / "public" / ("close_button_%s.sub" % state)), None, (15, 15), image_path="public/v3_close_button_%s.tga" % state)
+    for part in ("top", "middle", "bottom"):
+        scroll_thumb_piece(p, part).save(find_ci(UI / "pattern" / ("scrollbar_%s.tga" % part)))
+    for kind, size in (("", (15, 16)), ("thin_", (17, 17)), ("small_thin_", (13, 13))):
+        for direction in ("up", "down"):
+            for state in ("01", "02", "03"):
+                name = "scrollbar_%s%s_button_%s" % (kind, direction, state)
+                scroll_arrow(p, size, direction == "up", state).save(UI / "public" / ("v3_%s.tga" % name))
+                point(find_ci(UI / "public" / (name + ".sub")), None, size, image_path="public/v3_%s.tga" % name)
+    for name, size in (("scrollbar_thin_middle_button_01", (17, 9)), ("scrollbar_thin_middle_button_02", (17, 9)),
+                       ("scrollbar_thin_middle_button_03", (17, 9)), ("scrollbar_small_thin_middle_button_01", (13, 18)),
+                       ("scrollbar_middle_button_01", (15, 32))):
+        scroll_thumb(p, size, name[-2:]).save(UI / "public" / ("v3_%s.tga" % name))
+        point(find_ci(UI / "public" / (name + ".sub")), None, size, image_path="public/v3_%s.tga" % name)
+    for part in ("left", "middle", "right"):
+        chat_bar(p, part).save(UI / "pattern" / ("chat_bar_%s.tga" % part))
+        chatlog_titlebar(p, part).save(UI / "pattern" / ("chatlogwindow_titlebar_%s.tga" % part))
     # Slot well for every grid (inventory, quick slots, shops, storage) and the modern layouts.
     well = slot_well(p)
     well.save(UI / "public/v3_slot_base.tga")

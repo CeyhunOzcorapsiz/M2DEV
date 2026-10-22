@@ -29,8 +29,12 @@ def DestroyChatInputSetWindow():
 ## ChatModeButton
 class ChatModeButton(ui.Window):
 
-	OUTLINE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 1.0)
-	OVER_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 0.3)
+	OUTLINE_COLOR = 0xFF34483F if uimodern.ENABLED else grp.GenerateColor(1.0, 1.0, 1.0, 1.0)
+	OVER_COLOR = 0x40C9A45C if uimodern.ENABLED else grp.GenerateColor(1.0, 1.0, 1.0, 0.3)
+	# Yeşim: filled input-coloured pill with a brass caption, brass edge on hover.
+	FILL_COLOR = 0xFF0A110F
+	TEXT_COLOR = 0xFFC9A45C if uimodern.ENABLED else grp.GenerateColor(1.0, 1.0, 1.0, 1.0)
+	HOVER_COLOR = 0xFFC9A45C
 	BUTTON_STATE_UP = 0
 	BUTTON_STATE_OVER = 1
 	BUTTON_STATE_DOWN = 2
@@ -58,7 +62,7 @@ class ChatModeButton(ui.Window):
 			textLine.SetWindowVerticalAlignCenter()
 			textLine.SetVerticalAlignCenter()
 			textLine.SetHorizontalAlignCenter()
-			textLine.SetPackedFontColor(self.OUTLINE_COLOR)
+			textLine.SetPackedFontColor(self.TEXT_COLOR)
 			textLine.Show()
 			self.buttonText = textLine
 
@@ -88,6 +92,15 @@ class ChatModeButton(ui.Window):
 
 	def OnRender(self):
 		(x, y) = self.GetGlobalPosition()
+
+		if uimodern.ENABLED:
+			grp.SetColor(self.FILL_COLOR)
+			grp.RenderBar(x + 1, y + 1, self.width - 2, self.height - 2)
+			if self.BUTTON_STATE_DOWN == self.state:
+				grp.SetColor(self.OVER_COLOR)
+				grp.RenderBar(x + 1, y + 1, self.width - 2, self.height - 2)
+			ui.RenderRoundBox(x, y, self.width, self.height, self.HOVER_COLOR if self.state >= self.BUTTON_STATE_OVER else self.OUTLINE_COLOR)
+			return
 
 		grp.SetColor(self.OUTLINE_COLOR)
 		grp.RenderRoundBox(x, y, self.width, self.height)
@@ -568,6 +581,11 @@ class ChatInputSet(ui.Window):
 
 	def OnRender(self):
 		(x, y, width, height) = self.chatLine.GetRect()
+		if uimodern.ENABLED:
+			grp.SetColor(0xFF0A110F)
+			grp.RenderBar(x - 3, y - 2, width + 6, height + 3)
+			ui.RenderRoundBox(x-4, y-3, width+7, height+4, 0xFFC9A45C if self.chatLine.IsFocus() else 0xFF34483F)
+			return
 		ui.RenderRoundBox(x-4, y-3, width+7, height+4, self.CHAT_OUTLINE_COLOR)
 
 ## ChatWindow
@@ -760,7 +778,8 @@ class ChatWindow(ui.Window):
 		self.imgChatBarMiddle = imgChatBarMiddle
 
 		# Build tab buttons on sizing bar
-		TAB_WIDTH = 52
+		# Wide tabs so the unread counter ("Sistem (9+)") fits.
+		TAB_WIDTH = 78 if uimodern.ENABLED else 52
 		TAB_HEIGHT = 19
 		TAB_X_START = 8
 		TAB_Y = 1
@@ -770,9 +789,10 @@ class ChatWindow(ui.Window):
 			btn = ui.RadioButton()
 			btn.SetParent(self.btnChatSizing)
 			btn.SetPosition(TAB_X_START + i * (TAB_WIDTH + TAB_GAP), TAB_Y)
-			btn.SetUpVisual("d:/ymir work/ui/game/windows/tab_button_middle_01.sub")
-			btn.SetOverVisual("d:/ymir work/ui/game/windows/tab_button_middle_02.sub")
-			btn.SetDownVisual("d:/ymir work/ui/game/windows/tab_button_middle_03.sub")
+			tabSize = "large" if uimodern.ENABLED else "middle"
+			btn.SetUpVisual("d:/ymir work/ui/game/windows/tab_button_%s_01.sub" % tabSize)
+			btn.SetOverVisual("d:/ymir work/ui/game/windows/tab_button_%s_02.sub" % tabSize)
+			btn.SetDownVisual("d:/ymir work/ui/game/windows/tab_button_%s_03.sub" % tabSize)
 			btn.SetText(self.__GetTabName(i))
 			btn.SetEvent(lambda idx=i: self.SelectChatTab(idx))
 			btn.Show()
@@ -1238,26 +1258,28 @@ class ChatLogWindow(ui.Window):
 		btnAll = ui.RadioButton()
 		btnAll.SetParent(self)
 		btnAll.SetPosition(bx, 24)
-		btnAll.SetUpVisual("d:/ymir work/ui/public/xsmall_button_01.sub")
-		btnAll.SetOverVisual("d:/ymir work/ui/public/xsmall_button_02.sub")
-		btnAll.SetDownVisual("d:/ymir work/ui/public/xsmall_button_03.sub")
-		btnAll.SetText(localeInfo.CHAT_ALL)
+		# Yeşim: a little wider buttons with the small font so "Normal" or "Duyuru" fit.
+		size, step = ("small", 46) if uimodern.ENABLED else ("xsmall", 48)
+		btnAll.SetUpVisual("d:/ymir work/ui/public/%s_button_01.sub" % size)
+		btnAll.SetOverVisual("d:/ymir work/ui/public/%s_button_02.sub" % size)
+		btnAll.SetDownVisual("d:/ymir work/ui/public/%s_button_03.sub" % size)
+		self.__SetCaption(btnAll, localeInfo.CHAT_ALL)
 		btnAll.SetEvent(ui.__mem_func__(self.ToggleAllChatMode))
 		btnAll.Down()
 		btnAll.Show()
 		self.btnAll = btnAll
 
-		x = bx + 48
+		x = bx + step
 		i = 0
 		self.modeButtonList = []
 		for name in self.CHAT_MODE_NAME:
 			btn = ui.ToggleButton()
 			btn.SetParent(self)
 			btn.SetPosition(x, 24)
-			btn.SetUpVisual("d:/ymir work/ui/public/xsmall_button_01.sub")
-			btn.SetOverVisual("d:/ymir work/ui/public/xsmall_button_02.sub")
-			btn.SetDownVisual("d:/ymir work/ui/public/xsmall_button_03.sub")
-			btn.SetText(name)
+			btn.SetUpVisual("d:/ymir work/ui/public/%s_button_01.sub" % size)
+			btn.SetOverVisual("d:/ymir work/ui/public/%s_button_02.sub" % size)
+			btn.SetDownVisual("d:/ymir work/ui/public/%s_button_03.sub" % size)
+			self.__SetCaption(btn, name)
 			btn.Show()
 
 			mode = self.CHAT_MODE_INDEX[i]
@@ -1265,8 +1287,15 @@ class ChatLogWindow(ui.Window):
 			btn.SetToggleDownEvent(lambda arg=mode: self.ToggleChatMode(arg))
 			self.modeButtonList.append(btn)
 
-			x += 48
+			x += step
 			i += 1
+
+	def __SetCaption(self, button, text):
+		if uimodern.ENABLED:
+			# Small font so "Normal" or "Duyuru" fit; the font must be set before the real text.
+			button.SetText(" ")
+			button.ButtonText.SetFontName(localeInfo.UI_DEF_FONT.split(":")[0] + ":11")
+		button.SetText(text)
 
 	def __CreateScrollBar(self):
 		scrollBar = ui.SmallThinScrollBar()

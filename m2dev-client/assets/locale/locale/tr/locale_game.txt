@@ -50,7 +50,7 @@ CHAT_NOTICE	Duyuru
 CHAT_PARTY	Grup
 CHAT_SEND_CHAT	Sohbet yolla
 CHAT_SEND_MEMO	Fısıltı gönder[Shift+Enter]
-CHAT_SHOUT	Bağırmak
+CHAT_SHOUT	Bağır
 CHAT_SHOUT_LIMIT	15 saniyede bir bağırabilirsiniz.
 CHAT_MARKET	Pazar
 CHAT_SYSTEM	Sistem

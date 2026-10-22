@@ -1059,16 +1059,16 @@ class Button(Window):
 	def SetUpVisual(self, filename):
 		self._modernTextButton = bool(getattr(app, "ENABLE_MODERN_UI", False) and
 			filename.lower().startswith("d:/ymir work/ui/modern/"))
-		wndMgr.SetUpVisual(self.hWnd, filename)
+		wndMgr.SetUpVisual(self.hWnd, _ThemedButtonImage(filename))
 
 	def SetOverVisual(self, filename):
-		wndMgr.SetOverVisual(self.hWnd, filename)
+		wndMgr.SetOverVisual(self.hWnd, _ThemedButtonImage(filename))
 
 	def SetDownVisual(self, filename):
-		wndMgr.SetDownVisual(self.hWnd, filename)
+		wndMgr.SetDownVisual(self.hWnd, _ThemedButtonImage(filename))
 
 	def SetDisableVisual(self, filename):
-		wndMgr.SetDisableVisual(self.hWnd, filename)
+		wndMgr.SetDisableVisual(self.hWnd, _ThemedButtonImage(filename))
 
 	def GetUpVisualFileName(self):
 		return wndMgr.GetUpVisualFileName(self.hWnd)
@@ -3918,6 +3918,17 @@ def MakeButton(parent, x, y, tooltipText, path, up, over, down):
 	button.SetToolTipText(tooltipText)
 	button.Show()
 	return button
+
+def _ThemedButtonImage(filename):
+	"""Buttons built in code get the same Yeşim text-button images as the ones from uiscript files
+	(icon-only sprites such as scrollbar arrows are left alone)."""
+	if not filename.lower().startswith("d:/ymir work/ui/public/"):
+		return filename
+	try:
+		import uimodern
+		return uimodern.SystemImage(filename)
+	except ImportError:
+		return filename
 
 def RenderRoundBox(x, y, width, height, color):
 	grp.SetColor(color)
