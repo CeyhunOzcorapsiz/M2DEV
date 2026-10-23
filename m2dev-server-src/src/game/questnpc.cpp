@@ -969,6 +969,13 @@ namespace quest
 			return false;
 		}
 
+		// An empty "when enter"/"when leave" block compiles to no code; running it would index an empty buffer.
+		if (itState->second.GetSize() == 0)
+		{
+			sys_log(0, "ExecuteEventScript ei %d qi %u is %d - EMPTY STATE SCRIPT", EventIndex, dwQuestIndex, iState);
+			return false;
+		}
+
 		sys_log(0, "ExecuteEventScript ei %d qi %u is %d", EventIndex, dwQuestIndex, iState);
 		CQuestManager::instance().SetCurrentEventIndex(EventIndex);
 		return CQuestManager::ExecuteQuestScript(pc, dwQuestIndex, iState, itState->second.GetCode(), itState->second.GetSize());

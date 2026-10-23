@@ -896,7 +896,8 @@ void CHARACTER::Reward(bool bItemDrop)
 
 			std::priority_queue<std::pair<int, LPCHARACTER> > pq;
 
-			int total_dam = 0;
+			// 64-bit: many players on a world boss can sum past INT_MAX and the drop would lose its owner.
+			int64_t total_dam = 0;
 
 			for (TDamageMap::iterator it = m_map_kDamage.begin(); it != m_map_kDamage.end(); ++it)
 			{
@@ -915,7 +916,7 @@ void CHARACTER::Reward(bool bItemDrop)
 
 			std::vector<LPCHARACTER> v;
 
-			while (!pq.empty() && pq.top().first * 10 >= total_dam)
+			while (!pq.empty() && int64_t(pq.top().first) * 10 >= total_dam)
 			{
 				v.push_back(pq.top().second);
 				pq.pop();

@@ -346,11 +346,11 @@ void CClientManager::QUERY_BOOT(CPeer* peer, TPacketGDBoot * p)
 	//END_ADMIN_MANAGER
 	peer->EncodeWORD(sizeof(TMobTable));
 	peer->EncodeWORD(m_vec_mobTable.size());
-	peer->Encode(&m_vec_mobTable[0], sizeof(TMobTable) * m_vec_mobTable.size());
+	peer->Encode(m_vec_mobTable.data(), sizeof(TMobTable) * m_vec_mobTable.size());
 
 	peer->EncodeWORD(sizeof(TItemTable));
 	peer->EncodeWORD(m_vec_itemTable.size());
-	peer->Encode(&m_vec_itemTable[0], sizeof(TItemTable) * m_vec_itemTable.size());
+	peer->Encode(m_vec_itemTable.data(), sizeof(TItemTable) * m_vec_itemTable.size());
 
 	peer->EncodeWORD(sizeof(TShopTable));
 	peer->EncodeWORD(m_iShopTableSize);
@@ -358,7 +358,7 @@ void CClientManager::QUERY_BOOT(CPeer* peer, TPacketGDBoot * p)
 
 	peer->EncodeWORD(sizeof(TSkillTable));
 	peer->EncodeWORD(m_vec_skillTable.size());
-	peer->Encode(&m_vec_skillTable[0], sizeof(TSkillTable) * m_vec_skillTable.size());
+	peer->Encode(m_vec_skillTable.data(), sizeof(TSkillTable) * m_vec_skillTable.size());
 
 	peer->EncodeWORD(sizeof(TRefineTable));
 	peer->EncodeWORD(m_iRefineTableSize);
@@ -366,23 +366,23 @@ void CClientManager::QUERY_BOOT(CPeer* peer, TPacketGDBoot * p)
 
 	peer->EncodeWORD(sizeof(TItemAttrTable));
 	peer->EncodeWORD(m_vec_itemAttrTable.size());
-	peer->Encode(&m_vec_itemAttrTable[0], sizeof(TItemAttrTable) * m_vec_itemAttrTable.size());
+	peer->Encode(m_vec_itemAttrTable.data(), sizeof(TItemAttrTable) * m_vec_itemAttrTable.size());
 
 	peer->EncodeWORD(sizeof(TItemAttrTable));
 	peer->EncodeWORD(m_vec_itemRareTable.size());
-	peer->Encode(&m_vec_itemRareTable[0], sizeof(TItemAttrTable) * m_vec_itemRareTable.size());
+	peer->Encode(m_vec_itemRareTable.data(), sizeof(TItemAttrTable) * m_vec_itemRareTable.size());
 
 	peer->EncodeWORD(sizeof(TBanwordTable));
 	peer->EncodeWORD(m_vec_banwordTable.size());
-	peer->Encode(&m_vec_banwordTable[0], sizeof(TBanwordTable) * m_vec_banwordTable.size());
+	peer->Encode(m_vec_banwordTable.data(), sizeof(TBanwordTable) * m_vec_banwordTable.size());
 
 	peer->EncodeWORD(sizeof(building::TLand));
 	peer->EncodeWORD(m_vec_kLandTable.size());
-	peer->Encode(&m_vec_kLandTable[0], sizeof(building::TLand) * m_vec_kLandTable.size());
+	peer->Encode(m_vec_kLandTable.data(), sizeof(building::TLand) * m_vec_kLandTable.size());
 
 	peer->EncodeWORD(sizeof(building::TObjectProto));
 	peer->EncodeWORD(m_vec_kObjectProto.size());
-	peer->Encode(&m_vec_kObjectProto[0], sizeof(building::TObjectProto) * m_vec_kObjectProto.size());
+	peer->Encode(m_vec_kObjectProto.data(), sizeof(building::TObjectProto) * m_vec_kObjectProto.size());
 
 	peer->EncodeWORD(sizeof(building::TObject));
 	peer->EncodeWORD(m_map_pkObjectTable.size());
@@ -1686,16 +1686,16 @@ void CClientManager::QUERY_RELOAD_PROTO()
 				sizeof(WORD) + sizeof(TMobTable) * m_vec_mobTable.size());
 
 		tmp->EncodeWORD(m_vec_skillTable.size());
-		tmp->Encode(&m_vec_skillTable[0], sizeof(TSkillTable) * m_vec_skillTable.size());
+		tmp->Encode(m_vec_skillTable.data(), sizeof(TSkillTable) * m_vec_skillTable.size());
 
 		tmp->EncodeWORD(m_vec_banwordTable.size());
-		tmp->Encode(&m_vec_banwordTable[0], sizeof(TBanwordTable) * m_vec_banwordTable.size());
+		tmp->Encode(m_vec_banwordTable.data(), sizeof(TBanwordTable) * m_vec_banwordTable.size());
 
 		tmp->EncodeWORD(m_vec_itemTable.size());
-		tmp->Encode(&m_vec_itemTable[0], sizeof(TItemTable) * m_vec_itemTable.size());
+		tmp->Encode(m_vec_itemTable.data(), sizeof(TItemTable) * m_vec_itemTable.size());
 
 		tmp->EncodeWORD(m_vec_mobTable.size());
-		tmp->Encode(&m_vec_mobTable[0], sizeof(TMobTable) * m_vec_mobTable.size());
+		tmp->Encode(m_vec_mobTable.data(), sizeof(TMobTable) * m_vec_mobTable.size());
 	}
 }
 
@@ -1914,7 +1914,7 @@ void CClientManager::UpdateLand(DWORD * pdw)
 	DWORD dwID = pdw[0];
 	DWORD dwGuild = pdw[1];
 
-	building::TLand * p = &m_vec_kLandTable[0];
+	building::TLand * p = m_vec_kLandTable.data();
 
 	DWORD i;
 

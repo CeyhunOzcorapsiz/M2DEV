@@ -4125,16 +4125,35 @@ void CHARACTER::fishing()
 	}
 
 	// 못감 속성에서 낚시를 시도한다?
+	// The cast packet is the client's word only: the server checks the player can fish here and
+	// that there is water in front of them (the client checks this too, a forged packet does not).
 	{
 		LPSECTREE_MAP pkSectreeMap = SECTREE_MANAGER::instance().GetMap(GetMapIndex());
+		if (!pkSectreeMap || IsDead() || IsStun() || GetMountVnum() || IsHorseRiding())
+			return;
 
 		int	x = GetX();
 		int y = GetY();
 
 		LPSECTREE tree = pkSectreeMap->Find(x, y);
-		DWORD dwAttr = tree->GetAttribute(x, y);
+		DWORD dwAttr = tree ? tree->GetAttribute(x, y) : ATTR_BLOCK;
 
 		if (IS_SET(dwAttr, ATTR_BLOCK))
+		{
+			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("낚시를 할 수 있는 곳이 아닙니다"));
+			return;
+		}
+
+		bool water = false;
+		for (float reach = 200.0f; reach <= 700.0f && !water; reach += 100.0f)
+		{
+			float wx, wy;
+			GetDeltaByDegree(GetRotation(), reach, &wx, &wy);
+			const long px = (long)(x + wx), py = (long)(y + wy);
+			LPSECTREE waterTree = pkSectreeMap->Find(px, py);
+			water = waterTree && IS_SET(waterTree->GetAttribute(px, py), ATTR_WATER);
+		}
+		if (!water)
 		{
 			ChatPacket(CHAT_TYPE_INFO, LC_TEXT("낚시를 할 수 있는 곳이 아닙니다"));
 			return;
@@ -4155,9 +4174,6 @@ void CHARACTER::fishing()
 		ChatPacket(CHAT_TYPE_INFO, LC_TEXT("미끼를 끼고 던져 주세요."));
 		return;
 	}
-
-	float fx, fy;
-	GetDeltaByDegree(GetRotation(), 400.0f, &fx, &fy);
 
 	m_pkFishingEvent = fishing::CreateFishingEvent(this);
 }

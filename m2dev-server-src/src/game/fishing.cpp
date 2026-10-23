@@ -221,7 +221,8 @@ void Initialize()
 			continue;
 
 		char * p = strrchr(buf, '\n');
-		*p = '\0';
+		if (p)	// the last line may have no line break
+			*p = '\0';
 
 		const char * start = buf;
 		const char * tab = strchr(start, '\t');
@@ -451,7 +452,8 @@ void FishingPractice(LPCHARACTER ch)
 		}
 	}
 	// 미끼를 뺀다
-	rod->SetSocket(2, 0);
+	if (rod)
+		rod->SetSocket(2, 0);
 }
 
 bool PredictFish(LPCHARACTER ch)
@@ -520,7 +522,8 @@ EVENTFUNC(fishing_event)
 				p.length = sizeof(p);
 				p.subheader	= FishingSub::GC::FISH;
 				p.info	= fish_info[info->fish_id].vnum;
-				ch->GetDesc()->Packet(&p, sizeof(TPacketGCFishing));
+				if (ch->GetDesc())
+					ch->GetDesc()->Packet(&p, sizeof(TPacketGCFishing));
 			}
 			return (PASSES_PER_SEC(6));
 
@@ -656,7 +659,8 @@ void Take(fishing_event_info* info, LPCHARACTER ch)
 					p.length = sizeof(p);
 					p.subheader = FishingSub::GC::FISH;
 					p.info = item_vnum;
-					ch->GetDesc()->Packet(&p, sizeof(TPacketGCFishing));
+					if (ch->GetDesc())
+						ch->GetDesc()->Packet(&p, sizeof(TPacketGCFishing));
 
 					LPITEM item = ch->AutoGiveItem(item_vnum, 1, -1, false);
 					if (item)
@@ -781,6 +785,10 @@ void UseFish(LPCHARACTER ch, LPITEM item)
 	if (idx<=1 || idx >= g_fish_count)
 		return;
 
+	// The vnum-derived index must land on this fish's own row, or the fish is used up for nothing.
+	if (fish_info[idx].vnum != item->GetVnum() || !fish_info[idx].dead_vnum)
+		return;
+
 	int r = number(1, 10000);
 
 	item->SetCount(item->GetCount()-1);
@@ -842,7 +850,11 @@ void Grill(LPCHARACTER ch, LPITEM item)
 		idx = vnum - 27800;
 	if (vnum >= 27833 && vnum <= 27860)
 		idx = vnum - 27830;
-	if (idx == -1)
+	if (idx == -1 || idx >= g_fish_count)
+		return;
+
+	// Same guard as UseFish: a fish without its own row (grill_vnum 0) would burn for nothing.
+	if ((fish_info[idx].vnum != vnum && fish_info[idx].dead_vnum != vnum) || !fish_info[idx].grill_vnum)
 		return;
 
 	int count = item->GetCount();

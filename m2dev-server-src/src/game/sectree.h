@@ -187,14 +187,15 @@ class SECTREE
 		template <class _Func> void for_each_entity(_Func & func)
 		{
 			itertype(m_set_entity) it = m_set_entity.begin();
-			for ( ; it != m_set_entity.end(); ++it) {
+			while (it != m_set_entity.end()) {
 				LPENTITY entity = *it;
-				// <Factor> Sanity check
-				if (entity->GetSectree() != this) {
+				// <Factor> Sanity check (erase returns the next iterator; the erased one is invalid)
+				if (!entity || entity->GetSectree() != this) {
 					sys_err("<Factor> SECTREE-ENTITY relationship mismatch");
-					m_set_entity.erase(it);
+					it = m_set_entity.erase(it);
 					continue;
 				}
+				++it;
 				func(entity);
 			}
 		}

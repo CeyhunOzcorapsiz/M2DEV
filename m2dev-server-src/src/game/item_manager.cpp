@@ -249,6 +249,10 @@ LPITEM ITEM_MANAGER::CreateItem(DWORD vnum, DWORD count, DWORD id, bool bTryMagi
 	else
 		count = 1;
 
+	// Count first: a failed SetCount must not leave a ghost item registered in the VID/ID maps.
+	if (!item->SetCount(count))
+		return NULL;
+
 	item->SetVID(++m_dwVIDCount);
 
 	if (bSkipSave == false)
@@ -256,9 +260,6 @@ LPITEM ITEM_MANAGER::CreateItem(DWORD vnum, DWORD count, DWORD id, bool bTryMagi
 
 	if (item->GetID() != 0 && bSkipSave == false)
 		m_map_pkItemByID.insert(std::map<DWORD, LPITEM>::value_type(item->GetID(), item));
-
-	if (!item->SetCount(count))
-		return NULL;
 
 	item->SetSkipSave(false);
 
@@ -528,7 +529,7 @@ void ITEM_MANAGER::DestroyItem(LPITEM item, const char* file, size_t line)
 
 	if (item->GetOwner())
 	{
-		if (CHARACTER_MANAGER::instance().Find(item->GetOwner()->GetPlayerID()) != NULL)
+		if (CHARACTER_MANAGER::instance().FindByPID(item->GetOwner()->GetPlayerID()) != NULL)	// a PID, not a VID
 		{
 			sys_err("DestroyItem: GetOwner %s %s!!", item->GetName(), item->GetOwner()->GetName());
 			item->RemoveFromCharacter();
