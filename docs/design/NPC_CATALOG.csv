@@ -1,0 +1,122 @@
+vnum,name_en,name_tr,spawns,maps,shop,service,quests,suggest,where
+9001,Weapon Shop Dealer,Silah Satıcısı,7,7,Weapon Shop Dealer,,new_quest_premium_lv4; subquest_08; subquest_10; subquest_13,hub,Metin2_map_CapeDragonHead:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+9002,Armour Shop Dealer,Zırh Satıcısı,7,7,Armour Shop Dealer,,subquest_02; subquest_06,hub,Metin2_map_CapeDragonHead:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+9003,General Store Saleswoman,Satıcı,10,10,General Store Saleswoman,,new_quest_lv54; subquest_01; subquest_10; subquest_17; subquest_27; subquest_32,hub,Metin2_map_CapeDragonHead:1; metin2_guild_village_01:1; metin2_guild_village_02:1; metin2_guild_village_03:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+9005,Storekeeper,Depocu,10,10,gold_bar_shop,storage,subquest_26; warehouse,hub,Metin2_map_CapeDragonHead:1; metin2_guild_village_01:1; metin2_guild_village_02:1; metin2_guild_village_03:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+9006,Old Lady,Yaşlı Kadın,6,6,,,couple_ring; fortune_telling; make_wonso; new_quest_lv7; skill_reset2; subquest_19,zone,metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+9009,Fisherman,Balıkçı,26,4,Fisherman,,buy_fishrod; fisher; main_quest_lv7; manwoo; new_quest_lv42; subquest_48,hub,Metin2_map_CapeDragonHead:1; metin2_map_a1:10; metin2_map_b1:7; metin2_map_c1:8
+9011,Wedding Planner,Evlenme Tasarımcısı,1,1,,,,remove,metin2_map_wedding_01:1
+9012,Teleporter,Işınlayıcı,31,25,,,dragon_lair_access; map_warp,gate,Metin2_map_CapeDragonHead:1; map_n_snowm_01:1; map_n_threeway:1; metin2_guild_village_01:1; metin2_guild_village_02:1; metin2_guild_village_03:1; metin2_map_WL_01:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1; metin2_map_empirewar01:3; metin2_map_empirewar02:3; metin2_map_empirewar03:3; metin2_map_guild_01:1; metin2_map_guild_02:1; metin2_map_guild_03:1; metin2_map_milgyo:1; metin2_map_n_desert_01:1; metin2_map_n_flame_01:1; metin2_map_t1:1; metin2_map_trent:1; metin2_map_trent02:1
+11000,Guardian,Köy Gardiyanı,2,2,,,find_squareguard; guild_manage; guild_ranking; new_player_guide; new_quest_lv22; priv_empire; subquest_12; subquest_15,zone,metin2_map_a1:1; metin2_map_a3:1
+11001,Battle Bailiff,Savaş Sorumlusu,3,3,,,entry_event_map; forked_road,zone,gm_guild_build:1; metin2_map_a1:1; metin2_map_a3:1
+11002,Guardian,Köy Gardiyanı,2,2,,,find_squareguard; guild_manage; guild_ranking; new_player_guide; new_quest_lv22; priv_empire; subquest_12; subquest_15,zone,metin2_map_b1:1; metin2_map_b3:1
+11003,Battle Bailiff,Savaş Sorumlusu,3,3,,,entry_event_map; forked_road,zone,gm_guild_build:1; metin2_map_b1:1; metin2_map_b3:1
+11004,Guardian,Köy Gardiyanı,2,2,,,find_squareguard; guild_manage; guild_ranking; new_player_guide; new_quest_lv22; priv_empire; subquest_12; subquest_15,zone,metin2_map_c1:1; metin2_map_c3:1
+11005,Battle Bailiff,Savaş Sorumlusu,3,3,,,entry_event_map; forked_road,zone,gm_guild_build:1; metin2_map_c1:1; metin2_map_c3:1
+20001,Alchemist,Simyacı,4,4,Alchemist,alchemist,energy_system,hub,Metin2_map_CapeDragonHead:1; metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20002,Aranyo,Aranyo,3,3,,,npc_talk; subquest_18; subquest_27,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20003,Ah-Yu,Ah-Yu,3,3,,,new_quest_lv26; new_quest_lv28; npc_talk; subquest_08; subquest_13; subquest_20; subquest_32,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20004,Beggar,Dilenci,1,1,,,,remove,Metin2_map_CapeDragonHead:1
+20005,Yonah,Yonah,3,3,,,new_quest_lv29; new_quest_lv42; npc_talk; subquest_01; subquest_06; subquest_36; subquest_37; subquest_46,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20006,Mirine,Mirine,3,3,,,find_brother_article; npc_talk; subquest_11; subquest_23,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20008,Octavio,Octavio,3,3,,,new_quest_lv42; new_quest_lv7; npc_talk; subquest_06; subquest_07; subquest_08; subquest_26; subquest_41; subquest_49,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20009,Old Man,Yaşlı Adam,6,6,,,dragon_lair_access; neutral_warp; subquest_33,zone,metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+20010,Peddler,Seyyar satıcı,4,4,,,main_quest_lv32; npc_talk; subquest_16; subquest_32; subquest_37,zone,Metin2_map_CapeDragonHead:1; metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20011,Uriel,Uriel,3,3,,,main_quest_lv32; main_quest_lv40; main_quest_lv47; main_quest_lv50; main_quest_lv55; main_quest_lv60; main_quest_lv66; new_quest_lv17; npc_talk; oxevent; spider_dungeon_3floor_boss; subquest_05; subquest_06; subquest_13; subquest_16; subquest_37,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20012,Yu-Rang,Yu-Rang,3,3,,,npc_talk; subquest_08; subquest_24; subquest_44,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20014,Taurean,Taurean,3,3,,,new_quest_lv29; npc_talk; subquest_08; subquest_44; subquest_49,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20015,Deokbae,Deokbae,3,3,pick_shop,,mining; npc_talk; subquest_04; subquest_22,hub,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20016,Blacksmith,Demirci,10,10,,blacksmith,blacksmith; find_brother_article; main_quest_lv7; new_quest_lv42; subquest_04; subquest_06; subquest_09; subquest_10; subquest_30; subquest_31; upgrade_refine_scroll,hub,Metin2_map_CapeDragonHead:1; metin2_guild_village_01:1; metin2_guild_village_02:1; metin2_guild_village_03:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+20017,Yu-Hwan,Yu-Hwan,4,4,,,cube; main_quest_lv47; new_quest_lv28; new_quest_lv52; npc_talk; subquest_11; subquest_16; subquest_23,zone,Metin2_map_CapeDragonHead:1; metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20018,Baek-Go,Baek-Go,3,3,,cube,cube; main_quest_lv78; new_quest_lv22; new_quest_lv52; npc_talk; subquest_03; subquest_39,hub,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20019,Yang-Shin,Yang-Shin,3,3,,,main_quest_lv32; new_quest_lv17; new_quest_lv26; new_quest_lv28; new_quest_lv54; npc_talk; subquest_11; subquest_23; subquest_38,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20020,Traitor Balso,Hain Balso,3,3,,,goldbar; npc_talk; subquest_21; subquest_39,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20021,Ariyoung,Ariyoung,3,3,,,hair_shop; npc_talk; subquest_13; subquest_17; subquest_25; subquest_32,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20022,Huahn-So,Huahn-So,3,3,,,cube; subquest_25,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20023,Soon,Soon,3,3,,,new_quest_lv75; new_quest_lv80; npc_talk; subquest_05; subquest_07; subquest_18; subquest_27; subquest_33; subquest_37; subquest_45,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20024,Harang,Harang,3,3,,,new_quest_lv29; npc_talk; subquest_49,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20041,Shabby Pedestrian,Sarhoş,3,3,,,item_delete,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20042,Peddler,Seyyar satıcı,3,3,Peddler,,,hub,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20081,Stolen Gangway Seal,Çalıntı Geçit Mühürü,3,3,,,forked_road,zone,metin2_map_sungzi_snow_pass01:1; metin2_map_sungzi_snow_pass02:1; metin2_map_sungzi_snow_pass03:1
+20084,Biologist Chaegirab,Biyolog Chaegirab,3,3,,biologist,collect_herb_lv10; collect_herb_lv15; collect_herb_lv20; collect_herb_lv25; collect_herb_lv4; collect_herb_lv7; new_quest_lv17; new_quest_lv43,hub,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20086,Handu-Up,Handu-Up,3,3,,,npc_talk,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20087,Wonda-Rim,Wonda-Rim,3,3,,,new_quest_lv17; new_quest_lv43; npc_talk,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20088,Chuk-Sal,Shuk-Sal,1,1,,,check_trans_ticket,zone,metin2_map_spiderdungeon:1
+20089,Pung-Ho,Pung-Ho,1,1,,,spider_dungeon_2floor,zone,metin2_map_spiderdungeon_02:1
+20090,Heuk-Young,Heuk-Yong,3,3,,,change_empire; heavens_cave_escape; new_quest_lv75; pre_event_heavens_cave; ride_mount_change,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20091,Seon-Pyeong,Seon-Pyeong,3,3,,,npc_talk,zone,map_n_threeway:1; metin2_map_a1:1; metin2_map_b1:1
+20093,Koe-Pung,Koe-Pung,4,4,,,check_trans_ticket,zone,map_n_threeway:1; metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20095,Seon-Hae,Seon-Hae,1,1,,,heavens_cave_keyquest,zone,metin2_map_c1:1
+20096,??? ???,??? ???,1,1,,,,remove,metin2_map_trent02:1
+20097,Castle Gate,Kale Girişi,5,5,,,goto_empire_castle,zone,map_n_snowm_01:1; map_n_threeway:1; metin2_map_milgyo:1; metin2_map_n_desert_01:1; metin2_map_n_flame_01:1
+20098,Castle Gate,Kale Girişi,5,5,,,goto_empire_castle,zone,map_n_snowm_01:1; map_n_threeway:1; metin2_map_milgyo:1; metin2_map_n_desert_01:1; metin2_map_n_flame_01:1
+20099,Castle Gate,Kale Girişi,5,5,,,goto_empire_castle,zone,map_n_snowm_01:1; map_n_threeway:1; metin2_map_milgyo:1; metin2_map_n_desert_01:1; metin2_map_n_flame_01:1
+20300,Body-Force Teacher,Bedensel Savaş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20301,Mental-Fight Teacher,Zihinsel Savaş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20302,Blade-Fight Teacher,Yakın Dövüş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20303,Archery Teacher,Uzak Dövüş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20304,Weaponry Teacher,Büyülü Silah Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20305,Black Magic Teacher,Kara Büyü Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20306,Dragon Force Teacher,Ejderha Gücü Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group; subquest_42,hub,metin2_map_a1:1
+20307,Healing Force Teacher,İyileştirme Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_a1:1
+20320,Body-Force Teacher,Bedensel Savaş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20321,Mental-Fight Teacher,Zihinsel Savaş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20322,Blade-Fight Teacher,Yakın Dövüş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20323,Archery Teacher,Uzak Dövüş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20324,Weaponry Teacher,Büyülü Silah Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20325,Black Magic Teacher,Kara Büyü Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20326,Dragon Force Teacher,Ejderha Gücü Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group; subquest_42,hub,metin2_map_b1:1
+20327,Healing Force Teacher,İyileştirme Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_b1:1
+20340,Body-Force Teacher,Bedensel Savaş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20341,Mental-Fight Teacher,Zihinsel Savaş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20342,Blade-Fight Teacher,Yakın Dövüş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20343,Archery Teacher,Uzak Dövüş Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20344,Weaponry Teacher,Büyülü Silah Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20345,Black Magic Teacher,Kara Büyü Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20346,Dragon Force Teacher,Ejderha Gücü Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group; subquest_42,hub,metin2_map_c1:1
+20347,Healing Force Teacher,İyileştirme Öğretmeni,1,1,,skill_teacher,find_senior_soldier; patrol_townaround; skill_group,hub,metin2_map_c1:1
+20348,Demon Tower Guard,Şeytan Kulesi Bekçisi,1,1,,,deviltower_zone; dungeon_difficulty; new_quest_lv22,zone,metin2_map_milgyo:1
+20349,Stable Boy,Seyis,7,7,Stable Boy,stable,horse_exchange_ticket; horse_guard; horse_levelup; horse_revive; horse_ride; horse_summon; horse_upgrade; horse_upgrade2; new_quest_lv29; pony_buy; pony_levelup; ride_ticket_change; subquest_36; training_mount,hub,Metin2_map_CapeDragonHead:1; metin2_map_a1:1; metin2_map_a3:1; metin2_map_b1:1; metin2_map_b3:1; metin2_map_c1:1; metin2_map_c3:1
+20351,Hall Guard,Salon Bekçisi,10,1,,,,remove,metin2_map_wedding_01:10
+20352,Hasun Stone Memorial,Hasun Taş Anıtı,4,4,,,,remove,metin2_map_monkey_dungeon:1; metin2_map_monkey_dungeon_11:1; metin2_map_monkey_dungeon_12:1; metin2_map_monkey_dungeon_13:1
+20353,Seul Rong Stone Memorial,Seul Rong Taş Anıtı,1,1,,,,remove,map_n_threeway:1
+20354,City Guard,Şehir Bekçisi,3,3,,,main_quest_lv2; main_quest_lv3; npc_talk,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20355,Captain,Yüzbaşı,3,3,,,hair; main_quest_lv12; main_quest_lv40; new_quest_lv52; new_quest_lv54; spider_dungeon_3floor_boss; subquest_16; subquest_34; subquest_40; subquest_47; subquest_48,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20356,Ginseng Collector,Ginseng Toplayıcısı,1,1,,,subquest_23,zone,map_n_threeway:1
+20357,Weol Memorial,Weol Anıtı,3,3,,,main_quest_lv32; main_quest_lv55,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1
+20358,Nameless Flowers,İsimsiz Çiçekler,4,4,,,oxevent; subquest_25,zone,metin2_map_a1:1; metin2_map_b1:1; metin2_map_c1:1; metin2_map_oxevent:1
+20359,Old Box with Papers,Eski Kutu ile Kağıtlar,2,1,,,main_quest_lv50,zone,map_n_snowm_01:2
+20360,Wha Memorial,Wha Anıtı,1,1,,,main_quest_lv40,zone,metin2_map_monkey_dungeon2:1
+20361,Su Memorial,Su Anıtı,1,1,,,main_quest_lv40,zone,metin2_map_monkey_dungeon2:1
+20362,Mok Memorial,Mok Anıtı,1,1,,,main_quest_lv47,zone,metin2_map_spiderdungeon:1
+20363,Gum Memorial,Gum Anıtı,1,1,,,main_quest_lv55,zone,metin2_map_milgyo:1
+20364,Nakajima,Nakajima,3,3,,,main_quest_lv40; new_quest_lv26,zone,metin2_map_a3:1; metin2_map_b3:1; metin2_map_c3:1
+20365,To Memorial,To Anıtı,1,1,,,,remove,metin2_map_spiderdungeon:1
+20367,Catacomb Guard,Katakomb Bekçisi,1,1,,,devilcatacomb_zone; dungeon_difficulty,zone,metin2_map_milgyo:1
+20369,Lee Chung,Lee Chung,1,1,,,,remove,metin2_map_milgyo:1
+20370,Poisoned Soldier,Zehirlenen Asker,1,1,,,,remove,metin2_map_milgyo:1
+20371,Old Gravestone,Eski Mezar Taşı,1,1,,,main_quest_lv60,zone,map_n_snowm_01:1
+20374,Guard,Bekçi,2,2,,,,remove,metin2_map_BayBlackSand:1; metin2_map_dawnmistwood:1
+20375,Wooden Barricade,Ahşap Barikat,8,4,,,,remove,map_n_snowm_01:2; metin2_map_BayBlackSand:2; metin2_map_dawnmistwood:2; metin2_map_n_flame_01:2
+20377,Yak-Hwan,Saray Bekçisi,1,1,,,,remove,Metin2_map_CapeDragonHead:1
+20378,Admiral Angmur,Amiral Angmur,1,1,,,cube_opener_list,zone,Metin2_map_CapeDragonHead:1
+20379,Injured Soldier,Yaralı Asker,2,2,,,,remove,metin2_map_BayBlackSand:1; metin2_map_n_snow_dungeon_01:1
+20380,Yon-I-Walker,Yon-I Gezgini,1,1,,,,remove,Metin2_map_CapeDragonHead:1
+20381,Confucius,Konfüçyus,1,1,,,,remove,Metin2_map_CapeDragonHead:1
+20382,Rock Flower,Kaya Çiçeği,1,1,,,,remove,Metin2_map_CapeDragonHead:1
+20383,Jae-Seon Kim,Jae-Seon Kim,1,1,,,cube,zone,Metin2_map_CapeDragonHead:1
+20385,Am-heh Gorge,Am-heh Gorge,1,1,,,,remove,metin2_map_n_flame_dungeon_01:1
+20390,Taramor Gravestone,Taramor Gravestone,1,1,,,main_quest_flame_lv105,zone,metin2_map_n_flame_dungeon_01:1
+20392,Dead Soldier,Ölü Asker,1,1,,,,remove,map_n_snowm_01:1
+20393,Wounded Soldier,Yaralı Asker,2,2,,,,remove,map_n_snowm_01:1; metin2_map_n_flame_dungeon_01:1
+20394,Fireland Guard,Ateş Diyarı Bekçisi,1,1,,,dungeon_difficulty,zone,metin2_map_n_flame_01:1
+20395,Ice Land Guardian,Buz Dağı Muhafızı,1,1,,,dungeon_difficulty,zone,map_n_snowm_01:1
+30121,Ghost of a Sura,Sura Ruhu,2,2,,,dragon_lair_access; ghost_story,zone,metin2_map_skipia_dungeon_02:1; metin2_map_skipia_dungeon_boss:1
+30122,Ghost of a Warrior,Savaşçı Ruhu,1,1,,,dragon_lair_weekly; ghost_story,zone,metin2_map_skipia_dungeon_02:1
+30123,Dark Shrine,Karanlık Tapınak,1,1,,,new_quest_lv80,zone,metin2_map_skipia_dungeon_01:1
+30124,Sura-Skeleton 1,Sura-İskeleti 1,1,1,,,new_quest_lv75,zone,metin2_map_skipia_dungeon_01:1
+30125,Sura-Skeleton 2,Sura-İskeleti 2,1,1,,,new_quest_lv75,zone,metin2_map_skipia_dungeon_01:1
+30126,Sura-Skeleton 3,Sura-İskeleti 3,1,1,,,new_quest_lv75,zone,metin2_map_skipia_dungeon_01:1
+30127,Sura-Skeleton 4,Sura-İskeleti 4,1,1,,,new_quest_lv75,zone,metin2_map_skipia_dungeon_01:1
+30128,Sura-Skeleton 5,Sura-İskeleti 5,1,1,,,new_quest_lv75,zone,metin2_map_skipia_dungeon_02:1
+30130,Gravestone,Mezar Taşı,1,1,,,spider_dungeon_3floor_boss,zone,metin2_map_spiderdungeon_03:1
