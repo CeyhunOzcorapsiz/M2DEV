@@ -2301,6 +2301,7 @@
 300101	Rün: Kırık Ayna	Beceri rünü: tek hedefe vuran beceri ikinci bir hedefe %60 güçle bölünür.
 300102	Rün: Taşkın	Beceri rünü: beceri ileri doğru bir dalga da gönderir.
 300103	Rün: Mühür Halkası	Beceri rünü: hedefin yerine 4 sn halka bırakır; içindeki düşmanlar yavaşlar, halkada öldürülenler 2 Öz verir.
+300900	Rün Tozu	Zaten sahip olduğun bir rün düştüğünde onun yerine gelir. Rün Atölyesi'nde istediğin rünü tasarlamak veya takılı bir rüne uyanış deneyimi vermek için harcanır.
 711151	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711152	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.
 711153	Yaban Domuzu Mührü(mavi)	Mührün büyüsü, seni hızlıca istediğin yere götürecek, güçlü bir hayvanın ruhunu çağırır.

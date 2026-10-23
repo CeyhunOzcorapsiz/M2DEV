@@ -4709,6 +4709,7 @@
 300101	ETC	icon/item/300101.tga
 300102	ETC	icon/item/300102.tga
 300103	ETC	icon/item/300103.tga
+300900	ETC	icon/item/31077.tga
 711151	ETC	icon/item/71119.tga
 711152	ETC	icon/item/71119.tga
 711153	ETC	icon/item/71119.tga

@@ -56,10 +56,18 @@ void AppendSealDrops(LPCHARACTER victim, LPCHARACTER killer, std::vector<LPITEM>
 		difficulty = DungeonFlow::ClampDifficulty(victim->GetDungeon()->GetDifficulty());
 #endif
 	const Rune::DropChance runes = Rune::Drops(difficulty, uint8_t(victim->GetMobRank()), victim->IsStone());
+	// A rune the killer already owns drops as Rün Tozu (the only source of dust).
+	auto addRune = [&](bool skill) {
+		const uint32_t vnum = Rune::VnumOf(Rune::PickRune(skill, uint32_t(number(0, 9999))));
+		if (killer->OwnsRune(vnum))
+			add(Rune::DustVnum, Rune::DustPerDuplicate[skill ? 1 : 0]);
+		else
+			add(vnum, 1);
+	};
 	if (roll(runes.circle))
-		add(Rune::VnumOf(Rune::PickRune(false, uint32_t(number(0, 9999)))), 1);
+		addRune(false);
 	if (roll(runes.skill))
-		add(Rune::VnumOf(Rune::PickRune(true, uint32_t(number(0, 9999)))), 1);
+		addRune(true);
 #endif
 }
 #endif

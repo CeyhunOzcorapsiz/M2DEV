@@ -19,7 +19,11 @@ from uiyesim import *
 CIRCLE, SKILLS = 6, 6
 CIRCLE_CELL, SKILL_CELL = 14, 20          # after the 14 seal slots (common/rune_packets.h)
 VAULT_CELLS = 960
-PLACE, REMOVE = 1, 2
+PLACE, REMOVE, DESIGN, FEED = 1, 2, 3, 4
+# Workshop (common/rune_rules.h): dust item, design cost (circle, skill); dust fed per click.
+DUST_VNUM = 300900
+DESIGN_COST = (30, 50)
+FEED_STEP = 10
 NO_CELL = 0xFFFF
 SLOT = 54
 RING = 112
@@ -45,11 +49,16 @@ TEXT = {
     "wrong_kind_skill": ("Beceri rünleri alttaki beceri yuvalarına takılır.", "Skill runes go into the skill slots below."),
     "wrong_kind_circle": ("Çember rünleri çemberdeki yuvalara takılır.", "Circle runes go into the circle."),
     "level": ("Sv", "Lv"),
+    "workshop": ("Atölye", "Workshop"), "bag_button": ("Çanta", "Bag"), "dust": ("Rün Tozu: %d", "Rune Dust: %d"),
+    "design": ("Tasarla (%d)", "Design (%d)"), "feed": ("Besle +%d", "Feed +%d"), "owned": ("sende var", "owned"),
+    "cost": ("%d toz", "%d dust"),
+    "workshop_hint": ("Bir rün seç ve tozla tasarla. Takılı bir rünü seçip tozla besle.", "Pick a rune to design it with dust, or feed a worn rune."),
 }
 STATUS = (("Tamam.", "Done."), ("Savaşta, ticarette veya depo açıkken rün değiştirilemez.", "Runes cannot change in combat, trade or storage."),
           ("İstek geçersiz.", "Invalid request."), ("Bu eşya bir rün değil.", "This item is not a rune."),
           ("Bu rün bu tür yuvaya takılamaz.", "This rune does not fit this kind of slot."),
-          ("Aynı rün iki kez takılamaz.", "The same rune cannot be worn twice."), ("Kasada boş yer yok.", "The vault is full."))
+          ("Aynı rün iki kez takılamaz.", "The same rune cannot be worn twice."), ("Kasada boş yer yok.", "The vault is full."),
+          ("Yeterli Rün Tozu yok.", "Not enough Rune Dust."), ("Bu rün zaten uyanmış.", "This rune is already awakened."))
 
 
 def Turkish():
@@ -133,6 +142,8 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
         self.bagPage = 0
         self.selectedCell = None      # vault cell of the picked bag rune
         self.selectedSlot = None      # worn slot picked for removal
+        self.workshop = False         # right column: rune bag or workshop catalogue
+        self.selectedDesign = None    # catalogue id picked in the workshop
         self.nextRefresh = 0.0
         self.__Build()
 
@@ -189,7 +200,13 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
         # Right column: bag and card.
         x0 = 372
         Rect(self, x0 - 12, 40, 1, self.H - 60, C_EDGE)
-        Text(self, L("bag"), x0, 40, "small", C_BRASS)
+        self.columnTitle = Text(self, L("bag"), x0, 40, "small", C_BRASS)
+        self.dustText = Text(self, "", self.W - 112, 40, "small", C_MUTED)
+        self.dustText.SetHorizontalAlignRight()
+        self.modeButton = TextButton(self, L("workshop"), font="small")
+        self.modeButton.SetSize(80, 20)
+        self.modeButton.SetPosition(self.W - 100, 36)
+        self.modeButton.SetEvent(ui.__mem_func__(self.__ToggleWorkshop))
         self.bagRows = []
         for r in range(BAG_ROWS):
             row = Frame(self, fill=C_CARD, edge=C_EDGE, clickable=True)
@@ -215,6 +232,11 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
         self.next.SetPosition(x0 + 34, 60 + BAG_ROWS * 32)
         self.next.SetEvent(lambda: self.__Page(1))
         self.pageText = Text(self, "", x0 + 72, 64 + BAG_ROWS * 32, "small", C_MUTED)
+        self.designButton = TextButton(self, "", primary=True, font="small")
+        self.designButton.SetSize(110, 22)
+        self.designButton.SetPosition(self.W - 130, 60 + BAG_ROWS * 32)
+        self.designButton.SetEvent(ui.__mem_func__(self.__Design))
+        self.designButton.Hide()
 
         card = Frame(self, fill=C_INPUT, edge=C_EDGE)
         card.SetSize(self.W - x0 - 20, 150)
@@ -230,6 +252,11 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
         self.removeButton.SetPosition(20, 40)
         self.removeButton.SetEvent(ui.__mem_func__(self.__Remove))
         self.removeButton.Hide()
+        self.feedButton = TextButton(self, L("feed") % FEED_STEP)
+        self.feedButton.SetSize(80, 24)
+        self.feedButton.SetPosition(106, 40)
+        self.feedButton.SetEvent(ui.__mem_func__(self.__Feed))
+        self.feedButton.Hide()
         self.status = Text(self, L("hint"), 20, self.H - 22, "small", C_MUTED)
 
     # ------------------------------------------------------------------ data
@@ -248,27 +275,25 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
             if RuneOf(vnum):
                 self.bag.append((cell, vnum))
         pages = max(1, (len(self.bag) + BAG_ROWS - 1) // BAG_ROWS)
-        self.bagPage = min(self.bagPage, pages - 1)
+        if not self.workshop:
+            self.bagPage = min(self.bagPage, pages - 1)
         if self.selectedCell is not None and all(cell != self.selectedCell for cell, _ in self.bag):
             self.selectedCell = None
-        for r, row in enumerate(self.bagRows):
-            index = self.bagPage * BAG_ROWS + r
-            if index >= len(self.bag):
-                row.Hide()
-                continue
-            cell, vnum = self.bag[index]
-            rune = RuneOf(vnum)
-            row.label.SetText(Name(rune))
-            row.kind.SetText(L("skill_rune") if rune["skill"] else L("circle_rune"))
-            path = Icon(vnum)
-            if path:
-                row.icon.LoadImage(path)
-                row.icon.SetScale(0.75, 0.75)
-                row.icon.Show()
-            row.SetSelected(cell == self.selectedCell)
-            row.Show()
-        self.bagEmpty.Show() if not self.bag else self.bagEmpty.Hide()
+        if self.workshop:
+            pages = self.__PaintWorkshop()
+        else:
+            for r, row in enumerate(self.bagRows):
+                index = self.bagPage * BAG_ROWS + r
+                if index >= len(self.bag):
+                    row.Hide()
+                    continue
+                cell, vnum = self.bag[index]
+                rune = RuneOf(vnum)
+                self.__PaintRow(row, vnum, Name(rune), L("skill_rune") if rune["skill"] else L("circle_rune"), cell == self.selectedCell)
+            self.bagEmpty.Show() if not self.bag else self.bagEmpty.Hide()
+            self.designButton.Hide()
         self.pageText.SetText("%d / %d" % (self.bagPage + 1, pages))
+        self.dustText.SetText(L("dust") % self.__Dust())
         for i, slot in enumerate(self.circleSlots):
             slot.SetRune(self.__Worn(i))
             slot.SetSelected(self.selectedSlot == i)
@@ -284,9 +309,58 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
                 except Exception:
                     name = "%d" % (i + 1)
             self.skillNames[i].SetText(FitText(name, 52, Font("small")))
-        self.removeButton.Show() if self.selectedSlot is not None and self.__Worn(self.selectedSlot) else self.removeButton.Hide()
+        worn = self.selectedSlot is not None and self.__Worn(self.selectedSlot)
+        self.removeButton.Show() if worn else self.removeButton.Hide()
+        self.feedButton.Show() if worn and self.selectedSlot < CIRCLE else self.feedButton.Hide()
         self.__PaintLive()
         self.__PaintLinks()
+
+    def __PaintRow(self, row, vnum, label, kind, selected):
+        row.label.SetText(label)
+        row.kind.SetText(kind)
+        path = Icon(vnum)
+        if path:
+            row.icon.LoadImage(path)
+            row.icon.SetScale(0.75, 0.75)
+            row.icon.Show()
+        else:
+            row.icon.Hide()
+        row.SetSelected(selected)
+        row.Show()
+
+    def __Owned(self, vnum):
+        return any(v == vnum for _, v in self.bag) or any(self.__Worn(i) == vnum for i in range(CIRCLE + SKILLS))
+
+    def __PaintWorkshop(self):
+        ids = sorted(runedata.RUNES)
+        pages = max(1, (len(ids) + BAG_ROWS - 1) // BAG_ROWS)
+        self.bagPage = min(self.bagPage, pages - 1)
+        for r, row in enumerate(self.bagRows):
+            index = self.bagPage * BAG_ROWS + r
+            if index >= len(ids):
+                row.Hide()
+                continue
+            rid = ids[index]
+            rune = runedata.RUNES[rid]
+            vnum = runedata.VNUM_BASE + rid
+            kind = L("cost") % DESIGN_COST[1 if rune["skill"] else 0]
+            if self.__Owned(vnum):
+                kind = "%s  |  %s" % (L("owned"), kind)
+            self.__PaintRow(row, vnum, Name(rune), kind, rid == self.selectedDesign)
+        self.bagEmpty.Hide()
+        if self.selectedDesign in runedata.RUNES:
+            cost = DESIGN_COST[1 if runedata.RUNES[self.selectedDesign]["skill"] else 0]
+            self.designButton.SetText(L("design") % cost)
+            self.designButton.Show()
+        else:
+            self.designButton.Hide()
+        return pages
+
+    def __Dust(self):
+        try:
+            return player.GetItemCountByVnum(DUST_VNUM)
+        except Exception:
+            return 0
 
     def __Job(self):
         try:
@@ -347,6 +421,12 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
     # ------------------------------------------------------------------ actions
     def __OnBag(self, row):
         index = self.bagPage * BAG_ROWS + row
+        if self.workshop:
+            ids = sorted(runedata.RUNES)
+            if index < len(ids):
+                self.selectedDesign = None if self.selectedDesign == ids[index] else ids[index]
+                self.Refresh()
+            return
         if index >= len(self.bag):
             return
         cell = self.bag[index][0]
@@ -375,6 +455,23 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
             self.selectedSlot = None
             self.Refresh()
 
+    def __ToggleWorkshop(self):
+        self.workshop = not self.workshop
+        self.bagPage = 0
+        self.selectedCell = self.selectedDesign = None
+        self.columnTitle.SetText(L("workshop").upper() if self.workshop else L("bag"))
+        self.modeButton.SetText(L("bag_button") if self.workshop else L("workshop"))
+        self.__Status(L("workshop_hint") if self.workshop else L("hint"))
+        self.Refresh()
+
+    def __Design(self):
+        if self.selectedDesign in runedata.RUNES:
+            self.__Send(DESIGN, self.selectedDesign, 0)
+
+    def __Feed(self):
+        if self.selectedSlot is not None and self.selectedSlot < CIRCLE and self.__Worn(self.selectedSlot):
+            self.__Send(FEED, FEED_STEP, self.selectedSlot)
+
     def __Send(self, action, cell, slot):
         sender = getattr(net, "SendRune", None)
         if not sender:
@@ -383,7 +480,8 @@ class RuneCircleWindow(uimodern.ModernBoardWithTitleBar):
         sender(action, self.sequence, cell, slot)
 
     def __Page(self, step):
-        pages = max(1, (len(self.bag) + BAG_ROWS - 1) // BAG_ROWS)
+        count = len(runedata.RUNES) if self.workshop else len(self.bag)
+        pages = max(1, (count + BAG_ROWS - 1) // BAG_ROWS)
         self.bagPage = (self.bagPage + step) % pages
         self.Refresh()
 

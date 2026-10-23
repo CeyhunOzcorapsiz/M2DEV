@@ -6048,6 +6048,7 @@ VNUM	LOCALE_NAME
 300101	Rün: Kırık Ayna
 300102	Rün: Taşkın
 300103	Rün: Mühür Halkası
+300900	Rün Tozu
 1205000	Çırak Kızıl Tempo Çekirdeği
 1205020	Çırak Fay Hattı Çekirdeği
 1205040	Çırak Gölge Eş Çekirdeği

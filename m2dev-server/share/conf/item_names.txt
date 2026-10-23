@@ -6048,6 +6048,7 @@ VNUM	LOCALE_NAME
 300101	Rune: Split Mirror
 300102	Rune: Flood
 300103	Rune: Seal Ring
+300900	Rune Dust
 1205000	Apprentice Crimson Tempo Core
 1205020	Apprentice Fault Line Core
 1205040	Apprentice Shadow Twin Core

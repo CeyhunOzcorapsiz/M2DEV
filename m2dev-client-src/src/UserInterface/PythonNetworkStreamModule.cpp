@@ -390,7 +390,7 @@ PyObject* netSendSealVault(PyObject*,PyObject* args){
 PyObject* netSendRune(PyObject*,PyObject* args){
     int action,slot;unsigned sequence,cell;
     if(!PyArg_ParseTuple(args,"iIIi",&action,&sequence,&cell,&slot))return nullptr;
-    if(action<Rune::PlaceRune || action>Rune::RemoveRune || cell>UINT16_MAX || slot<0 || slot>=Rune::WearSlots)return PyBool_FromLong(0);
+    if(action<Rune::PlaceRune || action>Rune::FeedRune || cell>UINT16_MAX || slot<0 || slot>=Rune::WearSlots)return PyBool_FromLong(0);
     return PyBool_FromLong(CPythonNetworkStream::Instance().SendRune(uint8_t(action),sequence,uint16_t(cell),uint8_t(slot)));
 }
 #endif

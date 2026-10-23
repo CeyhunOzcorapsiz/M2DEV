@@ -96,11 +96,17 @@ Aynı rünler [Çekim Taşı]–[Çakmak]–[Zincir Çarpan] dizilince çekim, y
 
   - Metin taşlarından rün düşmez. Hangi rünün düştüğü katalogdaki rünler arasında eşit dağılır.
   - Düşmeler normal düşme listesine girer; sahiplik, parti ve temel toplama kuralları geçerlidir. Yerden alınan rün mühür kasasına gider.
-  - "Aynı rün ikinci kez düşerse Rün Tozu" kuralı, atölye ve Rün Tozu eşyasıyla birlikte gelecek.
+  - **Kopya → toz:** düşen rün katilde zaten varsa (kasada, takılı veya çantada) onun yerine **Rün Tozu** düşer: çember rünü 5, beceri rünü 8 toz. Toz da normal düşmedir; partide başkası alabilir.
+- **Rün Atölyesi** (Rün Çemberi penceresinde "Atölye" sekmesi):
+  - **Tasarım:** katalogdan istenen rün sabit bedelle yapılır: çember rünü 30, beceri rünü 50 toz. Zar yok; yeni rün mühür kasasına girer.
+  - **Besleme:** takılı bir çember rününe toz verilir; 1 toz = 4 uyanış deneyimi. Bir tıklama 10 toz verir. Sunucu yalnız uyanışa (Sv5) yetecek kadarını harcar; uyanmış rüne toz verilmez. Beslenen rün bağlanır (K21).
+  - Sunucu kuralları: savaşta (son 5 sn), ticarette, depo veya pazar açıkken ve görev çalışırken işlem yapılmaz. Harcanacak toz yalnız çantadaki kilitsiz, ticarette olmayan ve pazarda satılmayan yığınlardan sayılır. Toz ya tamamen harcanır ya hiç; kasada yer yoksa tasarım reddedilir.
+  - Sayılar `common/rune_rules.h` (`DustPerDuplicate`, `DesignCost`, `XpPerDust`) içinde, birim testli.
+  - Faz B'de atölye merkez şehirdeki rün atölyesi NPC'sine bağlanır (mesafe kontrolüyle).
 - **Ekonomi:**
   - Rün ham haliyle ticarete açıktır; uyanış deneyimi aldığında bağlanır (K21: emek bağlı).
-  - Rün Tozu tek tükenme kanalıdır: atölyede tasarım ve uyanış.
-- **Vnum aralığı:** 300000–300999 rün eşyaları (K31). Rün seviyesi `socket0`, deneyimi `socket1`'de tutulur.
+  - Rün Tozu tek tükenme kanalıdır: atölyede tasarım ve uyanış. Toz ticarete açıktır.
+- **Vnum aralığı:** 300000–300999 rün eşyaları (K31); Rün Tozu 300900. Uyanış deneyimi `socket0`'da, bağlılık `socket1`'de tutulur.
 
 ## Motor mimarisi (sunucu)
 1. **Veri → tablo:**
@@ -142,6 +148,7 @@ Aynı rünler [Çekim Taşı]–[Çakmak]–[Zincir Çarpan] dizilince çekim, y
 | Rün bir beceriye **rastgele bir pasif** ekler (bekleme %, mana %, hasar %) | Rün bir **mekanik**: tetik + etki + sinyal; rastgele hiçbir şey yok |
 | Amblem bir beceriyi sabit dönüştürür, seçim yalnız "hangi amblem" | Dönüşüm **beceri rünüyle**; asıl derinlik **dizilimde** (komşuluk zinciri). 6 rünle onlarca farklı oynanış |
 | Rün/aura sandıklardan, tekrar roll'larla | Zindandan yayımlanmış oranlarla; kopyalar toza dönüşür, toz hedefli tasarım yapar |
+| Kopya eşya çöp olur veya yeniden zar atılır | Her kopya ilerlemeye döner: ya istenen rünün tasarımı ya uyanış deneyimi; bedeller sabit ve yazılı |
 | Güç = sayı | Güç = zincir kurma becerisi; okunur efektler, savaş göstergesi |
 
 ## Açık sorular

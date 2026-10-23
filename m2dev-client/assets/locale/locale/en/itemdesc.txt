@@ -2136,6 +2136,7 @@
 300101	Rune: Split Mirror	Skill rune: a single-target skill splits onto a second target at 60%.
 300102	Rune: Flood	Skill rune: the skill also sends a wave forward.
 300103	Rune: Seal Ring	Skill rune: leaves a 4 s ring at the target; enemies inside are slowed and kills inside count twice for Essence.
+300900	Rune Dust	Drops instead of a rune you already own. Spent in the Rune Workshop to design the rune you want or to give awakening xp to a worn rune.
 711151	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711152	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.
 711153	Wild Boar Seal (blue)	This seal's magic calls upon a mighty animal spirit that will quickly carry you to the place of your choice.

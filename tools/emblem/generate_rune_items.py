@@ -19,8 +19,16 @@ ICON_CIRCLE, ICON_SKILL = 150400, 160200   # fallbacks for runes without their o
 ICON_DIR = ROOT / "m2dev-client/assets/icon/icon/item"
 
 
-def icon_for(vnum, skill):
-    return vnum if (ICON_DIR / ("%d.tga" % vnum)).exists() else (ICON_SKILL if skill else ICON_CIRCLE)
+ICON_DUST = 31077                           # fallback until the dust icon lands
+DUST = dict(vnum=LO + 900, tr="Rün Tozu", en="Rune Dust",
+            desc_tr="Zaten sahip olduğun bir rün düştüğünde onun yerine gelir. Rün Atölyesi'nde istediğin rünü tasarlamak "
+                    "veya takılı bir rüne uyanış deneyimi vermek için harcanır.",
+            desc_en="Drops instead of a rune you already own. Spent in the Rune Workshop to design the rune you want "
+                    "or to give awakening xp to a worn rune.")
+
+
+def icon_for(vnum, fallback):
+    return vnum if (ICON_DIR / ("%d.tga" % vnum)).exists() else fallback
 
 
 def rows():
@@ -37,7 +45,10 @@ def rows():
             desc_en += " Awakened (Lv5): " + rune["awaken"]["desc_en"]
         out.append(dict(vnum=LO + rune["id"], sub="SEAL_SKILL_RUNE" if skill else "SEAL_RUNE", values=[rune["id"], 0, 0, 0],
                         tr="Rün: " + rune["tr"], en="Rune: " + rune["en"],   # the description says which kind
-                        icon=icon_for(LO + rune["id"], skill), desc_tr=desc_tr, desc_en=desc_en))
+                        icon=icon_for(LO + rune["id"], ICON_SKILL if skill else ICON_CIRCLE), desc_tr=desc_tr, desc_en=desc_en))
+    # Rün Tozu: a stackable material in the same range (rune_rules.h DustVnum).
+    out.append(dict(DUST, type="ITEM_MATERIAL", sub="MATERIAL_LEATHER", flag="ITEM_STACKABLE", values=[0, 0, 0, 0],
+                    icon=icon_for(DUST["vnum"], ICON_DUST)))
     return out
 
 
@@ -76,8 +87,8 @@ def main():
     proto = []
     for it in items:
         cols = list(template)
-        cols[0] = str(it["vnum"]); cols[1] = it["en"].encode("ascii", "replace").decode(); cols[2] = "ITEM_EMBLEM"; cols[3] = it["sub"]
-        cols[5] = "NONE"; cols[6] = "NONE"; cols[9] = "0"; cols[10] = "0"
+        cols[0] = str(it["vnum"]); cols[1] = it["en"].encode("ascii", "replace").decode(); cols[2] = it.get("type", "ITEM_EMBLEM"); cols[3] = it["sub"]
+        cols[5] = "NONE"; cols[6] = it.get("flag", "NONE"); cols[9] = "0"; cols[10] = "0"
         for k in range(4):
             cols[24 + k] = str(it["values"][k])
         proto.append((it["vnum"], "\t".join(cols)))

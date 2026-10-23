@@ -1315,6 +1315,7 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #endif
 #ifdef ENABLE_RUNE_CIRCLE
 		void			RuneRequest(const Rune::Request& request);
+		bool			OwnsRune(DWORD vnum) const;   // carried, in the seal vault or worn
 		uint32_t		m_runeSequence = 0;
 #endif
 #ifdef ENABLE_SKILL_MARKS

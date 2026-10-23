@@ -113,6 +113,24 @@ inline uint16_t PickRune(bool skill,uint32_t n){
     return 0;
 }
 
+// Rün Tozu (K29): a rune the killer already owns drops as dust instead; dust is spent only in the
+// workshop, to design a chosen rune or to feed awakening xp. Index 0 = circle rune, 1 = skill rune.
+constexpr uint32_t DustVnum=VnumBase+900;
+constexpr uint16_t DustPerDuplicate[2]={5,8};
+constexpr uint16_t DesignCost[2]={30,50};
+constexpr uint32_t XpPerDust=4;
+static_assert(DustVnum<=VnumLast,"Rune dust stays in the rune vnum range");
+// Dust actually spent to feed a rune at xp: never more than offered, never past MaxXp.
+constexpr uint32_t FeedDust(uint32_t xp,uint32_t offered){
+    if(xp>=MaxXp)return 0;
+    const uint32_t need=(MaxXp-xp+XpPerDust-1)/XpPerDust;
+    return offered<need?offered:need;
+}
+constexpr uint32_t FedXp(uint32_t xp,uint32_t dust){
+    const uint64_t next=uint64_t(xp)+uint64_t(dust)*XpPerDust;
+    return next>MaxXp?MaxXp:uint32_t(next);
+}
+
 // Persistence: version byte + SlotCount x {u16 rune, u32 xp}, little endian. Counters and
 // cooldowns are transient. Decode rejects any length but the exact one and unknown runes.
 constexpr uint8_t BlobVersion=1;

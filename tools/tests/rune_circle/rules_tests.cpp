@@ -101,6 +101,10 @@ int main(){
     {int circle=0,skill=0;for(uint32_t n=0;n<200;++n){const Def* c=Find(PickRune(false,n));const Def* s=Find(PickRune(true,n));
         CHECK(c && !c->skillRune && s && s->skillRune);circle+=c->id==Id("flint");skill+=s->id==Id("flood");}
      CHECK(circle>=20 && skill>=60);}                                              // every rune is reachable
+    // Dust: feeding stops at MaxXp and never spends more than offered.
+    CHECK(!FromVnum(DustVnum) && DustVnum>VnumOf(Id("seal_ring")));
+    CHECK(FeedDust(0,1000)==MaxXp/XpPerDust && FeedDust(0,3)==3 && FeedDust(MaxXp,50)==0 && FeedDust(MaxXp-1,50)==1);
+    CHECK(FedXp(0,3)==3*XpPerDust && FedXp(MaxXp-1,1)==MaxXp && FedXp(0,0xFFFFFFFFu)==MaxXp);
     std::puts("rune circle rules ok");
     return 0;
 }
