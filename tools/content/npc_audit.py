@@ -172,7 +172,7 @@ def main():
     rows, maps, where = build()
     outputs = ((CSV_OUT, write_csv(rows)), (MD_OUT, write_md(rows, maps, where)))
     if "--check" in sys.argv:
-        stale = [p.name for p, text in outputs if not p.exists() or p.read_text(encoding="utf-8") != text]
+        stale = [p.name for p, text in outputs if not p.exists() or p.read_text(encoding="utf-8").replace("\r\n", "\n") != text]
         if stale:
             raise SystemExit("stale: %s (run python tools/content/npc_audit.py)" % ", ".join(stale))
         print("npc audit up to date (%d npcs)" % len(rows))

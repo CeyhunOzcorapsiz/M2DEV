@@ -204,7 +204,7 @@ def main():
     rows, totals, by_type = build()
     outputs = ((CSV_OUT, write_csv(rows)), (MD_OUT, write_md(rows, totals, by_type)))
     if "--check" in sys.argv:
-        stale = [p.name for p, text in outputs if not p.exists() or p.read_text(encoding="utf-8") != text]
+        stale = [p.name for p, text in outputs if not p.exists() or p.read_text(encoding="utf-8").replace("\r\n", "\n") != text]
         if stale:
             raise SystemExit("stale: %s (run python tools/content/item_audit.py)" % ", ".join(stale))
         print("item audit up to date (%d items)" % len(rows))
