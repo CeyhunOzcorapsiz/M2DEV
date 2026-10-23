@@ -1977,6 +1977,12 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 #endif
 
 		bool IsWarping() const { return m_pkWarpEvent ? true : false; }
+		// Set once the client has been sent to another core (warp): its logout lets the login key in again.
+		void ExpectRelogin() { m_bReloginExpected = true; }
+		bool IsReloginExpected() const { return m_bReloginExpected; }
+	private:
+		bool m_bReloginExpected = false;
+	public:
 
 		bool				m_bHasPoisoned;
 

@@ -35,6 +35,11 @@ class CLoginData
 	DWORD		GetLastPlayerID() const { return m_dwLastPlayerID; }
 	void		SetLastPlayerID(DWORD id) { m_dwLastPlayerID = id; }
 
+	// LOGIN_BY_KEY is a one-shot admission: granted by auth login and by a logout that expects
+	// the client back (warp, channel change, transport loss), consumed by the next login.
+	bool		IsReloginAllowed() const { return m_bReloginAllowed; }
+	void		SetReloginAllowed(bool allowed) { m_bReloginAllowed = allowed; }
+
     private:
 	DWORD           m_dwKey;
 	DWORD           m_dwConnectedPeerHandle;
@@ -47,6 +52,7 @@ class CLoginData
 	int		m_aiPremiumTimes[PREMIUM_MAX_NUM];
 
 	DWORD		m_dwLastPlayerID;
+	bool		m_bReloginAllowed = false;
 
 	TAccountTable   m_data;
 };

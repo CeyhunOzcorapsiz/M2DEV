@@ -110,6 +110,16 @@ void CClientManager::QUERY_LOGIN_BY_KEY(CPeer * pkPeer, DWORD dwHandle, TPacketG
 		return;
 	}
 
+	// A key only works right after auth or after a logout that expected the client back; a
+	// LOGIN_BY_KEY at any other time (a hacked client hopping channels) goes back to auth.
+	if (!pkLoginData->IsReloginAllowed())
+	{
+		sys_err("LOGIN_BY_KEY without an expected relogin %s", r.login);
+		pkPeer->EncodeReturn(DG::LOGIN_NOT_EXIST, dwHandle);
+		return;
+	}
+	pkLoginData->SetReloginAllowed(false);
+
 	TAccountTable * pkTab = new TAccountTable;
 	memset(pkTab, 0, sizeof(TAccountTable));
 
@@ -435,6 +445,8 @@ void CClientManager::QUERY_LOGOUT(CPeer * peer, DWORD dwHandle,const char * data
 
 	if (pLoginData == NULL)
 		return;
+
+	pLoginData->SetReloginAllowed(packet->allowRelogin != 0);
 
 	int pid[PLAYER_PER_ACCOUNT];
 

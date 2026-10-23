@@ -34,15 +34,28 @@ Test ortamı: izole sunucu (MariaDB 33317). Derleme `python tools/dev/m2dev.py d
 | Dragon Soul / küp yenileme dupe'ları | Dragon Soul emekli; küp yenileme yok |
 | WEAR_SHIELD / WEAR_UNIQUE yer değişimi | İstemci ve sunucu tutarlı; yalnız adlandırma. Yeni eşya kataloğunda (K31) düzeltilecek |
 
+## LoginByKey kısıtlaması (uygulandı)
+
+Önceden LoginByKey, anahtar geçerli ve hesap çevrimiçi değilse her an kabul ediliyordu. Hileli istemci çıkış işlenir işlenmez başka kanala geçebiliyordu; bu, oyun hafızasında durum tutan sistemlerle (depo, posta, pazar) birleşince dupe riski demek.
+
+Artık bu giriş tek kullanımlık bir izin:
+- **İzni veren olaylar:**
+  - auth girişi;
+  - karakter seçme ekranından çıkış (dünyada karakter yok; istemci seçilen karakterin çekirdeğine bağlanır);
+  - ışınlanma (`WarpSet` istemciyi gönderirken işaretler);
+  - kanal değiştirme;
+  - `ENABLE_AUTO_RECONNECT` açıkken devam ettirilebilir ağ kopması.
+- **Kayıt:** game bunu `TLogoutPacket::allowRelogin` ile bildirir; db `CLoginData`'da tutar ve `QUERY_LOGIN_BY_KEY` izni tüketir.
+- **Kapanan yollar:** normal çıkış, yönetici kapatması ve oyun içindeyken istemci kaynaklı kopma sonrası anahtar reddedilir ("LOGIN_BY_KEY without an expected relogin"); istemci auth'a döner.
+
+Test (izole sunucu):
+- auth → seçim → karakter çekirdeğine yeniden bağlantı → `/warp` ile başka haritaya ışınlanma: üç giriş de kabul edildi, oyuna girildi.
+- Seçim ekranı kuralı eklenmeden önceki denemede, beklenmeyen giriş db tarafından reddedildi; reddetme yolu bununla doğrulandı.
+
 ## Açık işler
 
-1. **LoginByKey sınırsız (CLAUDE.md #1, kritik).**
-   - **Durum:** Anahtar geçerli ve hesap çevrimiçi değilse istek her an kabul ediliyor.
-   - **Risk:** Hileli istemci, çıkış işlenir işlenmez başka kanala geçebilir. Oyun hafızasında durum tutan sistemlerle (depo, posta, pazar, kanal değiştirme) birleşince dupe riski doğar.
-   - **Plan:** Oturum akışına "beklenen yeniden giriş" işareti eklenir: ilk giriş (auth), ışınlanma ve kanal değiştirme bu işareti verir. db `QUERY_LOGIN_BY_KEY` işaretsiz isteği reddeder ve işareti tek kullanımda tüketir. game ve db paketleri birlikte değişir.
-   - **Test:** relog, kanal değiştirme ve ışınlanma senaryolarıyla.
-2. **Ticaret "hayalet dupe" bildirimi.** Bizim `CExchange::Done` eşyayı taşıdığı anda kaydediyor; forumdaki sıra sorunu bizde yeniden üretilemedi. Ticaret testlerine iki oyunculu senaryo eklenir.
-3. **Bekleme:** `CLoginData` sızıntısı (db). Uzun süre açık db'de bellek büyür. Oturum akışı işiyle (madde 1) birlikte ele alınır.
+1. **Ticaret "hayalet dupe" bildirimi.** Bizim `CExchange::Done` eşyayı taşıdığı anda kaydediyor; forumdaki sıra sorunu bizde yeniden üretilemedi. Ticaret testlerine iki oyunculu senaryo eklenir.
+2. **`CLoginData` sızıntısı (db).** Uzun süre açık db'de bellek büyür. Ayrı bir iş olarak ele alınır: çıkışta, yeniden giriş izni yoksa veri silinebilir.
 
 ## İstemci tarafı (Faz D'ye)
 - Pencere odağını kaybedince takılan tuş.

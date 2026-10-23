@@ -102,6 +102,22 @@ void DESC::Destroy()
 		m_pLogFile = NULL;
 	}
 
+	// Whether the client is expected back with its login key (see TLogoutPacket::allowRelogin).
+	// Without a character in the world (character select) nothing is held in game memory, and the
+	// client legitimately reconnects to the core of the chosen character; with one, only a warp, a
+	// channel change or a resumable transport loss lets the key in again.
+	bool allowRelogin = !m_lpCharacter;
+	if (m_lpCharacter)
+	{
+		allowRelogin = m_lpCharacter->IsReloginExpected();
+#ifdef ENABLE_CHANNEL_CHANGE
+		allowRelogin = allowRelogin || m_lpCharacter->IsChannelChangePending();
+#endif
+#ifdef ENABLE_AUTO_RECONNECT
+		allowRelogin = allowRelogin || (WasTransportLoss() && !m_lpCharacter->IsReconnectSuppressed());
+#endif
+	}
+
 	if (m_lpCharacter)
 	{
 		m_lpCharacter->Disconnect("DESC::~DESC");
@@ -120,10 +136,11 @@ void DESC::Destroy()
 	{
 		if (m_accountTable.login[0] && m_accountTable.passwd[0])
 		{
-			TLogoutPacket pack;
+			TLogoutPacket pack{};
 
 			strlcpy(pack.login, m_accountTable.login, sizeof(pack.login));
 			strlcpy(pack.passwd, m_accountTable.passwd, sizeof(pack.passwd));
+			pack.allowRelogin = allowRelogin ? 1 : 0;
 
 			db_clientdesc->DBPacket(GD::LOGOUT, m_dwHandle, &pack, sizeof(TLogoutPacket));
 		}

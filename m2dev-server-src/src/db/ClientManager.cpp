@@ -1816,6 +1816,7 @@ void CClientManager::QUERY_AUTH_LOGIN(CPeer * pkPeer, DWORD dwHandle, TPacketGDA
 
 		sys_log(0, "AUTH_LOGIN id(%u) login(%s) social_id(%s) login_key(%u)",
 				p->dwID, p->szLogin, p->szSocialID, p->dwLoginKey);
+		pkLD->SetReloginAllowed(true);	// the first game login after auth
 
 		bResult = 1;
 

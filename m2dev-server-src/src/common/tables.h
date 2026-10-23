@@ -442,6 +442,9 @@ typedef struct SLogoutPacket
 {
 	char	login[LOGIN_MAX_LEN + 1];
 	char	passwd[PASSWD_MAX_LEN + 1];
+	// 1 when the client is expected back with its login key (warp, channel change, transport
+	// loss with auto reconnect); otherwise the next GD LOGIN_BY_KEY is refused.
+	uint8_t	allowRelogin;
 } TLogoutPacket;
 
 typedef struct SPlayerCountPacket

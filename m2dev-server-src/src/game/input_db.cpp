@@ -126,7 +126,7 @@ void CInputDB::LoginSuccess(DWORD dwHandle, const char *data)
 	{
 		sys_log(0, "CInputDB::LoginSuccess - cannot find handle [%s]", pTab->login);
 
-		TLogoutPacket pack;
+		TLogoutPacket pack{};
 
 		strlcpy(pack.login, pTab->login, sizeof(pack.login));
 		db_clientdesc->DBPacket(GD::LOGOUT, dwHandle, &pack, sizeof(pack));
@@ -137,7 +137,7 @@ void CInputDB::LoginSuccess(DWORD dwHandle, const char *data)
 	{
 		sys_log(0, "CInputDB::LoginSuccess - status[%s] is not OK [%s]", pTab->status, pTab->login);
 
-		TLogoutPacket pack;
+		TLogoutPacket pack{};
 
 		strlcpy(pack.login, pTab->login, sizeof(pack.login));
 		db_clientdesc->DBPacket(GD::LOGOUT, dwHandle, &pack, sizeof(pack));

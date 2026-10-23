@@ -5440,6 +5440,7 @@ bool CHARACTER::WarpSet(long x, long y, long lPrivateMapIndex)
 
 	p.wPort	= wPort;
 
+	ExpectRelogin();
 	GetDesc()->Packet(&p, sizeof(TPacketGCWarp));
 	{
 		char buf[256];
