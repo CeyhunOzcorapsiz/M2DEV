@@ -93,6 +93,14 @@ int main(){
     std::memcpy(bad,blob,BlobSize);bad[1+6]=bad[1];bad[2+6]=bad[2];CHECK(!Decode(bad,BlobSize,d));            // duplicate
     std::memcpy(bad,blob,BlobSize);bad[1]=uint8_t(Id("flood"));bad[2]=0;CHECK(!Decode(bad,BlobSize,d));       // skill rune
     std::memcpy(bad,blob,BlobSize);bad[1]=0xFF;bad[2]=0x0F;CHECK(!Decode(bad,BlobSize,d));                    // unknown
+    // Drops: dungeon and boss content only, skill runes from Usta upwards, kings double.
+    CHECK(Drops(0,0,false).circle==0 && Drops(0,4,false).circle==500 && Drops(0,5,false).circle==1000 && Drops(0,4,false).skill==0);
+    CHECK(Drops(1,0,false).circle==100 && Drops(1,4,false).circle==2000 && Drops(1,4,false).skill==0);
+    CHECK(Drops(2,4,false).skill==1500 && Drops(3,4,false).circle==3000 && Drops(3,5,false).circle==6000 && Drops(3,5,false).skill==5000);
+    CHECK(Drops(3,5,true).circle==0 && Drops(9,4,false).circle==3000);
+    {int circle=0,skill=0;for(uint32_t n=0;n<200;++n){const Def* c=Find(PickRune(false,n));const Def* s=Find(PickRune(true,n));
+        CHECK(c && !c->skillRune && s && s->skillRune);circle+=c->id==Id("flint");skill+=s->id==Id("flood");}
+     CHECK(circle>=20 && skill>=60);}                                              // every rune is reachable
     std::puts("rune circle rules ok");
     return 0;
 }

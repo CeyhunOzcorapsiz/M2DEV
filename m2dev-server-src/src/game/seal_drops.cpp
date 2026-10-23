@@ -8,6 +8,9 @@
 #include "dungeon.h"
 #endif
 #include "common/seal_drops.h"
+#ifdef ENABLE_RUNE_CIRCLE
+#include "common/rune_rules.h"
+#endif
 #include <vector>
 static_assert(MOB_RANK_BOSS == 4 && MOB_RANK_KING == 5, "SealDrops::Classify assumes these ranks");
 // K27: overhaul goods drop through the normal drop list, so ownership, party rules and the K18
@@ -44,6 +47,19 @@ void AppendSealDrops(LPCHARACTER victim, LPCHARACTER killer, std::vector<LPITEM>
 	// K6/K23: the inscription comes only from king bosses of Usta/Efsane dungeons.
 	if (source == King && victim->GetDungeon() && victim->GetDungeon()->GetDifficulty() >= DungeonFlow::Master && roll(r.inscription))
 		add(Inscription, 1);
+#endif
+#ifdef ENABLE_RUNE_CIRCLE
+	// K29: runes come from dungeons and bosses (Rune::Drops publishes the chances).
+	uint8_t difficulty = 0;
+#ifdef ENABLE_DUNGEON_FLOW
+	if (victim->GetDungeon())
+		difficulty = DungeonFlow::ClampDifficulty(victim->GetDungeon()->GetDifficulty());
+#endif
+	const Rune::DropChance runes = Rune::Drops(difficulty, uint8_t(victim->GetMobRank()), victim->IsStone());
+	if (roll(runes.circle))
+		add(Rune::VnumOf(Rune::PickRune(false, uint32_t(number(0, 9999)))), 1);
+	if (roll(runes.skill))
+		add(Rune::VnumOf(Rune::PickRune(true, uint32_t(number(0, 9999)))), 1);
 #endif
 }
 #endif

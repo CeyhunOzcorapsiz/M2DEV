@@ -83,11 +83,20 @@ Beceri rünleri (3):
 Aynı rünler [Çekim Taşı]–[Çakmak]–[Zincir Çarpan] dizilince çekim, yıldırıma bağlanmaz. Dizilim karardır.
 
 ## Edinme ve ekonomi
-- **Kaynak:**
-  - Normal zindan: çember rünleri.
-  - Usta zindan: beceri rünleri.
-  - Efsane zindan ve boss'lar: nadir rünler.
-  - Oranlar yayımlanır (K27 gibi).
+- **Kaynak (yayımlanan oranlar, `Rune::Drops`):**
+
+  | Yer | Çember rünü | Beceri rünü |
+  |---|---:|---:|
+  | Açık dünya boss'u / kral | %5 / %10 | — |
+  | Zindandaki her canavar | %1 | — |
+  | Normal zindan boss'u | %20 | — |
+  | Usta zindan boss'u | %20 | %15 |
+  | Efsane zindan boss'u | %30 | %25 |
+  | Zindan kralı | boss oranının iki katı | iki katı |
+
+  - Metin taşlarından rün düşmez. Hangi rünün düştüğü katalogdaki rünler arasında eşit dağılır.
+  - Düşmeler normal düşme listesine girer; sahiplik, parti ve temel toplama kuralları geçerlidir. Yerden alınan rün mühür kasasına gider.
+  - "Aynı rün ikinci kez düşerse Rün Tozu" kuralı, atölye ve Rün Tozu eşyasıyla birlikte gelecek.
 - **Ekonomi:**
   - Rün ham haliyle ticarete açıktır; uyanış deneyimi aldığında bağlanır (K21: emek bağlı).
   - Rün Tozu tek tükenme kanalıdır: atölyede tasarım ve uyanış.

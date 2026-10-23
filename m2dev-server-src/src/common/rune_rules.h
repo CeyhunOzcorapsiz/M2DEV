@@ -91,6 +91,28 @@ inline void Emit(Circle& c,uint8_t from,Signal s,uint8_t depth,uint32_t now,Fire
     if(from<SlotCount)Detail::Propagate(c,from,s,uint8_t(depth+1),now,out);
 }
 
+// Drops (K29, published like K27): runes are dungeon and boss content. Chances in 1/10000.
+// difficulty: 0 = open world, 1 Normal, 2 Usta, 3 Efsane (common/dungeon_flow.h); rank: MOB_RANK_*.
+struct DropChance {uint16_t circle=0,skill=0;};
+constexpr DropChance Drops(uint8_t difficulty,uint8_t rank,bool stone){
+    if(stone)return {};
+    const bool boss=rank>=4,king=rank>=5;
+    if(!difficulty)return boss?DropChance{uint16_t(king?1000:500),0}:DropChance{};
+    if(!boss)return {100,0};                                       // any monster inside a dungeon: 1%
+    const DropChance table[4]={{0,0},{2000,0},{2000,1500},{3000,2500}};
+    const DropChance d=table[difficulty>3?3:difficulty];
+    return king?DropChance{uint16_t(d.circle*2>10000?10000:d.circle*2),uint16_t(d.skill*2>10000?10000:d.skill*2)}:d;
+}
+// The n-th circle (or skill) rune of the catalogue, n taken modulo their count.
+inline uint16_t PickRune(bool skill,uint32_t n){
+    uint16_t count=0;
+    for(const auto& d:Defs)count+=d.skillRune==skill;
+    if(!count)return 0;
+    uint16_t want=uint16_t(n%count);
+    for(const auto& d:Defs)if(d.skillRune==skill && !want--)return d.id;
+    return 0;
+}
+
 // Persistence: version byte + SlotCount x {u16 rune, u32 xp}, little endian. Counters and
 // cooldowns are transient. Decode rejects any length but the exact one and unknown runes.
 constexpr uint8_t BlobVersion=1;
