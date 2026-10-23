@@ -48,3 +48,25 @@ engine	14	d:/ymir work/pc/shaman/effect/6gicheon_blow.mse
 engine	15	d:/ymir work/pc/shaman/effect/noejeon_blow.mse
 engine	16	d:/ymir work/pc/shaman/effect/jeungsok_blow.mse
 engine	17	d:/ymir work/pc/assassin/effect/amseup_blow.mse
+# rune: Rün Çemberi actions (GC 0x0423, Rune::Action 1..21). Placeholder game effects until the rune VFX set.
+rune	1	d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse
+rune	2	d:/ymir work/effect/hit/blow_flame/flame_3_blow.mse
+rune	3	d:/ymir work/effect/hit/blow_electric/light_2_blow.mse
+rune	4	d:/ymir work/effect/hit/blow_electric/light_1_blow.mse
+rune	5	d:/ymir work/effect/hit/blow_2/14.mse
+rune	6	d:/ymir work/effect/hit/blow_3/15.mse
+rune	7	d:/ymir work/effect/etc/recuperation/drugup_blue.mse
+rune	8	d:/ymir work/effect/etc/recuperation/drugup_purple.mse
+rune	9	d:/ymir work/effect/hit/blow_flame/flame_1_blow.mse
+rune	10	d:/ymir work/effect/hit/blow_1/blow_1_low_center.mse
+rune	11	d:/ymir work/pc/assassin/effect/gyeonggong_start.mse
+rune	12	d:/ymir work/pc/assassin/effect/eunhyeongbeop.mse
+rune	13	d:/ymir work/pc/assassin/effect/amseup_2_blow.mse
+rune	14	d:/ymir work/pc/assassin/effect/gungsintanyeong_blow.mse
+rune	15	d:/ymir work/effect/hit/gwantong.mse
+rune	16	d:/ymir work/pc/sura/effect/jeoju_blow.mse
+rune	17	d:/ymir work/pc/shaman/effect/3hosin_shoot.mse
+rune	18	d:/ymir work/effect/hit/critical.mse
+rune	19	d:/ymir work/pc/assassin/effect/beam_blow.mse
+rune	20	d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse
+rune	21	d:/ymir work/pc/shaman/effect/noejeon_blow.mse

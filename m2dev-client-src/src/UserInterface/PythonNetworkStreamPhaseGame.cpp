@@ -4853,7 +4853,7 @@ bool CPythonNetworkStream::RecvEmblemVfx(){
     D3DXVECTOR3 pos;
     CInstanceBase* inst=fx.vid?CPythonCharacterManager::Instance().GetInstancePtr(fx.vid):nullptr;
     if(inst){TPixelPosition p;inst->NEW_GetPixelPosition(&p);pos=D3DXVECTOR3(p.x,p.y,p.z);}
-    else{const float x=float(fx.x),y=float(fx.y);pos=D3DXVECTOR3(x,-y,CPythonBackground::Instance().GetHeight(x,y)+10.0f);}
+    else{int32_t lx=fx.x,ly=fx.y;__GlobalPositionToLocalPosition(lx,ly);const float x=float(lx),y=float(ly);pos=D3DXVECTOR3(x,-y,CPythonBackground::Instance().GetHeight(x,y)+10.0f);}
     CEffectManager::Instance().CreateEffect(files[fx.effectId].c_str(),pos,D3DXVECTOR3(0.0f,0.0f,0.0f));
     return true;
 }
@@ -5210,8 +5210,47 @@ bool CPythonNetworkStream::RecvRuneState(){
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_RuneState",Py_BuildValue("(N)",slots));
     return true;
 }
+// K29: rune actions use existing game effects until the rune VFX set arrives; vfx_profile.txt
+// ("rune <action> <file>") overrides the fallback per Rune::Action.
 bool CPythonNetworkStream::RecvRuneFx(){
     Rune::Fx fx{};if(!Recv(sizeof(fx),&fx))return false;
+    constexpr int ActionCount=int(Rune::Action::Ring)+1;
+    static std::string files[ActionCount];
+    static bool loaded=false;
+    if(!loaded){
+        loaded=true;
+        static const char* fallback[ActionCount]={nullptr,
+            "d:/ymir work/effect/hit/blow_flame/flame_2_blow.mse","d:/ymir work/effect/hit/blow_flame/flame_3_blow.mse",       // Burn, BurnSpread
+            "d:/ymir work/effect/hit/blow_electric/light_2_blow.mse","d:/ymir work/effect/hit/blow_electric/light_1_blow.mse", // Chain, ChainSparkReturn
+            "d:/ymir work/effect/hit/blow_2/14.mse","d:/ymir work/effect/hit/blow_3/15.mse",                                   // Repeat, RepeatSecondTarget
+            "d:/ymir work/effect/etc/recuperation/drugup_blue.mse","d:/ymir work/effect/etc/recuperation/drugup_purple.mse",   // Orb, OrbMagnet
+            "d:/ymir work/effect/hit/blow_flame/flame_1_blow.mse","d:/ymir work/effect/hit/blow_1/blow_1_low_center.mse",      // Burst, BurstStun
+            "d:/ymir work/pc/assassin/effect/gyeonggong_start.mse","d:/ymir work/pc/assassin/effect/eunhyeongbeop.mse",        // Haste, MistCloud
+            "d:/ymir work/pc/assassin/effect/amseup_2_blow.mse","d:/ymir work/pc/assassin/effect/gungsintanyeong_blow.mse",    // Dagger, DaggerJump
+            "d:/ymir work/effect/hit/gwantong.mse","d:/ymir work/pc/sura/effect/jeoju_blow.mse",                                // Pull, PullExpose
+            "d:/ymir work/pc/shaman/effect/3hosin_shoot.mse","d:/ymir work/effect/hit/critical.mse",                           // Shield, ShieldRetort
+            "d:/ymir work/pc/assassin/effect/beam_blow.mse","d:/ymir work/effect/hit/blow_ice/ice_1_blow.mse",                 // SplitHit, ChannelWave
+            "d:/ymir work/pc/shaman/effect/noejeon_blow.mse"};                                                                 // Ring
+        for(int i=1;i<ActionCount;++i)files[i]=fallback[i];
+        char path[256];snprintf(path,sizeof(path),"%s/vfx_profile.txt",GetLocalePathCommon());
+        TPackFile file;
+        if(CPackManager::Instance().GetFile(path,file)){
+            CMemoryTextFileLoader loader;loader.Bind(file.size(),file.data());
+            CTokenVector tokens;
+            for(DWORD i=0;i<loader.GetLineCount();++i){
+                if(!loader.SplitLine(i,&tokens,"	") || tokens.size()<3 || tokens[0]!="rune")continue;
+                const int id=atoi(tokens[1].c_str());
+                if(id>0 && id<ActionCount && !tokens[2].empty())files[id]=tokens[2];
+            }
+        }
+    }
+    if(fx.action && fx.action<ActionCount && !files[fx.action].empty()){
+        D3DXVECTOR3 pos;
+        CInstanceBase* inst=fx.vid?CPythonCharacterManager::Instance().GetInstancePtr(fx.vid):nullptr;
+        if(inst){TPixelPosition p;inst->NEW_GetPixelPosition(&p);pos=D3DXVECTOR3(p.x,p.y,p.z);}
+        else{int32_t lx=fx.x,ly=fx.y;__GlobalPositionToLocalPosition(lx,ly);const float x=float(lx),y=float(ly);pos=D3DXVECTOR3(x,-y,CPythonBackground::Instance().GetHeight(x,y)+10.0f);}
+        CEffectManager::Instance().CreateEffect(files[fx.action].c_str(),pos,D3DXVECTOR3(0.0f,0.0f,0.0f));
+    }
     PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME],"BINARY_RuneFx",
         Py_BuildValue("(iiIiii)",int(fx.action),int(fx.slot),fx.vid,int(fx.x),int(fx.y),int(fx.radius)));
     return true;

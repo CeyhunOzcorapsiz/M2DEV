@@ -78,7 +78,7 @@ class AtlasWindow(ui.ScriptWindow):
 		ui.ScriptWindow.__del__(self)
 
 	def SetMapName(self, mapName):
-		self.board.SetTitleName(localeInfo.MINIMAP_ZONE_NAME_DICT[mapName])
+		self.board.SetTitleName(localeInfo.MINIMAP_ZONE_NAME_DICT.get(mapName, mapName))
 
 	def LoadWindow(self):
 		try:

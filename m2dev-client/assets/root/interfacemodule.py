@@ -1180,7 +1180,7 @@ class Interface(object):
 		if getattr(self,"wndRuneCircle",None):self.wndRuneCircle.OnState(slots)
 
 	def OnRuneFx(self,action,slot,vid,x,y,radius):
-		pass  # rune effects get their own VFX set (K19 layers); the server already resolved the hit
+		pass  # the client core already drew the effect (vfx_profile.txt "rune" lines); the server resolved the hit
 
 	def _AchievementWindow(self):
 		if not getattr(self,"wndAchievement",None):
