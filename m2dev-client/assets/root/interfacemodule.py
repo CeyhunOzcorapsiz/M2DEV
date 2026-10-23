@@ -381,6 +381,9 @@ class Interface(object):
 		if getattr(self,"wndRuneCircle",None):
 			self.wndRuneCircle.Hide()
 			self.wndRuneCircle=None
+		if getattr(self,"wndRuneHud",None):
+			self.wndRuneHud.Destroy()
+			self.wndRuneHud=None
 		if getattr(self,"wndAchievement",None):
 			self.wndAchievement.Destroy()
 			self.wndAchievement=None
@@ -1178,9 +1181,14 @@ class Interface(object):
 	def OnRuneState(self,slots):
 		self.runeState=slots
 		if getattr(self,"wndRuneCircle",None):self.wndRuneCircle.OnState(slots)
+		if not getattr(self,"wndRuneHud",None):
+			import uirunehud
+			self.wndRuneHud=uirunehud.RuneHud()
+		self.wndRuneHud.SetState(slots)
 
 	def OnRuneFx(self,action,slot,vid,x,y,radius):
-		pass  # the client core already drew the effect (vfx_profile.txt "rune" lines); the server resolved the hit
+		# The client core already drew the world effect (vfx_profile.txt "rune" lines); the HUD flashes the rune.
+		if getattr(self,"wndRuneHud",None):self.wndRuneHud.OnFire(slot)
 
 	def _AchievementWindow(self):
 		if not getattr(self,"wndAchievement",None):
