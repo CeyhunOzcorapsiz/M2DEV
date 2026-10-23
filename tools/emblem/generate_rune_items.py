@@ -15,7 +15,12 @@ ROOT = Path(__file__).resolve().parents[2]
 LO, HI = 300000, 300999
 SIGNAL_TR = {"spark": "Kıvılcım", "echo": "Yankı", "essence": "Öz", "shadow": "Gölge", "pulse": "Nabız"}
 SIGNAL_EN = {"spark": "Spark", "echo": "Echo", "essence": "Essence", "shadow": "Shadow", "pulse": "Pulse"}
-ICON_CIRCLE, ICON_SKILL = 150400, 160200   # placeholders until the rune icon sheet (Gemini) lands
+ICON_CIRCLE, ICON_SKILL = 150400, 160200   # fallbacks for runes without their own icon (prepare_rune_icons.py)
+ICON_DIR = ROOT / "m2dev-client/assets/icon/icon/item"
+
+
+def icon_for(vnum, skill):
+    return vnum if (ICON_DIR / ("%d.tga" % vnum)).exists() else (ICON_SKILL if skill else ICON_CIRCLE)
 
 
 def rows():
@@ -32,7 +37,7 @@ def rows():
             desc_en += " Awakened (Lv5): " + rune["awaken"]["desc_en"]
         out.append(dict(vnum=LO + rune["id"], sub="SEAL_SKILL_RUNE" if skill else "SEAL_RUNE", values=[rune["id"], 0, 0, 0],
                         tr="Rün: " + rune["tr"], en="Rune: " + rune["en"],   # the description says which kind
-                        icon=ICON_SKILL if skill else ICON_CIRCLE, desc_tr=desc_tr, desc_en=desc_en))
+                        icon=icon_for(LO + rune["id"], skill), desc_tr=desc_tr, desc_en=desc_en))
     return out
 
 

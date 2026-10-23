@@ -21,6 +21,7 @@ Oyuna giren her dış kaynaklı görselin kökeni burada tutulur.
 | `art/region_volcano.jpg` | Google Gemini, 2026-10-21 | Yükleme afişi: lav nehirleri ve yıkık tapınak. |
 | `rokin2_logo.tga` | Kendi çizimimiz (`tools/ui/generate_brand_logo.py`) | Philosopher (OFL) harfi. |
 | `hud_vitals_*.tga`, `hud_energy_*.tga` | Kendi çizimimiz (`tools/ui/generate_hud_parts.py`) | Sol alt HP/SP bloğu, item mall madalyonu, enerji kristali tacı. |
+| `icon/icon/item/300001-300103.tga` (`assets/icon`) | Google Gemini (Nano Banana), 2026-10-23 | Rün ikonları: pirinç kenarlı koyu taş disk üstünde oyulmuş simge, siyah zemin. Üç 2×2 sayfadan (`runes_a/b/c`) `tools/emblem/prepare_rune_icons.py` ile 32 px kesildi. |
 
 İstemlerde başka oyunların karakter, logo veya tarzı istenmedi; görsellerde yazı, logo ve karakter yoktur.
 Kaynak dosyalar depoya girmez (`C:\m2wt\gemini_art`); oyundaki kopyalar `tools/ui/prepare_key_art.py` ile üretilir.
