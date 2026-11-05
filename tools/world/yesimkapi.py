@@ -8,6 +8,7 @@ Layout in map units (2x2 areas, 51200 x 51200, y grows south). Everything is det
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -199,12 +200,22 @@ def build():
     return m
 
 
+def check_hub(m):
+    """common/world_hub.h must name this map and its town (K32 start point)."""
+    text = (ROOT / "m2dev-server-src/src/common/world_hub.h").read_text(encoding="utf-8")
+    value = lambda key: int(re.search(key + r"=(\d+)", text).group(1))
+    assert value("MapIndex") == INDEX and (value("BaseX"), value("BaseY")) == BASE, "world_hub.h map"
+    sx, sy = re.search(r"StartX=BaseX\+(\d+),StartY=BaseY\+(\d+)", text).groups()
+    assert (int(sx), int(sy)) == m.town, "world_hub.h start point differs from the map town"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview")
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
     m = build()
+    check_hub(m)
     if args.preview:
         m.preview(args.preview)
         print("preview", args.preview, "objects", len(m.objects), "npcs", len(m.npcs))

@@ -5,6 +5,7 @@
 #include "libgame/grid.h"
 
 #include "ClientManager.h"
+#include "common/world_hub.h"
 
 #include "Main.h"
 #include "Config.h"
@@ -1032,22 +1033,7 @@ void CClientManager::QUERY_EMPIRE_SELECT(CPeer * pkPeer, DWORD dwHandle, TEmpire
 			MYSQL_ROW row = mysql_fetch_row(pRes->pSQLResult);
 			DWORD pids[3];
 
-			UINT g_start_map[4] =
-			{
-				0,  // reserved
-				1,  // 신수국
-				21, // 천조국
-				41  // 진노국
-			};
-
-			// FIXME share with game
-			DWORD g_start_position[4][2]=
-			{
-				{      0,      0 },
-				{ 469300, 964200 }, // 신수국
-				{  55700, 157900 }, // 천조국
-				{ 969600, 278400 }  // 진노국
-			};
+			// K32: every kingdom starts in Yeşim Kapı (common/world_hub.h, shared with game).
 
 			for (int i = 0; i < 3; ++i)
 			{
@@ -1056,14 +1042,14 @@ void CClientManager::QUERY_EMPIRE_SELECT(CPeer * pkPeer, DWORD dwHandle, TEmpire
 
 				if (pids[i])
 				{
-					sys_log(0, "EMPIRE move to pid[%d] to villiage of %u, map_index %d", 
-							pids[i], p->bEmpire, g_start_map[p->bEmpire]);
+					sys_log(0, "EMPIRE move to pid[%u] to the hub (empire %u), map_index %ld",
+							pids[i], p->bEmpire, WorldHub::MapIndex);
 
 					snprintf(szQuery, sizeof(szQuery), "UPDATE player%s SET map_index=%u,x=%u,y=%u WHERE id=%u", 
 							GetTablePostfix(),
-							g_start_map[p->bEmpire],
-							g_start_position[p->bEmpire][0],
-							g_start_position[p->bEmpire][1],
+							unsigned(WorldHub::MapIndex),
+							WorldHub::StartX,
+							WorldHub::StartY,
 							pids[i]);
 
 					auto pmsg2 = CDBManager::instance().DirectQuery(szQuery);

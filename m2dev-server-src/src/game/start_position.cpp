@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "start_position.h"
+#include "common/world_hub.h"
 
 
 char g_nation_name[4][32] =
@@ -17,42 +18,42 @@ char g_nation_name[4][32] =
 long g_start_map[4] =
 {
 	0,	// reserved
-	1,	// 신수국
-	21,	// 천조국
-	41	// 진노국
+	WorldHub::MapIndex,	// K32: every kingdom starts in Yeşim Kapı
+	WorldHub::MapIndex,
+	WorldHub::MapIndex
 };
 
 DWORD g_start_position[4][2] =
 {
-	{      0,      0 },	// reserved
-	{ 469300, 964200 },	// 신수국
-	{  55700, 157900 },	// 천조국
-	{ 969600, 278400 }	// 진노국
+	{ 0, 0 },	// reserved
+	{ WorldHub::StartX, WorldHub::StartY },	// K32: one city for every kingdom
+	{ WorldHub::StartX, WorldHub::StartY },
+	{ WorldHub::StartX, WorldHub::StartY }
 };
 
 
 DWORD arena_return_position[4][2] =
 {
-	{       0,  0       },
-	{   347600, 882700  }, // 자양현
-	{   138600, 236600  }, // 복정현
-	{   857200, 251800  }  // 박라현
+	{ 0, 0 },	// reserved
+	{ WorldHub::StartX, WorldHub::StartY },	// K32: one city for every kingdom
+	{ WorldHub::StartX, WorldHub::StartY },
+	{ WorldHub::StartX, WorldHub::StartY }
 };
 
 
-DWORD g_create_position[4][2] = 
+DWORD g_create_position[4][2] =
 {
-	{		0,		0 },
-	{ 459800, 953900 },
-	{ 52070, 166600 },
-	{ 957300, 255200 },	
+	{ 0, 0 },	// reserved
+	{ WorldHub::StartX, WorldHub::StartY },	// K32: one city for every kingdom
+	{ WorldHub::StartX, WorldHub::StartY },
+	{ WorldHub::StartX, WorldHub::StartY }
 };
 
-DWORD g_create_position_canada[4][2] = 
+DWORD g_create_position_canada[4][2] =
 {
-	{		0,		0 },
-	{ 457100, 946900 },
-	{ 45700, 166500 },
-	{ 966300, 288300 },	
+	{ 0, 0 },	// reserved
+	{ WorldHub::StartX, WorldHub::StartY },	// K32: one city for every kingdom
+	{ WorldHub::StartX, WorldHub::StartY },
+	{ WorldHub::StartX, WorldHub::StartY }
 };
 
