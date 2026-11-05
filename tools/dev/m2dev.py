@@ -44,7 +44,7 @@ MARIADB_DATA = os.environ.get("M2DEV_MARIADB_DATA", "C:/Program Files/MariaDB 13
 BACKUP_DIR = os.environ.get("M2DEV_BACKUP_DIR", r"C:\m2dev-yedek")
 PORT = int(os.environ.get("M2DEV_DB_PORT", "3306"))
 # Client asset folders whose packs are rebuilt when a file inside is newer than the .pck.
-PACK_FOLDERS = ("root", "uiscript", "locale", "ETC", "icon", "item")
+PACK_FOLDERS = ("root", "uiscript", "locale", "ETC", "icon", "item", "OutdoorHub")
 
 # migration number -> SQL that returns a positive count once that migration is in the schema.
 # "rerun-safe" migrations (pure UPDATE / DROP+CREATE PROCEDURE) are treated as applied once the

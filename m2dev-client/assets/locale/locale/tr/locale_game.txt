@@ -251,6 +251,7 @@ LOGIN_INPUT_PASSWORD	Şifreni yaz.
 LOGIN_PROCESSING	Giriş işlemi yapılıyor...
 MALL_CANNOT_INSERT	Nesne için yeriniz yok.
 MALL_PASSWORD_TITLE	Şifre
+MAP_YESIMKAPI	Yeşim Kapı
 MAP_A1	Yongan Bölgesi
 MAP_A2	Seungryong Vadisi
 MAP_A2_1	

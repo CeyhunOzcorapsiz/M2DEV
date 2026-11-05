@@ -110,6 +110,7 @@ bool PackInitialize(const char * c_pszFolder)
 		"icon",
 		"season1",
 		"season2",
+		"outdoorhub",
 		"outdoora1",
 		"outdoora2",
 		"outdoora3",

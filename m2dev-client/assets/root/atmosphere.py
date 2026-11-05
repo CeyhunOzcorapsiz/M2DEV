@@ -15,6 +15,7 @@ PRESET_CINEMATIC = 5
 # Map profiles: fog distances, weather, and color grading presets
 MAP_PROFILES = {
     # Empire starting towns & secondary areas
+    "metin2_map_yesimkapi": {"preset": PRESET_VIBRANT, "weather": "none", "fog_near": 4000.0, "fog_far": 24000.0},
     "metin2_map_a1": {"preset": PRESET_VIBRANT, "weather": "none", "fog_near": 2500.0, "fog_far": 16000.0},
     "metin2_map_b1": {"preset": PRESET_VIBRANT, "weather": "none", "fog_near": 2500.0, "fog_far": 16000.0},
     "metin2_map_c1": {"preset": PRESET_VIBRANT, "weather": "none", "fog_near": 2500.0, "fog_far": 16000.0},

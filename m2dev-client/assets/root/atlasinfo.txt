@@ -110,3 +110,4 @@ metin2_map_n_flame_dungeon_01	742400	614400	3	3
 metin2_map_n_snow_dungeon_01	512000	153600	4	3
 metin2_map_zombietower	204800	665600	3	3
 hightlevel_farm_map	9872100	9872100	3	3
+metin2_map_yesimkapi	1280000	1280000	2	2

@@ -288,6 +288,7 @@ def _RebuildDerivedData():
 	# MR-11: Complete map name list
 	# Map names
 	MINIMAP_ZONE_NAME_DICT = {
+		'metin2_map_yesimkapi': 				MAP_YESIMKAPI,
 		'metin2_map_a1': 						MAP_A1,
 		'map_a2': 								MAP_A2,
 		'metin2_map_a3': 						MAP_A3,

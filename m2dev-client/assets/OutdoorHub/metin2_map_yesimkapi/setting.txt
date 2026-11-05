@@ -1,0 +1,11 @@
+ScriptType	MapSetting
+
+CellScale	200
+HeightScale	0.500000
+
+ViewRadius	128
+
+MapSize	2	2
+BasePosition	1280000	1280000
+TextureSet	textureset\metin2_a1.txt
+Environment	A1.msenv

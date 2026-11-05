@@ -166,7 +166,7 @@ class OutdoorMap:
             lines += ["Start Object%03d" % n, "    %f %f %f" % (x, -y, self.height_at(x, y)), "    %d" % crc,
                       "    0.000000#0.000000#%f" % rot, "    %f" % bias, "End Object"]
             n += 1
-        lines.append("")
+        lines += ["", "ObjectCount %d" % n, ""]          # Area.cpp __LoadObject needs the count
         (d / "areadata.txt").write_text("\n".join(lines), encoding="latin-1")
 
     def texture_colors(self):

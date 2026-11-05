@@ -33,8 +33,8 @@ CRAFT = (6400, 15200, 18800, 30600)
 MARKET = (32400, 15200, 44800, 30600)
 COMPANION = (6400, 34400, 25000, 44800)
 DAWN = (26200, 34400, 44800, 44800)
-SOUTH_GATE = (33400, 35400)                    # x span in the south wall
-WEST_GATE = (38400, 40400)                     # y span in the west wall
+SOUTH_GATE = (34000, 36000)                    # x span in the south wall (two wall pieces)
+WEST_GATE = (38000, 40000)                     # y span in the west wall
 TERRACE_RISE = 450.0
 
 
@@ -68,6 +68,8 @@ def build():
     ramp = inside(x, y, RAMP)
     z = np.where(ramp, GROUND + TERRACE_RISE * (RAMP[3] - y) / (RAMP[3] - RAMP[1]), z)
     canal = inside(x, y, (CANAL[0], CANAL[1] - 200, CANAL[2], CANAL[3] + 200))
+    for b0, b1 in BRIDGES:                     # stone causeways stay at street level
+        canal &= ~inside(x, y, (b0, CANAL[1] - 400, b1, CANAL[3] + 400))
     z = np.where(canal, GROUND - 260, z)
     m.z = z
 
@@ -75,7 +77,8 @@ def build():
     x, y = m.tile_xy()
     n = noise(x, y, 7)
     t = np.where(n > 0.35, GRASS2, np.where(n < -0.4, GRASS3, GRASS)).astype(np.uint8)
-    t = np.where(edge_distance(x, y, WALL) > 600, np.where(noise(x, y, 9) > 0, FIELD, STONE4), t)
+    hill = noise(x, y, 9)
+    t = np.where(edge_distance(x, y, WALL) > 600, np.where(hill > 0.45, STONE4, np.where(hill > 0.1, FIELD, GRASS3)), t)
     for r in (CRAFT, MARKET):
         t = np.where(inside(x, y, r) & (n > -0.1), FIELD + 1, t)
     t = np.where(inside(x, y, PLAZA), TILE3, t)
@@ -94,7 +97,10 @@ def build():
     # ------------------------------------------------------------ water (canal)
     m.water_levels = [GROUND - 60]
     wx, wy = m.water_xy()
-    m.water[inside(wx, wy, CANAL)] = 0
+    channel = inside(wx, wy, CANAL)
+    for b0, b1 in BRIDGES:
+        channel &= ~inside(wx, wy, (b0, CANAL[1], b1, CANAL[3]))
+    m.water[channel] = 0
 
     # ------------------------------------------------------------ attributes
     ax, ay = m.attr_xy()
@@ -119,21 +125,22 @@ def build():
     def put(name, px, py, rot=0.0, bias=0.0):
         m.place(name, px, py, rot, bias, FOOT.get(name, {}).get("cells"))
 
-    # City wall: straight sections every 2000 units, gates left open.
-    for wx_ in range(WALL[0] + 1000, WALL[2], 2000):
+    # City wall: 1000-unit sections (spacing measured in the c1 village), a gate piece in each opening.
+    WALL_STEP = 1000
+    for wx_ in range(WALL[0] + WALL_STEP // 2, WALL[2], WALL_STEP):
         put("c1-038-wall-lin2", wx_, WALL[1], 0)
-        if not (SOUTH_GATE[0] - 800 <= wx_ <= SOUTH_GATE[1] + 800):
+        if not SOUTH_GATE[0] <= wx_ < SOUTH_GATE[1]:
             put("c1-038-wall-lin2", wx_, WALL[3], 180)
-    for wy_ in range(WALL[1] + 1000, WALL[3], 2000):
+    for wy_ in range(WALL[1] + WALL_STEP // 2, WALL[3], WALL_STEP):
         put("c1-038-wall-lin2", WALL[2], wy_, 90)
-        if not (WEST_GATE[0] - 800 <= wy_ <= WEST_GATE[1] + 800):
+        if not WEST_GATE[0] <= wy_ < WEST_GATE[1]:
             put("c1-038-wall-lin2", WALL[0], wy_, 270)
     for cx_, cy_, r in ((WALL[0], WALL[1], 0), (WALL[2], WALL[1], 90), (WALL[2], WALL[3], 180), (WALL[0], WALL[3], 270)):
         put("c1-038-wall-corner", cx_, cy_, r)
-    put("c1-037-tower", SOUTH_GATE[0] - 500, WALL[3] + 300)
-    put("c1-037-tower", SOUTH_GATE[1] + 500, WALL[3] + 300)
-    put("c1-037-tower", WALL[0] - 300, WEST_GATE[0] - 500)
-    put("c1-037-tower", WALL[0] - 300, WEST_GATE[1] + 500)
+    # The gate model spans 300..2000 units on its local -x side (learned footprint), so its origin
+    # sits just before the opening and the posts close the gap exactly.
+    m.place("c1-038-wall-door", SOUTH_GATE[0] - 150, WALL[3], 180)
+    m.place("c1-038-wall-door", WALL[0], WEST_GATE[0] - 150, 270)
 
     # Terrace: three dungeon gates in a row, space left for the rift and boss rooms.
     gates = ((18000, 9000), (25600, 8600), (33200, 9000))
@@ -161,8 +168,10 @@ def build():
     put("c1-004-house2", 18800, 41600, 0)
     put("c1-033-guesthouse-02", 42200, 41400, 270)
     put("c1-013-6tower", 30400, 40800, 0)
-    for b0, b1 in BRIDGES:
-        m.place("c1-022-10m-bridge", (b0 + b1) / 2, (CANAL[1] + CANAL[3]) / 2, 90)
+    for b0, b1 in BRIDGES:                     # lanterns mark both ends of each causeway
+        for bx in (b0 + 150, b1 - 150):
+            for by in (CANAL[1] - 500, CANAL[3] + 500):
+                put("c1_018-stonelight-1", bx, by)
 
     # Trees: along the canal banks, in the companion garden and outside the walls.
     trees = [p for p, (crc, kind) in m.props.items() if kind == "Tree" and p.startswith(("Beech", "MontereyCypress"))]

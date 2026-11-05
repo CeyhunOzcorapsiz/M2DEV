@@ -48,6 +48,7 @@ TIPS = [
 # Map name -> (TR display name, EN display name, suggested level range)
 MAP_DISPLAY_NAMES = {
 	# Köyler ve 1. Köyler
+	"metin2_map_yesimkapi":               ("Yeşim Kapı",              "Jade Gate",               "Şehir"),
 	"metin2_map_a1":                      ("Yongan Köyü",             "Yongan Village",          "1-30"),
 	"metin2_map_b1":                      ("Joan Köyü",               "Joan Village",            "1-30"),
 	"metin2_map_c1":                      ("Pyungmoo Köyü",           "Pyungmoo Village",        "1-30"),
