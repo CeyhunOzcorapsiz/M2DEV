@@ -187,12 +187,71 @@ def build():
         py = COMPANION[1] + 1200 + (k % 3) * 2600
         m.place(trees[k % len(trees)], px, py, (k * 53) % 360, footprint=[(0, 0)])
 
+    # ------------------------------------------------------------ dressing
+    # Extra houses, inner-wall trees and street lanterns go only where they fit: never on a road,
+    # the plaza, the terrace, water, another footprint, outside the safe city or on an NPC spot.
+    service = [(11600, 20000), (15000, 20400), (10400, 28800), (15400, 28800), (34200, 20600), (36600, 20600),
+               (40200, 20600), (41200, 24200), (37000, 29200), (9600, 34000), (12600, 38800), (22800, 38800),
+               (18000, 10600), (33200, 10600)]
+    for k in range(8):
+        service.append((28600 + (k % 4) * 2400, 37000 + (k // 4) * 2600))
+    paved = np.isin(m.tile, (TILE1, TILE2, TILE3, SAND))[1:-1, 1:-1]
+
+    def free(cells):
+        for cx, cy in cells:
+            if not (0 <= cx < m.attr.shape[1] and 0 <= cy < m.attr.shape[0]):
+                return False
+            if m.attr[cy, cx] & (BLOCK | WATER) or paved[cy, cx] or not m.attr[cy, cx] & BANPK:
+                return False
+            if any(abs(cx * 100 - sx) < 900 and abs(cy * 100 - sy) < 900 for sx, sy in service + [(36000, 43000)]):
+                return False
+        return True
+
+    def footprint_cells(name, px, py, rot, pad=2):
+        a = math.radians(rot)
+        ca, sa = math.cos(a), math.sin(a)
+        out = set()
+        for lx, ly in FOOT.get(name, {}).get("cells", [(0, 0)]):
+            for ox in range(-pad, pad + 1):
+                for oy in range(-pad, pad + 1):
+                    out.add((int(px / 100 + (lx + ox) * ca - (ly + oy) * sa), int(py / 100 + (lx + ox) * sa + (ly + oy) * ca)))
+        return out
+
+    def try_put(name, px, py, rot=0.0):
+        if free(footprint_cells(name, px, py, rot)):
+            put(name, px, py, rot)
+            return True
+        return False
+
+    houses = ("c1-016-house9", "c1-001-house3", "c1-004-house2", "c1-016-house9", "c1-008-house5")
+    k = 0
+    for district in (CRAFT, MARKET, COMPANION, DAWN):
+        for py in range(district[1] + 1200, district[3] - 600, 1700):
+            for px in range(district[0] + 1200, district[2] - 600, 2100):
+                if try_put(houses[k % len(houses)], px, py, (0, 90, 180, 270)[(px // 2100 + py // 1700) % 4]):
+                    k += 1
+    trees_in = sorted(p for p, (crc, kind) in m.props.items() if kind == "Tree" and p.startswith("Beech"))
+    for i, along in enumerate(range(WALL[0] + 1200, WALL[2] - 1200, 1500)):
+        for px, py in ((along, WALL[1] + 900), (along, WALL[3] - 900), (WALL[0] + 900, along), (WALL[2] - 900, along)):
+            name = trees_in[i % len(trees_in)]
+            if free(footprint_cells(name, px, py, 0, pad=3)):
+                m.place(name, px, py, (i * 47) % 360, footprint=[(0, 0)])
+    # Lanterns line the main north-south street, outside the plaza and the canal banks.
+    for py in range(16800, 46000, 2600):
+        for px in (24300, 26900):
+            if not inside(px, py, PLAZA) and not inside(px, py, (0, CANAL[1] - 900, 51200, CANAL[3] + 900)):
+                try_put("c1_018-stonelight-1", px, py)
+
     # ------------------------------------------------------------ NPCs (one of each service)
     npcs = [(20016, 11600, 20000, 5), (20001, 15000, 20400, 5), (20084, 10400, 28800, 3), (20018, 15400, 28800, 3),
             (9001, 34200, 20600, 5), (9002, 36600, 20600, 5), (9003, 40200, 20600, 5), (9005, 41200, 24200, 7),
             (20042, 37000, 29200, 1), (9009, 9600, 34000, 1), (20349, 12600, 38800, 3), (20015, 22800, 38800, 3)]
     for vnum, px, py, d in npcs:
         m.npc(vnum, px, py, d)
+    # Dungeon guards stand before their terrace gate (left: monkey, right: demon tower; the middle
+    # gate waits for the spider dungeon card). Their quests open the difficulty choice.
+    m.npc(20350, 18000, 10600, 5)
+    m.npc(20348, 33200, 10600, 5)
     # Skill teachers of the eight subclasses in the dawn court (first teacher of each class group).
     for k, vnum in enumerate((20300, 20301, 20302, 20303, 20304, 20305, 20306, 20307)):
         m.npc(vnum, 28600 + (k % 4) * 2400, 37000 + (k // 4) * 2600, 1)
