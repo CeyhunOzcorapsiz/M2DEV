@@ -3,6 +3,7 @@
 #include "dev_test_lab.h"
 #endif
 #include "constants.h"
+#include "common/world_hub.h"
 #include "config.h"
 #include "utils.h"
 #include "input.h"
@@ -819,7 +820,7 @@ void CInputLogin::Empire(LPDESC d, const char * c_pData)
 	TEmpireSelectPacket pd;
 
 	pd.dwAccountID = r.id;
-	pd.bEmpire = p->bEmpire;
+	pd.bEmpire = WorldHub::SettlerEmpire;   // K32: the choice no longer exists
 
 	db_clientdesc->DBPacket(GD::EMPIRE_SELECT, d->GetHandle(), &pd, sizeof(pd));
 }

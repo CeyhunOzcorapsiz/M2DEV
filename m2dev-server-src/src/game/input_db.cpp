@@ -3,6 +3,7 @@
 #include "dungeon.h"
 #endif
 #include "constants.h"
+#include "common/world_hub.h"
 #ifdef ENABLE_OFFLINE_SHOP
 #include "offline_shop.h"
 #endif
@@ -152,26 +153,27 @@ void CInputDB::LoginSuccess(DWORD dwHandle, const char *data)
 		sys_log(0, "\tplayer(%s).job(%d)", player.szName, player.byJob);
 	}
 
-	bool bFound = GetServerLocation(*pTab, pTab->bEmpire);
+	// K32: one kingdom. An account without it (new, or from before K32) joins it now; the db
+	// stores it and moves the account's characters to the hub (QUERY_EMPIRE_SELECT).
+	if (pTab->bEmpire != WorldHub::SettlerEmpire)
+	{
+		TEmpireSelectPacket pd{};
+		pd.dwAccountID = pTab->id;
+		pd.bEmpire = WorldHub::SettlerEmpire;
+		db_clientdesc->DBPacket(GD::EMPIRE_SELECT, d->GetHandle(), &pd, sizeof(pd));
+		pTab->bEmpire = WorldHub::SettlerEmpire;
+	}
+
+	GetServerLocation(*pTab, pTab->bEmpire);
 
 	d->BindAccountTable(pTab);
 
-	if (!bFound) // 캐릭터가 없으면 랜덤한 제국으로 보낸다.. -_-
-	{
-		TPacketGCEmpire pe;
-		pe.header = GC::EMPIRE;
-		pe.length = sizeof(pe);
-		pe.bEmpire = number(1, 3);
-		d->Packet(&pe, sizeof(pe));
-	}
-	else
-	{
-		TPacketGCEmpire pe;
-		pe.header = GC::EMPIRE;
-		pe.length = sizeof(pe);
-		pe.bEmpire = d->GetEmpire();
-		d->Packet(&pe, sizeof(pe));
-	}
+	// The client skips the kingdom screen once it knows the account's kingdom.
+	TPacketGCEmpire pe;
+	pe.header = GC::EMPIRE;
+	pe.length = sizeof(pe);
+	pe.bEmpire = d->GetEmpire();
+	d->Packet(&pe, sizeof(pe));
 
 	d->SetPhase(PHASE_SELECT);
 	d->SendLoginSuccessPacket();

@@ -138,7 +138,8 @@ bool CShopManager::StartShopping(LPCHARACTER pkChr, LPCHARACTER pkChrShopKeeper,
 
 	bool bOtherEmpire = false;
 
-	if (pkChr->GetEmpire() != pkChrShopKeeper->GetEmpire())
+	// K32: a shopkeeper without a kingdom (the hub) is neutral, never "another kingdom".
+	if (pkChrShopKeeper->GetEmpire() && pkChr->GetEmpire() != pkChrShopKeeper->GetEmpire())
 		bOtherEmpire = true;
 
 	pkShop->AddGuest(pkChr, pkChrShopKeeper->GetVID(), bOtherEmpire);

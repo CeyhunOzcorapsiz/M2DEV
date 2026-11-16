@@ -401,3 +401,9 @@ Hüner Damgaları (K12) beceri rünlerine katılır. Mühür çekirdeği sınıf
 - Eski eşya kataloğu oyundan çıkar. Kullanılmış vnum'lar arşivde kalır, tekrar kullanılmaz.
 - Yeni içerik temiz aralıklarda kurulur: rünler 300000–300999. Diğer aralıklar `docs/design/ITEM_CATALOG.md`'de tanımlanır.
 - Oyun canlıda olmadığı için sahip dönüşümü gerekmez; test veritabanları yeniden kurulur.
+
+### K32: Krallıklar kalkar (kullanıcı kararı, 2026-10-23)
+- Herkes tek bir krallıkta: `WorldHub::SettlerEmpire` (1). Krallık seçme ekranı görünmez; sunucu her girişte krallığı olmayan veya başka krallıktaki hesabı bir kez bu krallığa alır ve karakterlerini şehre taşır (`QUERY_EMPIRE_SELECT`). Migration gerekmez.
+- Krallık karşılaştıran kurallar (sohbet karıştırma, parti, lonca, bağırma) herkes aynı krallıkta olduğu için hiç tetiklenmez. Krallığı olmayan şehir NPC'leri tarafsızdır: dükkân ve arındırma "başka krallık" zammı uygulamaz.
+- Başlangıç, oluşturma, geri çağırma ve arena dönüşü Yeşim Kapı'dır (`common/world_hub.h`).
+- PvP açılmaz. Krallık armaları silinmez; ileride kozmetik olarak kullanılabilir.

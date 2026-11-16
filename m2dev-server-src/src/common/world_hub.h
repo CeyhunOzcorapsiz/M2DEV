@@ -7,4 +7,6 @@ namespace WorldHub {
 constexpr long MapIndex=400;
 constexpr uint32_t BaseX=1280000,BaseY=1280000;
 constexpr uint32_t StartX=BaseX+36000,StartY=BaseY+43000;
+// K32: kingdoms are gone; every account belongs to this one (rules comparing kingdoms never differ).
+constexpr uint8_t SettlerEmpire=1;
 }

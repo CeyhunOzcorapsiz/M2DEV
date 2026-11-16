@@ -6780,7 +6780,7 @@ int CHARACTER::ComputeRefineFee(int iCost, int iMultiply) const
 
 		// 다른 제국 사람이 시도하는 경우 추가로 3배 더
 		LPCHARACTER chRefineNPC = CHARACTER_MANAGER::instance().Find(m_dwRefineNPCVID);
-		if (chRefineNPC && chRefineNPC->GetEmpire() != GetEmpire())
+		if (chRefineNPC && chRefineNPC->GetEmpire() && chRefineNPC->GetEmpire() != GetEmpire())   // K32: hub NPCs are neutral
 			return iCost * iMultiply * 3;
 
 		return iCost * iMultiply;
