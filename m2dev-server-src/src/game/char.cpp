@@ -2941,7 +2941,12 @@ bool CHARACTER::Move(long x, long y)
 			sys_log(0, "%s position %u %u", GetName(), x, y);
 
 	OnMove();
-	return Sync(x, y);
+	if (!Sync(x, y))
+		return false;
+
+	if (IsPC())
+		CheckWorldGate();
+	return true;
 }
 
 void CHARACTER::SendMovePacket(BYTE bFunc, BYTE bArg, DWORD x, DWORD y, DWORD dwDuration, DWORD dwTime, int iRot)

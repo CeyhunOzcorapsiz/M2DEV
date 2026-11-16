@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.19)
+project(world_gates_regressions LANGUAGES CXX)
+enable_testing()
+add_executable(world_gates_tests "${CMAKE_CURRENT_SOURCE_DIR}/gates_tests.cpp")
+target_compile_features(world_gates_tests PRIVATE cxx_std_17)
+target_include_directories(world_gates_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../m2dev-server-src/src")
+add_test(NAME world_gates COMMAND world_gates_tests)

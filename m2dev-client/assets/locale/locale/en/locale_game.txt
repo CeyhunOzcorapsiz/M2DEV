@@ -249,6 +249,7 @@ LOGIN_INPUT_PASSWORD	Enter your password.
 LOGIN_PROCESSING	Logging in...
 MALL_CANNOT_INSERT	You cannot place the Item.	
 MALL_PASSWORD_TITLE	Password	
+WORLD_GATE_LEVEL	You need level %d to take this road.
 MAP_YESIMKAPI	Jade Gate
 MAP_A1	Yongan Area
 MAP_A2	Valley of Seungryong	

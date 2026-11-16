@@ -1318,6 +1318,9 @@ class CHARACTER : public CEntity, public CFSM, public CHorseRider
 		bool			OwnsRune(DWORD vnum) const;   // carried, in the seal vault or worn
 		uint32_t		m_runeSequence = 0;
 #endif
+		// K30: walk-through gates between the hub and the zones (common/world_gates.h).
+		void			CheckWorldGate();
+		DWORD			m_dwNextWorldGate = 0;
 #ifdef ENABLE_SKILL_MARKS
 		uint8_t			GetSkillMarks(uint32_t skill) const;
 		void			LoadSkillMarks();

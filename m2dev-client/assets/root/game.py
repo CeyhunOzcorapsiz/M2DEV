@@ -2052,6 +2052,7 @@ class GameWindow(ui.ScriptWindow):
 			"BattlePassMission"		: self.__BattlePass_Mission,
 			"BattlePassSeason"		: self.__BattlePass_Season,
 			"BattlePassTier"		: self.__BattlePass_Tier,
+			"WorldGateLevel"		: self.__WorldGate_Level,
 
 			# OFFLINE SHOP
 			"OfflineShopMyInfo"		: self.__OfflineShop_MyInfo,
@@ -2483,6 +2484,10 @@ class GameWindow(ui.ScriptWindow):
 	def __LoverFar(self):
 		if self.affectShower:
 			self.affectShower.HideLoverState()
+
+	def __WorldGate_Level(self, level):
+		# K30: the server refused a zone gate below its level band (common/world_gates.h).
+		chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.WORLD_GATE_LEVEL % int(level))
 
 	def __PlayMusic(self, flag, filename):
 		flag = int(flag)

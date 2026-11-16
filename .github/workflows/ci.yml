@@ -105,6 +105,7 @@ jobs:
             /tools/tests/dungeon_flow/
             /tools/tests/emblem_engine/
             /tools/tests/rune_circle/
+            /tools/tests/world_gates/
             /tools/tests/event_calendar/
             /tools/tests/global_readiness/
             /tools/tests/inventory_sort/
@@ -201,6 +202,11 @@ jobs:
           cmake -S tools/tests/rune_circle -B /tmp/rune-tests -G Ninja
           cmake --build /tmp/rune-tests --parallel 2
           ctest --test-dir /tmp/rune-tests --output-on-failure
+      - name: World gates
+        run: |
+          cmake -S tools/tests/world_gates -B /tmp/gate-tests -G Ninja
+          cmake --build /tmp/gate-tests --parallel 2
+          ctest --test-dir /tmp/gate-tests --output-on-failure
       - name: Client UI checks
         run: |
           python3 tools/tests/ui/early_hide_check.py
