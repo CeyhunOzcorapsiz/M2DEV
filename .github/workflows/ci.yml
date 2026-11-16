@@ -106,6 +106,8 @@ jobs:
             /tools/tests/emblem_engine/
             /tools/tests/rune_circle/
             /tools/tests/world_gates/
+            /tools/world/
+            /docs/design/NPC_CATALOG.csv
             /tools/tests/event_calendar/
             /tools/tests/global_readiness/
             /tools/tests/inventory_sort/
@@ -204,6 +206,7 @@ jobs:
           ctest --test-dir /tmp/rune-tests --output-on-failure
       - name: World gates
         run: |
+          python3 tools/world/apply_npc_plan.py --check
           cmake -S tools/tests/world_gates -B /tmp/gate-tests -G Ninja
           cmake --build /tmp/gate-tests --parallel 2
           ctest --test-dir /tmp/gate-tests --output-on-failure
